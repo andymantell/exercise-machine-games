@@ -1,11 +1,11 @@
 // What stands in a garden or on a terrace: chairs, tables, parasols, barbecues, pots. Most of it stands at u, o of a frame, at height y; `turn` is round from the way the frame looks.
-import { timber, block, chance, tub } from '../kit.js';
+import { block, timber, chance, tub } from '../kit.js';
 import { Frame, lin } from '../parts.js';
-import { edged, gloss, of, facing, paint, turnedAt, xz } from './basics.js';
-import { LAYER } from '../textures.js';
-import { set } from './planting.js';
+import { gloss, of, edged, facing, paint, stretch, turnedAt, xz } from './basics.js';
 import { lettering } from './lettering.js';
+import { LAYER } from '../textures.js';
 import { bulbs, writing } from './fittings.js';
+import { set } from './planting.js';
 
 const CANVAS = of('render', 0xd9cfb6);
 // A cream parasol, tied up.
@@ -331,6 +331,17 @@ export function picnicTable(m, f, u, o, y) {
   for (const s of [-0.6, 0.6]) for (const w of [-1, 1]) m.mesh.bar(f.at(u + s, o + w * 0.75, y), f.at(u + s, o + w * 0.15, y + 0.7), 0.035, SEAT, 4);
 }
 
+// A square picnic table for eight: a planked top on sloping struts and a bench along each side on its own posts, the whole 2 r across (P182). Close to only.
+export function squarePicnic(m, f, u, o, y, { r = 1.02, hex = 0x8a6a48 } = {}) {
+  if (m.level < 2) return; const near = m.level > 2, t = r * 0.56, n = near ? 6 : 1;
+  for (let i = 0; i < n; i++) m.box(f, u - t, u + t, o - t + (2 * t * i) / n + 0.005, o - t + (2 * t * (i + 1)) / n - 0.005, y + 0.71, y + 0.75, timber(f, hex, 'u', i), { under: true, back: true });
+  for (let k = 0; k < 4; k++) {
+    const g = turned(f, u, o, (k * Math.PI) / 2), W = (way, s) => timber(g, hex, way, s + k), P = { under: true, back: true };
+    for (const [p, q] of near ? [[r - 0.27, r - 0.14], [r - 0.13, r]] : [[r - 0.27, r]]) m.box(g, -t, t, p, q, y + 0.42, y + 0.46, W('u', p), P);
+    for (const s of [-1, 1]) { const a = s * (t - 0.14); m.box(g, a - 0.045, a + 0.045, r - 0.2, r - 0.1, y - 0.1, y + 0.42, W('y', s), P); m.mesh.bar(g.at(a * 0.8, t - 0.1, y + 0.71), g.at(a * 0.8, r - 0.2, y + 0.36), 0.035, W('y', s), 4); if (near) m.box(g, a - 0.02, a + 0.02, t - 0.3, r - 0.1, y + 0.35, y + 0.42, W('u', s), P); }
+  }
+}
+
 const OAK = of('concrete', 0x6f6354);
 // A small slatted table (s 0) or a folding chair looking along s
 export function foldingChair(m, f, u, o, y, s) {
@@ -449,9 +460,9 @@ export function ovalBody(m, f, u, rings, look, n = m.level > 2 ? 22 : 8) {
 }
 
 const TEAKS = [0x56392c, 0x604334, 0x4d3327].map((h) => of('boards', h));
-// A teak garden bench from u = a to b, its back at o and its front half a metre out, with a bowed top rail over upright slats (P1535). Close to only.
-export function bowBench(m, f, a, b, o, y, woods = TEAKS) {
-  if (m.level < 2) return; const near = m.level > 2, wood = (i) => woods[i % woods.length], e = o + 0.5, bow = (u) => 0.1 * (1 - ((2 * (u - a)) / (b - a) - 1) ** 2), put = (u0, u1, p, q, c, d, l) => m.box(f, u0, u1, p, q, c, d, l, { back: true, under: true });
+// A teak garden bench from u = a to b, its back at o and its front half a metre out, with a top rail over upright slats, bowed up by `rise` in the middle (P1535) or straight (P182). Close to only.
+export function bowBench(m, f, a, b, o, y, woods = TEAKS, rise = 0.1) {
+  if (m.level < 2) return; const near = m.level > 2, wood = (i) => woods[i % woods.length], e = o + 0.5, bow = (u) => rise * (1 - ((2 * (u - a)) / (b - a) - 1) ** 2), put = (u0, u1, p, q, c, d, l) => m.box(f, u0, u1, p, q, c, d, l, { back: true, under: true });
   for (const u of [a, b - 0.06]) { put(u, u + 0.06, o, o + 0.06, y - 0.1, y + 0.88, wood(0)); put(u, u + 0.06, e - 0.06, e, y - 0.1, y + 0.62, wood(1)); put(u - 0.01, u + 0.07, o, e + 0.03, y + 0.6, y + 0.64, wood(2)); put(u, u + 0.06, o, e, y + 0.34, y + 0.4, wood(0)); }
   for (let i = 0; i < 5; i++) put(a, b, o + 0.07 + i * 0.088, o + 0.145 + i * 0.088, y + 0.4, y + 0.425, wood(i)); put(a + 0.06, b - 0.06, o, o + 0.035, y + 0.46, y + 0.51, wood(1));
   for (let i = 0, n = near ? 14 : 5; i < n; i++) { const u = a + 0.05 + ((b - a - 0.1) * i) / n, v = a + 0.05 + ((b - a - 0.1) * (i + 1)) / n, [p, q] = [y + 0.8 + bow(u), y + 0.8 + bow(v)]; for (const [d, s] of [[o + 0.045, 1], [o, -1]]) m.flat(f, [[u, d, p], [v, d, q], [v, d, q + 0.085], [u, d, p + 0.085]], [0, s, 0], wood(0)); m.flat(f, [[u, o, p + 0.085], [v, o, q + 0.085], [v, o + 0.045, q + 0.085], [u, o + 0.045, p + 0.085]], [0, 0, 1], wood(1)); if (near && i) put(u - 0.022, u + 0.022, o + 0.008, o + 0.026, y + 0.5, p + 0.01, wood(i)); }
@@ -555,4 +566,13 @@ export function cantedParasol(m, f, u, o, y, { r = 1.5, eave = 2.1, peak = 2.65,
     if (m.level > 1) m.flat(f, [P(i, r, eave), P(i + 1, r, eave), P(i + 1, r + 0.015, eave - 0.15), P(i, r + 0.015, eave - 0.15)], [n[0], n[1], 0], look);
   }
   m.mesh.bar(f.at(u, o, y), f.at(u, o, y + peak + 0.06), 0.026, of('boards', pole), m.level > 2 ? 8 : 4);
+}
+
+// A low garden sofa: white cushions on a pale woven base along a line of [u, o] places, its back on the left hand as the line runs; seat: how deep; n: how many cushions to each stretch (P541).
+export function gardenSofa(m, f, line, y, { deep = 0.75, seat = 0.36, high = 0.68, n = [3], base = of('render', 0xcfc9bb), cloth = of('render', 0xf0eee8) } = {}) {
+  if (m.level < 1) return;
+  for (let i = 1; i < line.length; i++) {
+    const [g, L] = stretch(f, line[i - 1], line[i]), k = n[i - 1] ?? 2; m.box(g, 0, L, 0, deep, y, y + seat * 0.6, base, { back: true }); if (m.level < 2) { m.box(g, 0, L, 0, deep, y + seat * 0.6, y + seat, cloth, { back: true }); m.box(g, 0, L, 0, 0.2, y + seat, y + high, cloth, { back: true }); continue; }
+    for (let j = 0; j < k; j++) { const a = (L * j) / k + 0.012, b = (L * (j + 1)) / k - 0.012, t = 0.05 * (j % 2 ? 1 : -1), slump = ([u, o, h]) => [u + t * (h - y - seat) * 0.5, o - 0.35 * Math.max(0, h - y - seat) + 0.1, h]; block(m, g, a, b, 0.02, deep, y + seat * 0.62, y + seat, cloth, { c: 0.045, back: true }); block(m, g, a + 0.02, b - 0.02, 0.06, 0.24, y + seat - 0.02, y + high, cloth, { c: 0.06, back: true, way: slump }); }
+  }
 }

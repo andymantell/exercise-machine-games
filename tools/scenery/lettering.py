@@ -20,6 +20,8 @@ from shapely.ops import unary_union
 
 # name: text, package, weight, stretch across, extra space between letters, extra between words (shares of a capital), what is added to every stroke
 SIGNS = {
+    "farmer brown": ("FARMER BROWN'S", "arimo", 700, 0.92, 0.07, 0.12, 0.02),  # black on a white board in the gable of a bulb shop (P1565), as is the next
+    "bulb shop": ("BULB SHOP", "arimo", 700, 0.92, 0.07, 0.12, 0.02),
     "old town café": ("Old Town Café", "fondamento", "400-italic", 1.12, 0.03, 0.06, 0),  # the cafe's blue board (P1574), and the words that can be read on its painted planks
     "plank oldtowncafe": ("Old Town Cafe", "special-elite", 400, 1.1, 0.06, 0.1, 0.01),
     "plank welcome": ("WELCOME", "special-elite", 400, 1.1, 0.12, 0, 0.03),
@@ -158,6 +160,14 @@ SIGNS = {
     "turks": ("Turks", "milonga", 400, 0.95, 0.0, 0, 0.032),
     "turks head": ("Head", "milonga", 400, 0.95, 0.0, 0, 0.032),
     "hotel entrance": ("Hotel Entrance", "open-sans", 600, 1.0, 0.02, 0, 0),  # white on the navy sign on Hell Bay's gate (P497); too small on it to be sure of the typeface
+    "road bus": ("BUS", "arimo", 700, 1.0, 0.04, 0, 0),  # painted on the road for the bus stop (P320), as is the next
+    "road stop": ("STOP", "arimo", 700, 1.0, 0.04, 0, 0),
+    "star our lady": ("OUR LADY", "arimo", 700, 1.0, 0.06, 0.05, 0),  # white on the Catholic church's black board on the Strand: four lines whose lengths fit these words, too soft to read (P668), as are the next three
+    "star of the sea": ("STAR OF THE SEA", "arimo", 700, 1.0, 0.05, 0.05, 0),
+    "star catholic": ("CATHOLIC", "arimo", 700, 1.0, 0.06, 0, 0),
+    "star church": ("CHURCH", "arimo", 700, 1.0, 0.06, 0, 0),
+    "anjeric": ("ANJERIC", "arimo", "400-italic", 1.0, 0.16, 0, 0),  # on a white board high on its side (P112), as is the next
+    "anjeric guest house": ("GUEST HOUSE", "arimo", 400, 1.0, 0.1, 0.1, 0),
     "man of war": ("Man of War", "manufacturing-consent", 400, 1.0, 0.03, 0.06, 0.012),  # gold black letter on the green board (P1407)
     "bicycle hire": ("Bicycle Hire".upper(), "cabin", 700, 0.92, 0.03, 0.05, 0),  # dark capitals on orange, the first of each word larger; its small line above is too soft to be sure of its typeface (P192), as is the next
     "st marys": ("St Mary's", "tinos", 400, 1.0, 0.05, 0.05, 0),

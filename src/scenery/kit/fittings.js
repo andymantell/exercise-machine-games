@@ -434,3 +434,16 @@ export function hydrantPlate(m, f, u, o, y, { high = 0.72 } = {}) {
   if (m.level < 1.5) return; m.box(f, u - 0.06, u + 0.06, o - 0.1, o, y - 0.3, y + high * 0.75, of('concrete', 0x99958a), { back: true }); m.box(f, u - 0.1, u + 0.1, o, o + 0.012, y + high - 0.28, y + high, HYDRANT, { under: true, back: true });
   if (m.level > 2) for (const [a, b, c, d] of [[-0.055, -0.03, 0.04, 0.24], [0.03, 0.055, 0.04, 0.24], [-0.03, 0.03, 0.125, 0.15]]) m.flat(f, [[u + a, o + 0.014, y + high - 0.28 + c], [u + b, o + 0.014, y + high - 0.28 + c], [u + b, o + 0.014, y + high - 0.28 + d], [u + a, o + 0.014, y + high - 0.28 + d]], [0, 1, 0], HMARK);
 }
+
+// A small basket of green and yellow hung on three chains from a hook at `hook`, its rim at y (P541).
+export function chainBasket(m, f, u, o, y, hook, { look = of('boards', 0x5d5140), kind = 'goldheath' } = {}) {
+  if (m.level < 2) return; const [x, , z] = f.at(u, o, 0); m.mesh.lathe({ x, z, sides: m.level > 2 ? 14 : 7, rings: [[0.02, y - 0.17], [0.1, y - 0.15], [0.15, y - 0.08], [0.17, y], [0.02, y - 0.01]], ...look });
+  for (let i = 0; i < 3; i++) { const a = i * 2.094; m.mesh.bar([x + 0.165 * Math.cos(a), y, z + 0.165 * Math.sin(a)], [x, hook, z], 0.004, look, 4); } plant(m.mesh, [[kind, x, z, y - 0.07, 0.3, u, 0]], m.level, true);
+}
+
+// A round plaque on a wall in a raised rim, its middle at u, y: its ground, and low relief on it, each of `bits` [[u, y], ...] a flat shape round its middle in shares of its radius, with a colour (the Strand's Catholic church, P182).
+export function roundPlaque(m, f, u, y, r, { o = 0, rim = ENAMEL, field, bits = [] }) {
+  if (m.level < 1) return; const N = m.level > 2 ? 20 : 8, ring = (k, p) => Array.from({ length: N }, (_, i) => { const t = (i / N) * Math.PI * 2; return [u + k * Math.cos(t), p, y + k * Math.sin(t)]; }), A = ring(r, o + 0.035), B = ring(r * 0.86, o + 0.035), C = ring(r, o);
+  m.flat(f, ring(r * 0.87, o + 0.02), [0, 1, 0], field); for (let i = 0; i < N; i++) { const j = (i + 1) % N; m.flat(f, [A[i], A[j], B[j], B[i]], [0, 1, 0], rim); m.flat(f, [C[i], C[j], A[j], A[i]], [A[i][0] - u, 0, A[i][2] - y], rim); }
+  if (m.level > 1) for (const [look, pts] of bits) m.flat(f, pts.map(([a, b]) => [u + a * r, o + 0.028, y + b * r]), [0, 1, 0], look);
+}
