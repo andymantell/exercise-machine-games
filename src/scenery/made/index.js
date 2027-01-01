@@ -15,6 +15,9 @@ import { NAUTILUS } from './nautilus.js';
 import { LOBSTER_OYSTER } from './lobsteroyster.js';
 import { AGNES_NEW_HOUSES } from './agnesnewhouses.js';
 import { OLD_LANE } from './oldlane.js';
+import { BEHIND_OLD_LANE } from './behindoldlane.js';
+import { AGNES_WAITING_ROOM } from './agneswaitingroom.js';
+import { AGNES_SOLAR_BARN } from './agnessolarbarn.js';
 import { LOWER_TOWN_FARM } from './lowertownfarm.js';
 import { GARABEARA } from './garabeara.js';
 import { PERIGLIS_COTTAGE } from './perigliscottage.js';
@@ -407,6 +410,8 @@ import { HILLFOOT } from './hillfootcottage.js';
 import { HIGHER_TRENOWETH } from './highertrenoweth.js';
 import { PORTH_HELLICK_HOUSE } from './porthhellickhouse.js';
 import { BELOW_HIGHER_TOWN } from './belowhighertown.js';
+import { RED_DORMER_HOUSE } from './reddormerhouse.js';
+import { VINEYARD_BARNS } from './vineyardbarns.js';
 import { THREE_DORMERS } from './threedormers.js';
 import { TWO_DORMERS } from './twodormers.js';
 import { HALANGY_MAST } from './halangymast.js';
@@ -734,6 +739,9 @@ export const MADE = {
   ...HUGH_HOUSE,
   ...VERONICA_LODGE,
   ...OLD_LANE,
+  ...BEHIND_OLD_LANE,
+  ...AGNES_WAITING_ROOM,
+  ...AGNES_SOLAR_BARN,
   ...LOWER_TOWN_FARM,
   ...GARABEARA,
   ...PERIGLIS_COTTAGE,
@@ -809,4 +817,6 @@ export const MADE = {
   ...AGNES_LANES_END,
   ...BEHIND_TOWN_HALL,
   ...BELOW_HIGHER_TOWN,
+  ...RED_DORMER_HOUSE,
+  ...VINEYARD_BARNS,
 };
