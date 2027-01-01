@@ -253,3 +253,14 @@ const WET = of('boards', 0x57402f);
 const RUBBER = of('render', 0x1d1e20);
 // A wet stone step at a door and a rubber mat before it, its top at `mat`.
 export function stepAndMat(m, f, u0, u1, y, mat) { if (m.level < 2) return; m.box(f, u0 - 0.02, u1 + 0.02, -0.14, 0.13, y - 0.1, y + 0.03, WET); m.box(f, u0 - 0.06, u1 + 0.02, 0.18, 0.72, mat - 0.05, mat + 0.02, RUBBER); }
+
+const SIDES = of('concrete', 0x99927f);
+// The sides of openings cut through a thick stone wall, from its face back to the frame, `deep` behind it: cement, or `look`. Only close to.
+export const stoneSides = (m, f, holes, deep, look = SIDES) => { if (m.level > 1) for (const w of holes) for (const [u, s] of [[w.u0 + 0.003, 1], [w.u1 - 0.003, -1]]) m.flat(f, [[u, 0.02, w.y0], [u, -deep, w.y0], [u, -deep, w.y1], [u, 0.02, w.y1]], [s, 0, 0], look); };
+
+const DOORBAND = gloss(0xeeeeea);
+// A plain painted band up both sides of a door and across its head, standing proud of a stone wall, its sides painted to the door `deep` behind; foot: the pavement.
+export function doorBand(m, f, { u0, u1, y1 }, { wide = 0.15, deep = 0.2, foot, look = DOORBAND }) {
+  if (m.level < 1) return; for (const [p, q] of [[u0 - wide, u0], [u1, u1 + wide]]) m.box(f, p, q, -0.12, 0.05, foot, y1, look); m.box(f, u0 - wide, u1 + wide, -0.12, 0.05, y1, y1 + wide, look, { under: true });
+  for (const [u, s] of [[u0 + 0.002, 1], [u1 - 0.002, -1]]) m.flat(f, [[u, 0.04, foot], [u, -deep, foot], [u, -deep, y1], [u, 0.04, y1]], [s, 0, 0], look);
+}

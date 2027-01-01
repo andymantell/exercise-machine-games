@@ -236,3 +236,9 @@ export function proppedLight(m, f, { mid, ridge: top, o, y }, u0, u1, a, b, lift
   slab(u0, u1, a, b, 0, 0.08, false, kerb); slab(u0 + 0.05, u1 - 0.05, a + 0.05, b - 0.05, 0.06, 0.085, false, gloss(0x39434a, 'black', 60));
   slab(u0 - 0.03, u1 + 0.03, a - 0.06, b + 0.02, 0.09, 0.105, true, lid, lift); if (m.level > 2) for (let i = 0; i <= 4; i++) { const u = u0 - 0.02 + ((u1 - u0 + 0.02) * i) / 4; slab(u, u + 0.02, a - 0.06, b + 0.02, 0.105, 0.125, false, lid, lift); }
 }
+
+const MORTARED = of('concrete', 0xb5b0a4);
+// The bed of cement along the sloping edge of a slate roof, or where two roofs meet: `line` [[o, y], ...] down the slates at u, `w` wide; side: -1 or 1 where it also shows from the gable on that side.
+export function vergeBed(m, f, u, line, { w = 0.1, look = MORTARED, side = 0 } = {}) {
+  if (m.level < 1) return; for (let i = 1; i < line.length; i++) { const [o, y] = line[i - 1], [p, z] = line[i], lean = Math.sign(p - o) * (y > z ? 0.5 : -0.5), a = u - w / 2, b = u + w / 2; m.flat(f, [[a, o, y + 0.055], [b, o, y + 0.055], [b, p, z + 0.055], [a, p, z + 0.055]], [0, lean, 1], look); if (side) { const e = side < 0 ? a : b; m.flat(f, [[e, o, y - 0.14], [e, p, z - 0.14], [e, p, z + 0.055], [e, o, y + 0.055]], [side, 0, 0], look); } }
+}
