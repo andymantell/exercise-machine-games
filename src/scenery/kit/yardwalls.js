@@ -253,6 +253,14 @@ export function plankRail(m, f, line, y, { rows, high, look, posts, foot = null,
   }
 }
 
+// A post-and-rail fence of weathered timber over rising or falling ground: line [[u, o, y], ...], y the ground at each place; squared posts about `gap` apart, `rails` rails nailed to the side `side` of them (1: +o where the line runs towards more u). high: to the top of its top rail (St Mary's Airport, P449).
+export function postAndRail(m, f, line, { high = 1.15, rails = 3, gap = 1.8, side = 1, tones = [0xb5ab98, 0xa69c89, 0xc0b7a5, 0x99907e], post = 0.06, ends = [true, true], seed = 1 } = {}) {
+  const low = m.level < 2, pick = (n, g, way) => { const h = tones[Math.floor(chance(seed + n) * tones.length)]; return low ? of('boards', h) : timber(g, h, way, n * 0.37); };
+  for (let i = 1; i < line.length; i++) { const [g, l] = stretch(f, line[i - 1], line[i]), y0 = line[i - 1][2], dy = line[i][2] - y0, n = Math.max(1, Math.round(l / gap)), at = (u) => y0 + (dy * u) / l;
+    for (let k = i > 1 || !ends[0] ? 1 : 0; k <= n - (i === line.length - 1 && !ends[1] ? 1 : 0); k++) { const u = (l * k) / n; m.box(g, u - post, u + post, -post, post, at(u) - 0.3, at(u) + high + 0.05, pick(i * 17 + k, g, 'y'), { back: true }); }
+    for (let r = 0; r < (m.level < 1 ? 1 : rails); r++) { const top = high - (r * (high - 0.1)) / rails, a = post * side, b = (post + 0.04) * side, o0 = Math.min(a, b), o1 = Math.max(a, b), d = low ? 0.13 : 0.1; for (let k = 0; k < (low ? 1 : Math.ceil(n / 2)); k++) { const p = low ? 0 : (l * k * 2) / n, q = low ? l : Math.min(l, (l * (k + 1) * 2) / n), look = pick(i * 31 + r * 7 + k, g, 'u'), P = (o, h) => [[p, o, at(p) + h], [q, o, at(q) + h]]; for (const [o, w] of [[o0, -1], [o1, 1]]) { const [A, B] = P(o, top - d), [C, D] = P(o, top); m.flat(g, [A, B, D, C], [0, w, 0], look); } for (const [h, w] of [[top, 1], [top - d, -1]]) { const [A, B] = P(o0, h), [C, D] = P(o1, h); m.flat(g, [A, B, D, C], [0, 0, w], look); } } } }
+}
+
 const SILVER = [0xa9a192, 0x9b9384, 0xb4ac9c].map((h) => of('boards', h));
 // Upright silver boards from a to b ([u, o]) on two rails, n of them.
 export const paleFence = (m, f, a, b, foot, high, n, seed) => { // upright boards from a to b ([u, o]), on two rails

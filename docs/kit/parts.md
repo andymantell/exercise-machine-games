@@ -14,6 +14,7 @@ What there is and what it is for. Every setting with what it is when left out: [
 | `porches.js` | porches, balconies, garden rooms, flat-roofed rooms, sheds |
 | `yardwalls.js` | garden walls, dry walls, boulders, banks, fences, gates, screens |
 | `metal.js`, `ground.js`, `fittings.js` | railings and steps; flags, slabs and brick; aerials, dishes, lamps, wires, gutters, signs, name slates, meters |
+| `vehicles.js` | minibuses, light aircraft parked up |
 | `churchyard.js` | gravestones with eleven and more heads, crosses on steps, broken crosses, kerbs round graves, posts with chains, a hung bell |
 | `furniture.js`, `planting.js` | chairs, tables, parasols, barbecues, airers, wheels; the plants of a place, palms and other plants drawn by themselves |
 | `quayside.js` | pallets, lobster pots, steel tanks |

@@ -13,6 +13,7 @@ import { stMarysParishChurch as MADE_PARISH } from './made/stmaryschurch.js';
 import { stNicholasChurch as MADE_ST_NICHOLAS } from './made/stnicholaschurch.js';
 import { stAgnesLighthouse as MADE_LIGHT } from './made/agneslight.js';
 import { garrisonTowerNear } from './made/garrisontower.js';
+import { RUNWAY_MARKINGS } from './made/runways.js';
 import { buzzaTowerNear } from './made/buzzatower.js';
 import { buzzaChamber, buzzaHill, farChamber } from './made/buzzahill.js';
 import { telegraphTower as MADE_TELEGRAPH } from './made/telegraph.js';
@@ -354,6 +355,7 @@ export const LANDMARKS = [
   { name: 'Star Castle', from: 1593, at: [-81, -642], make: (m) => MADE_STAR(m, 0.5, null, Maker), near: MADE_STAR },
   { name: 'Old Blockhouse', from: 1552, at: [-266, -5466], make: oldBlockhouse },
   { name: "Cromwell's Castle", from: 1652, at: [-1817, -5968], make: cromwellsCastle },
+  ...RUNWAY_MARKINGS.map(([name, at, near]) => ({ name, from: 1939, at, make: (m) => near(m, 0.5, null, Maker), near })), // St Mary's Airport
   { name: 'Garrison Tower', from: 0, at: [-197, -334], make: (m) => garrisonTowerNear(m, 0, null, Maker), near: garrisonTowerNear },
   { name: 'Telegraph Tower', from: 1803, at: [1256, -2063], make: telegraphTower, near: MADE_TELEGRAPH },
   { name: 'Buzza Tower', from: 1821, at: [645, -380], make: buzzaTower, near: (...a) => { buzzaTowerNear(...a); buzzaHill(...a); } },

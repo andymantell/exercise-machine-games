@@ -3,7 +3,7 @@ import { block, chance, gutter, rolltiles, ridge, PAINTS, shiplap, corrugated, a
 import { lin, Frame } from '../parts.js';
 import { lichen, slated } from '../recipes.js';
 import { LAYER } from '../textures.js';
-import { gloss, of, edged, paint, xz, between, outward, mix, tint } from './basics.js';
+import { turnedAt, lineAt, gloss, of, edged, outward, paint, xz, between, mix, tint } from './basics.js';
 
 const BLACK = gloss(0x24262a, 'black');
 const GLAZED = { ...gloss(0x9fb0b4, 'varnish') };
@@ -139,6 +139,22 @@ export function seamedZinc(m, f, { u0, u1, top: [o0, y0], foot: [o1, y1], pitch 
     for (let i = 0; i < n; i++) for (let j = 0; j < R; j++) { const a = u0 + W * i, b = a + W, p = j / R, q = (j + 1) / R, mean = mix(shade(i, p), shade(i, q), 0.5); m.flat(f, [[a, ...at(p)], [b, ...at(p)], [b, ...at(q)], [a, ...at(q)]], out, { ...look, color: mean, whole: true }); } }
   if (m.level > 1) for (let i = 0; i <= n; i++) { const u = Math.min(u1 - 0.02, Math.max(u0 + 0.02, u0 + W * i)), h = 0.045, p = [at(0), at(1), at(1, h), at(0, h)]; for (const s of [-1, 1]) m.flat(f, p.map((q) => [u + s * 0.014, ...q]), [s, 0, 0], look); m.flat(f, [[u - 0.014, ...at(0, h)], [u + 0.014, ...at(0, h)], [u + 0.014, ...at(1, h)], [u - 0.014, ...at(1, h)]], out, look); }
   m.flat(f, [[u0, ...at(0, -thick)], [u1, ...at(0, -thick)], [u1, ...at(1, -thick)], [u0, ...at(1, -thick)]], out.map((v) => -v), UPVC);
+}
+
+// A roof of ribbed metal whose long edges rise and dip: back and front are its two edges, each { o, line: [[u, y], ...] } from left to right, the sheets straight from one to the other, a rib every `pitch`, a deep fascia hung from the front edge and round both ends, a soffit behind it (St Mary's Airport, P449).
+export function curvedZinc(m, f, { back, front, pitch = 0.45, look = ZINC, fascia = look, deep = 0.7, soffit = fascia, rib = 0.045, seed = 1 }) {
+  const B = lineAt(back.line), F = lineAt(front.line), u0 = front.line[0][0], u1 = front.line.at(-1)[0], s = Math.sign(front.o - back.o), L = Math.abs(front.o - back.o), n = Math.round((u1 - u0) / (m.level > 2 ? pitch : m.level > 1 ? pitch * 4 : 5)), U = (i) => u0 + ((u1 - u0) * i) / n, Y = (u, t) => B(u) + (F(u) - B(u)) * t, O = (t) => back.o + (front.o - back.o) * t;
+  for (let i = 0; i < n; i++) { const a = U(i), b = U(i + 1), c = look.color.map((v) => v * (0.95 + 0.1 * chance(seed + i * 3.7))), q = (h, out, l) => m.flat(f, [[a, back.o, B(a) - h], [b, back.o, B(b) - h], [b, front.o, F(b) - h], [a, front.o, F(a) - h]], out, l); q(0, [0, 0, 1], { ...look, color: c, whole: true }); q(deep, [0, 0, -1], soffit);
+    m.flat(f, [[a, front.o, F(a) - deep], [b, front.o, F(b) - deep], [b, front.o, F(b) + 0.02], [a, front.o, F(a) + 0.02]], [0, s, 0], { ...fascia, whole: true }); m.flat(f, [[a, back.o, B(a) - deep], [b, back.o, B(b) - deep], [b, back.o, B(b)], [a, back.o, B(a)]], [0, -s, 0], fascia); }
+  for (const [u, w] of [[u0, -1], [u1, 1]]) m.flat(f, [[u, back.o, B(u) - deep], [u, front.o, F(u) - deep], [u, front.o, F(u) + 0.02], [u, back.o, B(u) + 0.02]], [w, 0, 0], fascia);
+  if (m.level > 1) for (let i = 0, k = Math.round((u1 - u0) / (m.level > 2 ? pitch : pitch * 2)); i <= k; i++) { const u = Math.min(u1 - 0.02, Math.max(u0 + 0.02, u0 + ((u1 - u0) * i) / k)), T = [[0, Y(u, 0)], [1, Y(u, 1)]]; for (const w of [-1, 1]) m.flat(f, [[u + w * 0.014, O(0), T[0][1]], [u + w * 0.014, O(1), T[1][1]], [u + w * 0.014, O(1), T[1][1] + rib], [u + w * 0.014, O(0), T[0][1] + rib]], [w, 0, 0], look); m.flat(f, [[u - 0.014, O(0), T[0][1] + rib], [u + 0.014, O(0), T[0][1] + rib], [u + 0.014, O(1), T[1][1] + rib], [u - 0.014, O(1), T[1][1] + rib]], [0, 0, 1], look); }
+  return { back: B, front: F, under: (u, o) => Y(u, Math.abs(o - back.o) / L) - deep };
+}
+
+// A square louvred vent standing on a roof with a flat lid, its middle at u, o: from y (well under the slope) up to `top`, `wide` along each side.
+export function ventStack(m, f, u, o, y, top, { wide = 1, look = gloss(0x34393f, 'black', 150), lid = look, slats = 7, louvred = 0.75 } = {}) {
+  const h = wide / 2, y0 = top - 0.1 - wide * louvred; m.box(f, u - h, u + h, o - h, o + h, y, top - 0.1, look, { back: true }); m.box(f, u - h - 0.08, u + h + 0.08, o - h - 0.08, o + h + 0.08, top - 0.1, top, lid, { back: true, under: true }); if (m.level < 2) return;
+  for (let k = 0; k < 4; k++) { const g = turnedAt(f, u, o, (k * Math.PI) / 2); for (let i = 0; i < slats; i++) { const a = y0 + ((top - 0.14 - y0) * i) / slats, d = (top - 0.14 - y0) / slats; m.flat(g, [[-h + 0.07, h + 0.05, a], [h - 0.07, h + 0.05, a], [h - 0.07, h + 0.004, a + d * 0.8], [-h + 0.07, h + 0.004, a + d * 0.8]], [0, 1, 0.5], look); m.flat(g, [[-h + 0.07, h + 0.05, a], [h - 0.07, h + 0.05, a], [h - 0.07, h + 0.004, a], [-h + 0.07, h + 0.004, a]], [0, 0, -1], look); } for (const s of [-1, 1]) m.box(g, Math.min(s * h, s * (h - 0.07)), Math.max(s * h, s * (h - 0.07)), h, h + 0.055, y0 - 0.04, top - 0.1, look, { under: true }); }
 }
 
 const NAVY_CELLS = gloss(0x141b2b, 'navy', 70), RACK = gloss(0x1b1d22, 'black');
