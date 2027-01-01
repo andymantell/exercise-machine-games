@@ -10,7 +10,7 @@ import { Frame } from '../parts.js';
 import { lichen, slated } from '../recipes.js';
 import { gloss, of } from '../kit/basics.js';
 import { drumCowl } from '../kit/chimneys.js';
-import { streetLamp } from '../kit/fittings.js';
+import { steelStreetLamp } from '../kit/fittings.js';
 
 const M = new Frame(136.99, -704.54, -0.7305, 0.6829), W = new Frame(132.65, -700.4, -0.6859, 0.7277), N = M.across(0, 0, -1), S = M.across(5.99, 0, 1), LONG = 9.2, FOOT = 3.6;
 const WIDE = 5.99, MID = 2.96, TOP = 11.0, EAVE = 8.97, FALL = (TOP - EAVE) / MID; // the old house: its ridge runs back from the road
@@ -92,4 +92,4 @@ function wing(m) {
   else m.box(f, 0, 0.07, 0, 0.07, 4.7, y - 0.2, GUTTER);
 }
 
-export const PIER_HOUSE = { 992434297: (mesh, level, b, Maker) => { const m = new Maker(mesh, level); house(m); wing(m); streetLamp(m, M, 5.22, 0.22, 4.45, { band: 6.02 }); } };
+export const PIER_HOUSE = { 992434297: (mesh, level, b, Maker) => { const m = new Maker(mesh, level); house(m); wing(m); steelStreetLamp(m, M, 5.22, 0.22, 4.45, { band: 6.02 }); } };

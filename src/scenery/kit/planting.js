@@ -208,6 +208,7 @@ export function windmillPalm(m, f, u, o, y) {
 export function agave(m, f, u, o, y, size) {
   const [x, z] = xz(f, u, o); for (let i = 0, n = m.level > 2 ? 17 : 9; i < n; i++) { const a = i * 2.39996, k = i / n, t = 0.12 + 1.0 * k, L = size * (1.05 - 0.2 * k), c = Math.cos(a), s = Math.sin(a), at2 = (d, w) => [x + c * (0.04 + Math.sin(t) * L * d + 0.12 * d * d * k) - s * w, y + Math.cos(t) * L * d - 0.1 * d * d * k, z + s * (0.04 + Math.sin(t) * L * d + 0.12 * d * d * k) + c * w], W = size * 0.085, n3 = [-c * Math.cos(t), Math.sin(t) + 0.2, -s * Math.cos(t)];
     for (const [p, q, hex] of [[-1, -0.62, 0xb9ad62], [-0.62, 0.62, 0x5d7350], [0.62, 1, 0xb9ad62]]) { const w = (d) => W * [0.7, 1, 0.72, 0.05][d * 3]; for (let d = 0; d < 3; d++) m.mesh.blade([at2(d / 3, p * w(d / 3)), at2(d / 3, q * w(d / 3)), at2((d + 1) / 3, q * w((d + 1) / 3)), at2((d + 1) / 3, p * w((d + 1) / 3))], n3, of('render', hex)); } }
+}
 
 // An agapanthus gone to seed: a tall bare stem from a to b ([u, o, y]) and a round green head of pods on it (P1080)
 export function seedHead(m, f, a, b, seed = 1) {
