@@ -196,3 +196,9 @@ export function shoulderedStack(m, f, { u, o, l = 1.0, w = 0.6, y0, y1, y2, pot 
   for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; m.flat(f, [[u + A[i][0], o + A[i][1], y1], [u + A[j][0], o + A[j][1], y1], [u + B[j][0], o + B[j][1], y2], [u + B[i][0], o + B[i][1], y2]], [A[i][0] + A[j][0], A[i][1] + A[j][1], 0.5], look); } m.flat(f, B.map(([a, b]) => [u + a, o + b, y2]), [0, 0, 1], look);
   if (m.level > 0.5) { m.box(f, u - 0.14, u + 0.14, o - 0.14, o + 0.14, y2, y2 + pot, clay, { back: true }); if (m.level > 1) m.box(f, u - 0.17, u + 0.17, o - 0.17, o + 0.17, y2 + pot * 0.8, y2 + pot * 0.92, clay, { back: true, under: true }); }
 }
+
+// An H cowl of red clay: a tan pot with a cross piece on it and an open square tube stood up at each end (Lemon Hall's east stack, P1601, P1142). high: to the top of it all; wide: between the two tubes' middles, along u.
+export function hCowl(m, f, u, o, y, { high = 1.25, wide = 0.36, pot = CLAY_TAN, look = CLAY_RED } = {}) {
+  const t = y + high * 0.58; chimneyPot(m, f, u, o, y, high * 0.58, pot, 0.15); if (m.level < 1) return; const B = (a, b, p, q) => m.box(f, a, b, o - 0.1, o + 0.1, p, q, look, { under: true, back: true }); B(u - wide / 2, u + wide / 2, t, t + 0.17); for (const s of [-1, 1]) { const c = u + (s * wide) / 2; B(c - 0.1, c + 0.1, t - 0.16, y + high); if (m.level > 2) m.flat(f, [[c - 0.075, o - 0.075, y + high + 0.003], [c + 0.075, o - 0.075, y + high + 0.003], [c + 0.075, o + 0.075, y + high + 0.003], [c - 0.075, o + 0.075, y + high + 0.003]], [0, 0, 1], gloss(0x151210, 'black')); }
+}
+const CLAY_TAN = of('concrete', 0xb08d5f), CLAY_RED = of('concrete', 0x7c3828);

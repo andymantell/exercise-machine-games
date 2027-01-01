@@ -248,7 +248,7 @@ export function hoop(m, f, u, y, o, R, r, look, lean = 0) {
 }
 
 // A flat round lamp on a wall, pale.
-export const discLamp = (m, f, u, y, o = 0) => { const [x, , z] = f.at(u, o + 0.05, 0); m.mesh.lathe({ x, z, sides: m.level > 2 ? 12 : 6, rings: [[0.02, y - 0.13], [0.08, y - 0.11], [0.09, y], [0.08, y + 0.11], [0.02, y + 0.13]], ...of('render', 0x8c8880) }); };
+export const discLamp = (m, f, u, y, o = 0, { size: k = 1, look = of('render', 0x8c8880) } = {}) => { const [x, , z] = f.at(u, o + 0.05 * k, 0); m.mesh.lathe({ x, z, sides: m.level > 2 ? 12 : 6, rings: [[0.02, -0.13], [0.08, -0.11], [0.09, 0], [0.08, 0.11], [0.02, 0.13]].map(([r, h]) => [r * k, y + h * k]), ...look }); };
 
 // A bollard light: a squat post with a hooded lamp in its face.
 export function bollardLight(m, f, u, o, y) { post(m, f, u - 0.13, u + 0.13, o - 0.13, o + 0.13, y - 0.3, y + 0.75, 0x86817a); roundLamp(m, f, u, y + 0.58, o + 0.1); }
@@ -338,10 +338,10 @@ export function hungNet(m, f, { u0, u1, o = 0.03, y0, y1, hooks = 3, sag = 0.18,
 export function markerPost(m, f, u, o, y, { plate = 0xe0b322, high = 0.72 } = {}) { if (m.level < 1) return; m.box(f, u - 0.06, u + 0.06, o - 0.05, o + 0.05, y - 0.2, y + high - 0.1, of('concrete', 0x8d8a83), { back: true }); m.box(f, u - 0.13, u + 0.13, o + 0.05, o + 0.075, y + high - 0.3, y + high + 0.02, gloss(plate), { back: true, under: true }); if (m.level > 2) m.box(f, u - 0.07, u + 0.07, o + 0.075, o + 0.078, y + high - 0.17, y + high - 0.13, gloss(0x24262a, 'black')); }
 
 // A glazed notice case on a wall, black framed, with paper and cork behind its glass (P246, P1171). papers: [from, to, colour], shares of its width.
-export function noticeCase(m, f, { u0, u1, y0, y1, deep = 0.09, look = gloss(0x1b1c1d, 'black'), papers = [[0.06, 0.5, 0xd9dcd6], [0.54, 0.94, 0x9fb0c0]], w = 0.055 }) {
+export function noticeCase(m, f, { u0, u1, y0, y1, deep = 0.09, look = gloss(0x1b1c1d, 'black'), papers = [[0.06, 0.5, 0xd9dcd6], [0.54, 0.94, 0x9fb0c0]], w = 0.055, back = 0x6d6a5e }) {
   if (m.level < 1) return; m.box(f, u0, u1, 0, deep * 0.6, y0, y1, look, { under: true }); if (m.level < 2) { m.flat(f, [[u0 + w, deep * 0.62, y0 + w], [u1 - w, deep * 0.62, y0 + w], [u1 - w, deep * 0.62, y1 - w], [u0 + w, deep * 0.62, y1 - w]], [0, 1, 0], of('render', 0xa9b2b4)); return; }
   for (const r of [[u0, u1, y0, y0 + w], [u0, u1, y1 - w, y1], [u0, u0 + w, y0 + w, y1 - w], [u1 - w, u1, y0 + w, y1 - w]]) m.box(f, r[0], r[1], 0, deep, r[2], r[3], look, { under: true });
-  const W = u1 - u0 - 2 * w, o = deep * 0.62 + 0.003, q = (a, b, c, d, z, k) => m.flat(f, [[a, z, c], [b, z, c], [b, z, d], [a, z, d]], [0, 1, 0], k); q(u0 + w, u1 - w, y0 + w, y1 - w, o, of('render', 0x6d6a5e)); papers.forEach(([a, b, c], i) => q(u0 + w + W * a, u0 + w + W * b, y0 + w + 0.02 + 0.03 * (i % 2), y1 - w - 0.02, o + 0.003, gloss(c)));
+  const W = u1 - u0 - 2 * w, o = deep * 0.62 + 0.003, q = (a, b, c, d, z, k) => m.flat(f, [[a, z, c], [b, z, c], [b, z, d], [a, z, d]], [0, 1, 0], k); q(u0 + w, u1 - w, y0 + w, y1 - w, o, of('render', back)); papers.forEach(([a, b, c, d, e], i) => q(u0 + w + W * a, u0 + w + W * b, d === undefined ? y0 + w + 0.02 + 0.03 * (i % 2) : y0 + w + (y1 - y0 - 2 * w) * d, e === undefined ? y1 - w - 0.02 : y0 + w + (y1 - y0 - 2 * w) * e, o + 0.003, gloss(c)));
 }
 
 // A dark plastic water butt on the ground or a plinth at y (P1117): ribs round it, a lid, a tap towards +o.

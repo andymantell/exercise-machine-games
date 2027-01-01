@@ -193,6 +193,8 @@ import { ESTATE_OFFICE } from './estateoffice.js';
 import { ROCKPOOL } from './rockpool.js';
 import { BEACH_CAFE } from './ruinbeachcafe.js';
 import { RAVENS_COTTAGE } from './ravenscottage.js';
+import { LEMON_HALL } from './lemonhall.js';
+import { MASONIC_HALL } from './masonichall.js';
 export const MADE = {
   233546431: karma,
   ...TOWN_BEACH,
@@ -386,4 +388,6 @@ export const MADE = {
   ...HIGHER_TOWN_LONG,
   ...OLD_LANE,
   ...PERIGLIS_COTTAGE,
+  ...MASONIC_HALL,
+  ...LEMON_HALL,
 };
