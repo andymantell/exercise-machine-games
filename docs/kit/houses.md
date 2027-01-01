@@ -162,6 +162,7 @@ Look here for the nearest thing to what your photograph shows, and open only tha
 - `strandslope.js` (behind the Strand's roofs: P207, P131, P127, P120): a tiled house with sloping white dormers on both sides (`shedDormer` with slates on top), a gable standing out over the wall below it, a low gabled wing; a long bungalow with a white conservatory (`glazedLean`) at its end; a plain flat-roofed store
 - `behindstrandpairs.js` (behind the Strand's stone cottages: P84, P131, P127, P207, P120): two pairs of white houses, three floors to the harbour and two to the hill, each half a `gabledBlock` with a party wall from afar; `slabBalcony` in sheets and in bars on posts, `shedDormer` flat on top; a low white house (P131, P472) whose roof is in three ages of slate
 - `porthmellonslope.js` (the gabled house on the slope at Porthmellon, P84 from the air): a balcony round two sides, a garage with a railed terrace on its roof.
+- `belowsantamana.js` (three houses on the slope below Santamana: P84, P85, P1631 from the air): a brown roof with clipped ends whose hip runs on over a wing, face by face (`beddedFace`, `closedEave`), a dark boarded bay over stone; a white house whose two roofs meet in valleys, with a glazed lean-to; a steep-roofed one with a front gable, a balcony and a wing that widens behind.
 
 ## Tresco
 

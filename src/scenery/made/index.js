@@ -78,6 +78,7 @@ import { BLOCKHOUSE_COTTAGES } from './blockhousecottages.js';
 import { ABOVE_CHURCH } from './abovechurch.js';
 import { BEHIND_CHURCH } from './behindchurch.js';
 import { PORTHMELLON_SLOPE } from './porthmellonslope.js';
+import { BELOW_SANTAMANA } from './belowsantamana.js';
 import { JACKSONS_HILL } from './jacksonshill.js';
 import { STRAND_SLOPE } from './strandslope.js';
 import { BEHIND_STRAND_PAIRS } from './behindstrandpairs.js';
@@ -834,6 +835,7 @@ export const MADE = {
   ...DORMER_BAND,
   ...BEHIND_CHURCH,
   ...PORTHMELLON_SLOPE,
+  ...BELOW_SANTAMANA,
   ...JACKSONS_HILL,
   ...PORTHMELLON_HILL,
   ...PORTHMELLON_ESTATE,

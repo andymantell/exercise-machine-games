@@ -110,6 +110,19 @@ export function tiledFace(m, f, corners, kind = 'brown', seed = 1) {
   tileSlope(m, g, { left: edge(Math.min), right: edge(Math.max), top: [head, high], foot: [foot, low], kind, seed });
 }
 
+// One face of tiles as `tiledFace` lays it, with a dark sheet under it, so that no light comes between the tiles into the house or its shadow (the houses below Santamana, P84). corners, kind, seed: as there.
+export function beddedFace(m, f, corners, kind = 'brown', seed = 1) {
+  tiledFace(m, f, corners, kind, seed); if (m.level < 3) return;
+  const [p, q, r] = corners, a = q.map((v, i) => v - p[i]), b = r.map((v, i) => v - p[i]), n = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], k = Math.sign(n[2]) / Math.hypot(...n), up = n.map((v) => v * k), low = corners.map((c) => c.map((v, i) => v - up[i] * 0.07)), look = { ...of('concrete', 0x35332f), whole: true };
+  for (const s of [1, -1]) m.flat(f, low, up.map((v) => v * s), look);
+}
+
+// A boxed eave along a wall, closed from every distance: one board from the wall to the tiles' foot and a square gutter on it (the houses below Santamana, P84). [u0, u1, the wall's face, the tiles' foot, its height]: o may fall either way; look: the board's and gutter's.
+export function closedEave(m, f, [u0, u1, o, foot, y], look) {
+  const way = Math.sign(foot - o), box = (p, q, a, b) => m.box(f, u0, u1, Math.min(p, q), Math.max(p, q), a, b, { ...look, whole: true }, { under: true, back: true });
+  box(o - way * 0.12, foot, y - 0.2, y - 0.03); if (m.level > 1) box(foot, foot + way * 0.1, y - 0.11, y - 0.02);
+}
+
 // One face of a slated roof of any shape: `corners` [u, o, y] of a flat piece that bulges outward everywhere and falls square to the house, along o or along u, as `tiledFace` has it for tiles. For roofs whose wings run into each other in hips and valleys
 // (the shop on Hugh Street, P22): cut a face that bends inward into two. slates: settings of `slated`, as { slate, growth, vary }; grown: how much lichen where; bed: the dark sheet under them, which is also what one sees from below.
 export function slatedFace(m, f, corners, { slates = {}, grown = () => 0.1, bed = of('slate', 0x4a4e4c), wide = 0.27, gauge = 0.19, seed = 1 } = {}) {
