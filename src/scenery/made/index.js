@@ -322,6 +322,8 @@ import { PORTHLOO_UPPER } from './porthlooupper.js';
 import { HUGH_WHITES } from './hughwhites.js';
 import { MUMFORDS } from './mumfords.js';
 import { WEST_FRONT } from './westfront.js';
+import { QUAY_STORES } from './quaystores.js';
+import { HARBOUR_WALL_STORE } from './harbourwallstore.js';
 import { ROCKY_HILL } from './rockyhill.js';
 import { GARDEN_HOUSE } from './gardenhouse.js';
 import { STEVAL } from './steval.js';
@@ -416,6 +418,8 @@ export const MADE = {
   ...DOLPHIN_HOUSE,
   ...PAR_BEACH,
   ...HARBOURSIDE,
+  ...QUAY_STORES,
+  ...HARBOUR_WALL_STORE,
   ...HUGH_STREET,
   ...HIGHER_TOWN,
   ...ST_MARYS,

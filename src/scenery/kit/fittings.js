@@ -556,6 +556,16 @@ export function hoopedBlind(m, f, { u0, u1, y0, y1, o = 0.03, out = 0.45, fall =
   if (words && near) { const [b, z] = L[2], [c, w] = L[3], g = f.at(0, c, 0), t = (c - b) / (z - w); const G = { at: (u, p, y) => f.at(u, c + p - (y - w) * t, y), t: f.t, n: f.n, x: g[0], z: g[2] }; lettering(m, G, words[0], { mid: (u0 + u1) / 2, o: 0.014, y: w + (z - w) * 0.3, high: words[1], wide: words[2], look: ink }); }
 }
 
+const DUCT_GREY = gloss(0x868a92, 'grey');
+// A half-round cover of grey plastic or steel over the pipes that run down a harbour wall, its head rounded off towards the wall (below the small store beside the Atlantic, Hugh Town, P735, P122): from u0 to u1 and y0 to y1 on a wall at o; proud: how far it stands out; foot: how high the block it stands on is, 0 for none.
+export function halfRoundDuct(m, f, { u0, u1, y0, y1, o = 0, proud = (u1 - u0) * 0.42, foot = 0.24, look = DUCT_GREY, block = of('concrete', 0x8b867c) }) {
+  const c = (u0 + u1) / 2, r = (u1 - u0) / 2, n = m.level > 2 ? 14 : m.level > 1 ? 8 : 4, head = Math.min(0.28, (y1 - y0) * 0.2), rows = [[y0, 1], [y1 - head, 1], [y1 - head * 0.35, 0.8], [y1, 0.3]];
+  const P = (i, [y, k]) => { const a = (i / n) * Math.PI; return [c - Math.cos(a) * r * (0.7 + 0.3 * k), o + Math.sin(a) * proud * k, y]; };
+  for (let j = 1; j < rows.length; j++) for (let i = 0; i < n; i++) { const a = ((i + 0.5) / n) * Math.PI; m.flat(f, [P(i, rows[j - 1]), P(i + 1, rows[j - 1]), P(i + 1, rows[j]), P(i, rows[j])], [-Math.cos(a), Math.sin(a), j > 1 ? 0.6 : 0], look); }
+  m.flat(f, [...Array.from({ length: n + 1 }, (_, i) => P(i, rows[3]))], [0, 0.3, 1], look); if (m.level > 1) for (const t of [0.3, 0.72]) { const y = y0 + (y1 - y0) * t; for (let i = 0; i < n; i++) { const a = P(i, [y, 1.01]), b = P(i + 1, [y, 1.01]); m.mesh.bar(f.at(...a), f.at(...b), 0.012, look, 4); } } // the joints between its lengths
+  if (foot) m.box(f, u0 - 0.03, u1 + 0.03, o, o + proud + 0.06, y0 - foot, y0, block, { under: true });
+}
+
 // A flat board hung out across the street from an iron arm, lettered on both faces: o0..o1 from the wall, y0..y1. words: [name in lettering.py, foot over y0, capitals' height, how wide, its look, how far off the middle]; draw(g, mid): anything else on a face, g its frame, `mid` the board's middle; arm: the height of the bar it hangs from, null for none.
 export function hungBoard(m, f, u, { o0, o1, y0, y1, thick = 0.035, face = of('boards', 0x3a2a22), edge = face, words = [], draw = null, arm = y1 + 0.12, iron = gloss(0x8b9092, 'grey'), ink = gloss(0xeeeee8) }) {
   if (m.level < 1) return; m.box(f, u - thick / 2, u + thick / 2, o0, o1, y0, y1, edge, { under: true, back: true }); if (m.level < 2) return;

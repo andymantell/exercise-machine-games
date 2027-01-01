@@ -239,6 +239,7 @@ SIGNS = {
     "mermaid dog friendly": ("DOG FRIENDLY", "tinos", 700, 0.72, 0.02, 0, 0),
     "mermaid disabled": ("DISABLED", "tinos", 700, 0.72, 0.02, 0, 0),
     "mermaid access": ("ACCESS", "tinos", 700, 0.72, 0.02, 0, 0),
+    "harbour office": ("HARBOUR OFFICE", "arimo", 700, 1.0, 0.06, 0.25, 0),  # white on navy at the north end of the Harbourside, St Mary's Quay, before 2015 (P109)
     "atlantic hotel": ("ATLANTIC HOTEL", "open-sans-condensed", 700, 1.0, 0.08, 0.35, 0),  # over the beach (P208)
     "atlantic": ("ATLANTIC", "cabin", 700, 1.08, 0.13, 0, 0.012),  # on the street, a broad round sans with a painted shade (P214)
     "hotel": ("HOTEL", "cabin", 700, 1.08, 0.16, 0, 0.012),
