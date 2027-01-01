@@ -8,6 +8,7 @@ import { middletownLane } from './made/middletownlane.js';
 import { stMartinsRoad } from './made/stmartinsroad.js';
 import { BLOCKHOUSE_CABIN, blockhouseCabin } from './made/blockhousecabin.js';
 import { FIELD_GATE, fieldGate } from './made/oldtownfieldgate.js';
+import { KITCHEN_GARDEN, kitchenGarden } from './made/abbeykitchengarden.js';
 import { GREAT_PORTH_BOULDERS, greatPorthBoulders } from './made/greatporthboulders.js';
 import { OLD_TOWN_QUAY, oldTownQuay } from './made/oldtownquay.js';
 import { SCHILLER_OBELISK, schillerObelisk } from './made/schillerobelisk.js';
@@ -339,6 +340,7 @@ export const LANDMARKS = [
   { name: 'Boulders, Great Porth', from: 0, at: GREAT_PORTH_BOULDERS, make: (m) => greatPorthBoulders(m, 0.5, null, Maker), near: greatPorthBoulders },
   { name: 'Quay road, Old Town', from: 0, at: OLD_TOWN_QUAY, make: (m) => oldTownQuay(m, 0.5, null, Maker), near: oldTownQuay },
   { name: 'Obelisk above Old Town Church', from: 0, at: SCHILLER_OBELISK, make: (m) => schillerObelisk(m, 0.5, null, Maker), near: schillerObelisk },
+  { name: 'Kitchen garden and tunnels, Tresco Abbey', from: 2000, at: KITCHEN_GARDEN, make: (m) => kitchenGarden(m, 0.5, null, Maker), near: kitchenGarden },
   { name: 'Field gate, Old Town', from: 0, at: FIELD_GATE, make: (m) => fieldGate(m, 0.5, null, Maker), near: fieldGate },
   { name: 'Wall and post box, Old Town', from: 0, at: [1422.5, -247.5], make: (m) => postBoxLane(m, 0.5, null, Maker), near: postBoxLane },
   { name: 'Fence and gate by the old hut, Bryher', from: 0, at: HUT_FIELD, make: (m) => hutField(m, 0.5, null, Maker), near: hutField },

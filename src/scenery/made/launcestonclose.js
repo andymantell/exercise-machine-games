@@ -1,5 +1,5 @@
 // Council houses of the 1950s at Old Town, St Mary's: three pairs under rolled tiles, each pair's ends rendered white and standing a little proud, its upper floor faced with upright painted boards over a white ground floor, and the bungalow
-// between two of them. OpenStreetMap 233166472 and 993655844 (the pale grey pair, A), 993655843 and 233166480 (the red pair, R), 233134944 and 993655845 (the white pair, C), 233134939 (the bungalow, B).
+// between two of them. OpenStreetMap 233166472 and 993655844 (the pale grey pair, A), 993655843 and 233166480 (the red pair, R), 233134944 and 993655845 (the white pair, C), 233134939 (the bungalow, B), 993655847 with 993655846 (the second bungalow with its low link, E).
 // Read from P1073 (the fronts, from the road) and P701 (the backs of two, from the field behind), solved together with the laser survey. Each frame's u runs along the front from its north-east end, o out towards the road.
 // The three pairs are one design, so what one photograph shows of one pair stands on the others too, mirrored about the party wall. Judged: the red pair's front, the white pair's and the bungalow's backs, the doors in the low links.
 import { built, gloss, of, outward } from '../kit/basics.js';
@@ -7,7 +7,8 @@ import { ridge } from '../kit.js';
 import { Frame } from '../parts.js';
 import { lichen, pantiles } from '../recipes.js';
 import { boxedWindow, casement, sillsAt } from '../kit/windows.js';
-import { bargeLine, eaveBoards, roofCap, solarPanels } from '../kit/roofs.js';
+import { openDoorway } from '../kit/windows.js';
+import { bargeLine, eaveBoards, fasciaLid, roofCap, solarPanels } from '../kit/roofs.js';
 import { uprightBoards } from '../kit/walls.js';
 import { paintedStack } from '../kit/chimneys.js';
 import { slateLean } from '../kit/porches.js';
@@ -64,8 +65,8 @@ function half(m, f, y, end, S) {
 }
 
 // The low roof that joins two houses, or its half: a..b along u, o0 its front, o1 its back, all under one small ridge. open: which of its two ends is left open to a house or to its other half.
-function link(m, f, y, { a, b, o0, o1, eave, top, door, more = [], back = [], shut = [], seed = 1 }) {
-  const some = m.level > 0.5, mid = (o0 + o1) / 2, l = Math.max(0, mid), H = some ? [{ u0: door[0], u1: door[1], y0: y + 0.08, y1: y + 2.1, style: 'door', leaf: 'glazed', paint: GREEN, panes: [1, 2], deep: 0.05, sill: false }, ...more] : [], W = f.back(0, 0);
+function link(m, f, y, { a, b, o0, o1, mid = (o0 + o1) / 2, eave, top, door, more = [], back = [], shut = [], seed = 1 }) {
+  const some = m.level > 0.5, H = some && door ? [{ u0: door[0], u1: door[1], y0: y + 0.08, y1: y + 2.1, style: 'door', leaf: 'glazed', paint: GREEN, panes: [1, 2], deep: 0.05, sill: false }, ...more] : [], W = f.back(0, 0);
   m.wall(f, { u0: a, u1: b, o: o0, y0: y - 0.7, top: [[a, y + eave], [b, y + eave]], look: SMOOTH, holes: H }); m.wall(W, { u0: -b, u1: -a, o: -o1, y0: y - 0.7, top: [[-b, y + eave], [-a, y + eave]], look: SMOOTH, holes: some ? back.map((h) => ({ ...h, u0: -h.u1, u1: -h.u0 })) : [] });
   for (const u of m.level <= 1 ? [a, b] : shut) { const w = u === a ? -1 : 1, { g, s } = outward(f, u, w), line = [[o1, eave], [mid, top - 0.05], [o0, eave]].map(([o, h]) => [s * o, y + h]); m.wall(g, { u0: Math.min(s * o0, s * o1), u1: Math.max(s * o0, s * o1), y0: y - 0.7, top: s < 0 ? line.reverse() : line, look: WHITE }); }
   tiled(m, f, a, b, [mid, y + top], [[o0 + 0.15, y + eave + 0.05], [o1 - 0.15, y + eave + 0.05]], [0, 0], seed); for (const [o, w] of [[o0 + 0.1, 1], [o1 - 0.1, -1]]) eaveBoards(m, f, a, b, o, y + eave + 0.03, { deep: 0.15, inn: 0.16, look: UPVC, spout: UPVC, way: w });
@@ -73,26 +74,41 @@ function link(m, f, y, { a, b, o0, o1, eave, top, door, more = [], back = [], sh
 
 // The bungalow: its front set back under the eave at the north-east end, the door under a run of the same roof, a strip of three lights beside it; and the low link that joins it to the white pair.
 const BL = 7.74, BD = 8.2, BE = 2.47, BT = 4.96, BM = -4.1, BF = (BT - BE) / (0.1 - BM), bat = (o) => BT - BF * Math.abs(o - BM), IN = -1.15, MAIN = -0.06;
-function bungalow(m) {
-  const f = B, y = FLOOR.B, some = m.level > 0.5, fine = m.level > 1, near = m.level > 2, L = f.across(0, 0, -1), Rr = f.across(BL, 0, 1), W = f.back(0, 0), list = (l) => (some ? l : []), line = [[-BD, bat(-BD)], [BM, BT], [0, bat(0)]].map(([o, h]) => [o, y + h - 0.05]), turned = line.map(([o, h]) => [-o, h]).reverse(), head = y + BE - 0.06;
-  m.wall(L, { u0: -BD, u1: 0, y0: y - 0.7, top: line, look: WHITE }); m.wall(Rr, { u0: 0, u1: BD, y0: y - 0.7, top: turned, look: WHITE });
-  const room = [casement(1.2, 2.75, y + 1.2, y + 2.3, { split: [0.5], vent: [0, 0.72] })], strip = [casement(4.55, 7.1, y + 1.33, y + 2.28, { split: [0.335, 0.665], vent: [0.72, 0, 0.72] })], leaf = [{ u0: 3.4, u1: 4.12, y0: y + 0.1, y1: y + 2.12, style: 'door', leaf: 'half', panes: [1, 1], paint: PALE, deep: 0.05, sill: false }];
-  m.flat(f, [[0, 0, y - 0.7], [0.2, 0, y - 0.7], [0.2, 0, head], [0, 0, head]], [0, 1, 0], WHITE); m.flat(f, [[0.2, 0, y - 0.7], [0.2, IN, y - 0.7], [0.2, IN, head], [0.2, 0, head]], [1, 0, 0], WHITE); m.flat(f, [[3.1, MAIN, y - 0.7], [3.1, IN, y - 0.7], [3.1, IN, head], [3.1, MAIN, head]], [-1, 0, 0], SMOOTH);
-  m.wall(f, { u0: 0.2, u1: 3.1, o: IN, y0: y - 0.7, top: [[0.2, head], [3.1, head]], look: SMOOTH, holes: list(room) }); m.wall(f, { u0: 3.1, u1: BL, o: MAIN, y0: y - 0.7, top: [[3.1, head], [BL, head]], look: SMOOTH, holes: [...strip, ...list(leaf)].sort((p, q) => p.u0 - q.u0) }); sillsAt(m, f, MAIN, strip, UPVC, 0.05); sillsAt(m, f, IN, room, UPVC, 0.05);
+// P, for the second of its kind: leaf, its front door; strip, the windows beside it; hood, from where to where the roof runs on over the door; eaves, the gutters beside that; stack: whether it has a chimney; beside: what joins it, in place of the low link; open: the corner set back is open at the end too.
+function bungalow(m, f = B, y = FLOOR.B, P = {}) {
+  const [h0, h1] = P.hood ?? [2.88, 4.37], some = m.level > 0.5, fine = m.level > 1, near = m.level > 2, L = f.across(0, 0, -1), Rr = f.across(BL, 0, 1), W = f.back(0, 0), list = (l) => (some ? l : []), line = [[-BD, bat(-BD)], [BM, BT], [0, bat(0)]].map(([o, h]) => [o, y + h - 0.05]), turned = line.map(([o, h]) => [-o, h]).reverse(), head = y + BE - 0.06;
+  if (P.open) { m.wall(L, { u0: -BD, u1: IN, y0: y - 0.7, top: [...line.slice(0, 2), [IN, y + bat(IN) - 0.05]], look: WHITE }); m.wall(L, { u0: IN, u1: 0, y0: head, top: [[IN, y + bat(IN) - 0.05], line[2]], look: WHITE }); } else m.wall(L, { u0: -BD, u1: 0, y0: y - 0.7, top: line, look: WHITE });
+  m.wall(Rr, { u0: 0, u1: BD, y0: y - 0.7, top: turned, look: WHITE });
+  const room = P.room ?? [casement(1.2, 2.75, y + 1.2, y + 2.3, { split: [0.5], vent: [0, 0.72] })], strip = P.strip ?? [casement(4.55, 7.1, y + 1.33, y + 2.28, { split: [0.335, 0.665], vent: [0.72, 0, 0.72] })], leaf = P.leaf ?? [{ u0: 3.4, u1: 4.12, y0: y + 0.1, y1: y + 2.12, style: 'door', leaf: 'half', panes: [1, 1], paint: PALE, deep: 0.05, sill: false }];
+  if (!P.open) m.flat(f, [[0, 0, y - 0.7], [0.2, 0, y - 0.7], [0.2, 0, head], [0, 0, head]], [0, 1, 0], WHITE); if (!P.open) m.flat(f, [[0.2, 0, y - 0.7], [0.2, IN, y - 0.7], [0.2, IN, head], [0.2, 0, head]], [1, 0, 0], WHITE); m.flat(f, [[3.1, MAIN, y - 0.7], [3.1, IN, y - 0.7], [3.1, IN, head], [3.1, MAIN, head]], [-1, 0, 0], SMOOTH);
+  m.wall(f, { u0: P.open ? 0 : 0.2, u1: 3.1, o: IN, y0: y - 0.7, top: [[P.open ? 0 : 0.2, head], [3.1, head]], look: SMOOTH, holes: list(room) }); m.wall(f, { u0: 3.1, u1: BL, o: MAIN, y0: y - 0.7, top: [[3.1, head], [BL, head]], look: SMOOTH, holes: [...strip, ...list(leaf)].sort((p, q) => p.u0 - q.u0) }); sillsAt(m, f, MAIN, strip, UPVC, 0.05); sillsAt(m, f, IN, room, UPVC, 0.05);
   if (some) { m.flat(f, [[0.2, IN, head], [3.1, IN, head], [3.1, 0, head], [0.2, 0, head]], [0, 0, -1], UPVC); m.flat(f, [[0.2, IN, y + 0.06], [3.1, IN, y + 0.06], [3.1, 0, y + 0.06], [0.2, 0, y + 0.06]], [0, 0, 1], CONCRETE); m.flat(f, [[0.2, 0, y - 0.7], [3.1, 0, y - 0.7], [3.1, 0, y + 0.06], [0.2, 0, y + 0.06]], [0, 1, 0], SMOOTH); }
   const rear = list([casement(1.0, 2.6, y + 1.05, y + 2.1, { split: [0.5], vent: [0.72, 0.72] }), { u0: 3.5, u1: 4.3, y0: y + 0.1, y1: y + 2.1, style: 'door', leaf: 'half', panes: [1, 1], paint: PALE, deep: 0.05, sill: false }, casement(5.2, 6.8, y + 1.05, y + 2.1, { split: [0.5], vent: [0.72, 0.72] })]).map((h) => ({ ...h, u0: -h.u1, u1: -h.u0 }));
   m.wall(W, { u0: -BL, u1: 0, o: BD, y0: y - 0.7, top: [[-BL, head], [0, head]], look: SMOOTH, holes: rear });
   tiled(m, f, -0.07, BL + 0.07, [BM, y + BT], [[0.1, y + BE], [-BD - 0.1, y + BE]], [1, 1], 41); if (some) { bargeLine(m, L, line.map(([u, h]) => [u, h + 0.05]), 0.06, 0.09, SHADE); bargeLine(m, Rr, turned.map(([u, h]) => [u, h + 0.05]), 0.06, 0.09, SHADE); }
-  for (const [a, b] of [[-0.05, 2.88], [4.37, BL + 0.05]]) eaveBoards(m, f, a, b, 0.04, y + BE, { deep: 0.2, inn: 0.24, look: UPVC, spout: UPVC }); eaveBoards(m, f, -0.05, BL + 0.05, -BD - 0.04, y + BE, { deep: 0.2, inn: 0.24, look: UPVC, spout: UPVC, way: -1 });
+  for (const [a, b] of [[-0.05, h0], [h1, BL + 0.05]]) eaveBoards(m, f, a, b, 0.04, y + BE, { deep: 0.2, inn: 0.24, look: UPVC, spout: UPVC }); eaveBoards(m, f, -0.05, BL + 0.05, -BD - 0.04, y + BE, { deep: 0.2, inn: 0.24, look: UPVC, spout: UPVC, way: -1 });
   // the roof run on over the door, on a thin edge
-  pantiles(m, f, { u0: 2.88, u1: 4.37, top: [0.06, y + BE + 0.0], foot: [0.52, y + BE + 0.06 - 0.46 * BF], ...TILES, grown: lichen({ ridge: 0, all: 0.04 }), seed: 3 }); if (some) { eaveBoards(m, f, 2.9, 4.35, 0.5, y + 2.24, { deep: 0.12, inn: 0.1, look: UPVC, spout: BLACK }); m.flat(f, [[2.9, MAIN, y + 2.2], [4.35, MAIN, y + 2.2], [4.35, 0.48, y + 2.12], [2.9, 0.48, y + 2.12]], [0, 0, -1], UPVC); for (const [u, w] of [[2.9, -1], [4.35, 1]]) m.flat(f, [[u, MAIN, y + 2.14], [u, 0.5, y + 2.12], [u, 0.5, y + 2.24], [u, MAIN, y + 2.5]], [w, 0, 0], UPVC); }
-  if (some) { pipeRun(m, f, [[3.27, 0.5, y + 2.1], [3.27, MAIN + 0.06, y + 1.92], [3.27, MAIN + 0.06, y]], BLACK); pipeRun(m, f, [[5.7, -5.6, y + bat(-5.6) - 0.1], [5.7, -5.6, y + 6.0]], UPVC, 0.05); } if (near) m.box(f, 3.2, 4.3, MAIN, 0.55, y - 0.3, y + 0.07, CONCRETE);
-  paintedStack(m, f, { u: 5.33, o: BM, y0: y + BT - 0.55, lead: y + BT + 0.03, y1: y + 5.98, w: 0.72, l: 0.6, seed: 8 }); roofCap(m, f, 3.9, -0.5, y + bat(-0.5));
+  pantiles(m, f, { u0: h0, u1: h1, top: [0.06, y + BE + 0.0], foot: [0.52, y + BE + 0.06 - 0.46 * BF], ...TILES, grown: lichen({ ridge: 0, all: 0.04 }), seed: 3 }); if (some) { eaveBoards(m, f, h0 + 0.02, h1 - 0.02, 0.5, y + 2.24, { deep: 0.12, inn: 0.1, look: UPVC, spout: BLACK }); m.flat(f, [[h0 + 0.02, MAIN, y + 2.2], [h1 - 0.02, MAIN, y + 2.2], [h1 - 0.02, 0.48, y + 2.12], [h0 + 0.02, 0.48, y + 2.12]], [0, 0, -1], UPVC); for (const [u, w] of [[h0 + 0.02, -1], [h1 - 0.02, 1]]) m.flat(f, [[u, MAIN, y + 2.14], [u, 0.5, y + 2.12], [u, 0.5, y + 2.24], [u, MAIN, y + 2.5]], [w, 0, 0], UPVC); }
+  if (some) { pipeRun(m, f, [[h0 + 0.39, 0.5, y + 2.1], [h0 + 0.39, MAIN + 0.06, y + 1.92], [h0 + 0.39, MAIN + 0.06, y]], BLACK); if (P.stack !== false) pipeRun(m, f, [[5.7, -5.6, y + bat(-5.6) - 0.1], [5.7, -5.6, y + 6.0]], UPVC, 0.05); } if (near) m.box(f, leaf[0].u0 - 0.2, leaf[0].u1 + 0.18, MAIN, 0.55, y - 0.3, y + 0.07, CONCRETE);
+  if (P.stack !== false) paintedStack(m, f, { u: 5.33, o: BM, y0: y + BT - 0.55, lead: y + BT + 0.03, y1: y + 5.98, w: 0.72, l: 0.6, seed: 8 }); roofCap(m, f, ...(P.cap ?? [3.9, -0.5]), y + bat(P.cap?.[1] ?? -0.5)); if (P.beside) { P.beside(m, f, y); return; }
   link(m, f, y, { a: BL, b: 13.07, o0: -0.25, o1: -4.1, eave: 2.4, top: 3.45, door: [8.05, 8.66], more: [casement(8.72, 9.1, y + 0.3, y + 2.1, { split: [], vent: [0] }, { paint: GREEN }), casement(12.1, 12.8, y + 0.25, y + 2.1, { split: [], vent: [0.5] }, { paint: GREEN })], back: [{ u0: 9.2, u1: 10.0, y0: y + 0.1, y1: y + 2.08, style: 'door', leaf: 'boards', paint: GREEN, deep: 0.05, sill: false }, casement(11, 12.2, y + 1.1, y + 2.05, { split: [0.5], vent: [0, 0.72] })], seed: 51 });
   // white stones and a pot or two by the door, and the fence of level boards between this house and the grey pair
   if (fine) for (const [u, o, k] of [[4.6, 0.3, 0.45], [5.1, 0.28, 0.35]]) flowerpot(m, f, u, o, y - 0.03, k);
   grow(m, 'launcestonbungalow');
 }
+
+// The second bungalow of the same kind, beyond the white pair (P1073's middle, over the lawn): two glazed doors, one of them in the corner set back, which is open at the end too, one tall dark window, a low link with its ridge nearer the front, and beyond that a white flat-roofed store with two dark openings.
+// Read off P1073, the roofs and the depth from the survey, which finds no chimney on it. The blue car beside the store is left out. Judged: its back, the link's back and what the store's openings lead to.
+export const E = new Frame(1429.95, -194.35, -0.843, 0.538);
+const E1 = 11.25, E2 = 16.25, EBACK = -5.3, ETOP = 2.2;
+function beside(m, f, y) {
+  link(m, f, y, { a: BL, b: E1, o0: -0.2, o1: -8.2, mid: -3.25, eave: 2.38, top: 3.95, shut: [E1], back: [casement(8.6, 10.2, y + 1.05, y + 2.05, { split: [0.5], vent: [0, 0.72] })], seed: 57 });
+  const some = m.level > 0.5, W = f.back(0, 0), End = f.across(E2, 0, 1), head = y + ETOP - 0.1, top = (a, b) => [[a, head], [b, head]], ways = [[E1 + 0.12, E1 + 1.1], [15.1, 16.05]].map(([u0, u1]) => ({ u0, u1, y0: y + 0.02, y1: y + 2.0, style: null }));
+  m.wall(f, { u0: E1, u1: E2, o: -0.1, y0: y - 0.7, top: top(E1, E2), look: WHITE, holes: some ? ways : [] }); if (some) for (const h of ways) openDoorway(m, f, -0.1, h, { frame: UPVC });
+  m.wall(W, { u0: -E2, u1: -E1, o: -EBACK, y0: y - 0.7, top: top(-E2, -E1), look: WHITE }); m.wall(End, { u0: 0.1, u1: -EBACK, y0: y - 0.7, top: top(0.1, -EBACK), look: WHITE }); fasciaLid(m, f, { u0: E1, u1: E2 + 0.12, o0: EBACK - 0.12, o1: 0.12, y: y + ETOP + 0.05, deep: 0.33, look: UPVC });
+  if (some) pipeRun(m, f, [[BL + 0.12, -0.06, y + 2.3], [BL + 0.12, -0.14, y + 2.1], [BL + 0.12, -0.14, y]], BLACK); if (m.level > 1) { for (const [u, k] of [[5.5, 0.35], [6.0, 0.45], [7.35, 0.5]]) flowerpot(m, f, u, 0.35, y - 0.02, k); } grow(m, 'launcestonsecond');
+}
+const second = (m) => { const y = 5.55; bungalow(m, E, y, { open: true, hood: [3.05, 5.75], stack: false, cap: [1.8, -1.3], beside: () => {}, leaf: [{ u0: 4.35, u1: 5.1, y0: y + 0.1, y1: y + 2.14, style: 'door', leaf: 'half', panes: [1, 1], paint: UPVC, deep: 0.05, sill: false }], room: [casement(0.6, 1.8, y + 1.2, y + 2.3, { split: [0.5], vent: [0, 0.72] }), { u0: 2.25, u1: 2.98, y0: y + 0.1, y1: y + 2.3, style: 'door', leaf: 'half', panes: [1, 1], paint: UPVC, deep: 0.05, sill: false }], strip: [casement(5.95, 6.5, y + 0.85, y + 2.3, { split: [], vent: [0.72] })] }); };
 
 // The flat-roofed room built on behind the white pair's first house: only the map and the survey have it.
 function builtOn(m) {
@@ -116,4 +132,4 @@ const whiteSecond = (m) => { half(m, C, FLOOR.C, 1, { front: PURE, seed: 6 }); i
 function bin(m, f, u, o, y, hex) { const l = gloss(hex, 'grey', 150); m.box(f, u - 0.25, u + 0.25, o - 0.28, o + 0.25, y + 0.06, y + 0.95, l, { back: true }); m.box(f, u - 0.28, u + 0.28, o - 0.32, o + 0.29, y + 0.95, y + 1.03, l, { back: true, under: true }); }
 function fence(m) { const y = FLOOR.A, n = 11; if (m.level <= 1) { m.box(A, 12.05, 17.3, -4.13, -3.87, y, y + 1.77, of('boards', 0x8a7461), { back: true }); return; } for (let i = 0; i < n; i++) for (const s of [1, -1]) m.box(s > 0 ? A : A.back(0, 0), ...(s > 0 ? [12.05, 17.3] : [-17.3, -12.05]), s > 0 ? -4.0 : 3.98, s > 0 ? -3.98 : 4.0, y + 0.05 + i * 0.155, y + 0.19 + i * 0.155, of('boards', [0x8a7461, 0x7d6857, 0x94806b][i % 3])); for (let u = 12.1; u < 17.4; u += 1.73) m.box(A, u - 0.05, u + 0.05, -4.1, -3.9, y - 0.3, y + 1.8, of('boards', 0x75624f), { back: true }); }
 
-export const LAUNCESTON_CLOSE = { 233166472: built(greyFirst), 993655844: built(greySecond), 993655843: built(redFirst), 233166480: built(redSecond), 233134944: built(whiteFirst), 993655845: built(whiteSecond), 233134939: built(bungalow) };
+export const LAUNCESTON_CLOSE = { 233166472: built(greyFirst), 993655844: built(greySecond), 993655843: built(redFirst), 233166480: built(redSecond), 233134944: built(whiteFirst), 993655845: built(whiteSecond), 233134939: built((m) => bungalow(m)), 993655847: built(second), 993655846: built((m) => beside(m, E, 5.55)) };
