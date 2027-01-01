@@ -691,6 +691,13 @@ export function windowPapers(m, f, o, papers) {
   if (m.level < 2) return; papers.forEach(([u0, u1, y0, y1, hex, ink], i) => { const z = o + 0.0015 * (i % 4); m.flat(f, [[u0, z, y0], [u1, z, y0], [u1, z, y1], [u0, z, y1]], [0, 1, 0], of('concrete', hex)); if (ink !== undefined) writing(m, f, u0 + 0.02, u1 - 0.02, y0 + 0.02, y1 - 0.02, z + 0.001, of('render', ink), 0.032, i * 3.3 + u0); });
 }
 
+// Upright slatted blinds, drawn shut behind big panes (the peach house over Porthmellon, P1524): pale strips side by side, each a little darker down one edge, under a dark rail. o: just before the glass; the window's own middle bar stands before them.
+export function uprightBlinds(m, f, o, { u0, u1, y0, y1, wide = 0.089, head = 0.07, tones = [0xe3e9ea, 0xdbe3e5, 0xe9edec, 0xd6dfe2], shade = 0xbcc8cc, rail = 0x59605f, seed = 1 }) {
+  if (m.level < 1) return; const z = o + 0.012, strip = (a, b, p, q, hex, d = 0) => m.flat(f, [[a, z + d, p], [b, z + d, p], [b, z + d, q], [a, z + d, q]], [0, 1, 0], of('concrete', hex));
+  if (m.level > 2) { const n = Math.max(1, Math.round((u1 - u0) / wide)), w = (u1 - u0) / n; for (let i = 0; i < n; i++) { const a = u0 + i * w; strip(a, a + w * 0.84, y0, y1 - head, tones[Math.floor(chance(seed + i * 3.7) * tones.length)]); strip(a + w * 0.84, a + w, y0, y1 - head, shade); } } else strip(u0, u1, y0, y1 - head, tones[1]);
+  strip(u0, u1, y1 - head, y1, rail);
+}
+
 // A narrow white door of boards with two tall clear lights in its upper half, as garden rooms have (Covean Cottage, P630): y: where its glass begins; flap: [u from its left edge, y over its foot] of a cat's door in it. Its glass is left out close to, like that of `clearLights`.
 export function slimLightDoor(m, f, { u0, u1, o = 0, y0, y1, y, paint = WHITE, flap = null }) {
   const near = m.level > 2, B = (a, b, p, q, c, d, l = paint) => block(m, f, a, b, o + p, o + q, c, d, l, { c: 0.005, back: true }), c = (u0 + u1) / 2;
@@ -808,4 +815,23 @@ export function stableDoor(m, f, o, { u0, u1, y0, y1, cut = (y0 + y1) / 2, pane,
   B(u0 + 0.055, u1 - 0.055, -0.03, 0, y0 + 0.07, cut - 0.006); B(u0 + 0.055, u1 - 0.055, -0.03, 0, cut + 0.006, y1 - 0.055); if (m.level > 1) B(u0 + 0.05, u1 - 0.05, 0, 0.022, cut - 0.03, cut + 0.012); B(u0, u1, -0.04, 0.03, y0, y0 + 0.065, foot);
   if (pane) { const [a, b, c, d] = pane; B(a, b, 0, 0.008, c, d, gloss(0x15181b, 'black', 60)); if (m.level > 2) { const w = b - a, h = d - c, P = (x, y) => [a + x * w, o + 0.0095, c + y * h]; m.flat(f, [P(0.2, 0.42), P(0.5, 0.3), P(0.85, 0.5), P(0.55, 0.62)], [0, 1, 0], look); m.flat(f, [P(0.42, 0.55), P(0.58, 0.55), P(0.72, 0.88)], [0, 1, 0], look); } }
   if (m.level > 2) { const k = gloss(0x2a2b2c, 'black'); B(u1 - 0.14, u1 - 0.11, 0, 0.03, cut - 0.2, cut - 0.06, k); m.mesh.bar(f.at(u1 - 0.125, o + 0.05, cut - 0.1), f.at(u1 - 0.23, o + 0.05, cut - 0.1), 0.008, k, 5); }
+}
+
+// A board standing out over a wide window like a shelf, carried by a white bracket at each side that narrows in a curve to the sill, and a deep sill under it (the slate house below the Garrison, P1126).
+// u0..u1, y0..y1: the window's opening; out: how far the board stands from the wall; sill: how far the sill does; wide: a bracket's width.
+export function bracketedHead(m, f, o, { u0, u1, y0, y1, out = 0.3, sill = 0.12, wide = 0.11, look = gloss(0xe9ecee) }) {
+  const a = u0 - wide, b = u1 + wide; m.box(f, a - 0.04, b + 0.04, o, o + out, y1, y1 + 0.08, look, { under: true }); m.box(f, a - 0.02, b + 0.02, o, o + sill, y0 - 0.1, y0, look, { under: true }); if (m.level < 2) return;
+  const n = m.level > 2 ? 9 : 4, reach = (i) => { const t = i / n; return 0.035 + (out - 0.05) * t ** 2.6; }, y = (i) => y0 + ((y1 - y0) * i) / n;
+  for (const [l, r] of [[a, u0], [u1, b]]) for (let i = 0; i < n; i++) { const [p, q, v, w] = [o + reach(i), o + reach(i + 1), y(i), y(i + 1)]; m.flat(f, [[l, p, v], [r, p, v], [r, q, w], [l, q, w]], [0, 1, -0.2], look); for (const [u, s] of [[l, -1], [r, 1]]) m.flat(f, [[u, o, v], [u, p, v], [u, q, w], [u, o, w]], [s, 0, 0], look); }
+}
+
+// The openings `nichedSashes` needs in its wall: one square hole for each niche, none from afar, where the glass lies on the wall.
+export const nicheHoles = (m, niches) => (m.level < 1 ? [] : niches.map(({ u0, u1, y0, y1, deep = 0.2 }) => ({ u0, u1, y0, y1, deep, style: null, sill: false })));
+// Round-headed sashes, one or two together, at the back of square-headed niches in a rendered wall, white boards in the corners over their arches (the two houses on Gugh, P1666). niches: [{ u0, u1, y0, y1, deep, arches: [[u0, u1], ...], meet: how far up the rail stands, 0 to 1 }], all at the wall's o; look: their paint; side: the niche's own finish.
+export function nichedSashes(m, f, niches, { o = 0, look = UPVC_WHITE, side = look, ledge = of('concrete', 0xd9d6cc), seed = 1 } = {}) {
+  niches.forEach(({ u0, u1, y0, y1, deep = 0.2, arches = [[u0, u1]], meet = 0.5, foot = 0.03, head = 0.07 }, i) => {
+    const at = f.at(0, m.level < 1 ? o + 0.03 : o - deep + 0.006, 0), g = new Frame(at[0], at[2], ...f.t), ps = arches.map(([a, b]) => { const r = (b - a) / 2; return roundArch({ c: (a + b) / 2, r, foot: y0 + foot, spring: y1 - head - r }); });
+    if (m.level >= 1) m.wall(g, { u0, u1, y0, top: [[u0, y1], [u1, y1]], look: side, holes: m.level > 1 ? ps.flatMap((p) => p.holes) : [] });
+    ps.forEach((p, j) => archedSash(m, g, p, m.level > 1 ? -0.07 : 0.012, { look, reveal: side, frame: 0.05, bars: [], meet, seed: seed + i * 7 + j * 3 })); if (m.level > 1) m.box(f, u0 - 0.03, u1 + 0.03, o - deep, o + 0.045, y0 - 0.05, y0, ledge, { under: true });
+  });
 }

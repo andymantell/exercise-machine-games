@@ -1,0 +1,6 @@
+{
+ "from": "The Old Customs House behind The Bank, Hugh Town (H: u along its front from the south-east, o out to the lane): P1401",
+ "frames": { "H": [204.2, -565.4, -0.768, -0.64] },
+ "ground": [{ "kind": "paved", "for": "the tarred lane before the Customs House, grass on the map", "ring": [["H", -1, -3], ["H", 11, -3], ["H", 12.6, 0.5], ["H", 12.6, 3.6], ["H", 9, 4.6], ["H", -1, 4.6]] }],
+ "paths": [[3, 2.2, ["H", 13.5, 2.1], ["H", 8, 2.1], ["H", 2, 2.1], ["H", -1.5, 2.1]]]
+}
