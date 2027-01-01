@@ -36,7 +36,7 @@ function longHouse(level) {
     for (const [u0, u1, o0, o1, y] of [[a, b, -0.2, 0, HEAD], [...e, DEEP + 0.2, -0.2, HEAD], [a, b, DEEP, DEEP + 0.2, 13.0]]) { m.box(S, u0, u1, o0, o1, DECK - 0.05, y, { ...WALL, whole: true }, { back: true }); if (some) m.box(S, u0 - 0.03, u1 + 0.03, o0 - 0.03, o1 + 0.03, y, y + 0.06, COPE, { under: true, back: true }); }
   }
   // the roof, its panels in two rows, and two small white vents below the ridge
-  hippedRoof(m, S, { u0: UP[0], u1: UP[1], o0: 0, o1: DEEP, R: [[6.77, MID], [12.7, MID]], top: TOP, eave: EAVE, over: 0.17, ...slates, grown: lichen({ ridge: 0.6, all: 0.12, seed: 4 }), wide: 0.27, gauge: 0.2, fascia: WHITE, soffit: WHITE, bed: of('slate', 0x45423f), hips: of('concrete', 0x857757), seed: 4 });
+  hippedRoof(m, S, { u0: UP[0], u1: UP[1], o0: 0, o1: DEEP, R: [[6.77, MID], [12.7, MID]], top: TOP, eave: EAVE, over: 0.17, ...slates, grown: lichen({ ridge: 0.45, all: 0.05, seed: 4 }), wide: 0.27, gauge: 0.2, fascia: WHITE, soffit: WHITE, bed: of('slate', 0x45423f), hips: of('concrete', 0x857757), seed: 4 });
   if (m.level < 1) for (const [f, a, b, o, way] of [[S, UP[0] - 0.17, UP[1] + 0.17, 0.17, 1], [S, UP[0] - 0.17, UP[1] + 0.17, DEEP - 0.17, -1]]) eaveBoards(m, f, a, b, o, 17.05, { look: WHITE, spout: null, way });
   const y = (o) => TOP - (TOP - EAVE) * (o - MID) / -MID, row = (u0, u1, o0, o1, across) => solarPanels(m, S, { u0, u1, top: [o0, y(o0)], foot: [o1, y(o1)], across, lift: 0.13, proud: 0.035, cells: CELLS, frame: SILVER }); row(5.6, 14.8, -0.98, 0.04, 9); row(7.15, 13.15, -2.35, -1.22, 6);
   if (m.level > 1) for (const u of [9.55, 11.95]) m.box(S, u - 0.07, u + 0.07, -2.75, -2.6, y(-2.6) - 0.1, y(-2.75) + 0.16, WHITE, { back: true });
