@@ -54,10 +54,10 @@ export function sunshade(m, f, u, o, y, { top = 2.5, r = 1.6, turn = 0.2, canvas
 
 const TEAL = of('render', 0x1f4d45);
 const WOOD = [0xa89c8a, 0x9a8e7c, 0xb3a896];
-// A steamer chair of teak gone grey with a green cushion on it: head at u, o, its feet `turn` round from +o.
-export function steamer(m, f, u, o, y, turn = 0, bare = false) { // bare: its slats, no cushion on them
+// A steamer chair of teak gone grey with a cushion, green unless `pad` says, on it: head at u, o, its feet `turn` round from +o.
+export function steamer(m, f, u, o, y, turn = 0, bare = false, pad = TEAL) { // bare: its slats, no cushion on them; pad: the cushion's cloth
   if (m.level < 2) return; const [x, , z] = f.at(u, o, 0), c = Math.cos(turn), s = Math.sin(turn), g = new Frame(x, z, f.t[0] * c - f.n[0] * s, f.t[1] * c - f.n[1] * s), W = timber(g, WOOD[0], 'o', u), line = [[-0.1, 1.0], [0.68, 0.36], [1.12, 0.4], [1.9, 0.28]];
-  for (let i = 1; i < 4; i++) { const [a, p] = line[i - 1], [b, q] = line[i], w = 0.27; if (bare) { for (let k = -3; k < 4; k++) { const x = k * 0.085; m.flat(g, [[x - 0.033, a, y + p], [x + 0.033, a, y + p], [x + 0.033, b, y + q], [x - 0.033, b, y + q]], [0, i === 1 ? 1 : 0, 1], W); m.flat(g, [[x - 0.033, a, y + p - 0.015], [x + 0.033, a, y + p - 0.015], [x + 0.033, b, y + q - 0.015], [x - 0.033, b, y + q - 0.015]], [0, 0, -1], W); } for (const k of [-1, 1]) m.mesh.bar(g.at(k * 0.31, a, y + p), g.at(k * 0.31, b, y + q), 0.025, W, 4); continue; } m.flat(g, [[-w, a, y + p + 0.07], [w, a, y + p + 0.07], [w, b, y + q + 0.07], [-w, b, y + q + 0.07]], [0, i === 1 ? 1 : 0, 1], TEAL); m.flat(g, [[-w, a, y + p], [w, a, y + p], [w, b, y + q], [-w, b, y + q]], [0, 0, -1], TEAL); for (const k of [-1, 1]) { m.flat(g, [[k * w, a, y + p], [k * w, b, y + q], [k * w, b, y + q + 0.07], [k * w, a, y + p + 0.07]], [k, 0, 0], TEAL); m.mesh.bar(g.at(k * 0.31, a, y + p), g.at(k * 0.31, b, y + q), 0.025, W, 4); } }
+  for (let i = 1; i < 4; i++) { const [a, p] = line[i - 1], [b, q] = line[i], w = 0.27; if (bare) { for (let k = -3; k < 4; k++) { const x = k * 0.085; m.flat(g, [[x - 0.033, a, y + p], [x + 0.033, a, y + p], [x + 0.033, b, y + q], [x - 0.033, b, y + q]], [0, i === 1 ? 1 : 0, 1], W); m.flat(g, [[x - 0.033, a, y + p - 0.015], [x + 0.033, a, y + p - 0.015], [x + 0.033, b, y + q - 0.015], [x - 0.033, b, y + q - 0.015]], [0, 0, -1], W); } for (const k of [-1, 1]) m.mesh.bar(g.at(k * 0.31, a, y + p), g.at(k * 0.31, b, y + q), 0.025, W, 4); continue; } m.flat(g, [[-w, a, y + p + 0.07], [w, a, y + p + 0.07], [w, b, y + q + 0.07], [-w, b, y + q + 0.07]], [0, i === 1 ? 1 : 0, 1], pad); m.flat(g, [[-w, a, y + p], [w, a, y + p], [w, b, y + q], [-w, b, y + q]], [0, 0, -1], pad); for (const k of [-1, 1]) { m.flat(g, [[k * w, a, y + p], [k * w, b, y + q], [k * w, b, y + q + 0.07], [k * w, a, y + p + 0.07]], [k, 0, 0], pad); m.mesh.bar(g.at(k * 0.31, a, y + p), g.at(k * 0.31, b, y + q), 0.025, W, 4); } }
   for (const k of [-1, 1]) { m.mesh.bar(g.at(k * 0.31, 0.25, y), g.at(k * 0.31, 1.1, y + 0.62), 0.022, W, 4); m.mesh.bar(g.at(k * 0.31, 1.25, y), g.at(k * 0.31, 0.45, y + 0.6), 0.022, W, 4); m.mesh.bar(g.at(k * 0.31, 1.75, y), g.at(k * 0.31, 1.7, y + 0.3), 0.022, W, 4); m.box(g, k * 0.33 - 0.035, k * 0.33 + 0.035, 0.42, 1.12, y + 0.6, y + 0.63, W, { under: true, back: true }); }
 }
 
@@ -235,8 +235,8 @@ export function castTableSet(m, f, u, o, y) {
 
 const CHEST = of('render', 0x8a979b);
 const LID = of('render', 0xa9b4b6);
-// A box for cushions.
-export const cushionBox = (m, f, u0, u1, o0, o1, y) => { if (m.level < 2) return; m.box(f, u0, u1, o0, o1, y, y + 0.58, CHEST, { back: true }); m.box(f, u0 - 0.03, u1 + 0.03, o0 - 0.03, o1 + 0.03, y + 0.58, y + 0.64, LID, { back: true, under: true }); };
+// A box for cushions. looks: its sides and its lid, if not grey.
+export const cushionBox = (m, f, u0, u1, o0, o1, y, [side, lid] = [CHEST, LID]) => { if (m.level < 2) return; m.box(f, u0, u1, o0, o1, y, y + 0.58, side, { back: true }); m.box(f, u0 - 0.03, u1 + 0.03, o0 - 0.03, o1 + 0.03, y + 0.58, y + 0.64, lid, { back: true, under: true }); };
 
 const PI = Math.PI;
 // A table for so many a side, a chair at each end, with a parasol shut over it.

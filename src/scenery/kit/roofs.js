@@ -441,3 +441,10 @@ export function slatedDormer(m, f, { mid, half, face, back, foot, eave, top, win
   for (const way of [-1, 1]) { const { g, s } = outward(f, mid, way), a = Math.min(s * back, s * (face + over)), b = Math.max(s * back, s * (face + over)); slated(m, g, { left: () => a, right: () => b, top: [0, top], foot: [e, ey], ...slates, seed: seed + way }); m.flat(g, [[a, 0, top - 0.04], [b, 0, top - 0.04], [b, e, ey - 0.04], [a, e, ey - 0.04]], [0, -fall, -1], board); m.flat(g, [[a, e, ey - 0.12], [b, e, ey - 0.12], [b, e, ey + 0.03], [a, e, ey + 0.03]], [0, 1, 0], board); }
   bargeLine(m, f, [[mid - e, ey + 0.04], [mid, top + 0.04], [mid + e, ey + 0.04]], face + over, 0.15, board); if (m.level > 1) { crest(m, f, [mid, back, top + 0.03], [mid, face + over, top + 0.03], ridge, 0.07); m.box(f, mid - half - 0.05, mid + half + 0.05, face - 0.02, face + 0.07, win.y0 - 0.2, win.y0 - 0.1, board, { under: true }); }
 }
+
+// A roof's slope carried on past its eave from u0 to u1, over a balcony or a door: from [o, y] on the slope to [o, y] at its own edge; slates: settings of `slated`, cover: what it is further off; board: the painted boards along its edge and up its sides (Lobster and Oyster, P1271).
+export function eaveOver(m, f, { u0, u1, from: [o0, y0], to: [o1, y1], slates, cover, board, deep = 0.18, soffit = SOFFIT, spout = BLACK, seed = 1 }) {
+  const way = Math.sign(o1 - o0), T = 0.05, p = [o0, y0], q = [o1, y1]; if (m.level > 2) slated(m, f, { left: () => u0, right: () => u1, top: p, foot: q, ...slates, seed }); else m.flat(f, [[u0, ...p], [u1, ...p], [u1, ...q], [u0, ...q]], [0, way * (y0 - y1), Math.abs(o1 - o0)], { ...cover, whole: true });
+  m.flat(f, [[u0, o0, y0 - T - deep], [u1, o0, y0 - T - deep], [u1, o1, y1 - T - 0.03], [u0, o1, y1 - T - 0.03]], [0, 0, -1], soffit); eaveBoards(m, f, u0, u1, o1, y1, { deep, inn: 0.04, look: board, spout, way });
+  for (const [u, s] of [[u0, -1], [u1, 1]]) for (const k of [s, -s]) m.flat(f, [[u + k * 0.012, o0, y0 + 0.02], [u + k * 0.012, o1, y1 + 0.02], [u + k * 0.012, o1, y1 - deep], [u + k * 0.012, o0, y0 - deep]], [k, 0, 0], board);
+}

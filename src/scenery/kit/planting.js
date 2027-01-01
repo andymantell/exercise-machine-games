@@ -353,3 +353,21 @@ export function echiumRosette(m, f, u, o, y, size, { high = 0.25, leaves = 34, s
 export function heap(m, f, us, os, land, high, look = of('render', 0x26351a)) {
   if (m.level < 1) return; const P = (u, o) => f.at(u, o, land(u, o) + high(u, o)); for (let i = 1; i < us.length; i++) for (let j = 1; j < os.length; j++) { const q = [P(us[i - 1], os[j]), P(us[i], os[j]), P(us[i], os[j - 1]), P(us[i - 1], os[j - 1])]; m.mesh.poly([q[0], q[1], q[2]], look); m.mesh.poly([q[0], q[2], q[3]], look); }
 }
+
+const RUFF_LEAF = [0x7f9448, 0x6b823c, 0x93a65a, 0x5c7334].map((c) => of('render', c)), ECHIUM_SPIKE = of('render', 0x5d6f62), ECHIUM_BLUE = [0x5a6f9c, 0x4c5f8f, 0x7284a8, 0x8a93ab, 0x6b7f78].map((c) => of('render', c)), ECHIUM_BARK = of('concrete', 0x8b7c6c);
+// An old tree echium in flower that has branched: a bare trunk at `at` [u, o] from `foot` to `fork`, a curving bough to each of heads [u, o, y, top], there a ruff of long leaves, and a tall spike of blue flowers from it up to `top` (P1259).
+export function echiumTree(m, f, { at: [u, o], foot, fork, r = 0.06, heads }) {
+  if (m.level < 1) return; const near = m.level > 2, bar = (a, b, w) => m.mesh.bar(f.at(...a), f.at(...b), w, ECHIUM_BARK, near ? 7 : 4); bar([u, o, foot - 0.2], [u, o, fork], r);
+  heads.forEach(([p, q, y, top], h) => {
+    const k1 = [u + (p - u) * 0.6, o + (q - o) * 0.6, fork + (y - fork) * 0.3]; bar([u, o, fork - 0.04], k1, r * 0.55); bar(k1, [p, q, y], r * 0.45); const L = top - y, R = 0.05 + 0.03 * L, lean = (p - u) * 0.12, mid = (k) => [p + lean * k * k * L, q, y + L * k], wide = (k) => R * Math.min(1, 0.55 + k * 2.2) * (1 - k ** 2.6) + 0.006, rings = near ? 10 : 4;
+    for (let i = 0; i < rings; i++) { const a = mid(i / rings), b = mid((i + 1) / rings); m.mesh.bar(f.at(...a), f.at(...b), wide((i + 0.5) / rings) * 0.8, ECHIUM_SPIKE, near ? 7 : 5); } if (m.level < 2) return;
+    for (let i = 0, n = near ? Math.round(300 * L) : 40; i < n; i++) { // the small flowers, standing out all round
+      const k = (i + 0.5) / n, a = i * 2.39996, [cu, co, cy] = mid(k), w = wide(k), c = Math.cos(a), s = Math.sin(a), e = near ? 0.019 : 0.04, P = (d, t, v) => f.at(cu + c * d - s * t, co + s * d + c * t, cy + v), N = [c * f.t[0] + s * f.n[0], 0.3, c * f.t[1] + s * f.n[1]], l = Math.hypot(...N);
+      m.mesh.blade([P(w * 0.72, -e, -e), P(w * 0.72, e, -e), P(w * 1.12, e * 0.9, e * 1.1), P(w * 1.12, -e * 0.9, e * 1.1)], N.map((v) => v / l), ECHIUM_BLUE[(i * 7 + h) % 5], [0.7, 0.7, 1.1, 1.1]);
+    }
+    for (let i = 0, n = near ? 34 : 12; i < n; i++) { // the ruff under it, its leaves arching out and down
+      const k = i / n, a = i * 2.39996 + h, c = Math.cos(a), s = Math.sin(a), long = 0.34 * (0.7 + 0.5 * chance(i * 3.3 + h)), up = 0.75 - 1.1 * k, w = near ? 0.022 : 0.045, P = (t, x) => { const d = 0.02 + long * t; return f.at(p + c * d - s * x, q + s * d + c * x, y + 0.04 - 0.14 * k + long * (up * t - 0.75 * t * t)); };
+      m.mesh.blade([P(0, -w * 0.5), P(0, w * 0.5), P(0.55, w), P(1, 0), P(0.55, -w)], [0, 1, 0], RUFF_LEAF[(i + h) % 4], [0.5, 0.5, 1, 1.15, 1]);
+    }
+  });
+}

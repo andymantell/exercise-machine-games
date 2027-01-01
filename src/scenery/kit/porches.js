@@ -232,3 +232,15 @@ export function castPorch(m, f, { a, b, back = 0, out, y0, plinth, top, roof: [h
   const ring = (y, z, p, l) => { m.box(f, a - p, b + p, out - 0.02, out + p, y, z, l, { under: true }); m.box(L, back, out, -0.02, p, y, z, l, { under: true }); }; if (plinth) ring(y0, plinth, 0.025, look);
   if (sill) for (const [g, o, list] of [[f, out, front], [L, 0, left]]) for (const h of list) m.box(g, h.u0 - 0.06, h.u1 + 0.06, o - 0.1, o + 0.05, h.y0 - 0.075, h.y0, sill, { under: true });
 }
+
+const SHEET_EDGE = { ...gloss(0xa9b8ba, 'varnish') };
+// A rail of weathered timber round a terrace or a deck: square posts along a line of [u, o] places at height y, a flat board on their heads, and between them sheets of glass, of which only the edges can be drawn, or level boards (Abalone, P1215, P1214; Nautilus).
+// bays: for each stretch of the line what fills each of its bays, g for glass, b for boards, a dot for nothing: 'ggb'; post: how thick; hex: [posts, boards].
+export function glassRail(m, f, line, y, { high = 1.1, bays = [], post: w = 0.11, hex: [POST, LEVEL] = [0x8a8378, 0x7d766c] } = {}) {
+  const near = m.level > 2, h = w / 2; for (let i = 1; i < line.length; i++) {
+    const [a, b] = [line[i - 1], line[i]], A = f.at(...a, 0), B = f.at(...b, 0), g = new Frame(A[0], A[2], B[0] - A[0], B[2] - A[2]), L = Math.hypot(b[0] - a[0], b[1] - a[1]), fill = bays[i - 1] ?? 'g'.repeat(Math.max(1, Math.round(L / 1.15))), n = fill.length;
+    if (m.level < 1) { m.box(g, -h, L + h, -h, h, y - 0.02, y + high, timber(g, LEVEL, 'u', i), { back: true }); continue; } m.box(g, -h, L + h, -h - 0.02, h + 0.02, y + high - (m.level > 1 ? 0.05 : 0.12), y + high, timber(g, POST, 'u', i), { under: true, back: true });
+    for (let k = i > 1 ? 1 : 0; k <= n; k++) { const c = (L * k) / n; m.box(g, c - h, c + h, -h, h, y - 0.02, y + high - 0.05, timber(g, POST, 'y', i * 3 + k), { back: true }); }
+    [...fill].forEach((c, k) => { const p = (L * k) / n + h, q = (L * (k + 1)) / n - h; if (c === 'b') { const rows = near ? 6 : 1, d = (high - 0.11) / rows; for (let r = 0; r < rows; r++) { const t = timber(g, LEVEL, 'u', r + k * 7 + i), s = 0.86 + 0.28 * chance(r * 3.1 + k * 7.7 + i); m.box(g, p, q, -0.014, 0.014, y + 0.03 + r * d, y + 0.03 + (r + 1) * d - (near ? 0.008 : 0), { ...t, color: t.color.map((v) => v * s) }, { under: true, back: true }); } } else if (c === 'g' && near) { for (const v of [y + 0.05, y + high - 0.14]) m.box(g, p + 0.02, q - 0.02, -0.005, 0.005, v, v + 0.01, SHEET_EDGE, { back: true, under: true }); for (const u of [p + 0.02, q - 0.03]) m.box(g, u, u + 0.01, -0.005, 0.005, y + 0.05, y + high - 0.13, SHEET_EDGE, { back: true }); } });
+  }
+}

@@ -211,6 +211,9 @@ SIGNS = {
     "heron": ("HERON", "tinos", 400, 1.0, 0.05, 0, 0.004),
     "snipe": ("SNIPE", "tinos", 400, 1.0, 0.05, 0, 0.004),
     "seahorse": ("SEA HORSE", "tinos", 400, 1.0, 0.05, 0, 0.004),  # its neighbours' (P1295)
+    "lobster": ("LOBSTER", "tinos", 400, 1.0, 0.05, 0, 0.004),  # white on slate by the corner of its wing (P1259), as are the next two (P1280, P1215)
+    "oyster": ("OYSTER", "tinos", 400, 1.0, 0.05, 0, 0.004),
+    "abalone": ("ABALONE", "tinos", 400, 1.0, 0.05, 0, 0.004),
     "sunfish": ("SUNFISH", "tinos", 400, 1.0, 0.05, 0, 0.004),  # its neighbours' (P1352)
     "watch house": ("WATCH HOUSE", "tinos", 400, 1.0, 0.07, 0.1, 0.006),  # white on a dark board over its door (P1316)
     "coral": ("CORAL", "tinos", 400, 1.0, 0.05, 0, 0.004),  # its neighbours' (P1229), as are the next two (P1302, P1238)
