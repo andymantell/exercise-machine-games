@@ -1,6 +1,6 @@
 // Two holiday chalets under green felt roofs behind their hedges at Middle Town, St Martin's, and the old shed on the slope above them.
 //
-// The chalets are the same make as Carron Farm's (carronchalet.js): the six photographs solved together (P816, P995, P772, P819, P1030, P1025) with the laser survey give a roof 8.1 by 6.55 m, against Carron's 7.9 by
+// The chalets are the same make as Carron Farm's (kit/chalet.js): the six photographs solved together (P816, P995, P772, P819, P1030, P1025) with the laser survey give a roof 8.1 by 6.55 m, against Carron's 7.9 by
 // 6.6, only a little flatter. Read off P1025, from over the beach: dark red boards, the west ends' windows and pale curtains, a south side with no window, a white rain pipe at its corner, a pale footing. Off P995 and
 // P816, from the hill: the felt, the white gutters, pale boards up the gables and the white flue that stands up each east end. Hidden from every photograph, so taken from Carron's: the north sides and the east ends' door and window.
 //
@@ -9,27 +9,24 @@ import { boulderWall } from '../drywall.js';
 import { plant } from '../garden.js';
 import { block, chance, corrugated, ridge, shiplap, timber, PAINTS } from '../kit.js';
 import { Frame, lin } from '../parts.js';
-import { chalet } from './carronchalet.js';
+import { chalet } from '../kit/chalet.js';
 import own from './own.gen.js';
 import { of } from '../kit/basics.js';
 
 const WHITE = { ...PAINTS.white, color: lin(0xe9e8e2) };
-// Where carronchalet.js has its ridge: a chalet here is built at that height and let down.
-const CARRON = 25.73;
 const FELT = { felt: of('concrete', 0x5f9f99), seams: lin(0x528d87) };
 const LOOK = {
   ...FELT, paint: 0x431b1f, fall: 0.183, barge: { ...PAINTS.white, color: lin(0xb9bab4) }, gutter: WHITE, frames: WHITE, blocks: [0xb3a48c, 0xa99b84, 0xbbae97].map(lin),
-  big: [0.68, 4.08, 23.2, 24.66, [0.2, 0.72], [0.745, 0, 0.745]], small: [5.2, 7.0, 23.68, 24.66, [0.5], [0, 0.61]], strips: [[4.22, 4.3, FOOT(0.1)], [4.96, 5.05, FOOT(0.06)], [4.05, 4.09, 24.84]],
+  front: [[0.68, 4.08, 23.2, 24.66, [0.2, 0.72], [0.745, 0, 0.745]], [5.2, 7.0, 23.68, 24.66, [0.5], [0, 0.61]]], strips: [[4.22, 4.3, FOOT(0.1)], [4.96, 5.05, FOOT(0.06)], [4.05, 4.09, 24.84]],
   drapes: [[-0.012, [[0.78, 1.34], [1.44, 1.9], [2.72, 3.06], [3.2, 3.98]], 23.33, 24.55], [-0.012, [[5.3, 5.8], [6.2, 6.9]], 23.78, 24.55]],
-  south: [], pipes: ['south'], aerial: false, slab: false,
+  right: [], pipes: ['right'], aerial: false, slab: false,
 };
 function FOOT(up) { return 22.38 + up; }
 // Cabbage palms: from afar a few heads of leaves on a trunk do for each.
 const palms = (m, rows) => { for (const [kind, x, z, y, size, turn] of rows) if (m.level > 1) plant(m.mesh, [[kind, x, z, y, size, turn, 0]], m.level); else { const wide = kind === 'palmclump' ? 1.5 : 0.6, n = m.level < 1 ? (kind === 'palmclump' ? 3 : size > 3.4 ? 1 : 0) : kind === 'mophead' ? 1 : kind === 'cabbage' ? 2 : 5; m.mesh.bar([x, y - 0.2, z], [x, y + size * 0.8, z], 0.12, of('rubble', 0x7a6f60), 4); if (m.level > 0) plant(m.mesh, Array.from({ length: n }, (_, i) => ['crown', x + (n > 1 ? wide * Math.cos(i * 2.4 + turn) : 0), z + (n > 1 ? wide * Math.sin(i * 2.4 + turn) : 0), y + size * (n > 1 ? 0.95 - 0.13 * i : 1), 1.9, turn + i, 0]), 1); } };
 const place = ({ x, z, turn: [tx, tz], top, flue, garden }) => (mesh, level, b, Maker) => {
-  const m = new Maker(mesh, level), from = mesh.position.length, l = Math.hypot(tx, tz), at = (u) => [x + (tx / l) * u, z + (tz / l) * u], [ax, az] = at(-4.043), n = [-tz / l, tx / l];
-  chalet(m, { ...LOOK, at: [ax + n[0] * 0.37, az + n[1] * 0.37, tx, tz], flue }); // the roof's edge, where x and z are, stands 37 cm out from u and o's own corner
-  for (let i = from + 1; i < mesh.position.length; i += 3) mesh.position[i] -= CARRON - top;
+  const m = new Maker(mesh, level), l = Math.hypot(tx, tz), at = (u) => [x + (tx / l) * u, z + (tz / l) * u], [ax, az] = at(-4.043), n = [-tz / l, tx / l];
+  chalet(m, { ...LOOK, at: [ax + n[0] * 0.37, az + n[1] * 0.37, tx, tz], flue, top }); // the roof's edge, where x and z are, stands 37 cm out from u and o's own corner
   if (garden) palms(m, own.gardens.greenchalets);
 };
 
