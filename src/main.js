@@ -64,7 +64,7 @@ async function start() {
   const controls = bindControls(machine, document.body);
   controls.camera = +(q.get('cam') ?? 0);
   const cameras = new Cameras(camera);
-  const sound = new WaterSound();
+  const sound = new WaterSound(ctx.sound);
   // Everything afloat for this row: { race, boats, crews, marks, spectators }. launch() makes it.
   let fleet = null, year = ctx.raceYear, raced = false;
 
@@ -174,7 +174,6 @@ async function start() {
     $('#session').hidden = true; $('#race').hidden = true;
   };
   $('#start').addEventListener('click', () => {
-    sound.start();
     const who = menu.choice();
     go(() => ($('#intro').classList.contains('racing') ? beginRace(races.choice(), who) : beginSession(who)));
   });
@@ -257,7 +256,7 @@ async function start() {
   };
   const written = () => {
     const { race, player } = fleet, { hull } = player, view = VIEWS[controls.camera % VIEWS.length];
-    sound.set(0, Math.abs(player.crew.speed));
+    sound.set(0, Math.abs(player.crew.speed), camera.position.distanceTo(hull.position));
 
     $('#hud-time').textContent = fmtTime(raced ? player.finish ?? race.time : workout?.time ?? 0);
     $('#hud-knots').textContent = (Math.hypot(hull.velocity.x, hull.velocity.z) * 1.94384).toFixed(1);

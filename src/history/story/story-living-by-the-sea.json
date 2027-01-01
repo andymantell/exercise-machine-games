@@ -1,0 +1,210 @@
+{
+  "id": "story-living-by-the-sea",
+  "name": "6. Living by the sea",
+  "about": "Kelp, pilots and smugglers, 1680s to 1810s",
+  "sections": [
+    {
+      "title": "Kelp",
+      "parts": [
+        {
+          "says": "In 1684 a Mr Nance from Cornwall brought kelp making to Scilly: burning seaweed to get an ash that glassmakers and soapmakers would buy.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 69, citing Borlase"
+            },
+            {
+              "source": "mothersole-1910",
+              "where": "page 42"
+            }
+          ]
+        },
+        {
+          "says": "A family could seldom earn more than £10 in a season. In some years kelp brought £500 to £700 into the islands.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "page 46"
+            }
+          ]
+        },
+        {
+          "says": "For a long time the Godolphins' steward bought it at 20 shillings a ton, and threatened to turn out anyone who sold it elsewhere for more.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "page 44"
+            }
+          ]
+        },
+        {
+          "says": "The smoke stank. People kept doors and windows shut in the height of summer.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "pages 45 and 46"
+            }
+          ]
+        },
+        {
+          "says": "Kelp making in Scilly ended in 1835.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 221"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Pilots",
+      "parts": [
+        {
+          "says": "Ships needed a local pilot to bring them safely through the rocks. From about 1720 to 1870 many pilots lived here, above all on St Agnes and St Martin's.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "pages 213 and 214"
+            }
+          ]
+        },
+        {
+          "says": "Crews of islanders raced each other out to ships in six-oared gigs. The same boats were used for rescue, salvage, trade, smuggling and gathering kelp.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 69, citing Jenkins 1975"
+            }
+          ]
+        },
+        {
+          "says": "The last time a gig put a pilot on a ship was 22 December 1938.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 214, citing Gillis 1969"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Smuggling",
+      "parts": [
+        {
+          "says": "Smuggling was a large part of island life in the later 1600s and the 1700s. The first custom house in Hugh Town was built in 1696.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 223"
+            }
+          ]
+        },
+        {
+          "says": "In one month of 1756, customs officers sent away seized goods worth £3,000, mostly tea and brandy.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 70, citing the Coventry Standard"
+            }
+          ]
+        },
+        {
+          "says": "In 1764 a newspaper reported a hidden cave with 95 barrels of French brandy in it.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 69, citing the Caledonian Mercury"
+            }
+          ]
+        },
+        {
+          "says": "It was said that the Reverend John Troutbeck, who wrote a book on the islands, had to leave because he had taken part himself.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "page 41"
+            }
+          ]
+        },
+        {
+          "says": "Smuggling got harder after 1784, when a guard ship was stationed here, and fell away.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 223"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Shut in",
+      "parts": [
+        {
+          "says": "In 1750 Robert Heath joked about why there was no prison.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "page 41, citing Heath",
+              "quote": "the place is a Confinement of itself"
+            }
+          ]
+        },
+        {
+          "says": "In 1752 Borlase heard of seventeen weeks without supplies or news from the mainland.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 214"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "to": "nances-of-tean",
+      "says": "The family who made the first kelp.",
+      "from": [
+        {
+          "source": "borlase-1756",
+          "where": "page 52"
+        }
+      ]
+    },
+    {
+      "to": "buzza-tower",
+      "says": "Where the corn was ground from 1834.",
+      "from": [
+        {
+          "source": "framework-2019",
+          "where": "page 187"
+        }
+      ]
+    },
+    {
+      "to": "story-wrecks-and-lights",
+      "says": "The next chapter: the rocks, and the lights on them.",
+      "from": [
+        {
+          "source": "framework-2019",
+          "where": "page 213"
+        }
+      ]
+    },
+    {
+      "to": "story-hungry-years",
+      "says": "What happened when all of this failed.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 65"
+        }
+      ]
+    }
+  ],
+  "missing": []
+}

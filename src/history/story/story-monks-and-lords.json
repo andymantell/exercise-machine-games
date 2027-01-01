@@ -1,0 +1,268 @@
+{
+  "id": "story-monks-and-lords",
+  "name": "3. Hermits, monks and lords",
+  "about": "From about 500 to the 1540s",
+  "sections": [
+    {
+      "title": "The first Christians",
+      "parts": [
+        {
+          "says": "The oldest sign of Christianity here is a gravestone of the 500s with a worn Latin inscription. It was later used as a doorstep at Tresco Abbey.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 157, citing Thomas 1985"
+            }
+          ]
+        },
+        {
+          "says": "Small stone chapels were built on St Helen's, Teän and St Martin's between the 700s and the 900s.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 158"
+            }
+          ]
+        },
+        {
+          "says": "Four of the early graves on Teän held people who had suffered from leprosy.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 36, citing Thomas and Johns 2018"
+            }
+          ]
+        },
+        {
+          "differ": "Was Olaf Tryggvason, later King of Norway, converted to Christianity in Scilly?",
+          "versions": [
+            {
+              "says": "An Icelandic saga says so. A hermit told his future, it came true, and he was baptised on Tresco. Jessie Mothersole retold it in 1910, warned that the details can't be relied on, and thought the tradition itself trustworthy.",
+              "from": [
+                {
+                  "source": "mothersole-1910",
+                  "where": "pages 23 to 25"
+                }
+              ]
+            },
+            {
+              "says": "It is probably a legend.",
+              "from": [
+                {
+                  "source": "framework-2019",
+                  "where": "page 157"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Two landlords",
+      "parts": [
+        {
+          "says": "In 1114 Henry I gave all the churches of Scilly to Tavistock Abbey in Devon, whose monks had a priory on Tresco.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 173"
+            }
+          ]
+        },
+        {
+          "says": "From the 1100s the monks ran the northern islands. Families from Cornwall held St Mary's and St Agnes, with a castle at Old Town.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 23"
+            },
+            {
+              "source": "conservation-2024",
+              "where": "page 35"
+            }
+          ]
+        },
+        {
+          "says": "In 1306 Ralph Blanchminster held the castle in return for keeping twelve armed men. His rent to the King was 300 puffins, or 6s 8d.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 172"
+            },
+            {
+              "source": "mothersole-1910",
+              "where": "page 27"
+            }
+          ]
+        },
+        {
+          "says": "In 1440 the rent was still 6s 8d, but only 50 puffins.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "page 27",
+              "quote": "Poor puffins!"
+            },
+            {
+              "source": "lysons-1814"
+            }
+          ]
+        },
+        {
+          "says": "A puffin counted as a fish, so it could be eaten in Lent. It seems that the rent was really always paid in money.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 172"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Hard times",
+      "parts": [
+        {
+          "says": "Vikings attacked St Mary's in 1151 and carried off a great deal of plunder.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 171, citing the Orkneyinga Saga"
+            }
+          ]
+        },
+        {
+          "says": "The annals of Tavistock Abbey record that 112 pirates were beheaded on Tresco in 1209.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 171, citing Orme 2010"
+            }
+          ]
+        },
+        {
+          "says": "In 1342, six hundred Welshmen on their way to Brittany in the King's service were becalmed here for twenty days. They took crops worth £500.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 171"
+            }
+          ]
+        },
+        {
+          "says": "Someone found guilty of a serious crime could be left on a rock in the sea with two barley loaves and a jug of water, until the tide rose.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "page 29"
+            },
+            {
+              "source": "framework-2019",
+              "where": "page 172",
+              "quote": "until by the flowing of the sea he is swallowed up"
+            }
+          ]
+        },
+        {
+          "says": "In 1302 a jury recorded that Muriel de Trenywith and her daughters Joan and Margery had been drowned on that rock for theft.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "pages 172 and 173"
+            }
+          ]
+        },
+        {
+          "says": "In 1461 the Pope heard that pirates had been killing and robbing islanders and wrecking churches. He offered an indulgence to pilgrims who visited the chapel on St Helen's or gave it alms.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 172"
+            }
+          ]
+        },
+        {
+          "says": "An inquiry of 1484 found the islands worth 40 shillings a year in peace. In war they were worth nothing.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "page 29"
+            },
+            {
+              "source": "woodley-1822",
+              "where": "page 40"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "to": "st-helens",
+      "says": "The hermitage on St Helen's.",
+      "from": [
+        {
+          "source": "framework-2019",
+          "where": "page 159"
+        }
+      ]
+    },
+    {
+      "to": "tresco-priory",
+      "says": "The monks' church.",
+      "from": [
+        {
+          "source": "framework-2019",
+          "where": "page 173"
+        }
+      ]
+    },
+    {
+      "to": "ennor-castle",
+      "says": "The lords' castle at Old Town.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 35"
+        }
+      ]
+    },
+    {
+      "to": "old-town-church",
+      "says": "The church of St Mary's.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 36"
+        }
+      ]
+    },
+    {
+      "to": "bishop-rock",
+      "says": "The rock of the drownings is thought to be the Bishop Rock.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 35"
+        },
+        {
+          "source": "framework-2019",
+          "where": "page 173"
+        }
+      ]
+    },
+    {
+      "to": "story-forts",
+      "says": "The next chapter: the islands are fortified.",
+      "from": [
+        {
+          "source": "framework-2019",
+          "where": "page 23"
+        }
+      ]
+    }
+  ],
+  "missing": []
+}

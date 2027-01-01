@@ -27,6 +27,29 @@ function gusts() {
 
 export const WIND = `uniform vec4 uWind; uniform vec2 uBlown; uniform sampler2D uGusts;
 float gust(vec2 p) { return 1.0 + (textureLod(uGusts, (p - uBlown) / ${ACROSS}.0, 0.0).r - 0.5) * ${STRONG}; }`;
+
+// A flag made fast along its staff, and cloth hung by its top edge, for a shader. All in metres and world axes. src/scenery/cloth.js says which points of a building are cloth; the ships' ensigns are in src/boats/load.js.
+//   streams(staff, u, air, gone): how far a point of a flag is from `staff`, the place on the staff level with it, u along the cloth. air: the wind it feels, m/s, x and z; gone: metres of that gone by.
+//       It falls limp in a light air, lies out in a breeze, and its waves run from the staff to the fly at the same share of the wind's speed whatever that is.
+//   swings(line, u, d, n, free, air, gone): the same for cloth hung from `line`, u along that and d down the cloth. n: across it, x and z. free: 1 if it can blow both ways, 0 if it has a wall behind it and n looks out.
+// clothLit is the way that point faces, for the light: both sides of thin cloth alike, paler and darker along the waves. clothSide: square to the cloth, for what lies on it.
+export const CLOTH = `vec3 clothLit, clothSide;
+vec3 streams(vec3 staff, float u, vec2 air, float gone) {
+  float speed = length(air), limp = exp(-speed * speed / 20.0), own = dot(staff.xz, vec2(3.1, 1.7)), fall = 0.05 + 1.33 * limp; vec2 d = speed > 0.01 ? air / speed : vec2(0.707, -0.707);
+  float yaw = 0.14 * sin(gone * 0.17 + own) + 0.08 * sin(gone * 0.43 + own * 2.0); d = mat2(cos(yaw), sin(yaw), -sin(yaw), cos(yaw)) * d; vec2 e = vec2(-d.y, d.x);
+  float a = 5.5 * u - gone * 2.3 + staff.y * 1.3 + own, b = 12.3 * u - gone * 5.1 + staff.y * 2.9, big = min(u, 1.2) * (0.03 + 0.085 * smoothstep(1.0, 8.0, speed));
+  float fold = limp * 0.1 * min(1.0, u * 3.0), g = u * 9.0 + staff.y * 7.0 + 0.7 * sin(gone * 0.5 + own), w = big * (sin(a) + 0.3 * sin(b)) + fold * sin(g), lean = big * (5.5 * cos(a) + 3.7 * cos(b)) + fold * 11.0 * cos(g);
+  float c = cos(fall), s = sin(fall); clothSide = normalize(vec3(e.x - d.x * lean, 0.0, e.y - d.y * lean)); clothLit = normalize(vec3(e.x * 0.3 - d.x * lean * 0.8, 0.9, e.y * 0.3 - d.y * lean * 0.8));
+  return vec3(d.x * c * u + e.x * w, -s * u, d.y * c * u + e.y * w);
+}
+vec3 swings(vec3 line, float u, float d, vec2 n, float free, vec2 air, float gone) {
+  float speed = length(air), own = dot(line.xz, vec2(1.3, 2.1)), push = dot(air, n); push = free > 0.5 ? push : max(push, 0.0) * 0.6;
+  float beat = sin(gone * 1.1 + own * 2.0 - d * 5.0) + 0.5 * sin(gone * 2.3 + own * 5.0 - d * 9.0), shake = smoothstep(0.5, 9.0, speed) * (free > 0.5 ? 0.3 : 0.16);
+  float a = 1.35 * sign(push) * (1.0 - exp(-push * push / 20.0)) * (1.0 + 0.1 * beat) + shake * beat * 0.6; if (free < 0.5) a = abs(a);
+  vec2 t = vec2(-n.y, n.x); float side = shake * 0.35 * sin(gone * 1.7 + own * 3.0 - d * 4.0) * d + 0.3 * d * dot(air, t) / (6.0 + speed);
+  clothSide = vec3(n.x * cos(a), sin(a), n.y * cos(a)); clothLit = normalize(vec3(n.x * (0.4 + 0.5 * shake * beat), 0.8, n.y * (0.4 + 0.5 * shake * beat)));
+  return vec3(n.x * sin(a) * d + t.x * side, -cos(a) * d, n.y * sin(a) * d + t.y * side);
+}`;
 export const windUniforms = ({ uniforms: u }) => ({ uWind: u.uWind, uBlown: u.uBlown, uGusts: u.uGusts });
 
 export class Wind {

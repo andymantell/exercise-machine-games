@@ -1,0 +1,290 @@
+{
+  "id": "star-castle",
+  "name": "Star Castle and the Garrison",
+  "island": "St Mary's",
+  "about": "An Elizabethan fort in the shape of a star",
+  "landmark": "Star Castle",
+  "at": [-81, -642],
+  "up": 13,
+  "view": [-18, 71, -732, 2.531, -0.275],
+  "sections": [
+    {
+      "title": "Building it",
+      "parts": [
+        {
+          "says": "Star Castle was built in 1593, when England feared a second Spanish Armada. Sir Francis Godolphin had it built, to plans by Robert Adams.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 45"
+            },
+            {
+              "source": "eh-garrison"
+            }
+          ]
+        },
+        {
+          "says": "Over the door are the Queen's initials, E.R., and the date 1593. The letters RA and FG are there too.",
+          "from": [
+            {
+              "source": "woodley-1822",
+              "where": "page 224"
+            },
+            {
+              "source": "conservation-2024",
+              "where": "page 48"
+            }
+          ]
+        },
+        {
+          "says": "The wall has eight points, and 96 loopholes to fire muskets through. It was once called Stella Mariae, the star of Mary.",
+          "from": [
+            {
+              "source": "woodley-1822",
+              "where": "page 223"
+            },
+            {
+              "source": "mothersole-1910",
+              "where": "page 122"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Who stayed here",
+      "parts": [
+        {
+          "says": "Dr John Bastwick was locked up here in 1637 for writing against the Church, after his ears had been cut off. He was freed in 1640.",
+          "from": [
+            {
+              "source": "woodley-1822",
+              "where": "page 41"
+            },
+            {
+              "source": "mothersole-1910",
+              "where": "page 123"
+            }
+          ]
+        },
+        {
+          "says": "Prince Charles, later Charles II, sheltered here in the Civil War.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "page 34"
+            },
+            {
+              "source": "eh-garrison"
+            }
+          ]
+        },
+        {
+          "says": "In 1655 Cromwell sent John Biddle, a Unitarian preacher, here to keep him safe from his enemies, and gave him ten shillings a week. Seven Catholic priests followed in 1681.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "page 123"
+            }
+          ]
+        },
+        {
+          "says": "In 1822 only an old sergeant and his wife lived in it.",
+          "from": [
+            {
+              "source": "woodley-1822",
+              "where": "page 224"
+            }
+          ]
+        },
+        {
+          "says": "It is now a hotel.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 45"
+            },
+            {
+              "source": "eh-garrison"
+            }
+          ]
+        },
+        {
+          "differ": "Is it a good building?",
+          "versions": [
+            {
+              "says": "No.",
+              "from": [
+                {
+                  "source": "woodley-1822",
+                  "where": "page 223",
+                  "quote": "a miserable building"
+                },
+                {
+                  "source": "woodley-1822",
+                  "where": "page 225",
+                  "quote": "it never was a place of defence or convenience"
+                }
+              ]
+            },
+            {
+              "says": "Yes. A book of 1924 thought it nearly perfect of its kind.",
+              "from": [
+                {
+                  "source": "framework-2019",
+                  "where": "page 232, citing Richardson and Gill",
+                  "quote": "one of the most perfect Elizabethan structures in existence"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The Garrison walls",
+      "parts": [
+        {
+          "says": "A wall across the neck of the headland came first, about 1600.",
+          "from": [
+            {
+              "source": "eh-garrison"
+            },
+            {
+              "source": "conservation-2024",
+              "where": "page 45"
+            }
+          ]
+        },
+        {
+          "differ": "When were the great walls round the rest of the headland built?",
+          "versions": [
+            {
+              "says": "Mostly between 1715 and 1742.",
+              "from": [
+                {
+                  "source": "eh-garrison"
+                }
+              ]
+            },
+            {
+              "says": "Between 1715 and 1750.",
+              "from": [
+                {
+                  "source": "framework-2019",
+                  "where": "page 230"
+                }
+              ]
+            },
+            {
+              "says": "In several stages that ended in 1747.",
+              "from": [
+                {
+                  "source": "conservation-2024",
+                  "where": "page 49"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "says": "Abraham Tovey, the master gunner, was in charge of the work. His initials are on the gate with those of King George and Francis Godolphin, and the date 1742.",
+          "from": [
+            {
+              "source": "eh-garrison"
+            },
+            {
+              "source": "mothersole-1910",
+              "where": "page 122"
+            }
+          ]
+        },
+        {
+          "says": "Mothersole noticed that Tovey's letters are the largest.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "page 122"
+            }
+          ]
+        },
+        {
+          "says": "The Garrison had no well, so it collected rain. Two fine lead tanks from Star Castle, dated 1727, are now at St Mary's Church.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 49"
+            }
+          ]
+        },
+        {
+          "says": "New guns were put here around 1900, and concrete pillboxes in the Second World War.",
+          "from": [
+            {
+              "source": "eh-garrison"
+            },
+            {
+              "source": "framework-2019",
+              "where": "page 231"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "to": "ennor-castle",
+      "says": "Stone was taken from the old castle to build this one.",
+      "from": [
+        {
+          "source": "mothersole-1910",
+          "where": "page 128"
+        },
+        {
+          "source": "woodley-1822",
+          "where": "page 197"
+        }
+      ]
+    },
+    {
+      "to": "harrys-walls",
+      "says": "The first try at guarding this harbour.",
+      "from": [
+        {
+          "source": "eh-harrys-walls"
+        }
+      ]
+    },
+    {
+      "to": "st-marys-church",
+      "says": "Where the lead tanks are.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 49"
+        }
+      ]
+    },
+    {
+      "to": "story-forts",
+      "says": "Why the forts were built.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 45"
+        }
+      ]
+    },
+    {
+      "to": "story-civil-war",
+      "says": "The siege of 1651.",
+      "from": [
+        {
+          "source": "eh-garrison"
+        }
+      ]
+    }
+  ],
+  "missing": []
+}

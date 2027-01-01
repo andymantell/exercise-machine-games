@@ -1,0 +1,205 @@
+{
+  "id": "st-helens",
+  "name": "St Helen's church and hermitage",
+  "island": "St Helen's",
+  "about": "A holy man's island and a place of pilgrimage",
+  "at": [91, -6868],
+  "up": 5,
+  "view": [128, 30, -6803, 0.524, -0.223],
+  "sections": [
+    {
+      "title": "The holy man",
+      "parts": [
+        {
+          "says": "Borlase called its church the oldest Christian building in the islands. The hermitage was probably founded between the 700s and the 900s.",
+          "from": [
+            {
+              "source": "borlase-1756",
+              "where": "page 51"
+            },
+            {
+              "source": "framework-2019",
+              "where": "page 159"
+            }
+          ]
+        },
+        {
+          "says": "The saint was Elidius. He was said to be a bishop, and the son of a king.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 159"
+            }
+          ]
+        },
+        {
+          "says": "The name Helen seems to be a mistake. Older records call the island after St Elidius, or St Lide. By the 1530s the saint was being taken for a woman.",
+          "from": [
+            {
+              "source": "borlase-1756",
+              "where": "page 50"
+            },
+            {
+              "source": "mothersole-1910",
+              "where": "page 173"
+            }
+          ]
+        },
+        {
+          "says": "Mothersole believed that he was the same man as Teilo, a bishop of Llandaff who lived in the 500s.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "page 173"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "What was here",
+      "parts": [
+        {
+          "says": "First came a tiny chapel, a round hut to live in, and a few graves, inside a rough wall.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 159"
+            }
+          ]
+        },
+        {
+          "says": "A larger church was built beside the chapel in the early 1000s. When Tavistock Abbey took over, it made the church longer and added an aisle.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 175"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Pilgrims",
+      "parts": [
+        {
+          "says": "In 1461 the Pope offered pilgrims seven years off their penance if they came at Christmas, Midsummer or the saint's day, 8 August.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 172"
+            }
+          ]
+        },
+        {
+          "says": "John Leland, who travelled for Henry VIII, wrote of it as something already past.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "page 173",
+              "quote": "wher yn tymes past at her sepulchre was gret superstition"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Ruin",
+      "parts": [
+        {
+          "says": "By the 1400s the church was in poor repair.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 173"
+            }
+          ]
+        },
+        {
+          "says": "In 1752 it still stood as high as its roof, with two low arches inside. By the 1950s, when it was dug, the walls were low heaps.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 175"
+            },
+            {
+              "source": "borlase-1756",
+              "where": "page 51"
+            }
+          ]
+        },
+        {
+          "says": "Many of the stones were taken in the early 1800s to build a garden wall for a naval officer who lived on the island.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "page 174"
+            }
+          ]
+        },
+        {
+          "says": "The dig found pieces of carved Purbeck marble. They came either from a font or from the saint's shrine.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 176"
+            }
+          ]
+        },
+        {
+          "says": "A service is still held here on the saint's day.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 176"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "to": "pest-house",
+      "says": "The plague hospital on the same shore.",
+      "from": [
+        {
+          "source": "os-1906"
+        }
+      ]
+    },
+    {
+      "to": "tresco-priory",
+      "says": "The monks who looked after the chapel.",
+      "from": [
+        {
+          "source": "framework-2019",
+          "where": "page 172"
+        }
+      ]
+    },
+    {
+      "to": "nances-of-tean",
+      "says": "There was another early chapel on Teän, next door.",
+      "from": [
+        {
+          "source": "framework-2019",
+          "where": "page 158"
+        }
+      ]
+    },
+    {
+      "to": "story-monks-and-lords",
+      "says": "How this fits into the story of the islands.",
+      "from": [
+        {
+          "source": "framework-2019",
+          "where": "page 173"
+        }
+      ]
+    }
+  ],
+  "missing": [
+    "anything written by someone who came as a pilgrim"
+  ]
+}

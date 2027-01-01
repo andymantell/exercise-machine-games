@@ -1,0 +1,205 @@
+{
+  "id": "tresco-priory",
+  "name": "Tresco Priory",
+  "island": "Tresco",
+  "about": "Two arches of the monks' church, in the Abbey Garden",
+  "at": [-544, -4245],
+  "up": 7,
+  "view": [-488, 70, -4224, 1.222, -0.785],
+  "sections": [
+    {
+      "title": "The monks",
+      "parts": [
+        {
+          "says": "In 1114 Henry I gave the churches of Scilly to Tavistock Abbey in Devon. The priory was probably founded in that year or just before.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 173, citing Orme 2010"
+            }
+          ]
+        },
+        {
+          "says": "It was never large. There would have been two or three monks, with servants who farmed the land.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 173"
+            }
+          ]
+        },
+        {
+          "says": "The church was dedicated to St Nicholas, and Tresco was known as St Nicholas's island.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 173"
+            },
+            {
+              "source": "borlase-1756",
+              "where": "page 49"
+            }
+          ]
+        },
+        {
+          "says": "Ten of its priors are known by name, from Turold in 1114 to Richard Salter in 1452.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 174, citing Orme 2010"
+            }
+          ]
+        },
+        {
+          "says": "During the French wars of Edward III the two monks got leave to go home to Tavistock, and sent two priests in their place.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "page 29"
+            }
+          ]
+        },
+        {
+          "says": "The church was largely rebuilt in the early 1300s.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 173, citing Orme 2010"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The end",
+      "parts": [
+        {
+          "says": "It is hardly mentioned after the 1400s, and may have been a ruin before Henry VIII closed the monasteries.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 173"
+            }
+          ]
+        },
+        {
+          "differ": "Was the church burnt down?",
+          "versions": [
+            {
+              "says": "It is thought to have been, perhaps by Cromwell's men in the Civil War. A man clearing stones found a piece of a bombshell and some charred wood.",
+              "from": [
+                {
+                  "source": "mothersole-1910",
+                  "where": "page 141"
+                },
+                {
+                  "source": "woodley-1822",
+                  "where": "pages 291 and 292, citing Troutbeck"
+                }
+              ]
+            },
+            {
+              "says": "It may have been in ruins well before then.",
+              "from": [
+                {
+                  "source": "framework-2019",
+                  "where": "page 173"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The ruin",
+      "parts": [
+        {
+          "says": "By the 1750s most of the stone had been carried off to mend cottages. The two arches were standing, lined with a fine stone thought to have come from Normandy.",
+          "from": [
+            {
+              "source": "borlase-1756",
+              "where": "page 44",
+              "quote": "carried off to patch up some poor Cots"
+            },
+            {
+              "source": "woodley-1822",
+              "where": "page 291"
+            }
+          ]
+        },
+        {
+          "says": "People on Tresco went on bringing their dead here, although they had a parish church, because they felt that the ground was holier.",
+          "from": [
+            {
+              "source": "borlase-1756",
+              "where": "pages 48 and 49"
+            },
+            {
+              "source": "mothersole-1910",
+              "where": "page 141"
+            }
+          ]
+        },
+        {
+          "says": "Augustus Smith built his house beside the ruins and made the garden round them.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 109"
+            },
+            {
+              "source": "mothersole-1910",
+              "where": "page 140"
+            }
+          ]
+        },
+        {
+          "says": "A gravestone of the 500s is set in the floor of the south doorway.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 157"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "to": "st-helens",
+      "says": "The chapel that the priory looked after.",
+      "from": [
+        {
+          "source": "framework-2019",
+          "where": "page 172"
+        }
+      ]
+    },
+    {
+      "to": "ennor-castle",
+      "says": "The lords who held the other half of Scilly.",
+      "from": [
+        {
+          "source": "framework-2019",
+          "where": "page 23"
+        }
+      ]
+    },
+    {
+      "to": "story-augustus-smith",
+      "says": "The man who made the garden.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 109"
+        }
+      ]
+    }
+  ],
+  "missing": [
+    "where exactly the monks' own rooms stood",
+    "a clear record of how the church was lost"
+  ]
+}

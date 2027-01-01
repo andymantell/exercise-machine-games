@@ -46,8 +46,8 @@ export const landTable = (us, os, rows) => (u, o) => { const at = (list, v) => {
 export const edged = (c) => (m, f, ...q) => (m.level > 2 ? block(m, f, ...q, { c, back: true }) : m.box(f, ...q, { under: true, back: true }));
 // A wall of one finish, for parts that are handed a way to make their walls.
 export const sheet = (m, look) => (g, w) => m.wall(g, { ...w, look });
-// A house out of the functions that draw it, for made/index.js: { 112233: built(walls, roof, garden) }.
-export const built = (...draw) => (mesh, level, b, Make = Maker) => { const m = new Make(mesh, level); for (const d of draw) d(m); };
+// A house out of the functions that draw it, for made/index.js: { 112233: built(walls, roof, garden) }. m.year is the year the islands are shown as, for what has come or gone since.
+export const built = (...draw) => (mesh, level, b, Make = Maker, year = 9999) => { const m = new Make(mesh, level); m.year = year; for (const d of draw) d(m); };
 // The same drawing set `by` metres higher: for a house whose roofs and ground were measured from two different levels.
 export const raised = (by, ...draw) => (m) => { const p = m.mesh.position, from = p.length; for (const d of draw) d(m); for (let i = from + 1; i < p.length; i += 3) p[i] += by; };
 
