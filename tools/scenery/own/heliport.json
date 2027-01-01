@@ -1,0 +1,4 @@
+{"from": "The heliport building and its shed, Tresco: P181, P64",
+ "frames": {"H": [-754.904, -4044.966, 0.9437, -0.3308]},
+ "treesGone": [{"line": [[-740.1, -4078.8], [-737, -4067]], "within": 3.2}, {"line": [["H", 20, -11], ["H", 26, -9]], "within": 3}, {"line": [["H", -3, -6], ["H", -3, -1]], "within": 1.5}],
+ "feet": [{"floor": 6.15, "ring": [[-742.4, -4077.5], [-737, -4079.5], [-733.9, -4068], [-739.8, -4066.4]], "for": "the shed's floor, cut into the slope (P181)"}]}

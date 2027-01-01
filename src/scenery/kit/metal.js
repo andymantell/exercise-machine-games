@@ -187,3 +187,11 @@ export function barRail(m, f, line, { high = 1.0, gap = 0.13, look = { ...PAINTS
     const bar = (A, B, w) => m.mesh.bar(f.at(...A), f.at(...B), w, look, 5); bar(P(0, high), P(1, high), r * 2.2); bar(P(0, 0.09), P(1, 0.09), r * 1.6); for (let k = 0; k <= n; k += m.level > 2 ? 1 : 3) bar(P(k / n, k % n ? 0.09 : -0.1), P(k / n, high), k % n ? r : r * 2.4);
   }
 }
+
+const NOSED_RISE = [0x8b8073, 0x7d7367, 0x998d7e, 0x736a60].map((h) => of('concrete', h)), NOSED_TREAD = [0x56606a, 0x4c565f, 0x626b73].map((h) => of('slate', h));
+// Garden steps of rubble under treads of slate whose edges stand out over each riser (Racket Town, P1282): n of them between u = a and b, down from the tread at o, y outward.
+export function slateSteps(m, f, a, b, o, y, n, rise, going, { lip = 0.035, thick = 0.035, seed = 1 } = {}) {
+  for (let i = 0; i < n; i++) { const p = o + i * going, q = p + going, h = y - i * rise; if (m.level < 2) { m.box(f, a, b, p, q, h - rise - 0.5, h, NOSED_TREAD[0]); continue; }
+    const cut = m.level > 2 ? [a, a + (b - a) * (0.3 + 0.15 * chance(seed + i)), a + (b - a) * (0.62 + 0.15 * chance(seed + i * 3.1)), b] : [a, b]; for (let j = 1; j < cut.length; j++) m.box(f, cut[j - 1] + 0.003, cut[j] - 0.003, p - 0.05, q + lip + 0.012 * chance(i * 7 + j), h - thick, h, NOSED_TREAD[(i + j) % 3], { under: true, back: true });
+    const k = m.level > 2 ? 5 : 1; for (let j = 0; j < k; j++) { const e = (v) => a + ((b - a) * (v + (v > 0 && v < k ? 0.4 * (chance(seed + i * 5 + v) - 0.5) : 0))) / k; m.box(f, e(j) + 0.004, e(j + 1) - 0.004, p, q - 0.012 * chance(i + j * 3.3), h - rise - 0.3, h - thick, NOSED_RISE[(i * 3 + j) % 4]); } }
+}
