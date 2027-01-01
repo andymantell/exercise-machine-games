@@ -197,10 +197,10 @@ export function shoulderedStack(m, f, { u, o, l = 1.0, w = 0.6, y0, y1, y2, pot 
   if (m.level > 0.5) { m.box(f, u - 0.14, u + 0.14, o - 0.14, o + 0.14, y2, y2 + pot, clay, { back: true }); if (m.level > 1) m.box(f, u - 0.17, u + 0.17, o - 0.17, o + 0.17, y2 + pot * 0.8, y2 + pot * 0.92, clay, { back: true, under: true }); }
 }
 
-// A tall clay pot with four short horns standing out round its shoulder to let the smoke out in a wind, its rim pierced with a row of holes (P515). u, o: its middle; y: its foot; turn: which way the first horn looks.
-export function hornedPot(m, f, u, o, y, { high = 0.56, r = 0.13, look = of('concrete', 0xb5603c), dark = of('concrete', 0x3a1d14), turn = 0.5 } = {}) {
+// A tall clay pot with four short horns standing out round its shoulder to let the smoke out in a wind, its rim pierced with a row of holes (P515). u, o: its middle; y: its foot; turn: which way the first horn looks; horn: how far they reach from its middle, in times r.
+export function hornedPot(m, f, u, o, y, { high = 0.56, r = 0.13, look = of('concrete', 0xb5603c), dark = of('concrete', 0x3a1d14), turn = 0.5, horn = 1.95 } = {}) {
   turnedPot(m, f, u, o, [[r * 1.12, y], [r * 1.1, y + high * 0.08], [r, y + high * 0.12], [r, y + high * 0.76], [r * 1.18, y + high * 0.79], [r * 1.18, y + high * 0.85], [r * 1.02, y + high * 0.87], [r * 1.02, y + high * 0.95], [r * 1.15, y + high], [r * 0.82, y + high], [r * 0.78, y + high * 0.8], [0.001, y + high * 0.8]], look); if (m.level < 2) return;
-  const near = m.level > 2, at = (a, d, h) => f.at(u + Math.cos(a) * d, o + Math.sin(a) * d, y + high * h); for (let i = 0; i < 4; i++) { const a = turn + (i * Math.PI) / 2; m.mesh.bar(at(a, r * 0.7, 0.3), at(a, r * 1.95, 0.5), r * 0.36, look, near ? 12 : 6); if (near) m.mesh.bar(at(a, r * 1.9, 0.492), at(a, r * 1.965, 0.503), r * 0.28, dark, 10); }
+  const near = m.level > 2, at = (a, d, h) => f.at(u + Math.cos(a) * d, o + Math.sin(a) * d, y + high * h); for (let i = 0; i < 4; i++) { const a = turn + (i * Math.PI) / 2; m.mesh.bar(at(a, r * 0.7, 0.3), at(a, r * horn, 0.3 + (horn - 0.7) * 0.16), r * 0.36, look, near ? 12 : 6); if (near) m.mesh.bar(at(a, r * (horn - 0.05), 0.292 + (horn - 0.7) * 0.16), at(a, r * (horn + 0.015), 0.303 + (horn - 0.7) * 0.16), r * 0.28, dark, 10); }
   if (near) for (let i = 0; i < 14; i++) { const a = (i / 14) * 6.2832; m.mesh.bar(at(a, r * 0.98, 0.91), at(a, r * 1.035, 0.91), r * 0.1, dark, 5); }
 }
 
@@ -253,4 +253,11 @@ export function cappedStack(m, f, { u, o, l, w, y0, y1, look, cap = STACK_CAP, t
   if (m.level > 2) block(m, f, u - l / 2 - 0.05, u + l / 2 + 0.05, o - w / 2 - 0.05, o + w / 2 + 0.05, y1 - 0.1, y1, cap, { c: 0.02, back: true }); else b(0.05, y1 - 0.1, y1, cap);
   if (m.level > 1) for (const [s, e] of [[1, w / 2], [-1, w / 2]]) { const y = (d) => y0 + 0.9 - (d - w / 2) * 0.75; if (s) m.flat(f, [[u - l / 2, o + s * e, y(e) + 0.12], [u + l / 2, o + s * e, y(e) + 0.12], [u + l / 2, o + s * (e + 0.14), y(e + 0.14)], [u - l / 2, o + s * (e + 0.14), y(e + 0.14)]], [0, s, 1], STACK_FOOT); }
   if (tuft && m.level > 1) for (let i = 0, n = m.level > 2 ? 70 : 16; i < n; i++) { const p = [u + (chance(i * 3.1 + u) - 0.5) * l * 0.8, o + (chance(i * 5.7) - 0.5) * w * 0.8], h = tuft * (0.4 + 0.6 * chance(i * 7.3)), a = chance(i * 9.1) * 6.28, d = [Math.cos(a) * h * 0.35, Math.sin(a) * h * 0.35], k = n < 20 ? 0.09 : 0.03, t = [p[0] + d[0], p[1] + d[1], y1 + h]; for (const s of [1, -1]) m.flat(f, [[p[0] - k * Math.sin(a), p[1] + k * Math.cos(a), y1 - 0.02], [p[0] + k * Math.sin(a), p[1] - k * Math.cos(a), y1 - 0.02], t], [s * Math.cos(a), s * Math.sin(a), 0.3], TURF[i % 3]); }
+}
+
+// A rendered chimney that runs up the outside of a gable and is wider at its foot on one side only (the cottage behind the Strand, P131, P124): f looks out of the gable. left, right: its two sides as lines of [u, y] from the foot up, as many points in each; deep: how far it stands out; into: how far back over the roof it goes above the last but one point; lines: heights where a thin course stands out; its flat cap is the last point's height.
+export function leaningBreast(m, f, { left, right, deep = 0.55, into = 0.3, look, lines = [], cap = of('concrete', 0x9b968c) }) {
+  const n = left.length - 1; for (let i = 0; i < n; i++) { const [[a, p], [b, q], [c, r], [d, v]] = [left[i], left[i + 1], right[i], right[i + 1]], back = i === n - 1 ? -into : 0; m.flat(f, [[a, deep, p], [c, deep, r], [d, deep, v], [b, deep, q]], [0, 1, 0], look); if (back) m.flat(f, [[a, back, p], [c, back, r], [d, back, v], [b, back, q]], [0, -1, 0], look);
+    for (const [s, [e, g], [h, k]] of [[-1, left[i], left[i + 1]], [1, right[i], right[i + 1]]]) m.flat(f, [[e, back, g], [e, deep, g], [h, deep, k], [h, back, k]], [s * (k - g), 0, s * (e - h)], look); }
+  const [a, y] = left[n], b = right[n][0]; m.box(f, a - 0.03, b + 0.03, -into - 0.03, deep + 0.03, y, y + 0.07, cap, { back: true, under: true }); if (m.level > 1) for (const h of lines) m.box(f, a - 0.025, b + 0.025, -into - 0.025, deep + 0.025, h, h + 0.05, look, { back: true, under: true });
 }

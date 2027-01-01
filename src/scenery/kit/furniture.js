@@ -757,3 +757,59 @@ export function clayTrough(m, f, u, o, y, { l = 0.8, w = 0.34, h = 0.36, turn = 
   if (m.level < 2) return; const g = turnedAt(f, u, o, turn), look = of('concrete', hex), dark = { ...look, color: look.color.map((v) => v * 0.8) }, t = h * 0.78, way = ([a, b, c]) => { const k = 0.84 + 0.16 * Math.min(1, (c - y) / t); return [a * k, b * k, c]; };
   block(m, g, -l / 2, l / 2, -w / 2, w / 2, y, y + t, dark, { c: 0.02, back: true, way }); for (const [a, b, p, q] of [[-l / 2 - 0.02, l / 2 + 0.02, w / 2 - 0.03, w / 2 + 0.02], [-l / 2 - 0.02, l / 2 + 0.02, -w / 2 - 0.02, -w / 2 + 0.03], [-l / 2 - 0.02, -l / 2 + 0.03, -w / 2 + 0.03, w / 2 - 0.03], [l / 2 - 0.03, l / 2 + 0.02, -w / 2 + 0.03, w / 2 - 0.03]]) block(m, g, a, b, p, q, y + t - 0.02, y + h, look, { c: 0.01, back: true });
 }
+
+const PITCHED = [0x3b3431, 0x332d2b, 0x443b36];
+// A heavy old table or bench of sawn planks gone nearly black: the top in `boards` planks with a wavering edge, carried on two slabs of wood with a brace from each to the top (Juliet's Garden, P1655, P635). a, b: [u, o] of the top's two ends; y: the ground; wide, high: of the top.
+export function slabTable(m, f, a, b, y, { wide = 0.5, high = 0.75, thick = 0.055, boards = 1, tones = PITCHED, top = 0x6b625b, seed = 1 } = {}) {
+  const A = f.at(...a, 0), B = f.at(...b, 0), g = new Frame(A[0], A[2], B[0] - A[0], B[2] - A[2]), L = Math.hypot(B[0] - A[0], B[2] - A[2]), w = wide / 2, h = y + high, near = m.level > 2, WOOD = of('boards', tones[0]); if (m.level < 1) { if (high > 0.6) m.box(g, 0, L, -w, w, h - 0.2, h, WOOD, { under: true, back: true }); return; }
+  const n = near ? Math.max(3, Math.round(L / 0.25)) : 1, each = wide / boards; for (let k = 0; k < boards; k++) {
+    const o0 = -w + k * each, edge = (i, s) => (s < 0 ? o0 : o0 + each - (boards > 1 ? 0.012 : 0)) + (near ? 0.03 * (chance(seed + i * 2.7 + s + k) - 0.5) : 0), look = timber(g, top, 'u', seed + k);
+    for (let i = 0; i < n; i++) { const p = (L * i) / n, q = (L * (i + 1)) / n, r = [[p, edge(i, -1), h], [q, edge(i + 1, -1), h], [q, edge(i + 1, 1), h], [p, edge(i, 1), h]]; m.flat(g, r, [0, 0, 1], look); m.flat(g, r.map(([u, o, v]) => [u, o, v - thick]), [0, 0, -1], WOOD); for (const [s, j, e] of [[-1, 0, 1], [1, 3, 2]]) m.flat(g, [r[j], r[e], [r[e][0], r[e][1], h - thick], [r[j][0], r[j][1], h - thick]], [0, s, 0], WOOD); }
+    for (const [u, s, i] of [[0, -1, 0], [L, 1, n]]) m.flat(g, [[u, edge(i, -1), h - thick], [u, edge(i, 1), h - thick], [u, edge(i, 1), h], [u, edge(i, -1), h]], [s, 0, 0], WOOD);
+  }
+  for (const [u, s] of [[L * 0.12, 1], [L * 0.88, -1]]) { // the slabs, a little narrower half way up
+    const look = of('boards', tones[1]), W = w * 0.86, side = [[-W, 0], [-W * 0.78, high * 0.5], [-W * 0.95, high - thick], [W * 0.95, high - thick], [W * 0.78, high * 0.5], [W, 0]]; for (const e of [1, -1]) m.flat(g, side.map(([o, v]) => [u + e * 0.035, o, y + v]), [e, 0, 0], look); for (const e of [1, -1]) for (let i = 1; i < 3; i++) { const q = side.map(([o, v]) => [e * o, v]); m.flat(g, [[u - 0.035, -q[i - 1][0], y + q[i - 1][1]], [u + 0.035, -q[i - 1][0], y + q[i - 1][1]], [u + 0.035, -q[i][0], y + q[i][1]], [u - 0.035, -q[i][0], y + q[i][1]]], [0, e, 0], look); }
+    if (m.level > 1) m.mesh.bar(g.at(u, 0, y + high * 0.45), g.at(u + s * L * 0.2, 0, h - thick), 0.028, of('boards', tones[2]), 4);
+  }
+}
+
+const BLEACHED = [0xd9d0bd, 0xcdc3ae, 0xe2dac8];
+// A bench of great bleached planks by a lane: two slab ends that lean back, a plank to sit on and one broad backboard sawn in a shallow bow (the seats at New Grimsby, P1325, P169). Its middle at u, o; looks along +o, `turn` round from it.
+export function plankSeat(m, f, u, o, y, { long = 1.9, turn = 0, tones = BLEACHED, rise = 0.07 } = {}) {
+  if (m.level < 1) return; const g = turned(f, u, o, turn), h = long / 2, W = (i, way = 'u') => timber(g, tones[i % tones.length], way, u + i), near = m.level > 2, n = near ? 12 : 4, P = { back: true, under: true }, back = (t) => -0.2 - t * 0.16;
+  m.box(g, -h, h, -0.2, 0.26, y + 0.4, y + 0.46, W(0), P);
+  for (const k of [-1, 1]) { const e = k * (h - 0.05), end = [[0.3, 0], [0.18, 0], [-0.02, 0.4], [-0.38, 0.92], [-0.26, 0.92], [0.02, 0.56], [0.22, 0.46]].map(([p, q]) => [p, y + q]); for (const s of [-1, 1]) for (const r of [[0, 1, 2, 6], [2, 3, 4, 5], [2, 5, 6]]) m.flat(g, r.map((i) => [e + s * 0.05, ...end[i]]), [s, 0, 0], W(1, 'y')); end.forEach((p, i) => { const q = end[(i + 1) % end.length]; m.flat(g, [[e - 0.05, ...p], [e + 0.05, ...p], [e + 0.05, ...q], [e - 0.05, ...q]], [p[0] + q[0] > 0 ? 1 : -1, p[0] + q[0] > 0 ? 1 : -1, 0.3].map((v, j) => (j ? v : 0)), W(1, 'y')); }); }
+  for (let i = 0; i < n; i++) { const at = (j) => -h + (long * j) / n, bow = (v) => rise * (1 - (v / h) ** 2), a = at(i), b = at(i + 1), ya = y + 0.94 + bow(a), yb = y + 0.94 + bow(b), lo = y + 0.62, O = (d) => [back(0.5) + d + 0.05, back(1) + d + 0.02]; for (const [d, s] of [[0.05, 1], [-0.02, -1]]) { const [p, q] = O(d); m.flat(g, [[a, p, lo + bow(a) * 0.7], [b, p, lo + bow(b) * 0.7], [b, q, yb], [a, q, ya]], [0, s, 0], W(2)); } m.flat(g, [[a, O(-0.02)[1], ya], [b, O(-0.02)[1], yb], [b, O(0.05)[1], yb], [a, O(0.05)[1], ya]], [0, 0, 1], W(0)); }
+}
+
+// A round picnic table of thick old planks with eight sides to its top, and four benches set round it, each on its own two boards (Veronica Farm, P1085). r: half the top's width; benches: how far out their middles stand.
+export function ringTable(m, f, u, o, y, { r = 0.78, benches = 1.2, turn = 0.4, tones = [0x6f685d, 0x7c7468, 0x635c52], seed = 1 } = {}) {
+  if (m.level < 2) return; const W = (i) => of('boards', tones[(i + seed) % tones.length]), g = facing(f, u, o, turn), cut = (v) => Math.min(r, r * Math.SQRT2 - Math.abs(v)), n = 8, w = (2 * r) / n, slab = (ring, y0, y1, look, q = g) => { m.flat(q, ring.map(([a, b]) => [a, b, y1]), [0, 0, 1], look); m.flat(q, ring.map(([a, b]) => [a, b, y0]), [0, 0, -1], look); ring.forEach(([a, b], i) => { const [c, d] = ring[(i + 1) % ring.length]; m.flat(q, [[a, b, y0], [c, d, y0], [c, d, y1], [a, b, y1]], [a + c, b + d, 0], look); }); };
+  for (let i = 0; i < n; i++) { const a = -r + i * w + 0.004, b = a + w - 0.008, p = cut(a), q = cut(b); slab([[a, -p], [b, -q], [b, q], [a, p]], y + 0.69, y + 0.735, W(i)); }
+  for (const [a, b, c, d] of [[-0.5, 0.5, -0.05, 0.05], [-0.05, 0.05, -0.5, 0.5]]) m.box(g, a, b, c, d, y + 0.6, y + 0.69, W(1), { under: true, back: true }); for (const a of [-0.38, 0.38]) for (const b of [-0.38, 0.38]) m.box(g, a - 0.045, a + 0.045, b - 0.045, b + 0.045, y - 0.05, y + 0.69, W(2), { back: true });
+  for (let k = 0; k < 4; k++) { const h = facing(g, Math.sin(k * 1.5708) * benches, Math.cos(k * 1.5708) * benches, k * 1.5708), t = 0.52; slab([[-t, -0.13], [t, -0.13], [t + 0.16, 0.16], [-t - 0.16, 0.16]], y + 0.4, y + 0.45, W(k), h); for (const s of [-0.42, 0.42]) m.box(h, s - 0.04, s + 0.04, -0.12, 0.12, y - 0.05, y + 0.4, W(k + 1), { back: true }); }
+}
+
+const LICHEN_TEAK = [0xaeaa98, 0xa29d8b, 0xbab6a4, 0x989582];
+// A stout teak garden armchair gone pale green-grey with age (Glen, P1248): thick posts, a top rail bowed up in the middle, five broad upright slats, a hollowed seat of slats let into each other, arms thickening to the front. turn: the way its sitter looks, 0 along +o.
+export function stoutChair(m, f, u, o, y, turn, { tones = LICHEN_TEAK, seed = 1 } = {}) {
+  const g = turnedAt(f, u, o, turn), near = m.level > 2, W = (i, way) => timber(g, tones[Math.floor(chance(seed * 3.7 + i * 1.9) * tones.length)], way, seed + i), b = (a, c, p, q, h, k, i, way = 'y') => block(m, g, a, c, p, q, h, k, W(i, way), { back: true, c: near ? 0.006 : 0.001 });
+  if (m.level < 2) return; if (!near) { b(-0.29, 0.29, -0.27, 0.25, y + 0.36, y + 0.43, 1); b(-0.29, 0.29, -0.29, -0.24, y + 0.43, y + 0.93, 2); for (const a of [-0.3, 0.24]) { b(a, a + 0.06, -0.28, -0.22, y, y + 0.4, 3); b(a, a + 0.06, 0.2, 0.26, y, y + 0.64, 4); b(a, a + 0.06, -0.24, 0.27, y + 0.62, y + 0.66, 5); } return; }
+  for (const [i, a] of [-0.315, 0.25].entries()) {
+    const lean = (h) => -0.27 - 0.09 * Math.max(0, h - 0.42) * 1.3; for (let k = 0; k < 4; k++) { const h0 = [0, 0.42, 0.68, 0.84][k], h1 = [0.42, 0.68, 0.84, 0.95][k], d = (lean(h0) + lean(h1)) / 2; b(a, a + 0.065, d, d + 0.065, y + h0, y + h1, i); }
+    b(a, a + 0.065, 0.2, 0.265, y, y + 0.63, 3 + i); b(a + 0.01, a + 0.055, -0.22, 0.21, y + 0.27, y + 0.37, 5 + i, 'o');
+    for (let k = 0; k < 4; k++) { const q0 = -0.28 + k * 0.15, w = 0.03 + 0.008 * k; b(a + 0.033 - w, a + 0.033 + w, q0, q0 + 0.152, y + 0.632 + 0.012 * Math.sin(k * 1.1), y + 0.668 + 0.012 * Math.sin(k * 1.1), 7 + i, 'o'); }
+  }
+  b(-0.25, 0.25, 0.205, 0.25, y + 0.28, y + 0.37, 9, 'u'); b(-0.25, 0.25, -0.265, -0.225, y + 0.26, y + 0.37, 10, 'u'); b(-0.25, 0.25, -0.3, -0.262, y + 0.45, y + 0.54, 11, 'u');
+  const bow = (a) => 0.045 * (1 - (a / 0.25) ** 2), n = 10; for (let k = 0; k < n; k++) { const a = -0.25 + k * 0.05, e = a + 0.05, h = bow(a), q = bow(e), L = W(12, 'u'), P = (v, d, t) => [v, d, y + t]; m.flat(g, [P(a, -0.305, 0.83), P(e, -0.305, 0.83), P(e, -0.325, 0.905 + q), P(a, -0.325, 0.905 + h)], [0, 1, 0.2], L); m.flat(g, [P(a, -0.342, 0.83), P(e, -0.342, 0.83), P(e, -0.362, 0.905 + q), P(a, -0.362, 0.905 + h)], [0, -1, -0.2], L); m.flat(g, [P(a, -0.325, 0.905 + h), P(e, -0.325, 0.905 + q), P(e, -0.362, 0.905 + q), P(a, -0.362, 0.905 + h)], [-(q - h) / 0.05, 0, 1], L); m.flat(g, [P(a, -0.305, 0.83), P(e, -0.305, 0.83), P(e, -0.342, 0.83), P(a, -0.342, 0.83)], [0, 0, -1], L); }
+  for (let k = 0; k < 5; k++) { const a = -0.2 + k * 0.1, L = W(14 + k, 'y'); m.mesh.bar(g.at(a - 0.011, -0.285, y + 0.53), g.at(a - 0.011, -0.328, y + 0.84), 0.016, L, 4); m.mesh.bar(g.at(a + 0.011, -0.285, y + 0.53), g.at(a + 0.011, -0.328, y + 0.84), 0.016, L, 4); }
+  for (let k = 0; k < 7; k++) for (let j = 0; j < 6; j++) { const a = -0.25 + j * (0.5 / 6), e = -0.215 + k * 0.068, dip = 0.028 * Math.sin((Math.PI * (k + 0.5)) / 7), up = (j + k) % 2 ? 0.006 : 0; b(a, a + 0.5 / 6 - 0.004, e, e + 0.052, y + 0.372 - dip + up, y + 0.4 - dip + up, 20 + k * 6 + j, 'u'); }
+}
+
+const CHINA = gloss(0xf2f2ee);
+// A place laid at a table: a white plate, a bowl standing on it, and a knife and fork (Glen, P1248). y: the table's top; turn: which side the eater sits, 0 at +o.
+export function placeSetting(m, f, u, o, y, turn = 0) {
+  if (m.level < 3) return; const g = turnedAt(f, u, o, turn), [x, , z] = g.at(0, 0, 0), ring = (rings) => m.mesh.lathe({ x, z, sides: 20, rings, ...CHINA }), STEEL = gloss(0xb9bcbe, 'grey', 60);
+  ring([[0.075, y + 0.002], [0.09, y + 0.008], [0.135, y + 0.02], [0.136, y + 0.025], [0.09, y + 0.014], [0.001, y + 0.012]]); ring([[0.035, y + 0.014], [0.04, y + 0.022], [0.068, y + 0.05], [0.078, y + 0.068], [0.074, y + 0.068], [0.06, y + 0.045], [0.001, y + 0.024]]);
+  for (const s of [-1, 1]) m.box(g, s * 0.17 - 0.007, s * 0.17 + 0.007, -0.09, 0.1, y, y + 0.006, STEEL, { back: true });
+}

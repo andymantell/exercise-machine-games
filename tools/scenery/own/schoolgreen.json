@@ -24,7 +24,7 @@
     {"floor": 3.0, "ring": [["S", -0.2, 0.3], ["S", 16.6, 0.3], ["S", 16.6, 8.4], ["S", -0.2, 6.6]], "for": "School House's front garden, whose grass and slabs the house lays; the survey runs up over its bushes"},
     {"floor": 3.0, "ring": [["B", 1.6, 0.2], ["B", 7.7, 0.2], ["B", 7.7, 6.9], ["B", 1.6, 6.9]], "for": "Beach Cottage's terrace"},
     {"floor": 2.93, "ring": [["B", 8.3, 0.2], ["B", 15.8, 0.2], ["B", 15.8, 5.3], ["B", 8.3, 5.3]], "for": "Shoreline's terrace"},
-    {"floor": 3.0, "ring": [["S", 17.3, -10], ["S", 19, -10], ["S", 19, 11.4], ["S", 17.4, 11.4]], "for": "the brick path"}],
+    {"floor": 3.0, "ring": [["S", 19.1, -11.99], ["S", 18.13, -0.88], ["S", 17.13, 11.54], ["S", 15.65, 11.27], ["S", 16.75, -1.13], ["S", 17.57, -12.27]], "for": "the brick path"}],
   "ground": [
     {"for": "the school green, mown, full of daisies", "kind": "grass", "colour": [0.1, 0.15, 0.04], "ring": [["S", -5, 10.5], ["S", 17, 12.5], ["S", 17, 34], ["S", -8, 34]]},
     {"for": "Green's lawn", "kind": "grass", "colour": [0.085, 0.14, 0.03], "ring": [["G", -2.5, 1], ["G", 8, 1], ["G", 7, 12], ["G", -3, 13.5]]},
