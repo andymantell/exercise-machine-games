@@ -1,7 +1,7 @@
 // What stands in a garden or on a terrace: chairs, tables, parasols, barbecues, pots. Most of it stands at u, o of a frame, at height y; `turn` is round from the way the frame looks.
 import { block, timber, chance, tub } from '../kit.js';
 import { Frame, lin } from '../parts.js';
-import { gloss, of, edged, facing, paint, turnedAt, xz, stretch, tint } from './basics.js';
+import { gloss, of, edged, facing, paint, tint, turnedAt, xz, stretch } from './basics.js';
 import { lettering } from './lettering.js';
 import { LAYER } from '../textures.js';
 import { bulbs, writing } from './fittings.js';
@@ -780,4 +780,12 @@ export function plankSeat(m, f, u, o, y, { long = 1.9, turn = 0, tones = BLEACHE
   m.box(g, -h, h, -0.2, 0.26, y + 0.4, y + 0.46, W(0), P);
   for (const k of [-1, 1]) { const e = k * (h - 0.05), end = [[0.3, 0], [0.18, 0], [-0.02, 0.4], [-0.38, 0.92], [-0.26, 0.92], [0.02, 0.56], [0.22, 0.46]].map(([p, q]) => [p, y + q]); for (const s of [-1, 1]) for (const r of [[0, 1, 2, 6], [2, 3, 4, 5], [2, 5, 6]]) m.flat(g, r.map((i) => [e + s * 0.05, ...end[i]]), [s, 0, 0], W(1, 'y')); end.forEach((p, i) => { const q = end[(i + 1) % end.length]; m.flat(g, [[e - 0.05, ...p], [e + 0.05, ...p], [e + 0.05, ...q], [e - 0.05, ...q]], [p[0] + q[0] > 0 ? 1 : -1, p[0] + q[0] > 0 ? 1 : -1, 0.3].map((v, j) => (j ? v : 0)), W(1, 'y')); }); }
   for (let i = 0; i < n; i++) { const at = (j) => -h + (long * j) / n, bow = (v) => rise * (1 - (v / h) ** 2), a = at(i), b = at(i + 1), ya = y + 0.94 + bow(a), yb = y + 0.94 + bow(b), lo = y + 0.62, O = (d) => [back(0.5) + d + 0.05, back(1) + d + 0.02]; for (const [d, s] of [[0.05, 1], [-0.02, -1]]) { const [p, q] = O(d); m.flat(g, [[a, p, lo + bow(a) * 0.7], [b, p, lo + bow(b) * 0.7], [b, q, yb], [a, q, ya]], [0, s, 0], W(2)); } m.flat(g, [[a, O(-0.02)[1], ya], [b, O(-0.02)[1], yb], [b, O(0.05)[1], yb], [a, O(0.05)[1], ya]], [0, 0, 1], W(0)); }
+}
+
+// A round picnic table of thick old planks with eight sides to its top, and four benches set round it, each on its own two boards (Veronica Farm, P1085). r: half the top's width; benches: how far out their middles stand.
+export function ringTable(m, f, u, o, y, { r = 0.78, benches = 1.2, turn = 0.4, tones = [0x6f685d, 0x7c7468, 0x635c52], seed = 1 } = {}) {
+  if (m.level < 2) return; const W = (i) => of('boards', tones[(i + seed) % tones.length]), g = facing(f, u, o, turn), cut = (v) => Math.min(r, r * Math.SQRT2 - Math.abs(v)), n = 8, w = (2 * r) / n, slab = (ring, y0, y1, look, q = g) => { m.flat(q, ring.map(([a, b]) => [a, b, y1]), [0, 0, 1], look); m.flat(q, ring.map(([a, b]) => [a, b, y0]), [0, 0, -1], look); ring.forEach(([a, b], i) => { const [c, d] = ring[(i + 1) % ring.length]; m.flat(q, [[a, b, y0], [c, d, y0], [c, d, y1], [a, b, y1]], [a + c, b + d, 0], look); }); };
+  for (let i = 0; i < n; i++) { const a = -r + i * w + 0.004, b = a + w - 0.008, p = cut(a), q = cut(b); slab([[a, -p], [b, -q], [b, q], [a, p]], y + 0.69, y + 0.735, W(i)); }
+  for (const [a, b, c, d] of [[-0.5, 0.5, -0.05, 0.05], [-0.05, 0.05, -0.5, 0.5]]) m.box(g, a, b, c, d, y + 0.6, y + 0.69, W(1), { under: true, back: true }); for (const a of [-0.38, 0.38]) for (const b of [-0.38, 0.38]) m.box(g, a - 0.045, a + 0.045, b - 0.045, b + 0.045, y - 0.05, y + 0.69, W(2), { back: true });
+  for (let k = 0; k < 4; k++) { const h = facing(g, Math.sin(k * 1.5708) * benches, Math.cos(k * 1.5708) * benches, k * 1.5708), t = 0.52; slab([[-t, -0.13], [t, -0.13], [t + 0.16, 0.16], [-t - 0.16, 0.16]], y + 0.4, y + 0.45, W(k), h); for (const s of [-0.42, 0.42]) m.box(h, s - 0.04, s + 0.04, -0.12, 0.12, y - 0.05, y + 0.4, W(k + 1), { back: true }); }
 }

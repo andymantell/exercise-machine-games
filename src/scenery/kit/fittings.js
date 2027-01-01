@@ -662,3 +662,9 @@ export function europeanFlag(m, f, u0, u1, y0, y1, o, { blue = EU_BLUE, gold = E
   if (m.level < 2) return; m.flat(f, [[u0, o, y0], [u1, o, y0], [u1, o, y1], [u0, o, y1]], [0, 1, 0], blue); if (m.level < 3) return; const c = (u0 + u1) / 2, h = y1 - y0, mid = (y0 + y1) / 2;
   for (let i = 0; i < 12; i++) { const a = (i * Math.PI) / 6, x = c + Math.cos(a) * h / 3, y = mid + (Math.sin(a) * h) / 3, P = (k, r) => [x + r * h * Math.sin((k * Math.PI) / 5), o + 0.003, y + r * h * Math.cos((k * Math.PI) / 5)]; for (let k = 0; k < 5; k++) m.flat(f, [[x, o + 0.003, y], P(2 * k - 1, 0.018), P(2 * k, 0.045), P(2 * k + 1, 0.018)], [0, 1, 0], gold); }
 }
+
+// A round white lamp against a wall, a shallow drum with its glass bowed out a little (the Community Centre on Bryher, P1575). r: half its width.
+export function drumLamp(m, f, u, o, y, { r = 0.16, deep = 0.09, look = gloss(0xe9e9e4), glass = gloss(0xf4f2e8) } = {}) {
+  if (m.level < 2) return; const n = m.level > 2 ? 24 : 10, at = (q, i, d) => [u + q * Math.cos((i / n) * 6.2832), o + d, y + q * Math.sin((i / n) * 6.2832)];
+  for (let i = 0; i < n; i++) { const t = ((i + 0.5) / n) * 6.2832, c = Math.cos(t), s = Math.sin(t); m.flat(f, [at(r, i, 0), at(r, i + 1, 0), at(r, i + 1, deep * 0.6), at(r, i, deep * 0.6)], [c, 0, s], look); m.flat(f, [at(r, i, deep * 0.6), at(r, i + 1, deep * 0.6), at(r * 0.88, i + 1, deep * 0.7), at(r * 0.88, i, deep * 0.7)], [c * 0.3, 1, s * 0.3], look); m.flat(f, [at(r * 0.88, i, deep * 0.7), at(r * 0.88, i + 1, deep * 0.7), [u, o + deep, y]], [c * 0.2, 1, s * 0.2], glass); }
+}
