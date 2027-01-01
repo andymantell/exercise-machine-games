@@ -10,7 +10,7 @@ import { aerial, downpipe } from '../kit/fittings.js';
 import { leafMound } from '../kit/planting.js';
 import { glazedLean } from '../kit/porches.js';
 import { vergeBed } from '../kit/roofs.js';
-import { catslideDormer, gabledBlock } from '../kit/walls.js';
+import { slateFacedDormer, gabledBlock } from '../kit/walls.js';
 import { roundWindow } from '../kit/windows.js';
 
 const F = new Frame(684.27, -597.08, 0.7023, 0.7119), L = 6.72, N = -3.73, FOOT = 15.2, RIDGE = [-3.6, 24.28], LOW = [-3.43, 23.54], SLOPE = 4.17 / 3.76;
@@ -30,7 +30,7 @@ function house(m) {
     left: { look: WHITE, holes: list([pane(-3.6, -2.6, 21.05, 21.9, [], { deep: 0.25 }), pane(-2.75, -1.15, 17.35, 19.45, [-1.95], { deep: 0.2 })]) } } });
   block(m, { u0: -4.9, u1: N, ridge: [-4.95, 21.39], front: { o: -3.55, eave: [-3.4, 19.48] }, back: { o: -6.35, eave: [-6.5, 19.48] }, over: [0.18, 0], seed: 13, cover: of('slate', 0x6b5f5c), slates: { ...SLATES, slate: BROWN }, walls: { front: { look: WHITE }, back: { look: WHITE }, left: { look: WHITE, holes: list([pane(-5.25, -4.15, 18.5, 19.3)]) } } });
   capping(m, -0.165, -1, [[[0.16, 20.11], RIDGE, [-7.06, 20.44]]]); capping(m, L + 0.165, 1, [[[0.16, 20.11], RIDGE, [-7.06, 20.44]]]); capping(m, N - 0.165, -1, [[[-0.41, 19.97], LOW, [-6.45, 19.97]]]); capping(m, -5.045, -1, [[[-3.4, 19.48], [-4.95, 21.39], [-6.5, 19.48]]]);
-  for (const [a, b, win, n] of [[1.1, 3.0, pane(1.45, 2.85, 21.15, 22.15, [2.08]), 21], [4.3, 6.1, pane(4.55, 5.95, 21.2, 22.15, [5.25]), 31]]) catslideDormer(m, f, { u0: a, u1: b, o: -0.45, y0: 20.72, y1: 22.56, slope: SLOPE, rise: 0.38, holes: [win], slates: SLATES, tones: HUNG, hung: COVER, seed: n });
+  for (const [a, b, win, n] of [[1.1, 3.0, pane(1.45, 2.85, 21.15, 22.15, [2.08]), 21], [4.3, 6.1, pane(4.55, 5.95, 21.2, 22.15, [5.25]), 31]]) slateFacedDormer(m, f, { u0: a, u1: b, o: -0.45, y0: 20.72, y1: 22.56, slope: SLOPE, rise: 0.38, holes: [win], slates: SLATES, tones: HUNG, hung: COVER, seed: n });
   if (some) m.skylight(f, { u0: -2.0, u1: -0.9, mid: LOW[0], ridge: LOW[1], o: -0.41, y: 19.97, from: 0.4, to: 0.68, sash: gloss(0x35363a, 'grey') });
   if (some) roundWindow(m, f, 2.15, 18.78, 0, { r: 0.28, ring: 0.3, cement: WHITE, glass: gloss(0x4d5d68, 'grey') }); if (fine) { downpipe(m, f, -0.28, -0.56, 16.2, 19.85, UPVC); }
   // the chimney up the outside of the far gable, its head rounded off, and the aerial

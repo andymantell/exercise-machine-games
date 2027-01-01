@@ -710,7 +710,7 @@ export function laidBox(m, f, { u0, u1, o0, o1, y0, top, walls, edge = gloss(0x2
 }
 
 // A dormer hung with slates under one slope of slates that runs up into the big roof (behind the church, P466, P124): f looks out of it. Its face stands at o from u0 to u1, y0 up to y1; slope: how far the big roof climbs for each metre back, rise: how far its own does; the two meet behind. holes: its windows; board: the white board under its slates; slates: settings of `slated`; hung: [size of a hung slate, their far look]; cut: where a cheek's slates end below, if not at y0.
-export function catslideDormer(m, f, { u0, u1, o, y0, y1, slope, rise = 0.4, holes = [], slates, board = gloss(0xf1f2f1), size = [0.3, 0.19], tones = SLATES, hung = HUNG, over = 0.1, lip = 0.12, high = 0.17, seed = 1 }) {
+export function slateFacedDormer(m, f, { u0, u1, o, y0, y1, slope, rise = 0.4, holes = [], slates, board = gloss(0xf1f2f1), size = [0.3, 0.19], tones = SLATES, hung = HUNG, over = 0.1, lip = 0.12, high = 0.17, seed = 1 }) {
   if (m.level < 2) { high = Math.max(high, 0.27); lip = Math.max(lip, 0.27); } // or from afar its edge is too thin to be drawn
   const back = (y1 - y0) / (slope - rise), yb = y1 + rise * back, p = o + lip, tip = y1 - rise * lip, hang = { size, uneven: 0.12, tones, hung }, n = [0, rise, 1];
   hungSlates(m, new Frame(...xz(f, 0, o), ...f.t), { ...hang, u0, u1, y0, y1, holes: m.level > 0.5 ? holes : [], seed });
