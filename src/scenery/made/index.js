@@ -77,6 +77,7 @@ import { MARYS_HOSPITAL } from './maryshospital.js';
 import { ABBEY_FARM } from './abbeyfarm.js';
 import { ABBEY_ROW } from './abbeyrow.js';
 import { CARNWETHERS } from './carnwethers.js';
+import { CARNWETHERS_GARAGE } from './carnwethersgarage.js';
 import { COUNTRY_HOUSE } from './countryhouse.js';
 import { BARNS } from './barns.js';
 import { AGNES_HIGHER_TOWN } from './agneshighertown.js';
@@ -617,6 +618,7 @@ export const MADE = {
   ...SUNNYSIDE_SHEDS,
   ...LONGSTONE,
   ...CARNWETHERS,
+  ...CARNWETHERS_GARAGE,
   ...COUNTRY_HOUSE,
   ...BARNS,
   ...LOWER_GANILLY,
