@@ -5,7 +5,7 @@ import { chance } from '../kit.js';
 import { Frame, lin } from '../parts.js';
 import { LAYER } from '../textures.js';
 import { of, xz } from './basics.js';
-import { oval, frond } from '../thicket.js';
+import { frond, oval } from '../thicket.js';
 
 // The plants of a place by its name in tools/scenery/own/: all of them close to, and from further off only those a metre or more across.
 export const grow = (m, name) => { const rows = own.gardens[name] ?? []; if (m.level > 0) plant(m.mesh, m.level > 1 ? rows : rows.filter((r) => r[4] >= (m.level < 1 ? 0.97 : 0.9)), m.level); };
@@ -92,10 +92,10 @@ export function thicket(m, { at: [X, Z], cell = 0.5, base, heights, foot, deep =
 }
 
 const CREAMY = of('render', 0xd8d3ae);
-// One round shrub of the thicket's leaves standing by itself, foot at y, r across from its middle and h high. flowers: how many of its leaves are small cream flowers, 0 to 1; many: leaves to a square metre, fewer drawn larger; thick: how many times as many without changing their size, for a tall one; size: a leaf's own; core: how near its dark middle comes to them, about 1 for a close glossy bush.
-export function leafMound(m, [x, z, y], r, h, { looks = BUSHY, flowers = 0, flower = CREAMY, many = 2600, thick = 1, size = 0.06, core = 0.84, seed = 1 } = {}) {
+// One round shrub of the thicket's leaves standing by itself, foot at y, r across from its middle and h high. flowers: how many of its leaves are small cream flowers, 0 to 1; many: leaves to a square metre, fewer drawn larger; afar: its colours from further off; thick: how many times as many without changing their size, for a tall one; size: a leaf's own; core: how near its dark middle comes to them, about 1 for a close glossy bush.
+export function leafMound(m, [x, z, y], r, h, { looks = BUSHY, flowers = 0, flower = CREAMY, many = 2600, thick = 1, size = 0.06, core = 0.84, afar = AFAR, seed = 1 } = {}) {
   if (m.level < 0.5) return; const near = m.level > 2, fine = m.level > 1, f = OVER_ALL, e = fine ? core : 1, n = fine ? 8 : m.level < 1 ? 4 : 6, k3 = m.level < 1 ? 2 : 3, at = (a, b, k = 1) => { const R = r * (m.level < 1 ? 1.15 : 1) * (1 + 0.16 * Math.sin(a * 3 + seed) + 0.08 * Math.sin(a * 7)) * k; return [x + Math.cos(a) * Math.cos(b) ** 0.6 * R, z + Math.sin(a) * Math.cos(b) ** 0.6 * R, y + Math.sin(b) * h * k]; };
-  for (let i = 0; i < n; i++) for (let j = 0; j < k3; j++) { const [a, b] = [i, i + 1].map((q) => (q / n) * 6.28318), [c, d] = [j, j + 1].map((q) => (q / k3) * 1.5); m.flat(f, [at(a, c, e), at(b, c, e), at(b, d, e), at(a, d, e)], [Math.cos(a + 0.4), Math.sin(a + 0.4), 0.3 + j * 0.5], fine ? INSIDE : AFAR[seed % 3]); }
+  for (let i = 0; i < n; i++) for (let j = 0; j < k3; j++) { const [a, b] = [i, i + 1].map((q) => (q / n) * 6.28318), [c, d] = [j, j + 1].map((q) => (q / k3) * 1.5); m.flat(f, [at(a, c, e), at(b, c, e), at(b, d, e), at(a, d, e)], [Math.cos(a + 0.4), Math.sin(a + 0.4), 0.3 + j * 0.5], fine ? INSIDE : afar[seed % afar.length]); }
   if (fine) for (let i = 0; i < r * (r + h) * thick * (near ? many : 170); i++) { const s = seed * 313 + i * 1.37, a = chance(s) * 6.28318, b = Math.asin(chance(s * 1.9 + 2)), bloom = chance(s * 9.1) < flowers; oval(m, f, at(a, b, core === 0.84 ? 0.86 + 0.24 * chance(s * 2.7) : core - 0.03 + 0.09 * chance(s * 2.7)), [Math.cos(a) * Math.cos(b) + chance(s * 3.1) - 0.5, Math.sin(a) * Math.cos(b) + chance(s * 4.3) - 0.5, Math.sin(b) + 0.3], (near ? (bloom ? 0.035 : size) * Math.sqrt(2600 / many) : 0.18) * (0.65 + 0.7 * chance(s * 5.9)), bloom ? flower : looks[Math.floor(chance(s * 6.7) * looks.length)], 0.6 + 0.6 * chance(s * 7.3), s, false, true); }
 }
 
@@ -380,4 +380,14 @@ export function redTipShrub(m, f, [u, o, y], { r, high, base = 0.5, heads = 120,
     if (near) { const q = [0, 1, 2].map((j) => k[j] + (p[j] - k[j]) * 0.55 + 0.08 * (G(i * 5 + j) - 0.5)); m.mesh.bar(k, q, 0.007, W, 4); m.mesh.bar(q, p, 0.005, W, 3); }
     for (let c = 0, N = near ? 26 : 5; c < N; c++) { const b = c * 2.39996 + i, v = c / N, l = (near ? 0.11 : 0.22) * (0.8 + 0.5 * G(i * 11 + c)), rise = 1.25 - 1.5 * v, C = Math.cos(b), S = Math.sin(b), w = l * 0.24, h = p[1] - 0.16 * v * G(i + c), P = (d, s, g) => [p[0] + C * d * Math.cos(rise) - S * s, h + d * Math.sin(rise) + g, p[2] + S * d * Math.cos(rise) + C * s]; m.mesh.blade([P(0, 0, 0), P(l * 0.5, w, 0), P(l, 0, -0.01), P(l * 0.5, -w, 0)], [C * 0.4, 0.8, S * 0.4], K[Math.floor(G(i * 1.3 + c * 0.7) * 1.4 * K.length) % K.length], [0.6, 0.95, 1.15, 0.95]); }
   }
+}
+
+const STEM_BARK = of('concrete', 0x6a5f50), DEEP_LEAF = [0x2c3c22, 0x35472a, 0x24321d, 0x42552f, 0x4c5e38, 0x303e26].map((c) => of('render', c));
+// A dark evergreen tree grown into one dome of smaller domes on several leaning stems from one foot (P394, P1143). at: [x, z, y] of its foot; clear: how high its stems stand bare; r: half its breadth; high: to its top; clumps: how many domes round it.
+export function domedTree(m, [x, z, y], { clear = 1.1, r = 2.6, high = 5.6, clumps = 11, stems = 6, looks = DEEP_LEAF, bark = STEM_BARK, seed = 1 } = {}) {
+  if (m.level < 0.5) return; const up = high - clear, fine = m.level > 1, puff = (a, d, h, q, t, s) => leafMound(m, [x + Math.cos(a) * d, z + Math.sin(a) * d, y + h], q, t, { looks: looks.map((l) => ({ ...l, color: l.color.map((v) => v * (0.8 + 0.6 * chance(s * 2.3))) })), many: 900, size: 0.088, afar: looks, seed: s }), q = (k) => chance(seed * 3.1 + k * 7.7);
+  puff(0, 0, clear + up * 0.42, r * 0.66, up * 0.58, seed + 1); if (!fine) { if (m.level > 0.5) puff(0, 0, clear + up * 0.04, r * 0.88, up * 0.78, seed + 2); m.mesh.bar([x, y - 0.2, z], [x, y + clear + 0.4, z], 0.16, bark, 4); return; }
+  for (let i = 0; i < clumps; i++) { const a = (i / clumps) * 6.2832 + q(i), low = i % 2; puff(a, r * (low ? 0.66 : 0.5), clear + up * (low ? 0.02 + 0.08 * q(i + 20) : 0.3 + 0.1 * q(i + 20)), r * (0.4 + 0.1 * q(i + 40)), up * 0.38, seed + 3 + i); }
+  const f = OVER_ALL; for (const [k, h, d] of [[0.72, 0.1, -1]]) m.flat(f, Array.from({ length: 10 }, (_, i) => { const a = i * 0.6283; return [x + Math.cos(a) * r * k, z + Math.sin(a) * r * k, y + clear + up * h]; }), [0, 0, d], INSIDE);
+  for (let i = 0; i < stems; i++) { const a = (i / stems) * 6.2832 + q(i + 60) * 0.7, n = m.level > 2 ? 8 : 5, P = (d, h) => [x + Math.cos(a) * d, y + h, z + Math.sin(a) * d], b = clear * (0.55 + 0.3 * q(i + 70)), e = r * (0.5 + 0.25 * q(i + 80)); m.mesh.bar(P(0.1, -0.2), P(0.22, b), 0.11, bark, n); m.mesh.bar(P(0.22, b), P(e * 0.6, clear + up * 0.12), 0.085, bark, n); m.mesh.bar(P(e * 0.6, clear + up * 0.12), P(e, clear + up * 0.42), 0.055, bark, n); }
 }
