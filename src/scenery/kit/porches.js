@@ -186,7 +186,7 @@ export function raisedDeck(m, f, parts, y, { deep = 0.3, legs = [], braces = [],
 
 const ROOF_PANE = { ...PAINTS.navy, color: lin(0x5f757c), door: 30 };
 // A glass lean-to against a wall at o = 0 of `f` (P1088): glass in a white frame on three sides over a low wall, its roof of glass between bars falling from `top` to `low`. u0..u1 along the wall, `out` from it; dwarf: the low wall's height.
-export function glassLean(m, f, { u0, u1, out, y0, dwarf, top, low, wall, look = PAINTS.white, bays = 4, foot = y0 - 0.5 }) {
+export function glazedLean(m, f, { u0, u1, out, y0, dwarf, top, low, wall, look = PAINTS.white, bays = 4, foot = y0 - 0.5 }) {
   const fine = m.level > 1, g = new Frame(f.at(0, out, 0)[0], f.at(0, out, 0)[2], ...f.t), y = (o) => top + ((low - top) * o) / out, sill = y0 + dwarf, cuts = (a, b, n) => Array.from({ length: n - 1 }, (_, i) => a + ((b - a) * (i + 1)) / n), rail = sill + (low - sill) * 0.72;
   m.wall(g, { u0, u1, y0: foot, top: [[u0, sill], [u1, sill]], look: wall }); glazing(m, g, 0, { u0, u1, y0: sill, top: [[u0, low - 0.04], [u1, low - 0.04]], at: cuts(u0, u1, bays), rails: [rail], look, w: 0.06, seed: 41 });
   for (const [u, way] of [[u0, -1], [u1, 1]]) { const s = side(f, u, way), [a, b] = [0, s.s * out].sort((p, q) => p - q), h = (v) => y(Math.abs(v)) - 0.04; m.wall(s.g, { u0: a, u1: b, y0: foot, top: [[a, sill], [b, sill]], look: wall }); glazing(m, s.g, 0, { u0: a, u1: b, y0: sill, top: [[a, h(a)], [b, h(b)]], at: cuts(a, b, 3), rails: [rail], look, w: 0.06, seed: 43 + way }); }

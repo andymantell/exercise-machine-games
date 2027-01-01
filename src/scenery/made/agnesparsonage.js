@@ -10,7 +10,7 @@ import { built, edged, gloss, hexes, of } from '../kit/basics.js';
 import { oldStack, turnedPot } from '../kit/chimneys.js';
 import { bentPipe } from '../kit/fittings.js';
 import { echiumRosette, grow, leafMound, oldTree, thicket } from '../kit/planting.js';
-import { glassLean } from '../kit/porches.js';
+import { glazedLean } from '../kit/porches.js';
 import { bargeBoard, slatePitch, slateSlope } from '../kit/roofs.js';
 import { GREY_RUBBLE, PAINTED_RUBBLE, wallFace, wallFlank, wallRear } from '../kit/walls.js';
 import { boxSash } from '../kit/windows.js';
@@ -88,7 +88,7 @@ function leans(m) {
   for (const [k, s, u] of [[R, -1, a - 0.14], [Q, 1, b + 0.14]]) { slateSlope(m, k, { top: [s * c, 18.72], foot: [s * u, pr(u)], left: s < 0 ? () => P - 0.14 : () => -E, right: s < 0 ? () => E : () => -P + 0.14, gold: crust(2, 47), seed: 47 + s, eave: BLACK, ...slates }); if (some) bargeBoard(m, f, [c, P - 0.13, 18.72], [u, P - 0.13, pr(u)], [0, -1], OAK, 0.16); } if (near) ridge(m, R, P - 0.14, E, -c, 18.77, 0.75, CAP, { r: 0.09, long: 0.4 });
 }
 // The glass lean-to on the south-east end.
-function glass(m) { glassLean(m, M.across(0, 0, -1), { u0: -6.3, u1: -2.2, out: 3.35, y0: FLOOR, dwarf: 0.55, top: 19.15, low: 18.0, wall: WALL, foot: FOOT }); }
+function glass(m) { glazedLean(m, M.across(0, 0, -1), { u0: -6.3, u1: -2.2, out: 3.35, y0: FLOOR, dwarf: 0.55, top: 19.15, low: 18.0, wall: WALL, foot: FOOT }); }
 
 // Two low sheds off the newer end, of which P1088 shows the slates and the crusted clay along their ridges.
 function sheds(m) {
