@@ -57,6 +57,8 @@ import { CLAREMONT } from './claremont.js';
 import { CLAREMONT_ROW } from './claremontrow.js';
 import { SAMPHIRE } from './samphire.js';
 import { MONAVEEN } from './monaveen.js';
+import { MERRICKTOWN } from './merricktown.js';
+import { ROSEVEAN } from './rosevean.js';
 import { CLARENCE } from './clarence.js';
 import { PEACEHAVEN } from './peacehaven.js';
 import { PENNLYON } from './pennlyon.js';
@@ -135,6 +137,8 @@ export const MADE = {
   ...CLAREMONT_ROW,
   ...SAMPHIRE,
   ...MONAVEEN,
+  ...MERRICKTOWN,
+  ...ROSEVEAN,
   ...CLARENCE,
   ...CARRON_CHALET,
   ...GREEN_CHALETS,
