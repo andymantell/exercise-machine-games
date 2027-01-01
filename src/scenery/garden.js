@@ -114,7 +114,7 @@ const PLANTS = {
         m.blade([g(-0.2, 0), g(0.35, 0.5), g(1, 0.08), g(0.4, -0.5)], unit(f[0] * 0.5, 0.85, f[2] * 0.5), looks[Math.floor(q(j, i) * 5)], [0.55, 0.9, 1.25, 0.9]); }
     }
   },
-  flatcypress(m, x, y, z, size, seed, fine) { PLANTS.macrocarpa(m, x, y, z, size, seed, fine, { bare: 0.36, wide: 0.48, air: 0.15, tones: [0x36402a, 0x434b2c, 0x2b3522, 0x515634, 0x5d5a38] }); }, // an old cypress the wind has spread flat and wide over a bare trunk (P1156)
+  flatcypress(m, x, y, z, size, seed, fine) { PLANTS.macrocarpa(m, x, y, z, size, seed, fine, { bare: 0.36, wide: 0.48, air: -0.7, tones: [0x36402a, 0x434b2c, 0x2b3522, 0x515634, 0x5d5a38] }); }, // an old cypress the wind has spread flat and wide over a bare trunk (P1156)
   shorepine(m, x, y, z, size, seed, fine) { PLANTS.macrocarpa(m, x, y, z, size, seed, fine, { bare: 0.4, wide: 0.36, air: 0.55, tones: [0x3a4f2c, 0x465c33, 0x2e4225, 0x566a3c, 0x63733f] }); }, // a pine with a bare leaning trunk and an open head of dark boughs (P1607)
   // Fennel in flower: the same cloud of leaves with flat yellow heads on tall stalks over it (P1685).
   goldfennel(m, x, y, z, size, seed, fine) { PLANTS.greenfennel(m, x, y, z, size * 0.85, seed, fine); const stalk = flat(0x86a04a), gold = [0xc2b83c, 0xaeab3a, 0xcfc24a].map(flat); for (let i = 0, n = fine ? 9 : 3; i < n; i++) { const q = (k) => rand(seed + i * 5.7 + k * 2.3), a = i * 2.39996 + seed, r = size * 0.36 * Math.sqrt((i + 0.4) / n), h = size * (0.72 + 0.26 * q(1)), top = [x + Math.cos(a) * r, y + h, z + Math.sin(a) * r]; m.bar([x + Math.cos(a) * r * 0.3, y, z + Math.sin(a) * r * 0.3], top, 0.006, stalk, 3);
