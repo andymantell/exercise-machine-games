@@ -44,6 +44,9 @@ import { GREEN_CHALETS } from './greenchalets.js';
 import { CHY_CARN } from './chycarn.js';
 import { CHURCH_STREET } from './churchstreet.js';
 import { CLAREMONT } from './claremont.js';
+import { CLAREMONT_ROW } from './claremontrow.js';
+import { SAMPHIRE } from './samphire.js';
+import { MONAVEEN } from './monaveen.js';
 import { CLARENCE } from './clarence.js';
 import { PEACEHAVEN } from './peacehaven.js';
 import { PENNLYON } from './pennlyon.js';
@@ -104,6 +107,9 @@ export const MADE = {
   ...PAINTED_TERRACE,
   ...CHURCH_STREET,
   ...CLAREMONT,
+  ...CLAREMONT_ROW,
+  ...SAMPHIRE,
+  ...MONAVEEN,
   ...CLARENCE,
   ...CARRON_CHALET,
   ...GREEN_CHALETS,
