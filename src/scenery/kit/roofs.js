@@ -38,12 +38,18 @@ export function slatePitch(m, f, { u0, u1, top, foot, kind, grown = lichen({ rid
 
 const ALOFT = of('slate', 0x5a5854);
 // One side of a roof, slate by slate: from the ridge [o, y] to its foot [o, y]. hips: { left: [y, in], right: [y, in] }: over that height the slope draws in, by `in` metres at the ridge.
-export function hippedSlope(m, f, a, b, top, foot, { hips = {}, ...more }) {
+export function hippedSlope(m, f, a, b, top, foot, { hips = {}, afar = ALOFT, ...more }) { // afar: the one colour it is drawn in from a distance, where its corners are cut
   const run = Math.hypot(foot[0] - top[0], foot[1] - top[1]), inn = (h) => (v) => { if (!h) return 0; const y = top[1] + ((foot[1] - top[1]) * v) / run; return Math.max(0, (h[1] * (y - h[0])) / (top[1] - h[0])); }, l = inn(hips.left), r = inn(hips.right);
   if (m.level > 1 || (!hips.left && !hips.right)) { slated(m, f, { left: (v) => a + l(v), right: (v) => b - r(v), top, foot, ...more }); return; }
   // further off one slope with its corners cut
   const s = Math.sign(foot[0] - top[0]), at = (y) => top[0] + ((foot[0] - top[0]) * (top[1] - y)) / (top[1] - foot[1]), up = 0.03, pts = [[a + (hips.left?.[1] ?? 0), ...top], [b - (hips.right?.[1] ?? 0), ...top], ...(hips.right ? [[b, at(hips.right[0]), hips.right[0]]] : []), [b, ...foot], [a, ...foot], ...(hips.left ? [[a, at(hips.left[0]), hips.left[0]]] : [])];
-  m.flat(f, pts.map(([u, o, y]) => [u, o, y + up]), [0, s * (top[1] - foot[1]), Math.abs(foot[0] - top[0])], { ...ALOFT, whole: true });
+  m.flat(f, pts.map(([u, o, y]) => [u, o, y + up]), [0, s * (top[1] - foot[1]), Math.abs(foot[0] - top[0])], { ...afar, whole: true });
+}
+
+// The sloping end of a hipped roof, slate by slate (the white bungalows above Porthcressa, P1431, P447): f looks out of that end, its o running out of the house. top: [u, o, y], where the ridge ends; foot: [u on the left, u on the right, o, y], its eave; afar: its one colour from a distance; the rest as `slated` has it.
+export function hippedEnd(m, f, [mid, o0, y0], [l, r, o1, y1], { afar = ALOFT, ...more } = {}) {
+  const run = Math.hypot(o1 - o0, y0 - y1), n = [0, y0 - y1, o1 - o0], bed = m.level > 1 ? 0.05 : -0.03; m.flat(f, [[l, o1, y1 - bed], [r, o1, y1 - bed], [mid, o0, y0 - bed]], n, m.level > 1 ? SLATY : { ...afar, whole: true });
+  if (m.level > 1) slated(m, f, { left: (v) => mid + ((l - mid) * v) / run, right: (v) => mid + ((r - mid) * v) / run, top: [o0, y0], foot: [o1, y1], ...more });
 }
 
 // The end of a half-hipped roof: the small slope that leans in over the end wall. g looks out of the end; its o runs out, so the ridge lies at -inn.
@@ -430,8 +436,8 @@ export function eaveBox(m, f, { tip, foot, top, o = 0.05, look = gloss(0x3b332e,
 // The line of a half-hipped gable's wall, as [o, y] from the back to the front, for a wall that runs across the house: up both slopes and level at `y` between them. mid, ridge, front, back: as `clippedRoof` has them.
 export const clippedGable = ({ mid, ridge: top, front, back }, y) => { const on = ([o, h]) => [mid + ((o - mid) * (top - y)) / (top - h), y]; return [[...back], on(back), on(front), [...front]]; };
 // A roof of slates whose gables are cut off at the top by small hips, as on old houses in Hugh Town (P308, P398). front, back: [o, y] where each slope meets its wall; left, right: [height of the small hip's
-// foot, how far in the ridge begins], or nothing for a plain gable; over: how far the eaves stand out; skin: the slates, as `slated` has them; verge: the board or mortar up the gables; spouts: front, back.
-export function clippedRoof(m, f, { u0, u1, mid, ridge: top, front, back, left, right, over = 0.14, skin = {}, caps = CREST, verge, spout = BLACK, spouts = [true, true], seed = 1 }) {
+// foot, how far in the ridge begins], or nothing for a plain gable; over: how far the eaves stand out; skin: the slates, as `slated` has them; verge: the board or mortar up the gables; spouts: front, back; small: what the small hips' slates have different.
+export function clippedRoof(m, f, { u0, u1, mid, ridge: top, front, back, left, right, over = 0.14, skin = {}, caps = CREST, verge, spout = BLACK, spouts = [true, true], small = {}, seed = 1 }) {
   const e = 0.05, up = 0.045, hips = { ...(left && { left: [left[0] + up, left[1] + e] }), ...(right && { right: [right[0] + up, right[1] + e] }) };
   for (const [way, [o, y], spouted] of [[1, front, spouts[0]], [-1, back, spouts[1]]]) {
     const fall = (top - y) / Math.abs(o - mid), q = o + way * over, h = y - over * fall; hippedSlope(m, f, u0 - e, u1 + e, [mid, top + up], [q, h + up], { hips, ...skin, seed: seed + way });
@@ -440,7 +446,7 @@ export function clippedRoof(m, f, { u0, u1, mid, ridge: top, front, back, left, 
   }
   for (const [end, u, way] of [[left, u0, -1], [right, u1, 1]]) {
     const { g, s } = outward(f, u, way), lines = end ? clippedGable({ mid, ridge: top, front, back }, end[0]) : [back, [mid, top], [mid, top], front];
-    if (end) { const lip = [s * lines[1][0], s * lines[2][0]].sort((a, b) => a - b); halfHip(m, g, lip, s * mid, end[0] + up, end[1], top + up, { ...skin, seed: seed + 9 + way }); for (const q of [lines[1], lines[2]]) crest(m, f, [u + way * 0.03, q[0], q[1] + up + 0.02], [u - way * end[1], mid, top + up + 0.02], caps, 0.055); if (m.level > 2) gutter(m, g, lip[0], lip[1], 0.03, end[0] + 0.01, spout); }
+    if (end) { const lip = [s * lines[1][0], s * lines[2][0]].sort((a, b) => a - b); halfHip(m, g, lip, s * mid, end[0] + up, end[1], top + up, { ...skin, ...small, seed: seed + 9 + way }); for (const q of [lines[1], lines[2]]) crest(m, f, [u + way * 0.03, q[0], q[1] + up + 0.02], [u - way * end[1], mid, top + up + 0.02], caps, 0.055); if (m.level > 2) gutter(m, g, lip[0], lip[1], 0.03, end[0] + 0.01, spout); }
     if (verge && m.level > 0) for (const [p, q] of [[lines[0], lines[1]], [lines[2], lines[3]]]) bargeLine(m, g, [p, q].map(([o, y]) => [s * o, y + 0.05]).sort((a, b) => a[0] - b[0]), e + 0.012, 0.17, verge);
   }
   crest(m, f, [u0 + (left?.[1] ?? 0), mid, top + up + 0.02], [u1 - (right?.[1] ?? 0), mid, top + up + 0.02], caps, 0.075);
@@ -719,6 +725,20 @@ const VENT_BLACK = of('concrete', 0x2c2e31);
 // Small raised vents that sit over a ridge in a row, seen against the sky as so many low blocks (the Island Hall, P1660). at: where each stands along u; o, y: the ridge; fall: how steep the slopes are; wide, half, high: of each.
 export function ridgeVents(m, f, at, o, y, { fall = 0.42, wide = 0.42, half = 0.2, high = 0.11, look = VENT_BLACK } = {}) {
   if (m.level < 2) return; for (const u of at) { const a = u - wide / 2, b = u + wide / 2, e = y - half * fall; for (const s of [1, -1]) { m.flat(f, [[a, o, y + high], [b, o, y + high], [b, o + s * half, e + high], [a, o + s * half, e + high]], [0, s * fall, 1], look); m.flat(f, [[a, o + s * half, e - 0.02], [b, o + s * half, e - 0.02], [b, o + s * half, e + high], [a, o + s * half, e + high]], [0, s, 0], look); } for (const [q, s] of [[a, -1], [b, 1]]) m.flat(f, [[q, o - half, e - 0.02], [q, o + half, e - 0.02], [q, o + half, e + high], [q, o, y + high], [q, o - half, e + high]], [s, 0, 0], look); }
+}
+
+// One arm of a hipped roof with its slates laid one by one: a ridge along u at [o, y], a slope to either eave [o, y], and a hip at an end where `hip` says how far in from it the ridge begins ({ left, right }). An arm without a hip at one end runs on into another arm or a `hipCorner` there (behind Ruin Beach, P1345, P1318).
+// front, back: null leaves that slope out; slates, cover: as for `gabledBlock`; tones: the tiles up the hips; spout: the gutters, null for none; under: how far in from the eaves the wall stands, closed from below with `soffit`.
+export function hippedArm(m, f, { u0, u1, ridge: [om, ym], front, back, hip = {}, slates, cover, tones = [0x2d3036, 0x34383f], spout = BLACK, under = 0, soffit = SOFFIT_HIPPEDROOF, seed = 1 }) {
+  const near = m.level > 2, fine = m.level > 1, T = near ? 0.05 : 0.09, L = hip.left ?? 0, R = hip.right ?? 0, eave = (front ?? back)[1], W = f.back(0, 0), down = near && slates ? 0.05 : 0, lower = (e) => e && [e[0], e[1] - T - down];
+  m.roof(f, { u0, u1, mid: om, ridge: ym - T - down, front: lower(front), back: lower(back), cover, eaves: 0, gutter: !!spout, spout: spout ?? BLACK, hip, tiles: null });
+  if (down) {
+    const lay = (g, left, right, top, foot, n) => { const run = Math.hypot(foot[0] - top[0], top[1] - foot[1]); slated(m, g, { left: (v) => left(Math.min(1, v / run)), right: (v) => right(Math.min(1, v / run)), top: [top[0], top[1] - 0.03], foot: [foot[0], foot[1] - 0.03], ...slates, seed: n }); };
+    if (front) lay(f, (t) => u0 + L * (1 - t), (t) => u1 - R * (1 - t), [om, ym], front, seed); if (back) lay(W, (t) => -u1 + R * (1 - t), (t) => -u0 - L * (1 - t), [-om, ym], [-back[0], back[1]], seed + 3);
+    for (const [run, u, way] of [[L, u0, -1], [R, u1, 1]]) if (run) { const { g, s } = outward(f, u, way), e = [back[0], front[0]].map((o) => s * o).sort((p, q) => p - q), c = s * om; lay(g, (t) => c + (e[0] - c) * t, (t) => c + (e[1] - c) * t, [-run, ym], [0, eave], seed + 7 * way + 20); }
+  }
+  if (under) { const y = eave - T - down - 0.01, strip = (a, b, c, d) => m.flat(f, [[a, c, y], [b, c, y], [b, d, y], [a, d, y]], [0, 0, -1], soffit); if (front) strip(u0, u1, front[0] - under, front[0]); if (back) strip(u0, u1, back[0], back[0] + under); if (L) strip(u0, u0 + under, back[0], front[0]); if (R) strip(u1 - under, u1, back[0], front[0]); }
+  if (fine) for (const [run, u, way] of [[L, u0, -1], [R, u1, 1]]) if (run) for (const e of [front, back]) capTiles(m, f, [u, e[0], e[1] + 0.02], [u - way * run, om, ym + 0.03], { tones, much: 0, seed });
 }
 
 // The outer corner of an L-shaped roof, where the ridges of two wings meet at `at` [u, o]: one slope falls towards less u, the other behind, and a hip runs down between them to the corner of the walls (Bay House, P1219).
