@@ -1,5 +1,5 @@
 // What is built on to a house: porches, hoods, balconies, garden rooms, flat-roofed rooms, and sheds.
-import { fitted, oldwall } from '../hewn.js';
+import { fitted, oldwall, blunt, hewn } from '../hewn.js';
 import { block, chance, glazing, gutter, HALL, PAINTS, ridge, rolltiles, shiplap, timber } from '../kit.js';
 import { Frame, lin, LOOK } from '../parts.js';
 import { granite, lichen, POINTING, slated, pantiles } from '../recipes.js';
@@ -167,7 +167,7 @@ export function squareRails(m, f, line, y, { high = 0.97, gap = 0.125, posts = 1
   const near = m.level > 2, step = near ? gap : m.level > 1 ? gap * 2 : 0.38, wide = m.level > 1 ? 0.05 : 0.055;
   for (let i = 1; i < line.length; i++) {
     const A = f.at(...line[i - 1], 0), B = f.at(...line[i], 0), g = new Frame(A[0], A[2], B[0] - A[0], B[2] - A[2]), L = Math.hypot(B[0] - A[0], B[2] - A[2]), n = Math.max(1, Math.round(L / posts)), b = near ? 0.021 : m.level > 1 ? 0.03 : 0.053, wood = (k, way) => timber(g, tones[Math.floor(chance(k * 3.3 + i) * tones.length)], way, k);
-    if (m.level < 1) { for (let k = 0; k <= n; k++) { const c = Math.min(L - 0.13, Math.max(0.13, (L * k) / n)); m.box(g, c - 0.13, c + 0.13, -0.05, 0.05, y, y + high, wood(1, 'y'), { back: true }); } continue; } // as much as the balusters hide, in pieces big enough to be drawn
+    if (m.level < 1) { if (posts > 3) m.box(g, 0, L, -0.05, 0.05, y + high - 0.26, y + high, wood(1, 'u'), { back: true }); const q = posts > 3 ? Math.max(n, Math.round(L / 0.6)) : n; for (let k = 0; k <= q; k++) { const c = Math.min(L - 0.13, Math.max(0.13, (L * k) / q)); m.box(g, c - 0.13, c + 0.13, -0.05, 0.05, y, y + high, wood(1, 'y'), { back: true }); } continue; } // as much as the balusters hide, in pieces big enough to be drawn
     m.box(g, 0, L, -wide, wide, y + high - (m.level > 1 ? 0.035 : 0.11), y + high, wood(1, 'u'), { under: true, back: true }); if (m.level > 1) { m.box(g, 0, L, -0.02, 0.02, y + high - 0.13, y + high - 0.06, wood(2, 'u'), { under: true, back: true }); m.box(g, 0, L, -0.02, 0.02, y + 0.07, y + 0.14, wood(3, 'u'), { under: true, back: true }); }
     for (let k = 0; k <= n; k++) { const c = (L * k) / n; m.box(g, c - Math.max(post / 2, m.level > 1 ? 0 : 0.055), c + Math.max(post / 2, m.level > 1 ? 0 : 0.055), -post / 2, post / 2, y - 0.25, y + high + (near ? 0.03 : 0), wood(k + 5, 'y'), { back: true }); }
     const q = Math.round(L / step); for (let k = 1; k < q; k++) { const c = (L * k) / q; m.box(g, c - b, c + b, -b, b, y + 0.1, y + high - 0.08, wood(k + 20, 'y'), { back: true }); }
@@ -271,6 +271,51 @@ export function slateHood(m, f, { u0, u1, out, foot, top, low, crest = top + 0.2
   m.box(f, u0 - 0.02, u1 + 0.02, out - 0.04, out + 0.04, y(out) - 0.06 - deep, y(out) - 0.03, paint, { under: true, back: true });
   slatePitch(m, f, { u0: u0 - 0.07, u1: u1 + 0.07, top: [0.02, top], foot: [e, low], kind: { slate: CANOPY_SLATES, growth: [0x8d8468, 0x7f7a62], thick: 0.022 }, seed, trough: false, fascia: of('slate', 0x4b4845), high: 0.05, wide: 0.26, gauge: 0.22 });
   if (!fine) { m.box(f, c0, c1, 0, 0.05, top - 0.02, crest, of('slate', 0x4f5054)); return; } const n = Math.round((c1 - c0) / 0.085); for (let i = 0; i < n; i++) { const a = c0 + ((c1 - c0) * i) / n, q = chance(seed + i * 1.7), t = of('slate', [0x55565b, 0x5f6065, 0x4a4b50][i % 3]); m.box(f, a + 0.003, a + (c1 - c0) / n - 0.003, -0.01, 0.045 + 0.02 * q, top - 0.02, crest - 0.03 * q, t); }
+}
+
+const HUT_BLUE = gloss(0x3b7ba9, 'blue'), HUT_CREAM = gloss(0xe9e2c6), HUT_ROOF = [0x4a4644, 0x413e3d, 0x55504c].map((c) => of('boards', c)), HUT_LINE = gloss(0x9a948a, 'grey');
+// A little beach hut of painted boards, as tickets are sold from (P42, P1573): its door, f's side, in upright stripes, its other walls in level ones, and a small finial on the ridge, which runs back from the door. u0, u1: along the door; deep: how far back it goes; foot, eave, apex: heights; low: the door's foot; paints: the two colours.
+export function stripedHut(m, f, { u0, u1, deep, foot, eave, apex, low = foot, paints = [HUT_BLUE, HUT_CREAM] }) {
+  const [blue, cream] = paints, mid = (u0 + u1) / 2, half = (u1 - u0) / 2, fall = (apex - eave) / half, top = (u) => apex - Math.abs(u - mid) * fall, fine = m.level > 1, sides = [[f.across(u1, 0, 1), -1], [f.across(u0, 0, -1), 1], [f.back(0, 0), 0]];
+  const part = { ...blue, color: blue.color.map((v, i) => Math.round((v + cream.color[i]) / 2)) };
+  m.wall(f, { u0, u1, y0: foot, top: [[u0, eave], [mid, apex], [u1, eave]], look: fine ? blue : part }); m.wall(sides[2][0], { u0: -u1, u1: -u0, o: deep, y0: foot, top: [[-u1, eave], [-mid, apex], [-u0, eave]], look: fine ? cream : part });
+  for (const [g, k] of sides.slice(0, 2)) { const a = k < 0 ? 0 : -deep; m.wall(g, { u0: a, u1: a + deep, y0: foot, top: [[a, eave], [a + deep, eave]], look: fine ? cream : part }); if (fine) for (let y = eave - 0.34; y > foot; y -= 0.31) m.box(g, a, a + deep, 0, 0.008, y, y + 0.155, blue, { under: true }); }
+  if (fine) { const n = 9, a = u0 + 0.05, w = (u1 - u0 - 0.1) / n; for (let i = 1; i < n; i += 2) m.box(f, a + i * w, a + (i + 1) * w, 0, 0.01, low, eave - 0.06, cream, { under: true }); m.box(f, u0, u1, 0, 0.018, eave - 0.06, eave + 0.02, blue, { under: true }); m.flat(f, [[mid - half * 0.42, 0.004, eave + 0.1], [mid + half * 0.42, 0.004, eave + 0.1], [mid, 0.004, apex - 0.12]], [0, 1, 0], cream); m.box(f, u0 + 0.06, u0 + 0.12, 0.01, 0.03, low + 0.72, low + 0.78, HUT_ROOF[1], { under: true }); }
+  const over = 0.09, lip = 0.07, T = 0.03; for (const s of [1, -1]) { // the roof: boards from the ridge down, thin lines of light where they meet
+    const e = mid + s * (half + over), y = top(e), n = m.level > 2 ? 6 : 1, z0 = -deep - lip, l = deep + 2 * lip, out = [s * fall, 0, 1]; for (let i = 0; i < n; i++) { const a = z0 + (l * i) / n, b = z0 + (l * (i + 1)) / n; m.flat(f, [[mid, a, apex + T], [mid, b, apex + T], [e, b, y + T], [e, a, y + T]], out, HUT_ROOF[i % 3]); if (i && m.level > 2) m.flat(f, [[mid, a - 0.006, apex + T + 0.004], [mid, a + 0.006, apex + T + 0.004], [e, a + 0.006, y + T + 0.004], [e, a - 0.006, y + T + 0.004]], out, HUT_LINE); }
+    for (const [o, w] of [[lip, 1], [z0, -1]]) m.flat(f, [[mid, o, apex + T], [e, o, y + T], [e, o, y - 0.05], [mid, o, apex - 0.05]], [0, w, 0], blue); m.flat(f, [[e, z0, y + T], [e, lip, y + T], [e, lip, y - 0.03], [e, z0, y - 0.03]], [s, 0, 0], HUT_ROOF[1]); if (m.level > 0.5) m.flat(f, [[mid, lip, apex - 0.05], [e, lip, y - 0.05], [e, 0, y - 0.05], [mid, 0, apex - 0.05]], [-s * fall, 0, -1], blue);
+  }
+  if (fine) { m.box(f, mid - 0.035, mid + 0.035, lip - 0.01, lip + 0.06, apex - 0.02, apex + 0.16, blue, { under: true }); m.box(f, mid - 0.045, mid + 0.045, lip - 0.02, lip + 0.07, apex + 0.16, apex + 0.2, cream, { under: true }); }
+}
+
+const OAK_VERANDAH = [0x8d7f70, 0x83766a, 0x988a7a, 0x7a6e62];
+// An open verandah of heavy oak (Island Fish): posts at each of `posts` along the line o, a beam over them whose underside is at y, a second beam on the wall at `back`, a brace from each post to the beam on both sides,
+// and rafters laid over the two, `every` so far, their ends standing `out` past the front and cut off slanting. floor: the posts' feet; thick: a post's width; bays: no brace into the bay after the post of these numbers.
+export function oakVerandah(m, f, { posts, o, back = 0, y, floor, every = 0.66, out = 0.3, thick = 0.18, beam = 0.13, brace = 0.62, bays = [], tones = OAK_VERANDAH, seed = 1 }) {
+  const a = posts[0] - thick / 2 - 0.12, b = posts[posts.length - 1] + thick / 2 + 0.12, near = m.level > 2, some = m.level > 0.5, wood = (way, k) => timber(f, tones[Math.floor(chance(seed + k * 3.7) * tones.length)], way, k * 0.31), all = { under: true, back: true }, h = thick / 2, t = some ? 0 : 0.05;
+  posts.forEach((u, i) => { m.box(f, u - h - t, u + h + t, o - h - t, o + h + t, floor, y, wood('y', i), { back: true }); if (!some) return; m.box(f, u - h, u + h, back, back + 0.1, floor, y - 0.1, wood('y', i + 20)); if (m.level < 2) return;
+    for (const s of [-1, 1]) { if ((s < 0 && i === 0) || (s > 0 && i === posts.length - 1) || bays.includes(s > 0 ? i : i - 1)) continue; const P = (d, e, p) => [u + s * (h + d), p, y - e], w = 0.1, look = wood('y', i + s * 7 + 40), A = [[0, brace], [brace, 0], [brace - w * 1.45, 0], [0, brace - w * 1.45]], q = (pts, n) => m.flat(f, pts, n, look); // the brace, cut to lie against post and beam
+      for (const p of [-0.05, 0.05]) q(A.map(([d, e]) => P(d, e, o + p)), [0, Math.sign(p), 0]); q([P(0, brace, o - 0.05), P(0, brace, o + 0.05), P(brace, 0, o + 0.05), P(brace, 0, o - 0.05)], [s, 0, -1]); q([P(0, brace - w * 1.45, o - 0.05), P(0, brace - w * 1.45, o + 0.05), P(brace - w * 1.45, 0, o + 0.05), P(brace - w * 1.45, 0, o - 0.05)], [-s, 0, 1]); } });
+  m.box(f, a, b, o - 0.08, o + 0.08, y, y + beam + t * 2, wood('u', 60), all); if (some) m.box(f, a, b, back, back + 0.08, y - 0.12, y, wood('u', 61), all);
+  if (m.level < 2) { const n = some ? Math.round((b - a) / (every * 2)) : 0; for (let i = 0; i <= n && n; i++) { const u = a + 0.1 + ((b - a - 0.2) * i) / n; m.box(f, u - 0.06, u + 0.06, back, o + out, y + beam, y + beam + 0.13, wood('o', i), all); } return; }
+  const n = Math.round((b - a - 0.1) / every); for (let i = 0; i <= n; i++) { const u = a + 0.05 + ((b - a - 0.1) * i) / n; block(m, f, u - 0.032, u + 0.032, back, o + out, y + beam - 0.03, y + beam + 0.115, wood('o', i + 80), { back: true, c: near ? 0.005 : 0.002, way: ([v, p, z]) => [v, p > o + out - 0.02 && z < y + beam + 0.04 ? p - 0.14 : p, z] }); }
+}
+
+const LICHENED = of('concrete', 0xa3a196);
+// An old porch of a few great squared stones a side under a gable of stone slabs, open before the door (P515). out: how far it stands from the wall; left, right: [from, to] of its two side walls along u; head: where the slabs rest; peak: their top; tones: the stones' colours, mortar: the look between them, slab: the look of the roof.
+export function slabPorch(m, f, { left, right, out, foot, head, peak, over = 0.12, rows = 6, tones, mortar, slab = LICHENED, patches = [0xd4d3ca, 0xc3c3b8, 0x6b685e], seed = 1 }) {
+  const fine = m.level > 1, near = m.level > 2, h = (head - foot) / rows, [a, b] = [left[0] - over, right[1] + over], mid = (a + b) / 2, lie = 0.12;
+  for (const [n, [u0, u1]] of [left, right].entries()) {
+    m.box(f, u0, u1, 0, out, foot, head, fine ? mortar : { ...of('coursed', 0), color: tones[0] }); if (!fine) continue;
+    for (const [q, p0, p1] of [[new Frame(...xz(f, 0, out), ...f.t), u0, u1], ...[[u0, -1], [u1, 1]].map(([u, way]) => { const { g, s } = side(f, u, way); return [g, Math.min(0, s * out), Math.max(0, s * out)]; })]) for (let i = 0; i < rows; i++) { // the same courses on its front and on both its sides, where every other one is of two stones
+      const c = (k) => chance(seed + n * 31 + i * 3.7 + k + p0), y = foot + i * h, l = p1 - p0, cut = l > 0.6 && i % 2 ? l * (0.38 + 0.24 * c(1)) : 0; for (const [d, e] of cut ? [[0, cut], [cut, l]] : [[0, l]]) hewn(m, q, blunt(p0 + d + 0.006, p0 + e - 0.006, y + 0.01, y + h - 0.01, seed + i + d * 7), { color: tones[Math.floor(c(d * 9 + 5) * tones.length)] }, { seed: seed + i * 1.7 + d * 11 + n * 5 + p0, pale: 0.28, out: 0.012, cell: 0.08 });
+    }
+  }
+  const rise = (peak - head) / (mid - a); for (const s of [-1, 1]) { // one slab each side, leaning on the other
+    const P = (t, o, d) => [mid + s * (mid - a) * t, o, head + lie + (peak - head) * (1 - t) - d], n = near ? 4 : 1; for (let i = 0; i < n; i++) { const t = i / n, v = (i + 1) / n, w = (k) => (near ? 0.03 * (chance(seed + k * 5 + s) - 0.5) : 0), e = out + over; m.flat(f, [P(t, 0, 0), P(v, 0, 0), P(v, e + w(i + 1), 0), P(t, e + w(i), 0)], [s * rise, 0, 1], slab); m.flat(f, [P(t, e + w(i), 0), P(v, e + w(i + 1), 0), P(v, e + w(i + 1) - 0.02, lie), P(t, e + w(i) - 0.02, lie)], [0, 1, 0], slab); m.flat(f, [P(t, 0, lie), P(v, 0, lie), P(v, e - 0.02, lie), P(t, e - 0.02, lie)], [-s * rise, 0, -1], mortar); } m.flat(f, [P(1, 0, 0), P(1, out + over, 0), P(1, out + over, lie), P(1, 0, lie)], [s, 0, 0], slab);
+    if (near) for (let i = 0; i < 150; i++) { const c = (k) => chance(seed * 3 + i * 7.3 + k * 1.9 + s * 11), r = 0.012 + 0.07 * c(1) ** 2, t = 0.05 + 0.9 * c(2), o = 0.06 + (out + over - 0.12) * c(3), L = of('concrete', patches[Math.floor(c(4) ** 2 * patches.length)]); m.flat(f, Array.from({ length: 7 }, (_, j) => { const g = (j / 7) * 6.2832, q = r * (0.7 + 0.5 * c(j + 6)), x = P(Math.max(0, Math.min(1, t + (q * Math.cos(g)) / (mid - a))), 0, 0); return [x[0] + s * 0.002, o + q * Math.sin(g), x[2] + 0.004 + i * 2e-5]; }), [s * rise, 0, 1], L); }
+  }
+  m.flat(f, [[a + 0.06, out - 0.05, head], [b - 0.06, out - 0.05, head], [mid, out - 0.05, peak]], [0, 1, 0], { ...of('ashlar', 0), color: tones[0] });
 }
 
 // A doorcase of painted wood flat on a wall, as on Georgian houses (P699, P1120): a pilaster each side with a plain foot and head, a deep board across, and a pediment on a moulded shelf. u0, u1: the doorway, y0 its foot, head its top; wide: the pilasters;

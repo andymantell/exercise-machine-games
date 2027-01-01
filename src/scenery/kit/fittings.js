@@ -478,3 +478,9 @@ export function kerbBollard(m, f, u, o, y, { high = 1.08, wide = 0.42, deep = 0.
   for (let j = 1; j < 5; j++) for (let i = 0; i < 4; i++) { const k = (i + 1) % 4, a = R[j - 1], b = R[j]; m.flat(f, [a[i], a[k], b[k], b[i]], [(a[i][0] + a[k][0]) / 2 - u, (a[i][1] + a[k][1]) / 2 - o, 0.1], look); } m.flat(f, R[4], [0, 0, 1], look);
   const n = m.level > 2 ? 6 : 1, w = wide * 0.37, a = y + 0.2, b = y + high * 0.58, e = 0.07, t = (h) => o + (deep / 2) * (1 - 0.14 * ((h - y - 0.14) / (high * 0.9 - 0.14))) + 0.008, pts = []; for (const [cu, cy, q] of [[1, a, -0.5], [1, b, 0], [-1, b, 0.5], [-1, a, 1]]) for (let i = 0; i <= n; i++) { const z = (q + (0.5 * i) / n) * Math.PI, h = cy + (cy === a ? e : -e) + e * Math.sin(z); pts.push([u + cu * (w - e) + e * Math.cos(z), t(h), h]); } m.flat(f, pts, [0, 1, 0.1], plate);
 }
+
+// A name plaque with round ends and a raised rim, screwed flat to a wall (P514). u, y: its middle; words are left to whoever can read them.
+export function roundedPlaque(m, f, u, o, y, w, h, look) {
+  if (m.level < 2) return; const ring = (g, p) => { const r = h * 0.42 - g, cx = w / 2 - g - r, cy = h / 2 - g - r, n = m.level > 2 ? 6 : 2, out = []; for (const [sx, sy, from] of [[1, 1, 0], [-1, 1, 1], [-1, -1, 2], [1, -1, 3]]) for (let i = 0; i <= n; i++) { const a = ((from + i / n) * Math.PI) / 2; out.push([u + sx * cx + r * Math.cos(a), o + p, y + sy * cy + r * Math.sin(a)]); } return out; };
+  const A = ring(0, 0), B = ring(0, 0.03), C = ring(0.022, 0.03), D = ring(0.028, 0.022), dim = { ...look, color: look.color.map((v) => v * 0.9) }; m.flat(f, D, [0, 1, 0], dim); for (let i = 0; i < A.length; i++) { const j = (i + 1) % A.length, e = [B[j][2] - B[i][2], 0, B[i][0] - B[j][0]]; m.flat(f, [A[i], A[j], B[j], B[i]], e, look); m.flat(f, [B[i], B[j], C[j], C[i]], [0, 1, 0], look); m.flat(f, [C[i], C[j], D[j], D[i]], e.map((v) => -v), look); }
+}
