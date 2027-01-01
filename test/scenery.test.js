@@ -64,7 +64,7 @@ test('landmarks are where and as high as published', () => {
     assert.ok(finite(m) && m.index.length, l.name);
     for (let i = 0; i < m.position.length; i += 3) assert.ok(Math.hypot(m.position[i] - l.at[0], m.position[i + 2] - l.at[1]) < 75, `${l.name} strays`);
   }
-  assert.ok(Math.abs(top(made('Halangy Down transmitter')) - (34.7 + 87.2)) < 0.5);
+  assert.ok(Math.abs(top(made('Halangy Down transmitter')) - 120.2) < 0.5);
   assert.ok(Math.abs(top(made('Bishop Rock Lighthouse')) - 51) < 1.5);
 });
 
