@@ -55,10 +55,12 @@ Look here for the nearest thing to what your photograph shows, and open only tha
 - `grimsbyterrace.js` (the long terrace on New Grimsby's shore road: six cottages in three stretches in one frame, their porches, the low lean-to behind, and a garden of low silver and gold mats behind a boulder wall. Its plants are in `tools/scenery/own/grimsbyterrace.json`)
 - `seagarden.js` (the Sea Garden at Old Grimsby). `cottage` makes any of a row of boarded holiday cottages from one line of numbers: upright boards each of its own shade (`boards`), a balcony between rough granite piers with a timber `fin` on each, clay rolltiles, steel flues behind, a long porch roof at the back. Also `tubChair`, `parasol` and brick `paving`. Its plants, some of them made for it in `garden.js` (`pelargonium` and `pinkpelargonium`, `daisybush`, `redfuchsia`, `goldheath`, `silvermat`, `goldmat`), are in `tools/scenery/own/seagarden.json`
 - `seagardenslate.js` (the Sea Garden's rendered houses under slate, Seapink to Sunfish, and the boarded row behind them) builds a house out of parts that each take a line of numbers, all in the terrace's one frame: `body` (a stretch of a terrace with its slates, lines and gutters), `stack` (a ringed pot on a capped stack), `wing` (a gabled wing behind, rendered, or boarded white over stone or an open porch), `hood`, `gardenRoom` (red tiles over oak glass and granite), `balcony` on any wall, `leanTo`. For gardens: `steps` of sleepers, `screen`, `shade` (an open parasol), `lounger`, `kettle`, `sign`, `bollard`, `dry` with `core` and `level` (made ground behind a dry wall), `oldPalm`. Plants made for it in `garden.js`: `golddaisies`, `bronzeflax`, `blueflax`, `echiumclump`. Its plants are in `tools/scenery/own/seagardenslate.json`
+- `abbeyfarm.js`, `abbeyrow.js`, with `abbeyfarmgarden.js` and `abbeyrowgarden.js` (Abbey Farm, the Sail Loft, The Old Mill and the long low row below them, New Grimsby: squared granite under hipped slates gone gold with lichen; `slope` lays slates on any slope of four corners with knees in its edges, `round` bends a stone wall into a chimney stack, `level` boards a gable, `flank`, `rear` and `face` make plain stone walls with their windows; `sunshade`, `steamer`, `airer`, `pickets`, `drystone` and a kettle barbecue stand in the gardens)
 - `newgrimsby.js`: New Grimsby, Tresco: the houses round the harbour, its sea wall, and the cafe on the quay with its garden. Openings and heights were read off photographs
 
 ## St Martin's
 
+- `daymark.js` (St Martin's Daymark and the ruins by it, drawn by landmarks.js: P1057, P1058, P1615, P1616, P30, P31): stones laid round a tower under paint (`curved`), a dry wall of thin stones whose top is broken off in steps (`broken`: a profile of heights, holes, both faces, ends and loose stones on top), a wall of very large squared stones laid out by their place in a photograph (`lay`; the stones are `boulder` with `square` and `rough`), a boulder made from its outline (`big`), flat stones round a foot (`paving`).
 - `karma.js`: The Karma St Martin's hotel at Lower Town. Its shape was solved from seven photographs at once with the ridges in the laser survey
 - `highertown.js`
 - `middletown.js` (old barns and sheds)
@@ -73,6 +75,8 @@ Look here for the nearest thing to what your photograph shows, and open only tha
 ## Bryher
 
 - `bryher.js`
+- `soleildor.js` (Soleil d'Or) is a long bungalow under broad flat concrete tiles laid course by course, gold with lichen on the ridge and one edge (`grown`), dark boards up its gables, a door set back in the front, a rail of pales; its cabbage palms are lists of heads and flower heads read off the photograph (`PALMS`)
+- `soleilbeach.js` is the land below it: boulders each blown up from its outline in one photograph (`stone`), a bank of long grass, fig and shrubs on the survey's own ground, a flowering hedge, and a low boarded shed under grey sheets
 - `theforge.js`: old rough granite stone by stone, by outlines traced from photographs or boxes with their corners knocked off (`hewn.js`), S-shaped pantiles whose lichen runs on from tile to tile, mortared gable tops, two worn stacks, a five-barred gate with its posts, and a bank of bracken, brambles, long grass and an open shrub along the lane (`thicket.js`).
 
 ## St Agnes

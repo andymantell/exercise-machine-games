@@ -51,7 +51,7 @@ Made by `node tools/kit/index.mjs` from the source. Do not edit. What each part 
 - `porch(f, o, { over = 0.12, surround, frame, wide = 0.92, u0, u1, y0, deep = 1.4, high = 2.1, rise = 0.6, kind = 'gabled', wall, cover, look = white, door: where = 'front', leaf, doorLook, glazed, foot = 0.5, tiles, blind = false, trim = look })`
 - `ashlar(f, wall, { tones, look: far, mortar, high = [0.24, 0.4], long = [0.35, 0.95], seed = 1, low = 0, joint = 0.011, rag = 0, vary = 0.24, skin = LAYER.concrete, swell = 0, split = 0, rough = 0, skip = [], fill = false } = {})`
 - `packed(f, wall, { tones, look, mortar, size = [0.42, 0.26], big = 0.14, joint = 0.016, swell = 0.045, round = 0.6, stain = null, lichen = null, vary = 0.22, grain = 0.05, skip = [], seed = 1 })`
-- `boulder(f, u, o, y, [l, w, h], turn, seed, { tones, lichen = null })`
+- `boulder(f, u, o, y, [l, w, h], turn, seed, { tones, lichen = null, sides = [18, 9], square = 0, rough = 0.05, way = null })`
 - `segment(f, w, { o = 0, rise = 0.12, look, paint = null, depth = 0.13 })`
 - `carriageLamp(f, u, o, y, out = 0.16)`
 - `timber(f, hex, way = 'u', seed = 0)`
@@ -78,7 +78,7 @@ Made by `node tools/kit/index.mjs` from the source. Do not edit. What each part 
 - `cantedBay(f, a, { wide, splay, deep, ground, band, top, lid, over, win, rise, look, foot, trim, paint, lead, sill, cornice, plain, depth = 0.13, each })`
 
 ## drywall.js and garden.js
-- `boulderWall(f, line, { looks, side = 1, wide = 0.6, size = 0.42, seed = 1 })`
+- `boulderWall(f, line, { looks, side = 1, wide = 0.6, size = 0.42, seed = 1, round = false })`
 - `clippedHedge(points, { high = 1.8, wide = 1.1, tint = [0x46602c, 0x3a5226, 0x56703a, 0x2f4520], under = 0x263518, leaf = 1, back = 1, coat = 1 }, level)`
 - `plant(mesh, rows, level, bare = false)`
 
@@ -109,6 +109,8 @@ Made by `node tools/kit/index.mjs` from the source. Do not edit. What each part 
 - `petunias`: over a `bush` in a flower box (P1478)
 - `redfuchsia`: a hardy fuchsia grown tall: small leaves, red bells hanging (P1559)
 - `cloud`: leaves and flowers all through a ball `size` across its half, not only on its skin
+- `creamplume`: a cabbage palm's flower head, full out (P1466)
+- `tanplume`: the same going over (P1466)
 - `roundbush`: a dense round shrub kept in shape (P1522)
 - `golddaisies`: the same under gold daisies (P1295, P1352)
 - `bronzeflax`: P1309

@@ -5,6 +5,7 @@
 // P816, from the hill: the felt, the white gutters, pale boards up the gables and the white flue that stands up each east end. Hidden from every photograph, so taken from Carron's: the north sides and the east ends' door and window.
 //
 // The shed (P723, with the survey for its roof): the side to the south-east, three windows between boards over flat sheets. Judged: past its third window, where bushes hide it, both ends, the back and inside.
+import { boulderWall } from '../drywall.js';
 import { plant } from '../garden.js';
 import { block, chance, corrugated, ridge, shiplap, timber, PAINTS } from '../kit.js';
 import { LAYER } from '../textures.js';
@@ -72,8 +73,12 @@ function shed(m) {
   }
 }
 
+// The lane's wall above them, rounded boulders to about 0.7 m over the lane (P820): x, z, the lane, the wall's top. The mapped wall is let down inside it (own/greenchalets.json).
+const LANE = [[2128.4, -6084.7, 16, 16.85], [2126.4, -6087.1, 15.87, 16.72], [2125, -6088.8, 15.72, 16.55], [2123.5, -6090.6, 15.53, 16.36], [2121.4, -6095, 15.13, 15.96], [2117.1, -6103.7, 14.35, 15.18], [2113.2, -6111.5, 13.61, 14.44], [2111.2, -6115.3, 13.25, 14.08], [2110.2, -6117.3, 13.08, 13.91]];
+const BOULDERS = [0x8f887c, 0x81796d, 0x9b9488, 0x746c61, 0x93857a].map((c) => of('concrete', c));
+
 export const GREEN_CHALETS = {
   233562836: place({ x: 2056.145, z: -6063.653, turn: [-0.0033, 1], top: 8.48, flue: [-7.1, 26.1], garden: true }),
   1329040015: place({ x: 2056.042, z: -6080.677, turn: [0.0319, 0.9995], top: 8.58, flue: [-4.99, 26.07] }),
-  233562840: (mesh, level, b, Maker) => { const m = new Maker(mesh, level); shed(m); palms(m, own.gardens.oldshed); },
+  233562840: (mesh, level, b, Maker) => { const m = new Maker(mesh, level); shed(m); palms(m, own.gardens.oldshed); boulderWall(m, new Frame(0, 0, 1, 0), LANE, { looks: BOULDERS, wide: 0.92, size: 0.46, seed: 13, round: true }); },
 };

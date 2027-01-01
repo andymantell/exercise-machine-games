@@ -1,4 +1,6 @@
 // Buildings made by hand from photographs, by OpenStreetMap id: (mesh, level) => adds it. They stand in for what buildings.json gives by rule, except far off.
+import { ABBEY_FARM } from './abbeyfarm.js';
+import { ABBEY_ROW } from './abbeyrow.js';
 import { AGNES_HIGHER_TOWN } from './agneshighertown.js';
 import { GARRISON_GATE } from './garrisongate.js';
 import { GATEHOUSE_COTTAGE } from './gatehousecottage.js';
@@ -11,6 +13,8 @@ import { RIVIERA_HOUSE } from './riviera.js';
 import { SHEARWATER } from './shearwater.js';
 import { HELL_BAY } from './hellbay.js';
 import { FRAGGLE_ROCK } from './fragglerock.js';
+import { SOLEIL_DOR } from './soleildor.js';
+import { SOLEIL_BEACH } from './soleilbeach.js';
 import { ALTAMIRA } from './altamira.js';
 import { NEAP_TIDE } from './neaptide.js';
 import { PROSPECT } from './prospect.js';
@@ -63,6 +67,7 @@ import { SEA_GARDEN } from './seagarden.js';
 import { SEA_GARDEN_SLATE } from './seagardenslate.js';
 import { LIFEBOAT_STATION } from './lifeboatstation.js';
 import { ST_AGNES_CHURCH } from './stagneschurch.js'; // w234155614 has no row in buildings.json: landmarks.js draws it
+import { DAYMARK } from './daymark.js'; // w391275278, the same
 import { PAR_BEACH } from './parbeach.js';
 import { GRENOFEN } from './grenofen.js';
 import { WEST_FRONT } from './westfront.js';
@@ -88,6 +93,8 @@ export const MADE = {
   ...THE_FORGE,
   ...HELL_BAY,
   ...FRAGGLE_ROCK,
+  ...SOLEIL_DOR,
+  ...SOLEIL_BEACH,
   ...PAINTED_TERRACE,
   ...CHURCH_STREET,
   ...CLAREMONT,
@@ -125,6 +132,7 @@ export const MADE = {
   ...SEA_GARDEN,
   ...SEA_GARDEN_SLATE,
   ...ST_AGNES_CHURCH,
+  ...DAYMARK,
   ...LIFEBOAT_STATION,
   ...AGNES_HIGHER_TOWN,
   ...GARRISON_GATE,
@@ -136,4 +144,6 @@ export const MADE = {
   ...SHEARWATER,
   ...STRAND_ROW,
   ...ALDERSYDE,
+  ...ABBEY_FARM,
+  ...ABBEY_ROW,
 };
