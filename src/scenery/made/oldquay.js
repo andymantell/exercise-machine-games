@@ -12,6 +12,7 @@ import { lettering } from '../kit/lettering.js';
 import { hippedRoof } from '../kit/roofs.js';
 import { lichen } from '../recipes.js';
 import { OLD_RUBBLE, laidWall } from '../kit/walls.js';
+import { oldQuayPaving } from './quaypaving.js';
 import { uprightStones } from '../kit/yardwalls.js';
 
 // The wall's outer edge from the corner by the steps to the slanted end and round it, as in quays.json: [x, z].
@@ -66,4 +67,4 @@ function hut(m) {
   const P = of('boards', 0x7b7059); m.box(f, 2.36, 2.56, 6.2, 6.4, DECK - 0.1, DECK + 1.06, P, { back: true }); if (m.level > 1) for (const y of [0.86, 0.94]) m.box(f, 2.35, 2.57, 6.19, 6.41, DECK + y, DECK + y + 0.02, of('boards', 0x4f4738), { back: true });
 }
 
-export const OLD_QUAY = { 991175105: built(parapet, steps, shingle, hut, (m) => buoySeat(m, SOUTH, 233.2, -730.3, DECK, { turn: 2.6, name: 'bacon' })) };
+export const OLD_QUAY = { 991175105: built(parapet, oldQuayPaving, steps, shingle, hut, (m) => buoySeat(m, SOUTH, 233.2, -730.3, DECK, { turn: 2.6, name: 'bacon' })) };

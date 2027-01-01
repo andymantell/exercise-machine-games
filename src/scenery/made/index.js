@@ -314,6 +314,8 @@ import { TOWN_BEACH } from './townbeach.js';
 import { MIDDLE } from './middle.js';
 import { MIDDLE_TOWN } from './middletown.js';
 import { MIDDLE_TOWN_HUTS } from './middletownhuts.js';
+import { SHOP_COTTAGE } from './shopcottage.js';
+import { SANDY_LANE_CHALET } from './sandylanechalet.js';
 import { MIDDLE_TOWN_SLATES } from './middletownslates.js';
 import { MIDDLETOWN_HOUSE } from './middletownhouse.js';
 import { MIDDLETOWN_SHEDS } from './middletownsheds.js';
@@ -387,6 +389,7 @@ import { PENNLYON_EAST } from './pennlyoneast.js';
 import { BEACH_WHITE_HOUSE } from './beachwhitehouse.js';
 import { PORTHCRESSA_BLUE } from './porthcressablue.js';
 import { GARRISON_PAIRS } from './garrisonpairs.js';
+import { WHITE_HIPPED_PAIRS } from './whitehippedpairs.js';
 import { GARRISON_TERRACE } from './garrisonterrace.js';
 import { SOLAR_HOUSE } from './solarhouse.js';
 import { GARRISON_GREY } from './garrisongrey.js';
@@ -424,6 +427,7 @@ import { PORTHLOO_BOATYARD } from './porthlooboatyard.js';
 import { PORTHLOO_BOAT_SHED } from './porthlooboatshed.js';
 import { PORTHLOO_SHEDS } from './porthloosheds.js';
 import { PORTHLOO_STUDIOS } from './porthloostudios.js';
+import { WHITE_BY_CAMBERDOWN } from './whitebycamberdown.js';
 import { CAMBERDOWN } from './camberdown.js';
 import { AIRPORT } from './airport.js';
 import { AIRPORTFIRE } from './airportfire.js';
@@ -556,6 +560,8 @@ export const MADE = {
   ...MIDDLE_TOWN,
   ...MIDDLETOWN_HOUSE,
   ...MIDDLE_TOWN_HUTS,
+  ...SHOP_COTTAGE,
+  ...SANDY_LANE_CHALET,
   ...MIDDLE_TOWN_SLATES,
   ...MIDDLETOWN_SHEDS,
   ...TURF_HOUSE,
@@ -745,6 +751,7 @@ export const MADE = {
   ...BEACH_WHITE_HOUSE,
   ...PORTHCRESSA_BLUE,
   ...GARRISON_PAIRS,
+  ...WHITE_HIPPED_PAIRS,
   ...GARRISON_TERRACE,
   ...SOLAR_HOUSE,
   ...GARRISON_GREY,
@@ -780,6 +787,7 @@ export const MADE = {
   ...PORTHLOO_SHEDS,
   ...PORTHLOO_STUDIOS,
   ...CAMBERDOWN,
+  ...WHITE_BY_CAMBERDOWN,
   ...HIGHER_TRENOWETH,
   ...PORTH_HELLICK_HOUSE,
   ...HUGH_HOUSE,
