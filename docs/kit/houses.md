@@ -42,6 +42,7 @@ Look here for the nearest thing to what your photograph shows, and open only tha
 - `westfront.js`: The west half of Hugh Town's harbour front, from the Mermaid by the quay gate to the Atlantic Hotel on its posts. Openings and heights were read off
 - `harbourside.js`: The Harbourside on St Mary's Quay, with what stands on the quay before it, off two photographs of 2011 lined up with the game's camera (P199 from Town
 - `hughstreet.js`: The corner of Hugh Street and The Bank in Hugh Town, 2011: the street end of the Atlantic Hotel with its glazed bar, the Atlantic Inn beside it, the Kavorna
+- `methodistchurch.js` is the Methodist Church, Church Street, and its low hall (P1569, P1373, P304): pointed windows and a round vent from `kit-gothic.js`, rough corner stones worn with `hewn` on both faces (`corner`), copings ending in hollow stones (`kneeler`), a low wall with coping stones that follows a slope (`low`). It has no row in buildings.json, so landmarks.js draws it. `springfield.js` is the granite terrace beside it, four alike from one table: two-storey timber bays with a flared skirt of slates between (`skirt`), dormers with a sash up into the gable, a clipped hedge behind cast railings on a wall of big stones, and a pavement with its kerb that sinks the ground under itself (`SPRINGFIELD_FEET`).
 
 ## Tresco
 

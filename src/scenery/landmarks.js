@@ -3,6 +3,7 @@
 // Heights are metres above mean sea level. A turned frame `a` has u = x cos a + z sin a, v = -x sin a + z cos a.
 import { Maker } from './parts.js';
 import { stAgnesChurch as MADE_CHURCH } from './made/stagneschurch.js';
+import { methodistChurch as MADE_CHAPEL } from './made/methodistchurch.js';
 import * as DAYMARK from './made/daymark.js';
 import { addBuilding, COVERS, lin, WALLS } from './buildings.js';
 import { LAYER } from './textures.js';
@@ -275,7 +276,7 @@ function stMarysChurch(m) { // the new church of 1838, its tower to the harbour
   block(m, a, [848.1, 853.5], [-181.2, -175.6], 26.6, 26.85, DRESSED);
   battlements(m, a, [848.3, 853.3], [-181, -175.8], 27.2, DRESSED, { high: 0.9 });
 }
-function methodistChurch(m) {
+function methodistChurch(m) { // from far off; closer to it is made/methodistchurch.js
   const a = -0.259, c = { a, foot: 4.5, cover: 'slate' };
   hall(m, { ...c, u: [663.6, 681.7], v: [-407, -395.3], eave: 12.7, ridge: 17.1, open: 4 });
   hall(m, { ...c, u: [670.8, 677.2], v: [-419.5, -407], eave: 9.2, roof: 0, cover: 'felt', open: 1 });
@@ -389,7 +390,7 @@ export const LANDMARKS = [
   { name: 'Buzza Tower', from: 1803, at: [645, -380], make: buzzaTower },
   { name: 'Smith Monument', from: 1872, at: [-950, -4310], make: smithMonument },
   { name: "St Mary's Church", from: 1838, at: [652, -583], make: stMarysChurch },
-  { name: "St Mary's Methodist Church", from: 1899, at: [548, -566], make: methodistChurch },
+  { name: "St Mary's Methodist Church", from: 1899, at: [548, -566], make: methodistChurch, near: MADE_CHAPEL },
   { name: "St Martin's Church", from: 0, at: [2843, -5619], make: stMartinsChurch },
   { name: 'St Agnes Church', from: 0, at: [-2259, 1705], make: stAgnesChurch, near: MADE_CHURCH },
   { name: "St Nicholas's Church, Tresco", from: 1879, at: [-780, -5415], make: stNicholas },

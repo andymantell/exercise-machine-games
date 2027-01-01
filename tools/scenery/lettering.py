@@ -44,6 +44,13 @@ SIGNS = {
     "bell rock 6": ("ESTABLISHED FOR OVER 100 YEARS", "bebas-neue", 400, 1.0, 0.16, 0.2, 0),
     "indoor": ("INDOOR", "rokkitt", 700, 0.92, 0.1, 0, 0),  # black on white, a slab serif (P1398)
     "pool": ("POOL", "rokkitt", 700, 0.92, 0.1, 0, 0),
+    "methodist 1": ("St. Mary's", "tinos", 700, 1.0, 0.02, 0.03, 0.006),  # white on the chapel's blue board (P1569, P304), as are the next two
+    "methodist 2": ("Methodist", "tinos", 700, 1.0, 0.02, 0, 0.006),
+    "methodist 3": ("Church", "tinos", 700, 1.0, 0.02, 0, 0.006),
+    "methodist stone": ("METHODIST", "tinos", 700, 0.95, 0.12, 0, 0.01),  # cut in the slab under the gable's vent (P1569); the line above it is worn away
+    "18": ("18", "tinos", 700, 1.0, 0.08, 0, 0.02),  # the date stones either side of its door (P1569), as is the next
+    "99": ("99", "tinos", 700, 1.0, 0.08, 0, 0.02),
+    "house 1": ("1", "tinos", 700, 1.0, 0, 0, 0.02),  # black on the white door of the first house beside the chapel (P1373)
     "claremont": ("CLAREMONT", "cabin", 400, 1.1, 0.42, 0, 0),  # thin, widely spaced capitals on a steel plate by the door (P1496)
     "harbour lights": ("Harbour Lights", "tinos", 400, 0.98, 0.03, 0.03, 0.006),  # white on slate over the door (P1378)
     "belmont": ("BELMONT", "tinos", 700, 0.92, 0.05, 0, 0.012),  # gold leaf on the board over the door (P1478)
