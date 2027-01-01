@@ -42,6 +42,21 @@ SIGNS = {
     "inn we also serve an": ("WE ALSO SERVE AN", "patrick-hand-sc", 400, 1, 0.03, 0.05, 0),
     "inn amazing sunday": ("AMAZING SUNDAY", "patrick-hand-sc", 400, 1, 0.03, 0.05, 0),
     "inn roast": ("ROAST", "patrick-hand-sc", 400, 1, 0.03, 0.05, 0),
+    "the new inn": ("THE NEW INN", "goudy-bookletter-1911", 400, 1.0, 0.06, 0.18, 0.01),  # white on the blue board; the curls on its first and last letters are drawn in newinn.js (P1212, P706)
+    "high barn": ("HIGH BARN", "domine", 700, 0.95, 0.06, 0.1, 0),  # a small slate by the door (P555)
+    "moonrock": ("MOONROCK", "cabin", 400, 1.0, 0.14, 0, 0),  # cut in a grey board at Moonrock, Bryher (P564), as are the next seven
+    "island fish i": ("I", "cinzel", 400, 1.0, 0, 0, 0),
+    "island fish sland": ("SLAND", "cinzel", 400, 1.0, 0.05, 0, 0),
+    "island fish f": ("F", "cinzel", 400, 1.0, 0, 0, 0),
+    "island fish ish": ("ISH", "cinzel", 400, 1.0, 0.05, 0, 0),
+    "up the path": ("UP THE PATH", "cabin", 500, 1.0, 0.1, 0.15, 0),
+    "new p": ("NEW P", "cabin", 500, 1.0, 0.12, 0.2, 0.01),  # all of it that can be seen
+    "post": ("POST", "cabin", 600, 1.0, 0.03, 0, 0),  # the red oval at Bryher's post office (P702), as are the next five
+    "office": ("OFFICE", "cabin", 600, 1.0, 0.03, 0, 0),
+    "sorry": ("Sorry", "architects-daughter", 400, 1.0, 0.0, 0, 0.05),
+    "closed": ("CLOSED", "cabin", 700, 1.0, 0.02, 0, 0.03),
+    "chalk gallery": ("Gallery", "architects-daughter", 400, 1.05, 0.02, 0.1, 0),
+    "chalk open": ("OPEN", "architects-daughter", 400, 1.05, 0.08, 0.1, 0),
     "carnwethers": ("Carnwethers", "gelasio", 400, 1.0, 0.05, 0, 0.01),  # a slate by the front door, two lines (P1509)
     "carnwethers house": ("House", "gelasio", 400, 1.0, 0.05, 0, 0.01),
     "the seven": ("THE SEVEN", "tinos", 400, 0.82, 0.03, 0.02, 0.012),  # the Seven Stones, a narrow painted roman (P583, P1003)
@@ -123,6 +138,8 @@ SIGNS = {
     "grenofen": ("GRENOFEN", "tinos", 400, 1.0, 0.04, 0, 0),  # white, cut in a slate in the garden wall (P1517)
     "aldersyde": ("Aldersyde", "tinos", 400, 1.0, 0.03, 0, 0.006),  # pale on a small slate by the door; too small to be sure of its typeface (P1383)
     "rose cottage": ("ROSE COTTAGE", "tinos", 400, 1.0, 0.04, 0.05, 0.004),  # white on slate, a Times-like roman, as are the next three (P1254, P1287)
+    "coastguards": ("COASTGUARD'S", "tinos", 400, 1.0, 0.05, 0, 0.004),  # white on slate by its door (P1226); the next hangs in the same row (P1266)
+    "northend": ("NORTHEND", "tinos", 400, 1.0, 0.05, 0, 0.004),
     "ivy": ("IVY", "tinos", 400, 1.0, 0.05, 0, 0.004),
     "dolphin": ("DOLPHIN", "tinos", 400, 1.0, 0.05, 0, 0.004),  # (P1234)
     "cottage": ("COTTAGE", "tinos", 400, 1.0, 0.05, 0, 0.004),
@@ -170,6 +187,8 @@ SIGNS = {
     "rosevean house": ("HOUSE.", "rokkitt", 800, 1.02, 0.22, 0, 0),
     "rosevean etched": ("ROSEVEAN", "satisfy", 400, 1.1, 0.02, 0, -0.018),  # a round pen script etched on the glass over the door (P1427)
     "house etched": ("HOUSE", "satisfy", 400, 1.1, 0.02, 0, -0.018),
+    "star castle 1593": ("1593", "cinzel", 700, 1.0, 0.16, 0, 0),  # cut in the lintel of its gate (P1570)
+    "star castle ER": ("ER", "cinzel", 700, 1.0, 0.02, 0, 0.012),
 }
 FINE = 0.012  # how far a curve may stray from its chords, in capitals
 
