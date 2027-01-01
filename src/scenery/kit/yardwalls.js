@@ -984,3 +984,15 @@ export function windbreakFence(m, f, line, { high = 1.2, gap = 2.4, net = WINDNE
     if (fine) for (let k = i > 1 ? 1 : 0; k <= n; k++) { const p = P(k / n, 0); m.mesh.bar(f.at(p[0], p[1], p[2] - 0.3), f.at(p[0], p[1], p[2] + high + 0.08), 0.04, tint(wood, seed + k * 2.3 + i), near ? 7 : 4); }
   }
 }
+
+const ON_END = [0x8b8376, 0x7e776c, 0x968c7c, 0x857a6b, 0x9a8b76, 0x777269].map(lin), TARRED_BY_TIDE = lin(0x24221f), BELOW_TIDE = lin(0x6b5d49), ON_END_MORTAR = of('concrete', 0x3f3b34);
+// The face of an old harbour wall whose squared stones all stand on end, as the sea could not work them loose (the old quay at Hugh Town, P1161): from u0 to u1, its foot at y0, its head at top; black: [from, to] the heights between which the tide's lichens have blackened it, brown and mixed under that; high: [least, most] of a stone, upright; wide: the same across. Only close to: give it a plain wall behind, its stones stand `out` off that.
+export function uprightStones(m, f, u0, u1, y0, top, { o = 0, out = 0.02, black = [1.3, 2.7], high = [0.45, 1.0], wide = [0.26, 0.46], lean = 0, tones = ON_END, seed = 1 } = {}) {
+  if (m.level < 3 || u1 - u0 < 0.1) return; const L = u1 - u0, rows = []; for (let y = y0, k = 0; y < top - 0.05; k++) { let h = high[0] + (high[1] - high[0]) * chance(seed + k * 3.7); if (top - y - h < 0.3) h = top - y; rows.push([y, y + h]); y += h; }
+  const g = { ...f, t: f.t, n: f.n, at: (u, d, y) => f.at(u, o + d + (top - y) * lean, y) }; m.flat(g, [[u0, 0.002, y0], [u1, 0.002, y0], [u1, 0.002, top], [u0, 0.002, top]], [0, 1, 0], ON_END_MORTAR);
+  rows.forEach(([a, b], k) => { for (let u = u0, i = 0; u < u1 - 0.02; i++) {
+    const q = (n) => chance(seed * 2.3 + k * 17.1 + i * 3.9 + n * 7.7); let w = wide[0] + (wide[1] - wide[0]) * q(1); if (u1 - u - w < 0.16) w = u1 - u; const v = u + w, j = 0.012, stones = q(2) > 0.8 ? [[a, a + (b - a) * (0.35 + 0.3 * q(3))], [a + (b - a) * (0.35 + 0.3 * q(3)), b]] : [[a, b]];
+    for (const [c, d] of stones) { const s = (n) => 0.028 * (q(n) - 0.5), r = 0.035, lo = c + (k ? 0.05 * (q(8) - 0.5) : 0) + j, hi = d + j * 0.2, mid = (c + d) / 2, p = [[u + j + r, lo], [v - j - r, lo + s(4)], [v - j, lo + r], [v - j + s(5), hi - r], [v - j - r, hi], [u + j + r, hi - Math.abs(s(6))], [u + j, hi - r], [u + j + s(7), lo + r]], t = (e) => Math.min(1, Math.max(0, e)), edge = 0.35 * (noise((u + 50) * 0.9, mid * 0.8, seed) - 0.5), dark = 0.92 * t((black[1] + edge - mid) / 0.35) * t((mid - black[0] - edge) / 0.5 + 0.35), low = 0.6 * t((black[0] - mid) / 0.6), base = tones[Math.floor(q(9) * tones.length)].map((x) => x * (0.8 + 0.4 * q(10)));
+      hewn(m, g, p, { color: base.map((x, n) => { const y = x + (BELOW_TIDE[n] - x) * low; return y + (TARRED_BY_TIDE[n] - y) * dark * (0.75 + 0.25 * q(11)); }) }, { seed: seed + k * 9.1 + i * 1.3, out: out + 0.03 * q(12), cell: 0.16, rough: 2, pale: mid > black[1] ? 0.3 : 0, orange: mid > black[1] + 1.2 ? 0.1 : 0, moss: mid < 0.4 ? 0.3 : 0, pits: 0.8 }); }
+    u = v; } });
+}

@@ -213,6 +213,17 @@ SIGNS = {
     "stones inn": ("STONES INN", "tinos", 400, 0.82, 0.03, 0.02, 0.012),
     "sevenstones": ("SEVENSTONES", "domine", 700, 0.8, 0.0, 0, 0.01),  # yellow on a green board on the gate (P1003)
     "the seven stones": ("The Seven Stones", "architects-daughter", 400, 1.05, 0.02, 0.1, 0),  # in chalk (P1003)
+    "boatmens association": ("ST. MARYS B   ATMENS ASSOCIATION", "arimo", 700, 0.98, 0.07, 0, 0.0),  # red on the white board of the hut on the old quay (P202); a ship's wheel stands for the O
+    "boatmens board 1": ("WHEN TICKET OFFICE", "arimo", 700, 0.95, 0.06, 0, 0.0),  # the notice in its window, as are the next six
+    "boatmens board 2": ("IS CLOSED, TICKETS", "arimo", 700, 0.95, 0.06, 0, 0.0),
+    "boatmens board 3": ("ARE AVAILABLE FROM", "arimo", 700, 0.95, 0.06, 0, 0.0),
+    "boatmens board 4": ("\"SPORTS MODE\" OR", "arimo", 700, 0.95, 0.06, 0, 0.0),
+    "boatmens board 5": ("\"CALICO JACKS\"", "arimo", 700, 0.95, 0.06, 0, 0.0),
+    "boatmens board 6": ("THERE IS NO NEED", "arimo", 700, 0.95, 0.06, 0, 0.0),
+    "boatmens board 7": ("TO BOOK IN ADVANCE", "arimo", 700, 0.95, 0.06, 0, 0.0),
+    "bacon": ("BACON", "cabin", 600, 0.95, 0.08, 0, 0.0),  # white on the old buoy on the old quay (P590)
+    "waiting room and": ("Waiting Room and", "cabin", 400, 1.0, 0.03, 0, 0),  # pale letters on the navy board under the Harbourside's deck (P717)
+    "luggage store": ("Luggage Store", "cabin", 400, 1.0, 0.03, 0, 0),
     "the harbourside": ("The Harbourside", "architects-daughter", 400, 1.05, 0.02, 0.1, 0),  # pen writing on blue (P199)
     "mermaid inn": ("MERMAID INN", "rokkitt", 800, 1.0, 0.03, 0.05, 0),  # a fat slab serif (P188)
     "mermaid bar": ("BAR & RESTAURANT", "rokkitt", 600, 1.0, 0.06, 0.05, 0),

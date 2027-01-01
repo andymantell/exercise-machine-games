@@ -275,6 +275,7 @@ import { STRAND_CHURCH } from './strandchurch.js';
 import { STRAND_WEST } from './strandwest.js';
 import { TURKS_HEAD } from './turkshead.js';
 import { THE_FORGE } from './theforge.js';
+import { OLD_QUAY } from './oldquay.js';
 import { TOWN_BEACH } from './townbeach.js';
 import { MIDDLE } from './middle.js';
 import { MIDDLE_TOWN } from './middletown.js';
@@ -390,6 +391,7 @@ import { HALANGY_MAST } from './halangymast.js';
 export const MADE = {
   233546431: karma,
   ...TOWN_BEACH,
+  ...OLD_QUAY,
   ...DIAL_ROCKS,
   ...READING_ROOM,
   ...HILLTOP_HOUSE,
