@@ -13,6 +13,8 @@ import { LOWER_TOWN_FARM } from './lowertownfarm.js';
 import { GARABEARA } from './garabeara.js';
 import { PERIGLIS_COTTAGE } from './perigliscottage.js';
 import { BULBSHOP } from './bulbshop.js';
+import { NETTED_BARN } from './nettedbarn.js';
+import { WESTERLY_HOUSE } from './westerlyhouse.js';
 import { COVEAN_COTTAGE } from './coveancottage.js';
 import { THE_BARN } from './thebarn.js';
 import { THE_LOOKOUT } from './thelookout.js';
@@ -530,6 +532,8 @@ export const MADE = {
   ...PORTHLOO_TERRACE,
   ...JULIETS_GARDEN,
   ...LEMON_HALL,
+  ...NETTED_BARN,
+  ...WESTERLY_HOUSE,
   ...HILL_WHITE_HOUSE,
   ...BEACH_ROAD_HOUSE,
   ...BEHIND_STRAND,

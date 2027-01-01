@@ -191,6 +191,8 @@ Look here for the nearest thing to what your photograph shows, and open only tha
 
 ## Bryher
 
+- `nettedbarn.js` (an old barn in the fields: P1677, P81): tan rubble in broad pale pointing (`TAWNY_RUBBLE` with its own tones), orange pantiles gone gold, a roofless stone pen under green netting one can see through (`drapedNet`), last year's bracken (`deadBracken`), gorse out of flower (`gorseBush`), brambles and long grass; the scrub the survey took for ground is let down with `feet`
+- `westerlyhouse.js` (the most westerly house, with the older part behind it: P38, P94): three white blocks in a row under three ages of slate, a garden room looked right through (`clearLights`, `clearDoor`) under a ribbed cream roof, a gable hung with dark slate, a walled court with a flat cope, one great evergreen (`domedTree` with `many`), a turf bank over white cobbles (`seaCobbles`)
 - `gigshed.js` (the gig shed) has old rubble with two great stones in it, big roll tiles gone grey and white with lichen, a band of cement up a gable, a boarded porch whose boxed barge boards are cut off upright, doors standing open on a lobby, a lectern, a deep bed of bracken and hogweed, grass blade by blade, and the cable pole with its diamond
 - `quayhut.js` (the hut on Church Quay) has grey lapped boards under dark corrugated sheets, rails, a lifebuoy, the cast wall of the quay, smooth boulders under gorse, and a yard of bins, pallets and lobster pots
 - `bryher.js`

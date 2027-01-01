@@ -4,8 +4,9 @@ import { clippedHedge, plant } from '../garden.js';
 import { chance } from '../kit.js';
 import { Frame, lin } from '../parts.js';
 import { LAYER } from '../textures.js';
-import { of, xz } from './basics.js';
-import { frond, oval } from '../thicket.js';
+import { inside, of, xz } from './basics.js';
+import { noise } from '../hewn.js';
+import { oval, frond } from '../thicket.js';
 
 // The plants of a place by its name in tools/scenery/own/: all of them close to, and from further off only those a metre or more across.
 export const grow = (m, name) => { const rows = own.gardens[name] ?? []; if (m.level > 0) plant(m.mesh, m.level > 1 ? rows : rows.filter((r) => r[4] >= (m.level < 1 ? 0.97 : 0.9) || r[0] === 'olearhead'), m.level); };
@@ -383,15 +384,15 @@ export function tallEchium(m, f, u, o, y, { bare, top, long = 0.6, spire = 0, be
   if (near) for (let i = 0; i < 46; i++) { const t = 0.55 * ((i + 0.5) / 46), a = i * 2.39996 + 1, p = mid(t), c = Math.cos(a), s = Math.sin(a), L = long * (0.4 - 0.45 * t), w = 0.014; m.mesh.blade([p, [p[0] + c * L * 0.5 - s * w, p[1] + 0.02, p[2] + s * L * 0.5 + c * w], [p[0] + c * L, p[1] - 0.04, p[2] + s * L], [p[0] + c * L * 0.5 + s * w, p[1] + 0.02, p[2] + s * L * 0.5 - c * w]], [c * 0.3, 0.9, s * 0.3], looks[i % looks.length], [0.6, 1, 1, 1]); }
 }
 
-// A shrub whose leaves sit only at its twigs' ends, in whorls going dark red, over an open fan of pale bare branches (P1639). [u, o, y] its foot; r: half its width, high; base: the height under which nothing but wood shows, as a share; looks: its leaves.
-export function redTipShrub(m, f, [u, o, y], { r, high, base = 0.5, heads = 120, looks = [0x6e3430, 0x7d4038, 0x5a2b2a, 0x8a5a48, 0x66603a, 0x95352f], wood = 0x8d8170, seed = 1 }) {
+// A shrub whose leaves sit only at its twigs' ends, in whorls going dark red, over an open fan of pale bare branches (P1639). [u, o, y] its foot; r: half its width, high; base: the height under which nothing but wood shows, as a share; looks: its leaves, `leaf` how long one is.
+export function redTipShrub(m, f, [u, o, y], { r, high, base = 0.5, heads = 120, looks = [0x6e3430, 0x7d4038, 0x5a2b2a, 0x8a5a48, 0x66603a, 0x95352f], wood = 0x8d8170, leaf = 0.11, seed = 1 }) {
   const near = m.level > 2, [x, , z] = f.at(u, o, 0), K = looks.map((h) => of('render', h)), W = of('concrete', wood); if (m.level < 1) { m.mesh.lathe({ x, z, sides: 6, rings: [[0.05, y - 0.1], [r * 0.3, y + high * base * 0.8], [r * 0.9, y + high * 0.75], [0.01, y + high]], ...K[3] }); return; }
   const n = near ? heads : m.level > 1 ? Math.round(heads / 2.5) : 18, limbs = 9, G = (v) => chance(seed + v), knee = Array.from({ length: limbs }, (_, i) => { const a = i * 2.39996 + seed, q = 0.25 + 0.5 * G(i * 3.1); return [x + Math.cos(a) * r * q * 0.8, y + high * (0.3 + 0.18 * G(i * 7.7)), z + Math.sin(a) * r * q * 0.8]; });
   if (m.level > 1) for (const k of knee) { const j = knee.indexOf(k), b = [x + (k[0] - x) * 0.3 + 0.05 * (G(j) - 0.5), y + high * 0.13, z + (k[2] - z) * 0.3]; m.mesh.bar([x + 0.1 * (G(j + 9) - 0.5), y - 0.1, z + 0.1 * (G(j + 5) - 0.5)], b, 0.02, W, near ? 6 : 3); m.mesh.bar(b, k, 0.014, W, near ? 6 : 3); }
   for (let i = 0; i < n; i++) {
     const a = i * 2.39996 + seed, e = Math.sqrt((i + 0.5) / n), t = 1 - 0.62 * e * e - 0.3 * G(i * 2.3) * (1 - base), p = [x + Math.cos(a) * r * e, y + high * Math.max(base, t), z + Math.sin(a) * r * e], k = knee.reduce((b, c) => (Math.hypot(c[0] - p[0], c[2] - p[2]) < Math.hypot(b[0] - p[0], b[2] - p[2]) ? c : b));
     if (near) { const q = [0, 1, 2].map((j) => k[j] + (p[j] - k[j]) * 0.55 + 0.08 * (G(i * 5 + j) - 0.5)); m.mesh.bar(k, q, 0.007, W, 4); m.mesh.bar(q, p, 0.005, W, 3); }
-    for (let c = 0, N = near ? 26 : 5; c < N; c++) { const b = c * 2.39996 + i, v = c / N, l = (near ? 0.11 : 0.22) * (0.8 + 0.5 * G(i * 11 + c)), rise = 1.25 - 1.5 * v, C = Math.cos(b), S = Math.sin(b), w = l * 0.24, h = p[1] - 0.16 * v * G(i + c), P = (d, s, g) => [p[0] + C * d * Math.cos(rise) - S * s, h + d * Math.sin(rise) + g, p[2] + S * d * Math.cos(rise) + C * s]; m.mesh.blade([P(0, 0, 0), P(l * 0.5, w, 0), P(l, 0, -0.01), P(l * 0.5, -w, 0)], [C * 0.4, 0.8, S * 0.4], K[Math.floor(G(i * 1.3 + c * 0.7) * 1.4 * K.length) % K.length], [0.6, 0.95, 1.15, 0.95]); }
+    for (let c = 0, N = near ? 26 : 5; c < N; c++) { const b = c * 2.39996 + i, v = c / N, l = leaf * (near ? 1 : 2) * (0.8 + 0.5 * G(i * 11 + c)), rise = 1.25 - 1.5 * v, C = Math.cos(b), S = Math.sin(b), w = l * 0.24, h = p[1] - 0.16 * v * G(i + c), P = (d, s, g) => [p[0] + C * d * Math.cos(rise) - S * s, h + d * Math.sin(rise) + g, p[2] + S * d * Math.cos(rise) + C * s]; m.mesh.blade([P(0, 0, 0), P(l * 0.5, w, 0), P(l, 0, -0.01), P(l * 0.5, -w, 0)], [C * 0.4, 0.8, S * 0.4], K[Math.floor(G(i * 1.3 + c * 0.7) * 1.4 * K.length) % K.length], [0.6, 0.95, 1.15, 0.95]); }
   }
 }
 
@@ -419,10 +420,10 @@ export function turningStraps(m, [x, z, y], r, h, { leaves = 150, turned = 0.5, 
 }
 
 const STEM_BARK = of('concrete', 0x6a5f50), DEEP_LEAF = [0x2c3c22, 0x35472a, 0x24321d, 0x42552f, 0x4c5e38, 0x303e26].map((c) => of('render', c));
-// A dark evergreen tree grown into one dome of smaller domes on several leaning stems from one foot (P394, P1143). at: [x, z, y] of its foot; clear: how high its stems stand bare; r: half its breadth; high: to its top; clumps: how many domes round it.
-export function domedTree(m, [x, z, y], { clear = 1.1, r = 2.6, high = 5.6, clumps = 11, stems = 6, looks = DEEP_LEAF, bark = STEM_BARK, seed = 1 } = {}) {
-  if (m.level < 0.5) return; const up = high - clear, fine = m.level > 1, puff = (a, d, h, q, t, s) => leafMound(m, [x + Math.cos(a) * d, z + Math.sin(a) * d, y + h], q, t, { looks: looks.map((l) => ({ ...l, color: l.color.map((v) => v * (0.8 + 0.6 * chance(s * 2.3))) })), many: 900, size: 0.088, afar: looks, seed: s }), q = (k) => chance(seed * 3.1 + k * 7.7);
-  puff(0, 0, clear + up * 0.42, r * 0.66, up * 0.58, seed + 1); if (!fine) { if (m.level > 0.5) puff(0, 0, clear + up * 0.04, r * 0.88, up * 0.78, seed + 2); m.mesh.bar([x, y - 0.2, z], [x, y + clear + 0.4, z], 0.16, bark, 4); return; }
+// A dark evergreen tree grown into one dome of smaller domes on several leaning stems from one foot (P394, P1143). at: [x, z, y] of its foot; clear: how high its stems stand bare; r: half its breadth; high: to its top; clumps: how many domes round it; many: leaves to a square metre, fewer drawn larger.
+export function domedTree(m, [x, z, y], { clear = 1.1, r = 2.6, high = 5.6, clumps = 11, stems = 6, looks = DEEP_LEAF, bark = STEM_BARK, many = 900, seed = 1 } = {}) {
+  if (m.level < 0.5) return; const up = high - clear, fine = m.level > 1, puff = (a, d, h, q, t, s) => leafMound(m, [x + Math.cos(a) * d, z + Math.sin(a) * d, y + h], q, t, { looks: looks.map((l) => ({ ...l, color: l.color.map((v) => v * (0.8 + 0.6 * chance(s * 2.3))) })), many, size: 0.088, afar: looks, seed: s }), q = (k) => chance(seed * 3.1 + k * 7.7);
+  if (m.level < 1) { puff(0, 0, clear * 0.6, r * 0.97, up * 1.02, seed + 1); return; } puff(0, 0, clear + up * 0.42, r * 0.66, up * 0.58, seed + 1); if (!fine) { if (m.level > 0.5) puff(0, 0, clear + up * 0.04, r * 0.88, up * 0.78, seed + 2); m.mesh.bar([x, y - 0.2, z], [x, y + clear + 0.4, z], 0.16, bark, 4); return; }
   for (let i = 0; i < clumps; i++) { const a = (i / clumps) * 6.2832 + q(i), low = i % 2; puff(a, r * (low ? 0.66 : 0.5), clear + up * (low ? 0.02 + 0.08 * q(i + 20) : 0.3 + 0.1 * q(i + 20)), r * (0.4 + 0.1 * q(i + 40)), up * 0.38, seed + 3 + i); }
   const f = OVER_ALL; for (const [k, h, d] of [[0.72, 0.1, -1]]) m.flat(f, Array.from({ length: 10 }, (_, i) => { const a = i * 0.6283; return [x + Math.cos(a) * r * k, z + Math.sin(a) * r * k, y + clear + up * h]; }), [0, 0, d], INSIDE);
   for (let i = 0; i < stems; i++) { const a = (i / stems) * 6.2832 + q(i + 60) * 0.7, n = m.level > 2 ? 8 : 5, P = (d, h) => [x + Math.cos(a) * d, y + h, z + Math.sin(a) * d], b = clear * (0.55 + 0.3 * q(i + 70)), e = r * (0.5 + 0.25 * q(i + 80)); m.mesh.bar(P(0.1, -0.2), P(0.22, b), 0.11, bark, n); m.mesh.bar(P(0.22, b), P(e * 0.6, clear + up * 0.12), 0.085, bark, n); m.mesh.bar(P(e * 0.6, clear + up * 0.12), P(e, clear + up * 0.42), 0.055, bark, n); }
@@ -512,4 +513,29 @@ export function flaxSpires(m, f, u, o, y, stems, seed = 1) {
   stems.forEach(([du, dO, high], i) => { const at = (t) => [u + du * (0.06 + 0.94 * t ** 1.5), o + dO * (0.06 + 0.94 * t ** 1.5), y + high * t], n = near ? 8 : 3; for (let k = 0; k < n; k++) m.mesh.bar(f.at(...at(k / n)), f.at(...at((k + 1) / n)), 0.017 - 0.009 * (k / n), SPIRE, near ? 5 : 3);
     for (let k = 0, N = near ? 11 : 5; k < N; k++) { const t = 0.48 + (0.52 * k) / (N - 1), p = at(t), side = k % 2 ? 1 : -1, l = 0.24 * (1.25 - t) + 0.06, q = [p[0] + side * l, p[1] + 0.1 * (chance(seed + i * 7 + k) - 0.5), p[2] + l * 0.45]; m.mesh.bar(f.at(...p), f.at(...q), 0.006, SPIRE, 3);
       for (let j = 0, J = near ? 4 : 1; j < J; j++) { const r = 0.45 + (0.55 * (j + 1)) / J, b = p.map((v, a) => v + (q[a] - v) * r), c = [b[0] + side * 0.025, b[1] + 0.05 * (chance(seed + k * 3 + j) - 0.5), b[2] + 0.085]; m.mesh.bar(f.at(...b), f.at(...c), near ? 0.008 : 0.03, CLAW[(i + k + j) % 3], near ? 4 : 3); } } });
+}
+
+const UNDER_BRACKEN = of('render', 0x33241a), RUSTY = [0x8e4f24, 0x7c431f, 0x9a602e, 0x69391d, 0x905a2d, 0x5b341e, 0xa06c39].map((h) => of('render', h)), OLD_STALK = [0x9a7a4c, 0x7f5c38, 0xa8875a].map((h) => of('render', h));
+// A stand of last year's bracken gone rust brown, its fronds broken over and hanging every way among bare stalks (P1677). ring: [u, o] places round it; floor: (u, o) => the ground; high: [from, to]; many: plants to a square metre; lie: how far it has sunk together, 0 standing to 1 flat. A lumpy brown bed from further off.
+export function deadBracken(m, f, ring, floor, { high = [0.7, 1.15], many = 7, lie = 0.3, looks = RUSTY, stalks = OLD_STALK, seed = 1 } = {}) {
+  const us = ring.map((p) => p[0]), os = ring.map((p) => p[1]), U = Math.min(...us), O = Math.min(...os), W = Math.max(...us) - U, H = Math.max(...os) - O, tall = (high[0] + high[1]) / 2, near = m.level > 2, c = near ? 0.45 : m.level > 1 ? 0.6 : 1.3, top = (u, o) => { const e = [[c, 0], [-c, 0], [0, c], [0, -c]].filter(([a, b]) => inside(ring, u + a * 0.6, o + b * 0.6)).length / 4; return floor(u, o) - 0.06 + tall * (near ? 0.2 : 0.9) * Math.max(0, e * 2 - 1) * (0.6 + 0.7 * chance(Math.round(u * 9) * 1.7 + Math.round(o * 9) * 5.3 + seed)); };
+  if (m.level < 1) return; for (let u = U; u < U + W; u += c) for (let o = O; o < O + H; o += c) if (inside(ring, u + c / 2, o + c / 2)) { const P = [[u, o], [u + c, o], [u + c, o + c], [u, o + c]].map(([a, b]) => [a, b, top(a, b)]), k = (near ? 0.6 : 0.75) + 0.4 * chance(u * 3.1 + o * 7.3); m.mesh.blade(P.map((p) => f.at(...p)), [0, 1, 0], near ? UNDER_BRACKEN : looks[Math.floor(chance(u * 5 + o * 3) * looks.length)], P.map((p, i) => k * (0.8 + 0.4 * chance(i + u))), false); } // the brown heart of it
+  if (m.level < 2) return; const n = Math.round(W * H * many * (near ? 1 : 0.35));
+  for (let i = 0; i < n; i++) {
+    const q = (k) => chance(i * 1.37 + k * 17.3 + seed), u = U + W * q(1), o = O + H * q(2); if (!inside(ring, u, o)) continue; const y = floor(u, o) - 0.03, h = (high[0] + (high[1] - high[0]) * q(3)) * (1 - lie * q(4)), a = q(5) * 6.28318, lean = 0.1 + 0.5 * lie + 0.35 * q(6), at = (k) => [u + Math.cos(a) * lean * h * k * k, o + Math.sin(a) * lean * h * k * k, y + h * k], s = near ? 0.006 : 0.012, shade = 0.75 + 0.45 * q(7);
+    for (const [k, l] of [[0, 0.5], [0.5, 1]]) { const p = at(k), r = at(l), w = [-Math.sin(a) * s, Math.cos(a) * s]; m.mesh.blade([f.at(p[0] - w[0], p[1] - w[1], p[2]), f.at(p[0] + w[0], p[1] + w[1], p[2]), f.at(r[0] + w[0], r[1] + w[1], r[2]), f.at(r[0] - w[0], r[1] - w[1], r[2])], [0.3, 0.8, 0.3], stalks[i % 3], [0.7, 0.7, 1, 1]); }
+    for (let j = 0; j < (near ? 6 : 2); j++) { const k = near && j > 2 ? 0.1 + 0.45 * q(10 + j) : 0.45 + 0.55 * q(10 + j), p = at(k); frond(m, f, p, { turn: a + (q(20 + j) - 0.5) * 5, long: (0.3 + 0.36 * q(30 + j)) * (near ? 1 : 1.3), rise: 0.9 - 1.3 * q(40 + j), fall: 1.2 + 1.5 * q(50 + j), pairs: near ? (j > 2 ? 6 : 9) : 4, looks, shade: shade * (0.6 + 0.5 * k), seed: i * 3.1 + j }); }
+  }
+}
+
+const GORSE_GREENS = [0x3b5226, 0x4a602b, 0x2f431c, 0x5d7034, 0x425629].map((h) => of('render', h)), GORSE_HEART = of('render', 0x1b2614);
+// A gorse bush out of flower: upright shoots set all round with soft spines, darker within (P1677). [u, o, y]: its foot; r: half its width; high: to its top; shoots: how many; flowers: how many of each hundred spines near the tips are yellow.
+export function gorseBush(m, f, [u, o, y], r, high, { shoots = 150, flowers = 0, looks = GORSE_GREENS, yellow = of('render', 0xd9a81f), seed = 1 } = {}) {
+  if (m.level < 1) return; const [x, , z] = f.at(u, o, 0), near = m.level > 2; m.mesh.lathe({ x, z, sides: near ? 10 : 6, rings: [[r * 0.5, y - 0.1], [r * 0.72, y + high * 0.35], [r * 0.5, y + high * 0.66], [0.01, y + high * 0.78]], ...(m.level < 2 ? looks[0] : GORSE_HEART) }); if (m.level < 2) return;
+  const n = near ? shoots : Math.round(shoots * 0.4), W = ([a, b, c]) => f.at(a, b, c);
+  for (let i = 0; i < n; i++) {
+    const q = (k) => chance(i * 1.71 + k * 13.7 + seed), a = i * 2.39996, d = Math.sqrt((i + 0.5) / n), lump = 0.62 + 0.66 * noise(Math.cos(a) * 1.6 + 9, Math.sin(a) * 2.1 + 9, seed), R = r * d * lump, roof = high * (1 - 0.62 * d * d) * lump, long = Math.min(roof * 0.75, 0.3 + 0.22 * q(1)), lean = 0.25 + 0.75 * d, dir = [Math.cos(a) * lean * 0.6 + 0.3 * (q(2) - 0.5), Math.sin(a) * lean * 0.6 + 0.3 * (q(3) - 0.5), 1], l = Math.hypot(...dir), D = dir.map((v) => v / l), tip = [u + Math.cos(a) * R, o + Math.sin(a) * R, y + roof], k0 = 0.7 + 0.5 * q(4), rows = near ? 9 : 4;
+    for (let j = 0; j < rows; j++) { const t = (j + 0.3) / rows, p = tip.map((v, c) => v - D[c] * long * (1 - t)), s = (near ? 0.075 : 0.13) * (1.15 - 0.65 * t), b = j * 2.4 + q(5) * 6; for (const g of near ? [0, 2.09, 4.19] : [0, 3.14]) { const e = [Math.cos(b + g), Math.sin(b + g)], w = near ? 0.011 : 0.03, look = q(60 + j * 3 + g) * 100 < flowers && t > 0.5 ? yellow : looks[Math.floor(q(7 + j) * looks.length)], c = k0 * (0.45 + 0.75 * t);
+      m.mesh.blade([W([p[0] - e[1] * w, p[1] + e[0] * w, p[2]]), W([p[0] + e[1] * w, p[1] - e[0] * w, p[2]]), W([p[0] + e[0] * s, p[1] + e[1] * s, p[2] + s * 1.1])], [f.t[0] * e[0] * 0.6 + f.n[0] * e[1] * 0.6, 0.8, f.t[1] * e[0] * 0.6 + f.n[1] * e[1] * 0.6], look, [c * 0.7, c * 0.7, c * 1.2]); } }
+  }
 }

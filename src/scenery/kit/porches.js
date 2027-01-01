@@ -4,7 +4,7 @@ import { block, chance, glazing, gutter, HALL, PAINTS, ridge, rolltiles, shiplap
 import { Frame, lin, LOOK } from '../parts.js';
 import { granite, lichen, POINTING, slated, pantiles } from '../recipes.js';
 import { LAYER } from '../textures.js';
-import { gloss, of, outward as side, between, hexes as tones, xz, tint, turnedAt } from './basics.js';
+import { gloss, of, outward as side, between, hexes as tones, tint, xz, turnedAt } from './basics.js';
 import { tubChair } from './furniture.js';
 import { sideWall as flank, post, GREY_RUBBLE as STONES, hungSlates, rubbleFace, uprightBoards, laidWall } from './walls.js';
 import { oakLight as oak, roundArch } from './windows.js';
@@ -528,4 +528,13 @@ export function glasshouse(m, f, { u0, u1, o0, o1, mid = (o0 + o1) / 2, foot, si
   }
   bar([u0, mid, top + 0.03], [u1, mid, top + 0.03], 0.05);
   for (const [u, s] of [[u0, -1], [u1, 1]]) { m.flat(f, [[u, o0, foot], [u, o1, foot], [u, o1, sill], [u, o0, sill]], [s, 0, 0], base); m.flat(f, [[u, o0, sill], [u, o1, sill], [u, o1, eave], [u, mid, top], [u, o0, eave]], [s, 0, 0], glass); if (!near) continue; const k = Math.round((o1 - o0) / 0.7); for (let i = 0; i <= k; i++) { const o = o0 + ((o1 - o0) * i) / k, y = o < mid ? eave + ((top - eave) * (o - o0)) / (mid - o0) : eave + ((top - eave) * (o1 - o)) / (o1 - mid); bar([u, o, s > 0 && Math.abs(o - mid) < 0.5 ? foot : sill], [u, o, y]); } for (const o of [o0, o1]) bar([u, o, eave], [u, mid, top], 0.04); bar([u, o0, eave], [u, o1, eave], 0.035); }
+}
+
+// A door half of glass, looked right through like `clearLights` (the garden room on the west of Bryher, P38): panes between thin bars over one sunk panel with a letter slot, a handle at its left or, with `hand` 1, its right. u0..u1, y0..y1: the leaf with its frame; sill: where the glass begins; across, up: how many panes.
+export function clearDoor(m, f, o, { u0, u1, y0, y1, sill, across = 2, up = 4, paint = WHITE, hand = -1, slot = true }) {
+  const B = (a, b, c, d, p = -0.045, q = 0.005) => (m.level > 2 ? block(m, f, a, b, o + p, o + q, c, d, paint, { c: 0.005, back: true }) : m.box(f, a, b, o + p, o + q, c, d, paint, { back: true, under: true })), e = 0.05, a = u0 + e + 0.09, b = u1 - e - 0.09, t = y1 - e - 0.1;
+  if (m.level < 2) { m.wall(f, { u0, u1, o, y0, top: [[u0, y1], [u1, y1]], look: paint }); return; }
+  B(u0, u0 + e, y0, y1, -0.07, 0.015); B(u1 - e, u1, y0, y1, -0.07, 0.015); B(u0 + e, u1 - e, y1 - e, y1, -0.07, 0.015); B(u0 + e, a, y0, y1 - e); B(b, u1 - e, y0, y1 - e); B(a, b, t, y1 - e); B(a, b, sill - 0.1, sill); B(a, b, y0, y0 + 0.14); B(a, b, y0 + 0.14, sill - 0.1, -0.035, -0.008);
+  for (let i = 1; i < across; i++) { const u = a + ((b - a) * i) / across; B(u - 0.012, u + 0.012, sill, t, -0.03, 0); } for (let j = 1; j < up; j++) { const y = sill + ((t - sill) * j) / up; B(a, b, y - 0.012, y + 0.012, -0.03, 0); }
+  if (m.level < 3) return; const DIM = of('render', 0x2a2826), u = (hand < 0 ? u0 + e : u1 - e) - hand * 0.045; m.box(f, u - 0.012, u + 0.012, o + 0.005, o + 0.05, sill + 0.06, sill + 0.17, DIM, { under: true }); if (slot) m.box(f, (a + b) / 2 - 0.12, (a + b) / 2 + 0.12, o - 0.008, o + 0.012, sill - 0.17, sill - 0.12, DIM, { under: true });
 }
