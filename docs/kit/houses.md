@@ -229,3 +229,6 @@ Look here for the nearest thing to what your photograph shows, and open only tha
 ## Anywhere
 
 - `src/scenery/cannon.js` is a ship's gun on its truck carriage, to stand anywhere: `cannon(m, frame, u, o, ground, { turn, up })`. Rockery plants from P1481, in `garden.js`: `iceplant` and its colours `redice`, `purpleice`, `paleice`, `iceleaves` (its shaded side, nearly all leaf), `yellowcrop` (a yellow-green stonecrop) and `arctotis` (silver-leaved daisies); `teak` is `seat` in red-brown, a chair at `size` 0.6. For the plain level pass `plant` level 1: these cushions are 100 times lighter there.
+- `lighthousecottage.js` (Lighthouse Cottage, Old Grimsby, Tresco, P1257, P1258): a new house of coloured render and cedar: a boarded gable open to a balcony in heavy timber (`trussGable`, `beamBalcony`), boarded flanks (`laidFlank`), woven chairs round a table, a level lawn (`mownLawn`) and a dune with trailing plants and bleached grass
+- `baywatch.js` (Baywatch beside it, P1220, P1330, P1321, P1322): old granite in every size flush with its pointing, cream render behind, sea-green woodwork, a stone porch, a long wing with a dormer and a shallow slope beyond, a terrace, clipped hedges and pride of Madeira
+- `whitebybaywatch.js` (the small white house behind, P1345, P87, P106): plain white render under slates, the shortest example of `gabledBlock`
