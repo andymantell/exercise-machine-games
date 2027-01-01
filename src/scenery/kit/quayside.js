@@ -41,6 +41,20 @@ export function steelTank(m, f, u0, u1, o0, o1, y0, y1, look = of('render', 0xa3
   for (const r of [[u0 - 0.02, u1 + 0.02, o0 - 0.03, o0 + 0.03], [u0 - 0.02, u1 + 0.02, o1 - 0.03, o1 + 0.03], [u0 - 0.03, u0 + 0.03, o0, o1], [u1 - 0.03, u1 + 0.03, o0, o1]]) m.box(f, ...r, y1 - 0.03, y1 + 0.01, look, { back: true, under: true }); m.box(f, u0, u1, o0, o1, y0, y0 + (y1 - y0) * 0.35, of('concrete', 0x59625c));
 }
 
+const TANK_WHITE = gloss(0xc9cccb, 'grey'), CRADLE = of('concrete', 0x8d887e), TANK_STEEL = of('sheet', 0x83888a);
+// A big fuel tank lying on its side on concrete cradles, its ends domed, a manhole and a vent pipe on top and a ladder up one end (St Mary's Quay, P83): from u0 to u1 along, o its middle, y the ground, r its radius, up: how high its belly is.
+export function fuelTank(m, f, { u0, u1, o, y, r = 1.15, up = 0.45, look = TANK_WHITE, cradle = CRADLE, hatch = (u0 + u1) / 2, ladder = 0 }) {
+  const c = y + up + r, n = m.level > 2 ? 28 : m.level > 1 ? 14 : 8, fine = m.level > 1, rings = (fine ? [[0, 0.03], [0.05, 0.45], [0.16, 0.78], [0.3, 0.96], [0.42, 1]] : [[0.1, 1]]), ends = [...rings.map(([d, k]) => [u0 + d * r, k * r]), ...rings.map(([d, k]) => [u1 - d * r, k * r]).reverse()];
+  const P = ([u, q], i) => { const a = (i / n) * 6.2832; return [u, o + Math.cos(a) * q, c + Math.sin(a) * q]; };
+  for (let k = 1; k < ends.length; k++) for (let i = 0; i < n; i++) { const a = ((i + 0.5) / n) * 6.2832, s = k < rings.length ? -1 : k > rings.length ? 1 : 0, [p, q] = [ends[k - 1], ends[k]], t = s ? Math.abs(q[1] - p[1]) / (Math.abs(q[0] - p[0]) || 1e-3) : 0; m.flat(f, [P(p, i), P(q, i), P(q, i + 1), P(p, i + 1)], [s * t, Math.cos(a), Math.sin(a)], look); }
+  if (!fine) for (const [u, s] of [[ends[0][0], -1], [ends.at(-1)[0], 1]]) m.flat(f, Array.from({ length: n }, (_, i) => P([u, r], i)), [s, 0, 0], look);
+  for (const t of [0.2, 0.8]) { const u = u0 + (u1 - u0) * t; m.box(f, u - 0.2, u + 0.2, o - r * 0.8, o + r * 0.8, y, c - r * 0.55, cradle, { back: true }); }
+  if (!fine) return; for (const t of [0.34, 0.66]) { const u = u0 + (u1 - u0) * t; for (let i = 0; i < n; i++) m.mesh.bar(f.at(...P([u, r + 0.004], i)), f.at(...P([u, r + 0.004], i + 1)), 0.012, look, 3); } // the welds
+  const [x, , z] = f.at(hatch, o, 0); m.mesh.lathe({ x, z, sides: m.level > 2 ? 14 : 8, rings: [[0.34, c + r - 0.08], [0.34, c + r + 0.16], [0.4, c + r + 0.16], [0.4, c + r + 0.21], [0.01, c + r + 0.23]], ...TANK_STEEL });
+  const v = hatch + 1.1; m.mesh.bar(f.at(v, o, c + r - 0.05), f.at(v, o, c + r + 0.75), 0.04, TANK_STEEL, 6); m.mesh.bar(f.at(v, o, c + r + 0.75), f.at(v, o + 0.22, c + r + 0.7), 0.045, TANK_STEEL, 6);
+  if (ladder) { const e = ladder > 0 ? u1 + 0.12 : u0 - 0.12; for (const q of [-0.2, 0.2]) m.mesh.bar(f.at(e, o + q, y), f.at(e, o + q, c + r + 0.5), 0.022, TANK_STEEL, 5); for (let h = y + 0.3; h < c + r + 0.3; h += 0.28) m.mesh.bar(f.at(e, o - 0.2, h), f.at(e, o + 0.2, h), 0.014, TANK_STEEL, 4); }
+}
+
 const CAST_TANK = [0x8f8a80, 0xa19a8c, 0x7f7a72];
 // An old tank cast in concrete standing open on the ground, its walls thick and weathered, dark inside (beside the sheds at Halangy Point, P1703): from u0 to u1, o0 to o1, y0 to its rim at y1; wall: how thick.
 export function castTank(m, f, u0, u1, o0, o1, y0, y1, { wall = 0.12, tones = CAST_TANK, seed = 1 } = {}) {
@@ -169,6 +183,14 @@ export function trailerBoat(m, stern, bow, { beam = 1.8, high = 0.85, keel = 0.4
   if (m.level < 1) return; // the trailer: two rails that run together at the drawbar, cross bars with rollers under the keel, the axle, and a jockey wheel
   const B = (a, b, r = 0.035, look = trailer) => m.mesh.bar(at(...a), at(...b), r, look, near ? 7 : 4), e = tail ? -1.0 : L + 1.15, a = tail ? L * 0.9 : 0.1, joint = tail ? 0.15 * L : 0.72 * L, wide = beam * 0.36, low = keel - 0.1, [wt, wr] = wheel; for (const s of [1, -1]) { B([a, s * wide, low], [joint, s * wide, low]); B([joint, s * wide, low], [e, 0, low + 0.02]); } for (const t of [0.12, 0.35, 0.58, 0.78]) { B([t * L, -wide, low], [t * L, wide, low], 0.025); if (fine) for (const s of [1, -1]) B([t * L, s * wide, low], [t * L, s * wide * 0.95, skin(t, 0.35)[1] + 0.03], 0.018); }
   const x = wt * L, out = beam * 0.5 + 0.12; B([x, -out, wr], [x, out, wr], 0.03); const ax = [S[0], 0, S[1]]; for (const s of [1, -1]) roadWheel(m, at(x, s * out, wr), ax, wr, 0.16, hub); if (fine && !tail) { B([e - 0.35, 0.1, low + 0.3], [e - 0.35, 0.1, 0.16], 0.022); roadWheel(m, at(e - 0.35, 0.1, 0.1), ax, 0.1, 0.06, gloss(0xb02a22, 'red')); B([L + 0.1, 0, low], [L + 0.1, 0, rail(1) - 0.2], 0.028); }
+}
+
+// The arch of tubes and panels over the stern of a motor boat, let down on its hinges to one side of upright for the winter, as on the boat behind the sheds at Porthloo (P1699). foot, head: [x, y, z] of the middle of its two feet and of its top bar; wide: between its legs; look: its paint; panel: the look of the sheet laced between the legs, or null.
+export function foldedArch(m, foot, head, { wide = 1.5, r = 0.09, look = gloss(0xeceeee), panel = null } = {}) {
+  const d = head.map((v, i) => v - foot[i]), l = Math.hypot(d[0], d[2]) || 1, S = [-d[2] / l, 0, d[0] / l], at = (t, s) => foot.map((v, i) => v + d[i] * t + S[i] * s * (wide / 2) * (1 - 0.16 * t)), n = m.level > 2 ? 8 : 4, bar = (a, b, q = r) => m.mesh.bar(a, b, q, { ...look, whole: true }, n);
+  for (const s of [1, -1]) bar(at(0, s), at(1, s)); bar(at(1, 1), at(1, -1)); if (m.level < 1) return;
+  for (const t of [0.35, 0.7]) bar(at(t, 1), at(t, -1), r * 0.6); if (panel) { const q = [at(0.38, 0.92), at(0.38, -0.92), at(0.68, -0.92), at(0.68, 0.92)]; m.mesh.poly(q, panel); m.mesh.poly(q.slice().reverse(), panel); }
+  if (m.level > 1) for (const s of [0.5, -0.5]) bar(at(1, s), at(1.12, s), r * 0.5);
 }
 
 // The cabin or cuddy of a boat laid up ashore, standing on a `trailerBoat` given the same stern and bow (the yard at New Grimsby, P95). from, to: where it begins and ends along her, 0 the stern and 1 the stem; beam: how wide at its foot; foot, top: heights over the ground;
