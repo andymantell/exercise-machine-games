@@ -1,0 +1,191 @@
+{
+  "id": "pest-house",
+  "name": "The Pest House",
+  "island": "St Helen's",
+  "about": "A hospital for ships with plague on board",
+  "at": [-10, -6830],
+  "up": 5,
+  "view": [-23, 23, -6756, -0.175, -0.197],
+  "sections": [
+    {
+      "title": "Why it was built",
+      "parts": [
+        {
+          "says": "Ships that caught plague on the way to England were first sent to New Grimsby, between Tresco and Bryher. That put the islanders in danger.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "page 174"
+            },
+            {
+              "source": "woodley-1822",
+              "where": "pages 285 and 286"
+            }
+          ]
+        },
+        {
+          "says": "An Act of Parliament then ordered them to St Helen's Pool instead, between islands where nobody lived.",
+          "from": [
+            {
+              "source": "woodley-1822",
+              "where": "page 285"
+            }
+          ]
+        },
+        {
+          "differ": "When was it built?",
+          "versions": [
+            {
+              "says": "In 1764.",
+              "from": [
+                {
+                  "source": "framework-2019",
+                  "where": "page 217"
+                }
+              ]
+            },
+            {
+              "says": "Plans for it were reported in 1764. It was built in the 1770s, by men from the naval dockyards.",
+              "from": [
+                {
+                  "source": "conservation-2024",
+                  "where": "page 70, citing the Sherborne Mercury"
+                },
+                {
+                  "source": "conservation-2024",
+                  "where": "page 77"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "ours": "The station is not the same thing as the building. One book says that St Helen's Pool became the quarantine station in 1756, and another that New Grimsby was still the station until 1764.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "page 174"
+            },
+            {
+              "source": "woodley-1822",
+              "where": "pages 285 and 286"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "What it was like",
+      "parts": [
+        {
+          "says": "It was a small, neat building of cut stone with a slate roof, about fifteen feet square. There was a good well beside it, and a landing place.",
+          "from": [
+            {
+              "source": "woodley-1822",
+              "where": "page 285"
+            }
+          ]
+        },
+        {
+          "says": "Woodley thought it a bad plan. With so little room, people who were hardly ill would be shut in with the dying.",
+          "from": [
+            {
+              "source": "woodley-1822",
+              "where": "page 285",
+              "quote": "would stand a great chance of sharing their fate"
+            }
+          ]
+        },
+        {
+          "differ": "Was it ever used?",
+          "versions": [
+            {
+              "says": "By 1822 it had never been needed for the plague.",
+              "from": [
+                {
+                  "source": "woodley-1822",
+                  "where": "page 285"
+                }
+              ]
+            },
+            {
+              "says": "There are burials near it that are linked with it.",
+              "from": [
+                {
+                  "source": "conservation-2024",
+                  "where": "page 70"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Afterwards",
+      "parts": [
+        {
+          "says": "In 1852 the walls were standing and the island was deserted, except for one deer that wandered between here and Teän.",
+          "from": [
+            {
+              "source": "whitfeld-1852",
+              "where": "page 112"
+            }
+          ]
+        },
+        {
+          "says": "Picnic parties used to boil their kettles in the hospital ward. By 1910 slates were falling through the roof.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "page 174"
+            }
+          ]
+        },
+        {
+          "says": "A honeymoon couple who camped on the island found that rats had eaten all their food.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "page 174"
+            }
+          ]
+        },
+        {
+          "says": "The ruin has been repaired and made safe.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 217"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "to": "st-helens",
+      "says": "The hermitage is a few steps away.",
+      "from": [
+        {
+          "source": "os-1906"
+        }
+      ]
+    },
+    {
+      "to": "story-living-by-the-sea",
+      "says": "The years when the harbour was full of ships.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 70"
+        }
+      ]
+    }
+  ],
+  "missing": [
+    "the name of anyone who was treated or buried here",
+    "the plans, or an account by anyone who worked here"
+  ]
+}

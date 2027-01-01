@@ -1,0 +1,183 @@
+{
+  "id": "story-ships-and-flowers",
+  "name": "10. Ships and flowers",
+  "about": "From the 1770s to 1910",
+  "sections": [
+    {
+      "title": "Shipbuilding",
+      "parts": [
+        {
+          "says": "Wooden sailing ships were built in Scilly for about a century. One list has 163 of them, built between 1774 and 1877.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "pages 221 and 222, citing Davies 1988"
+            }
+          ]
+        },
+        {
+          "says": "The busiest time was the 1840s, when there were four yards on Porthcressa beach alone. Nearly all the ships were built on St Mary's.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 221, citing Davies 1988"
+            }
+          ]
+        },
+        {
+          "says": "The largest was the John Banfield of 528 tons, in 1859. The last recorded was the Gleaner, in 1878.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 221"
+            },
+            {
+              "source": "framework-2019",
+              "where": "page 222"
+            }
+          ]
+        },
+        {
+          "says": "In 1849 the port had sixty ships, worth about £70,000. Five more were being built, for trade with China, the Indies, South America and the Mediterranean.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 119, citing the Royal Cornwall Gazette"
+            }
+          ]
+        },
+        {
+          "says": "Islanders owned the ships in shares, and often sailed in them. The best voyages paid 30 per cent.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 224, citing Gill 1975"
+            }
+          ]
+        },
+        {
+          "says": "Iron ships and steam ended it. About a hundred families had to leave to look for work.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 119, citing Easton 2010"
+            },
+            {
+              "source": "framework-2019",
+              "where": "page 222"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Flowers",
+      "parts": [
+        {
+          "differ": "How did the flower trade start?",
+          "versions": [
+            {
+              "says": "William Trevillick of Rocky Hill, St Mary's, sent wild narcissi to Covent Garden market around 1870.",
+              "from": [
+                {
+                  "source": "conservation-2024",
+                  "where": "page 122, citing Tompsett 2006"
+                }
+              ]
+            },
+            {
+              "says": "About 1879, he sent some flowers to Covent Garden in a hat box.",
+              "from": [
+                {
+                  "source": "framework-2019",
+                  "where": "page 222"
+                }
+              ]
+            },
+            {
+              "says": "He and a Mr Mumford of Holy Vale sent two boxes. The money was far more than they expected. That was barely thirty years before 1910.",
+              "from": [
+                {
+                  "source": "mothersole-1910",
+                  "where": "pages 51 and 52"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "says": "Mothersole thought it likely that the monks had brought the first narcissi, from the south of France.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "page 51"
+            }
+          ]
+        },
+        {
+          "says": "Thomas Algernon Dorrien-Smith went to Holland and Belgium in 1883 to see how it was done there. He brought in new kinds of daffodil and urged people to turn their farms over to flowers.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "page 52"
+            },
+            {
+              "source": "framework-2019",
+              "where": "page 223"
+            }
+          ]
+        },
+        {
+          "says": "The trade needed the railway to Penzance and the steamer.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 222"
+            }
+          ]
+        },
+        {
+          "says": "On one Saturday in February 1902, ten tons of flowers crossed to Penzance.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 122, citing the Cornubian and Redruth Times"
+            }
+          ]
+        },
+        {
+          "says": "The narrow strips between hedges were made for growing bulbs. They are the most striking thing about Scilly's farmland today.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 223"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "to": "story-twentieth-century",
+      "says": "The next chapter: guns, planes and visitors.",
+      "from": [
+        {
+          "source": "framework-2019",
+          "where": "page 231"
+        }
+      ]
+    },
+    {
+      "to": "star-castle",
+      "says": "Above the town where the ships were built.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 54"
+        }
+      ]
+    }
+  ],
+  "missing": []
+}

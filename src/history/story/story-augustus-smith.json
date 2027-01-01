@@ -1,0 +1,224 @@
+{
+  "id": "story-augustus-smith",
+  "name": "9. Augustus Smith",
+  "about": "Lord Proprietor, 1834 to 1872",
+  "sections": [
+    {
+      "title": "He takes the islands",
+      "parts": [
+        {
+          "differ": "When did Augustus Smith arrive?",
+          "versions": [
+            {
+              "says": "In December 1834.",
+              "from": [
+                {
+                  "source": "conservation-2024",
+                  "where": "page 109"
+                }
+              ]
+            },
+            {
+              "says": "In 1834. He made his first visit in the mail boat Lord Wellington.",
+              "from": [
+                {
+                  "source": "framework-2019",
+                  "where": "page 214"
+                }
+              ]
+            },
+            {
+              "says": "In 1835.",
+              "from": [
+                {
+                  "source": "mothersole-1910",
+                  "where": "page 47"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "says": "He was the son of a banker from Hertfordshire. His lease obliged him to spend £5,000 in six years, including on a new quay and a new church in Hugh Town.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 109"
+            }
+          ]
+        },
+        {
+          "says": "He lived on Tresco, and made a garden round the ruins of the priory. Earlier landlords had stayed away.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 227"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "His rules",
+      "parts": [
+        {
+          "says": "Farms had been split into tiny scattered pieces. He shared out the land again, and let it pass only to the eldest son. The other children had to find different work.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 227"
+            }
+          ]
+        },
+        {
+          "says": "He built schools on all the main islands. In 1856 he made children go, by charging parents 1d a week, and 2d if the child stayed at home.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 227"
+            },
+            {
+              "source": "framework-2019",
+              "where": "page 228"
+            }
+          ]
+        },
+        {
+          "says": "That was long before school became compulsory in the rest of the country.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "page 48"
+            },
+            {
+              "source": "framework-2019",
+              "where": "page 227"
+            }
+          ]
+        },
+        {
+          "says": "He fell out with the Baptists, and in 1843 their chapels were closed.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 225, citing Gill 1975"
+            }
+          ]
+        },
+        {
+          "says": "In 1855 he removed the last people from Samson.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 227"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "What people thought of him",
+      "parts": [
+        {
+          "differ": "Was he a good landlord?",
+          "versions": [
+            {
+              "says": "Henry Whitfeld praised him in 1852: there wasn't one poor man in the islands.",
+              "from": [
+                {
+                  "source": "whitfeld-1852",
+                  "where": "page 117",
+                  "quote": "the work of one English gentleman"
+                }
+              ]
+            },
+            {
+              "says": "His rule was harsh at first. People who wouldn't work were sent to the mainland. Islanders quietly resented their loss of freedom, but still felt the benefit in 1910.",
+              "from": [
+                {
+                  "source": "mothersole-1910",
+                  "where": "page 48"
+                }
+              ]
+            },
+            {
+              "says": "An energetic reformer who ruled like an autocrat. How far he really changed the farms has hardly been studied.",
+              "from": [
+                {
+                  "source": "framework-2019",
+                  "where": "page 227"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "says": "He died in 1872. His nephew, Thomas Algernon Dorrien-Smith, took over.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "page 50"
+            },
+            {
+              "source": "conservation-2024",
+              "where": "page 109"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "to": "samson",
+      "says": "The island he emptied.",
+      "from": [
+        {
+          "source": "framework-2019",
+          "where": "page 227"
+        }
+      ]
+    },
+    {
+      "to": "tresco-priory",
+      "says": "The ruins in his garden.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 109"
+        }
+      ]
+    },
+    {
+      "to": "st-marys-church",
+      "says": "The church that he built.",
+      "from": [
+        {
+          "source": "framework-2019",
+          "where": "page 224"
+        }
+      ]
+    },
+    {
+      "to": "bryher-chapel",
+      "says": "Built on Bryher years after he closed the Baptists' chapels.",
+      "from": [
+        {
+          "source": "framework-2019",
+          "where": "page 225"
+        }
+      ]
+    },
+    {
+      "to": "story-ships-and-flowers",
+      "says": "The next chapter: how people made a living.",
+      "from": [
+        {
+          "source": "framework-2019",
+          "where": "page 221"
+        }
+      ]
+    }
+  ],
+  "missing": []
+}
