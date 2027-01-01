@@ -204,7 +204,7 @@ south, each plant and small stone.
 **The Flying Boat houses** round the slip. `slipcottages.js`: the six of timber (Friendship, Fearless, Phoenix, Pegasus, Seaflower, Garland), one make in mirrored pairs with a valley of lead between them.
 `slipterrace.js`: the two rendered terraces (Flora and Sophie, Gem and Sunbeam), Endeavour, the clubhouse. `slipground.js`: the brick terrace with its teak tables, the yards behind, the thicket and cabbage palms.
 From P1210, P1331, P1563 (from the air), P1209, P1228, P1344 (from the water). All cameras and houses were solved in one go with the laser survey as a tie, and agree with it within about 0.2 m. That showed Colossus
-stood 1.8 m too far to the sea, and it was moved. Guesses: the clubhouse's walls and windows (only its roof and one shadowed gable are in the photos), all rooms, Endeavour's south side, each plant's own place.
+stood 1.8 m too far to the sea, and it was moved. The clubhouse was measured again from P1310 and P1260 (north side, flue, and the south side with its blue openings). Guesses: the clubhouse's front and the walls of its lower part behind, all rooms, Endeavour's south side, each plant's own place.
 
 **Dolphin House, Tresco** (`src/scenery/made/dolphinhouse.js`). The granite house above New Grimsby with its porch, dormers, the rubble wing dated 2024, the white range behind, the terrace,
 drive, walls and garden, off P1201, P1202, P1203 and P1206, whose cameras were solved together with the house (mostly within 2 pixels; the survey agrees to about 0.2 m). The survey is older than the wing

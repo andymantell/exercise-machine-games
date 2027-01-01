@@ -8,6 +8,7 @@ import { LAYER } from '../textures.js';
 import { Frame, LOOK, lin } from '../parts.js';
 import { built as by, gloss, mix, paint } from '../kit/basics.js';
 import { roundBoulder as boulder } from '../kit/yardwalls.js';
+import { forkedPalm, palmMops } from '../kit/planting.js';
 
 
 // Chafford (P1457 from its lawn, P1456 and P1629 from the water, P355 from the garden below: four cameras tied to it together and to the survey's roof): a white house of rough painted stone under slates and red ridge tiles; against its south end a garden room, blue framed, glass on two sides
@@ -87,7 +88,13 @@ function chafford(m) {
     for (let j = 1; j < k.length; j++) { const [u, v] = [R(k[j - 1]), R(k[j])]; for (let i = 0; i < 8; i++) { const t = (i + 1) % 8; m.flat(q, [u[i], u[t], v[t], v[i]], [u[i][0] + u[t][0], (u[i][1] + u[t][1]) * 3, 0.1], C); } } m.flat(q, R(k[3]), [0, 0, 1], C);
   }
   // the clipped hedge towards the sea, on its line in the survey
-  clippedHedge(m.mesh, [[-11, 12.3, 12.72], [-6, 11.8, 12.65], [-3, 11.4, 12.72], [0, 11.15, 12.6], [6, 11.2, 12.45], [10, 11.3, 12.3], [12.6, 11.8, 12.2]].map(([s, e, y]) => { const [x, , z] = S.at(s, e, 0); return [x, z, y]; }), { high: 1.95, wide: 1.15 }, m.level);
+  // the clipped hedge down the east side, in two lengths with the porch and its door between: it ends before the porch, and starts again past it and runs on beyond the palms (P1629 and P1456 together, its line and top from the survey)
+  for (const run of [[[-14.5, 12.2, 12.75], [-11, 12.2, 12.72], [-6, 11.85, 12.65], [-3, 11.45, 12.72], [0, 11.15, 12.65], [5, 11.25, 12.5], [9.3, 11.2, 12.45]], [[13.5, 11.6, 12.3], [15, 13.2, 12.1], [18, 14.3, 12.05], [21, 14.7, 12.05], [23.7, 14.9, 12.0]]]) clippedHedge(m.mesh, run.map(([s, e, y]) => { const [x, , z] = S.at(s, e, 0); return [x, z, y]; }), { high: 1.95, wide: 1.25 }, m.level);
+  // two old cabbage palms north of the house, each a broad head of many crowns
+  for (const [s, e, foot, top, r, n] of [[24.5, 6.9, 12.8, 17.9, 1.15, 8], [27, 10.3, 12.4, 18.8, 1.6, 12]]) {
+    const heads = Array.from({ length: n }, (_, i) => { const t = i * 2.4, k = Math.sqrt((i + 0.3) / n); return [s + Math.cos(t) * r * k, e + Math.sin(t) * r * 0.85 * k, top - 0.7 - 1.5 * k * k, 1.15 + 0.3 * ((i * 0.61) % 1)]; }); forkedPalm(m, S, { at: [s, e], foot, fork: foot + 1.5, r: 0.19, kind: 'palecrown', afar: 0x6f7a3c, heads });
+    if (m.level > 0.5) palmMops(m, heads.flatMap(([a, b, y, z], i) => [[a, b, y - 0.15, z * 1.25], [a + 0.35 * Math.cos(i * 1.9), b + 0.35 * Math.sin(i * 1.9), y - 0.75, z * 1.15]]).map(([a, b, y, z]) => { const [x, , w] = S.at(a, b, 0); return [x, w, y, z]; }), m.level > 2 ? 90 : m.level > 1 ? 55 : 12, [0x5f6a30, 0x737b39, 0x525b2a, 0x848748].map((h) => paint(h)));
+  }
   if (gardens.chafford) plant(m.mesh, fine ? gardens.chafford : gardens.chafford.filter(([kind, , , , size]) => kind === 'fatsia' || (kind === 'cordyline' && size > 3.5)), m.level); // small flowers are not seen from far off
 }
 
