@@ -251,6 +251,9 @@ SIGNS = {
     "hotel entrance": ("Hotel Entrance", "open-sans", 600, 1.0, 0.02, 0, 0),  # white on the navy sign on Hell Bay's gate (P497); too small on it to be sure of the typeface
     "road bus": ("BUS", "arimo", 700, 1.0, 0.04, 0, 0),  # painted on the road for the bus stop (P320), as is the next
     "road stop": ("STOP", "arimo", 700, 1.0, 0.04, 0, 0),
+    **{f"runway {n}": (n, "arimo", 700, 0.8, 0.06, 0, 0) for n in ("32", "14", "27", "09")},  # painted across the ends of St Mary's runways (P433)
+    **{f"fire {n}": (n.upper(), "arimo", 700, 1.0, 0.03, 0, 0.01) for n in ("emergency", "services", "rendezvous", "point")},  # white on green on the airport's fire station (P510)
+    "fire c": ("C", "arimo", 700, 1.05, 0, 0, 0.03),  # black on yellow beside it
     "star our lady": ("OUR LADY", "arimo", 700, 1.0, 0.06, 0.05, 0),  # white on the Catholic church's black board on the Strand: four lines whose lengths fit these words, too soft to read (P668), as are the next three
     "star of the sea": ("STAR OF THE SEA", "arimo", 700, 1.0, 0.05, 0.05, 0),
     "star catholic": ("CATHOLIC", "arimo", 700, 1.0, 0.06, 0, 0),

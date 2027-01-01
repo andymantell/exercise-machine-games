@@ -280,6 +280,9 @@ import { JULIETS_GARDEN } from './julietsgarden.js';
 import { PORTHLOO_SHEDS } from './porthloosheds.js';
 import { PORTHLOO_STUDIOS } from './porthloostudios.js';
 import { CAMBERDOWN } from './camberdown.js';
+import { AIRPORT } from './airport.js';
+import { AIRPORTFIRE } from './airportfire.js';
+import { HILLFOOT } from './hillfootcottage.js';
 import { HIGHER_TRENOWETH } from './highertrenoweth.js';
 import { PORTH_HELLICK_HOUSE } from './porthhellickhouse.js';
 export const MADE = {
@@ -560,6 +563,9 @@ export const MADE = {
   ...THE_WHITE_HOUSE,
   ...GREY_ABOVE,
   ...ISLAND_OFFICE,
+  ...AIRPORT,
+  ...AIRPORTFIRE,
+  ...HILLFOOT,
   ...SEASPRAY_TRESCO,
   ...GLEN_HOUSE, ...COMMUNITY_CENTRE,
 };
