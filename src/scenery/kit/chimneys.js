@@ -235,3 +235,13 @@ export function batteredStack(m, f, [a0, a1, b0, b1], y0, [c0, c1, d0, d1], y1, 
   for (let i = 0; i < 4; i++) { const d = [[0, 1], [1, 0], [0, -1], [-1, 0]][i]; for (let k = 0; k < n; k++) { const s = at(k / n), t = at((k + 1) / n), p = y0 + ((y1 - y0) * k) / n, q = y0 + ((y1 - y0) * (k + 1)) / n; m.flat(f, [[...corner(s, i), p], [...corner(s, i + 1), p], [...corner(t, i + 1), q], [...corner(t, i), q]], [...d, 0.1], { ...tone, whole: true }); } const e = at(1); m.flat(f, [[...corner(e, i), y1], [...corner(e, i + 1), y1], [...corner(top, i + 1), y1 + rise], [...corner(top, i), y1 + rise]], [...d, 1], tone); }
   m.flat(f, [0, 1, 2, 3].map((i) => [...corner(top, i), y1 + rise]), [0, 0, 1], tone);
 }
+
+const TAR = of('render', 0x3b3c3f), SHORT_POT = of('concrete', 0x3a3634);
+// A plain rendered stack painted black, under a slab with a sharp edge (Trinity Cottages, P698): plinth: [u0, u1, o0, o1, top] a broader foot it stands on; pots: [u, o, high, way] short dark pots, with a ridge tile laid over the mouth where `way` ('u' or 'o') is given; joint: the height of a
+// seam round it; slab: the slab's thickness, `over` how far it stands out, `lid` what it is made of.
+export function blackStack(m, f, { u0, u1, o0, o1, foot, top, slab = 0.13, over = 0.09, plinth, pots = [], joint, look = TAR, lid = look, clay = SHORT_POT }) {
+  if (m.level < 1) { m.box(f, u0, u1, o0, o1, foot, top + slab, look, { back: true }); return; }
+  block(m, f, u0, u1, o0, o1, foot, top, look, { back: true, c: 0.012 }); block(m, f, u0 - over, u1 + over, o0 - over, o1 + over, top, top + slab, lid, { back: true, c: 0.015 }); m.box(f, u0 - over, u1 + over, o0 - over, o1 + over, top, top + slab - 0.02, lid, { under: true, back: true });
+  if (plinth) { const [a, b, p, q, y] = plinth; block(m, f, a, b, p, q, foot, y, look, { back: true, c: 0.02 }); } if (joint && m.level > 2) block(m, f, u0 - 0.008, u1 + 0.008, o0 - 0.008, o1 + 0.008, joint, joint + 0.02, look, { back: true, c: 0.004 });
+  for (const [u, o, h, way] of pots) if (way) tiledPot(m, f, u, o, top + slab, { high: h, r: 0.13, look: clay, way }); else chimneyPot(m, f, u, o, top + slab, h, clay, 0.125);
+}

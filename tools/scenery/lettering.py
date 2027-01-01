@@ -26,6 +26,11 @@ SIGNS = {
     "ios board i": ("I", "tinos", 400, 1.0, 0, 0, 0.0),  # the same, thinner, as painted on the board on its side
     "ios board o": ("O", "tinos", 400, 1.0, 0, 0, 0.0),
     "ios board s": ("S", "tinos", 400, 1.0, 0, 0, 0.0),
+    "novehicles no": ("NO VEHICLES", "arimo", 400, 1.0, 0.12, 0.25, 0.01),  # gold capitals on the navy plate by the gate of Trinity Cottages (P698), line by line
+    "novehicles or": ("OR CYCLES", "arimo", 400, 1.0, 0.12, 0.25, 0.01),
+    "novehicles allowed": ("ALLOWED", "arimo", 400, 1.0, 0.12, 0, 0.01),
+    "novehicles beyond": ("BEYOND", "arimo", 400, 1.0, 0.12, 0, 0.01),
+    "novehicles point": ("THIS POINT", "arimo", 400, 1.0, 0.12, 0.25, 0.01),
     "way coastal": ("COASTAL", "barlow-condensed", 600, 1.12, 0.1, 0, 0.0),  # black, painted by hand on a white board by the boat sheds at Porthloo (P1699), as is the next
     "way path": ("PATH", "barlow-condensed", 600, 1.0, 0.1, 0, 0.0),
     "art": ("ART", "arimo", 700, 1.0, 0.04, 0, 0.0),  # black on a small white board by Porthloo Studios (P1656)

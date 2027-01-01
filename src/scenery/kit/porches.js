@@ -4,11 +4,11 @@ import { block, chance, glazing, gutter, HALL, PAINTS, ridge, rolltiles, shiplap
 import { Frame, lin, LOOK } from '../parts.js';
 import { granite, lichen, POINTING, slated, pantiles } from '../recipes.js';
 import { LAYER } from '../textures.js';
-import { gloss, of, outward as side, between, hexes as tones, tint, xz } from './basics.js';
+import { gloss, of, outward as side, between, hexes as tones, turnedAt, xz, tint } from './basics.js';
 import { tubChair } from './furniture.js';
-import { sideWall as flank, post, GREY_RUBBLE as STONES, hungSlates, rubbleFace, uprightBoards } from './walls.js';
+import { crossSlope, gableCopings, mouldedKneelers, outSlope, slatePitch } from './roofs.js';
+import { hungSlates, sideWall as flank, post, GREY_RUBBLE as STONES, rubbleFace, uprightBoards } from './walls.js';
 import { oakLight as oak, roundArch } from './windows.js';
-import { outSlope, slatePitch } from './roofs.js';
 
 const WALL = of('render', 0xf1eee6);
 const WHITE = gloss(0xf6f6f2);
@@ -433,4 +433,21 @@ export function archedShelter(m, f, u0, u1, o, y, { r = 1.5, high = 1.6, tones =
     for (let i = 0; i < n; i++) { const s = (i / n) * 3.1416, t = ((i + 1) / n) * 3.1416, w = (s + t) / 2, out = [0, -Math.cos(w), Math.sin(w)], p = P(s, 1), q = P(t, 1), v = P(s, 1.018), e = P(t, 1.018);
       if (near) { m.flat(f, [[a, ...p], [a, ...q], [c, ...e], [c, ...v]], [-0.8, out[1], out[2]], look); m.flat(f, [[c, ...v], [c, ...e], [b, ...q], [b, ...p]], [0.8, out[1], out[2]], look); } else m.flat(f, [[a, ...p], [a, ...q], [b, ...q], [b, ...p]], out, look); } }
   for (let i = 0; i < n; i++) { const s = (i / n) * 3.1416, t = ((i + 1) / n) * 3.1416, w = (s + t) / 2, p = P(s, 0.985), q = P(t, 0.985); m.flat(f, [[u0, ...p], [u0, ...q], [u1, ...q], [u1, ...p]], [0, Math.cos(w), -Math.sin(w)], inside); }
+}
+
+// A lodge's porch (Trinity Cottages, P698, P232): a closed porch whose gable wall stands up through its slates as a parapet under a moulded coping, a tall sash in it, and its door in one side. u: its middle; half: to its side walls; out: to its front; eave: where the slates end, at the side walls;
+// top: its roof's ridge; peak, tip: [the gable's point, the height of its coping where it ends] and `span` how far from the middle that is; holes: the front's openings; door: { way, o0, o1, y0, y1, ...as `door` of the kit } in the wall on the side of more u (1) or less (-1).
+export function lodgePorch(m, f, { u, half, out, foot, eave, top, peak, tip, span, holes = [], door, wall, cope = wall, foots, plinth, slates, gold = lichen({ ridge: 0.15, all: 0.05 }), seed = 1 }) {
+  const near = m.level > 2, some = m.level > 0.5, g = turnedAt(f, 0, out, 0), fall = (peak - tip) / span, gy = (d) => peak - fall * d, W = half + 0.05, th = 0.24; // the front stands a little wider than the porch behind it
+  m.wall(g, { u0: u - W, u1: u + W, y0: foot, top: [[u - W, gy(W)], [u, peak], [u + W, gy(W)]], look: wall, holes }); const b = g.back(0, 0); m.wall(b, { u0: -u - W, u1: -u + W, o: th, y0: eave - 0.35, top: [[-u - W, gy(W)], [-u, peak], [-u + W, gy(W)]], look: wall });
+  for (const way of [1, -1]) {
+    const { g: q, s } = side(f, u + way * half, way), at = (a, c) => ({ u0: Math.min(s * a, s * c), u1: Math.max(s * a, s * c) }), list = door && door.way === way ? [{ style: 'door', sill: false, deep: 0.12, ...door, ...at(door.o0, door.o1) }] : [];
+    m.wall(q, { ...at(0, out - 0.02), y0: foot, top: [[at(0, out - 0.02).u0, eave], [at(0, out - 0.02).u1, eave]], look: wall, holes: list }); const c = side(f, u + way * W, way); m.wall(c.g, { u0: Math.min(c.s * (out - th), c.s * out), u1: Math.max(c.s * (out - th), c.s * out), y0: foot, top: [[-99, gy(W)], [99, gy(W)]].map(([e, y]) => [e < 0 ? Math.min(c.s * (out - th), c.s * out) : Math.max(c.s * (out - th), c.s * out), y]), look: wall });
+    crossSlope(m, f, u, way, [0, top], [half + 0.12, eave - 0.06], 0, out - th + 0.02, { kind: slates, gold, seed: seed + way, lip: 0.09, trough: near, wide: 0.22, gauge: 0.16 });
+    if (foots) { const P = [[0, out - 0.02, half], [out - th, out, W]]; for (const [p, r, e] of P) { const runs = list.length && p === 0 ? [[p, door.o0], [door.o1, r]] : [[p, r]]; if (some) for (const [x, y] of runs) if (y - x > 0.02) m.box(f, Math.min(u + way * e, u + way * (e + 0.012)), Math.max(u + way * e, u + way * (e + 0.012)), x, y, foot, plinth, foots); } }
+    if (m.level > 1) m.pipe(q, s * (out - th - 0.1), 0, foot + 0.02, eave - 0.12, BLACK);
+  }
+  if (foots && some) m.box(f, u - W - 0.012, u + W + 0.012, out - 0.01, out + 0.014, foot, plinth, foots);
+  if (m.level > 1) m.mesh.bar(f.at(u, 0, top + 0.03), f.at(u, out - th + 0.02, top + 0.03), 0.07, of('concrete', 0x5d5b57), 6);
+  if (some) { gableCopings(m, g, { mid: u, half: span - 0.06, eave: gy(span - 0.06), top: peak, thick: 0.07, back: -th - 0.03, front: 0.04, look: cope, ends: false }); mouldedKneelers(m, g, { mid: u, half: W, y: tip + 0.1, out: span - W + 0.06, inn: 0.06, high: 0.34, cap: 0.1, back: -th - 0.03, front: 0.04, look: cope }); }
 }

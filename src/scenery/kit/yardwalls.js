@@ -5,11 +5,11 @@ import { fitted, noise, oldwall, sheet, LICHENS, hewn } from '../hewn.js';
 import { ashlar, block, boulder, chance, timber } from '../kit.js';
 import { oval, sward } from '../thicket.js';
 import { Frame, lin, LOOK } from '../parts.js';
-import { BANK } from '../wallbank.js';
 import { granite, oldBoards, POINTING as JOINTS } from '../recipes.js';
 import { LAYER } from '../textures.js';
 import { between, gloss, of, outward as side, stretch, tint, xz, lineAt } from './basics.js';
 import { uprightBoards as boards, GREY_LOOSE, GREY_RUBBLE, OLD_RUBBLE, post, laidWall } from './walls.js';
+import { BANK } from '../wallbank.js';
 
 const CUT = [0x918c80, 0x868175, 0x9a9588, 0x8a8578].map((c) => of('concrete', c));
 // A mortared wall along [u, o] points, a row of rough stones laid along its top. foot, top: [height, height] at its ends; capLong: the shortest and longest of the top stones, which stand out by `lip`.
@@ -662,4 +662,11 @@ export function chamferedPost(m, f, u, o, y0, y1, { wide = 0.3, deep = 0.24, cut
 export function splitPost(m, f, u, o, y, high, { wide = 0.18, hex = 0x6b6755, seed = 1 } = {}) {
   if (m.level < 0.5) return; const n = m.level > 2 ? 9 : 4, c = (k) => chance(seed * 3.3 + k * 1.91), P = (i, t) => { const a = ((i % n) / n) * 6.2832, r = (wide / 2) * (0.86 + 0.34 * c(i % n)) * (1.06 - 0.1 * t), h = t ? high + 0.06 * Math.cos(a + seed) - 0.05 * c((i % n) + 20) : -0.4; return [u + Math.cos(a) * r, o + Math.sin(a) * r, y + h]; };
   for (let i = 0; i < n; i++) { const a = ((i + 0.5) / n) * 6.2832, w = timber(f, hex, 'y', i * 1.3); m.flat(f, [P(i, 0), P(i + 1, 0), P(i + 1, 1), P(i, 1)], [Math.cos(a), Math.sin(a), 0], { ...w, color: w.color.map((v) => v * (0.85 + 0.3 * c(i + 40))) }); m.flat(f, [P(i, 1), P(i + 1, 1), [u, o, y + high - 0.01]], [0, 0, 1], { ...w, color: w.color.map((v) => v * 1.1) }); }
+}
+
+// A square gatepost rendered rough and painted, its foot in a second colour, under a cap of cast stone with a low point (Trinity Cottages, P698). u, o: its middle; w: its width; foot, band: the ground and how high the second colour goes; top: under the cap; cap: [the cap's upper edge, its point]; over: how far it stands out.
+export function roughcastPier(m, f, u, o, w, { foot, band, top, cap: [edge, tip], over = 0.1, look = of('render', 0xe6e5e0), paint = gloss(0x4fa590), stone = of('concrete', 0xb5b2a4), growth = of('concrete', 0xb0884e) }) {
+  const h = w / 2, k = h + over, box = (...q) => block(m, f, ...q, { back: true, c: 0.018 }); box(u - h, u + h, o - h, o + h, foot - 0.4, top, look); if (m.level < 1) { m.box(f, u - k, u + k, o - k, o + k, top, (edge + tip) / 2, stone, { under: true, back: true }); return; }
+  m.box(f, u - h - 0.006, u + h + 0.006, o - h - 0.006, o + h + 0.006, foot - 0.4, band, paint, { back: true }); m.box(f, u - k, u + k, o - k, o + k, top, edge, stone, { under: true, back: true }); const C = [[-k, -k], [k, -k], [k, k], [-k, k]];
+  C.forEach(([a, p], i) => { const [b, q] = C[(i + 1) % 4], n = [(a + b) * 0.5 * (tip - edge), (p + q) * 0.5 * (tip - edge), k * k]; m.flat(f, [[u + a, o + p, edge], [u + b, o + q, edge], [u, o, tip]], n, stone); if (m.level > 1) { const t = 0.62, e = (v, c) => c + v * t; m.flat(f, [[e(a, u), e(p, o), edge + (tip - edge) * (1 - t) + 0.004], [e(b, u), e(q, o), edge + (tip - edge) * (1 - t) + 0.004], [u, o, tip + 0.004]], n, growth); } });
 }
