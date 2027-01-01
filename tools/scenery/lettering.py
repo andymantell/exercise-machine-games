@@ -36,6 +36,8 @@ SIGNS = {
     "tamarisk gallery": ("Gallery", "cabin", 500, 1.05, 0.08, 0, 0.0),
     "island tshirt": ("ISLAND T-SHIRT", "marcellus", 400, 1.0, 0.03, 0, 0.0),  # white, on the glass of its windows (P113, P45), as is the next
     "island tshirt company": ("COMPANY", "marcellus", 400, 1.0, 0.2, 0, 0.0),
+    "trenoweth higher": ("HIGHER", "tinos", 700, 0.95, 0.06, 0, 0.0),  # pale gold on the black plate by the door of Higher Trenoweth (P335), as is the next
+    "trenoweth trenoweth": ("TRENOWETH", "tinos", 700, 0.95, 0.06, 0, 0.0),
     "ios i": ("I", "tinos", 700, 1.0, 0, 0, 0.0),  # thick grey letters stood on the slab over a shop's door, and painted on its board (P1134, P1124), as are the next two
     "ios o": ("O", "tinos", 700, 1.0, 0, 0, 0.0),
     "ios s": ("S", "tinos", 700, 1.0, 0, 0, 0.0),

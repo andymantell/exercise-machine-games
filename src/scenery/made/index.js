@@ -275,6 +275,8 @@ import { JULIETS_GARDEN } from './julietsgarden.js';
 import { PORTHLOO_SHEDS } from './porthloosheds.js';
 import { PORTHLOO_STUDIOS } from './porthloostudios.js';
 import { CAMBERDOWN } from './camberdown.js';
+import { HIGHER_TRENOWETH } from './highertrenoweth.js';
+import { PORTH_HELLICK_HOUSE } from './porthhellickhouse.js';
 export const MADE = {
   233546431: karma,
   ...TOWN_BEACH,
@@ -522,6 +524,8 @@ export const MADE = {
   ...PORTHLOO_SHEDS,
   ...PORTHLOO_STUDIOS,
   ...CAMBERDOWN,
+  ...HIGHER_TRENOWETH,
+  ...PORTH_HELLICK_HOUSE,
   ...HUGH_HOUSE,
   ...VERONICA_LODGE,
   ...OLD_LANE,
