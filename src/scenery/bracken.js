@@ -5,6 +5,7 @@
 // Sizes are those of the plant (Pteridium aquilinum) at midsummer: a bare stalk, then a triangular blade that arches over, waist high. Judged by eye.
 import * as THREE from 'three';
 import { greenery, LEAFY } from '../app/air.js';
+import { PLANT, WIND, windUniforms } from '../app/wind.js';
 import { COVER, groundTextures } from './ground.js';
 import { offPath } from './paths.js';
 import { offStands } from './close.js';
@@ -93,17 +94,18 @@ export function plant(x0, z0, { kindAt, noise, paths, heightAt, stands = [], onR
 function material(env, { colour, noise }, reach) {
   const m = greenery(new THREE.MeshLambertMaterial({ side: THREE.DoubleSide }));
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, { uGround: { value: colour }, uNoise: { value: noise }, uReach: reach, uTime: env.uniforms.uTime, uSkyHorizon: env.uniforms.uSkyHorizon });
+    Object.assign(s.uniforms, { uGround: { value: colour }, uNoise: { value: noise }, uReach: reach, ...windUniforms(env), uSkyHorizon: env.uniforms.uSkyHorizon });
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
-      attribute vec4 place; attribute vec2 look; attribute vec4 leaf; uniform sampler2D uGround, uNoise; uniform float uReach, uTime; varying vec3 vBlade; varying vec3 vPinna;`)
+      attribute vec4 place; attribute vec2 look; attribute vec4 leaf; uniform sampler2D uGround, uNoise; uniform float uReach; ${WIND}
+      ${PLANT}
+       varying vec3 vBlade; varying vec3 vPinna;`)
       .replace('#include <beginnormal_vertex>', `
         float far = distance(place.xyz, cameraPosition), cs = cos(place.w), sn = sin(place.w); mat2 spin = mat2(cs, sn, -sn, cs);
         vec3 objectNormal = normalize(vec3(spin * normal.xz, normal.y * 1.15)); // a stand of it is lit as one soft surface, a little by each frond's own lie`)
       .replace('#include <begin_vertex>', `
         float size = look.x * (1.0 + 0.55 * smoothstep(90.0, 260.0, far)), up = clamp(position.y, 0.0, 1.0); // farther off there are fewer, and bigger
         float spread = leaf.x < 0.0 ? 1.45 : 1.0; vec3 transformed = vec3(spin * position.xz, position.y).xzy * vec3(size * spread, look.x * (1.0 - smoothstep(0.82, 1.0, far / uReach)), size * spread);
-        float gust = sin(uTime * 1.5 + dot(place.xz, vec2(0.21, 0.13)) + 1.5 * sin(uTime * 0.6 + place.z * 0.09)), shake = sin(uTime * 4.3 + leaf.w * 40.0 + position.x * 5.0);
-        transformed.xz += (vec2(0.8, 0.45) * (0.035 + 0.04 * gust) + 0.008 * shake) * up * up; transformed += place.xyz;
+        vec3 off = transformed; transformed += place.xyz; if (far < 200.0) transformed += bent(place.xyz + leaf.w, off, leaf.x < 0.0 ? 0.95 : 0.55) * (1.0 - smoothstep(120.0, 200.0, far)); // the wind (app/wind.js); marram gives more than bracken
         vec2 xz = place.xz; float mid = textureLod(uNoise, xz * 0.031, 0.0).b, wide = textureLod(uNoise, xz * 0.0071, 0.0).r;
         vec3 c = textureLod(uGround, (xz - vec2(${COVER.X0}.0, ${COVER.Z0}.0)) / ${COVER.SIZE}.0, 0.0).rgb; c = min(c, vec3(0.16, 0.18, 0.10)); c = mix(c, vec3(0.092, 0.145, 0.034), 0.65); // the satellite's colour, and the plant's own
         c *= (0.75 + 0.5 * leaf.w) * (0.8 + 0.4 * look.y); c = mix(c, c * vec3(1.35, 1.12, 0.7), smoothstep(0.45, 0.7, mid) * 0.45); c = mix(c, vec3(0.17, 0.105, 0.045), step(0.965, fract(leaf.w * 7.0 + look.y * 13.0)) * 0.8); // here and there a frond has turned

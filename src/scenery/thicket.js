@@ -1,5 +1,6 @@
 // Wild growth against a house or along a lane, for close to: a bank of bracken whose fronds lap over each other and arch down to the ground, small oval leaves at its foot, long grass, an airy shrub one can see through.
 // First made for The Forge, Bryher (P1082). Leaves are one-sided where only one side can be seen, half the triangles of garden.js's. All sizes are metres, in a Frame: u along, o out, y up. No three.js.
+import { sways } from './sway.js';
 import { leafy } from '../app/air.js';
 import { chance } from './kit.js';
 import { noise, sheet } from './hewn.js';
@@ -69,9 +70,10 @@ export function sward(m, f, { ring, floor, many = 420, high = [0.08, 0.2], wide 
   for (let i = 0; i < w * h * many; i++) {
     const u = u0 + w * chance(i * 1.13 + seed), o = o0 + h * chance(i * 2.57 + seed * 3); if (!inside(u, o) || 0.5 + 0.25 * Math.sin(u * 7.1 + o * 3.3 + seed) + 0.25 * Math.sin(o * 8.3 - u * 4.1) < thin + 0.25 * (chance(i * 4.7) - 0.5)) continue;
     const l = high[0] + (high[1] - high[0]) * chance(i * 3.9) ** 1.4, a = chance(i * 5.9) * 6.28318, c = Math.cos(a), s = Math.sin(a), lean = 0.15 + 0.5 * chance(i * 7.3), y = floor(u, o) - 0.01, x = wide * (0.7 + 0.8 * chance(i * 6.7)), p = (r, z, e) => f.at(u + c * r - s * e, o + s * r + c * e, y + z), look = looks[i % looks.length], k = 0.75 + 0.45 * chance(i * 8.9);
-    const up = world(f, unit([c * 0.4, s * 0.4, 0.85]));
+    const up = world(f, unit([c * 0.4, s * 0.4, 0.85])), rooted = m.mesh.vertices;
     if (fine) { const a = p(l * lean * 0.5, l * 0.62, -x * 0.7), b = p(l * lean * 0.5, l * 0.62, x * 0.7); m.mesh.blade([p(0, 0, -x), p(0, 0, x), b, a], up, look, [0.45 * k, 0.45 * k, 0.9 * k, 0.9 * k]); m.mesh.blade([a, b, p(l * lean * 1.25, l * 0.95, 0)], up, look, [0.9 * k, 0.9 * k, 1.15 * k]); }
     else m.mesh.blade([p(0, 0, -x), p(0, 0, x), p(l * lean * 0.5, l * 0.62, x * 0.7), p(l * lean * 1.25, l * 0.95, 0)], up, look, [0.45 * k, 0.45 * k, 0.9 * k, 1.2 * k]);
+    sways(m.mesh, rooted, p(0, 0, 0), 0.95, l);
   }
 }
 

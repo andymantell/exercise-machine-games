@@ -50,6 +50,21 @@ vec3 swings(vec3 line, float u, float d, vec2 n, float free, vec2 air, float gon
   clothSide = vec3(n.x * cos(a), sin(a), n.y * cos(a)); clothLit = normalize(vec3(n.x * (0.4 + 0.5 * shake * beat), 0.8, n.y * (0.4 + 0.5 * shake * beat)));
   return vec3(n.x * sin(a) * d + t.x * side, -cos(a) * d, n.y * sin(a) * d + t.y * side);
 }`;
+// A plant, or a leaf of one, that bends from its root: how far a point of it is moved.
+//   bent(root, off, give): off: from the root to the point, in metres; give: radians it bends for each metre out in a full gale. It keeps its length, one that points into the wind is lifted up and over, and every leaf has a beat of its own.
+//   leant(root, tall, up): a whole tree or hedge `tall` metres high, at `up` of its height, 0 to 1: stiff at the foot, and little of it anywhere.
+// blowing(root): 0 in a calm to 1 in a full gale, in the gust that is passing there.
+export const PLANT = `float blowing(vec3 root) { float push = uWind.z * gust(root.xz); return 1.0 - exp(-pow(push / 15.0, 1.5)); }
+vec3 bent(vec3 root, vec3 off, float give) {
+  float l = length(off); if (l < 0.01) return vec3(0.0); float blow = blowing(root), own = dot(root.xz, vec2(1.3, 2.1));
+  float beat = sin(uWind.w * 0.9 + own + dot(off, vec3(2.1, 1.3, 2.7))) + 0.5 * sin(uWind.w * 2.1 + own * 2.0 + dot(off, vec3(5.1, 3.7, 6.3)));
+  float a = min(give * l * (blow * 1.05 + (0.03 + 0.17 * blow) * beat), 1.15); vec3 to = vec3(uWind.x, 0.2 + 0.9 * max(0.0, -dot(off.xz, uWind.xy) / l), uWind.y) + vec3(-uWind.y, 0.0, uWind.x) * 0.25 * sin(uWind.w * 1.3 + own * 3.0 + dot(off, vec3(3.3, 2.2, 1.7)));
+  return normalize(off + to * a * l) * l - off;
+}
+vec3 leant(vec3 root, float tall, float up) {
+  float blow = blowing(root), own = dot(root.xz, vec2(0.37, 0.61)), a = min(tall, 14.0) * 0.055 * up * up * (blow * (1.0 + 0.3 * sin(uWind.w * 0.33 + own)) + 0.02 * sin(uWind.w * 0.6 + own * 2.0));
+  return vec3(uWind.x, 0.0, uWind.y) * a + vec3(-uWind.y, 0.0, uWind.x) * a * 0.3 * sin(uWind.w * 0.41 + own * 3.0);
+}`;
 export const windUniforms = ({ uniforms: u }) => ({ uWind: u.uWind, uBlown: u.uBlown, uGusts: u.uGusts });
 
 export class Wind {
