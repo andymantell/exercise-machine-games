@@ -95,6 +95,8 @@ import { CARRON_FARM } from './carronfarm.js';
 import { CARRON_ROW } from './carronrow.js';
 import { TOWN_PLACE } from './townplace.js';
 import { HIGHER_TOWN_LONG } from './highertownlong.js';
+import { HUGH_HOUSE } from './hughhouse.js';
+import { VERONICA_LODGE } from './veronicalodge.js';
 import { CARRON_CHALET } from './carronchalet.js';
 import { GREEN_CHALETS } from './greenchalets.js';
 import { CHY_CARN } from './chycarn.js';
@@ -197,6 +199,8 @@ import { BRYHER_SHEDS } from './bryhersheds.js';
 import { WHITE_HOUSE } from './bryherwhitehouse.js';
 import { QUAY_HUT } from './quayhut.js';
 import { WATCH_HOUSE } from './watchhouse.js';
+import { ROAD_COTTAGE } from './roadcottage.js';
+import { BOROUGH } from './borough.js';
 import { ESTATE_OFFICE } from './estateoffice.js';
 import { ROCKPOOL } from './rockpool.js';
 import { BEACH_CAFE } from './ruinbeachcafe.js';
@@ -391,6 +395,8 @@ export const MADE = {
   ...PORTHCRESSA_GREEN,
   ...PENNLYON_WEST,
   ...WATCH_HOUSE,
+  ...ROAD_COTTAGE,
+  ...BOROUGH,
   ...ESTATE_OFFICE,
   ...ROCKPOOL,
   ...BEACH_CAFE,
@@ -399,6 +405,8 @@ export const MADE = {
   ...CARRON_ROW,
   ...TOWN_PLACE,
   ...HIGHER_TOWN_LONG,
+  ...HUGH_HOUSE,
+  ...VERONICA_LODGE,
   ...OLD_LANE,
   ...PERIGLIS_COTTAGE,
 };

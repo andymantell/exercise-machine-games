@@ -576,3 +576,6 @@ export function foldingDoors(m, f, { u0, u1, y0, y1, o = 0, look, seams = [], hi
     m.flat(f, [[p + e, o, y0], [q - e, o, y0], [q - e, o, y1], [p + e, o, y1]], [0, 1, 0], look); m.flat(f, [[p, o - 0.011, y0], [p + e, o, y0], [p + e, o, y1], [p, o - 0.011, y1]], [-1, 1, 0], look); m.flat(f, [[q - e, o, y0], [q, o - 0.011, y0], [q, o - 0.011, y1], [q - e, o, y1]], [1, 1, 0], look); } } }
   if (m.level > 1) for (const u of hinges[0]) for (const y of hinges[1]) { for (const s of [-1, 1]) m.box(f, u + s * 0.07 - 0.045, u + s * 0.07 + 0.045, o, o + 0.014, y - 0.055, y + 0.055, iron, { under: true }); if (m.level > 2) m.mesh.bar(f.at(u, o + 0.016, y - 0.06), f.at(u, o + 0.016, y + 0.06), 0.014, iron, 6); }
 }
+
+// One stone over an opening from u0 to u1 whose ends run outward as they rise, wider by `splay` at each end at its top (P699); y: its underside. Lies just in front of the wall's own stones.
+export const splayedLintel = (m, f, u0, u1, y, { high = 0.3, splay = 0.24, look, out = 0.018, o = 0 } = {}) => { if (m.level < 1) return; const p = o + out; m.flat(f, [[u0 - 0.01, p, y], [u1 + 0.01, p, y], [u1 + splay, p, y + high], [u0 - splay, p, y + high]], [0, 1, 0], look); if (m.level > 2) m.flat(f, [[u0 - 0.01, p, y], [u1 + 0.01, p, y], [u1 + 0.01, o - 0.1, y], [u0 - 0.01, o - 0.1, y]], [0, 0, -1], look); };

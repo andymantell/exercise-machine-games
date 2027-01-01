@@ -622,6 +622,8 @@ const PLANTS = {
   },
   // Mallow come up along the foot of a wall: rounded soft leaves in a low heap (P1070).
   mallow(m, x, y, z, size, seed, fine) { PLANTS.leaved(m, x, y, z, size, seed, fine, { tones: [0x557a34, 0x48692c, 0x688a3e, 0x3d5c27], many: 1500, long: 0.07, wide: 0.066, round: true, bare: 0.05, tall: 0.75 }); },
+  // Griselinia, the hedge shrub of the islands: blunt glossy leaves, yellow-green where the light is on them, on bare trunks that show under it (P514).
+  griselinia(m, x, y, z, size, seed, fine) { PLANTS.leaved(m, x, y, z, size, seed, fine, { tones: [0x4a6b2c, 0x5c8036, 0x3a5723, 0x74984a, 0x446429, 0x8fab63], many: 1150, long: 0.095, wide: 0.056, round: true, bare: 0.1, tall: 1.08, stem: 0x3f392e }); },
   // A tall glossy shrub with long leaves in whorls, as rhododendrons have (P1477).
   whorlshrub(m, x, y, z, size, seed, fine) { PLANTS.leaved(m, x, y, z, size, seed, fine, { tones: [0x4f7a2c, 0x679338, 0x3d6424, 0x7fa646, 0x345820], many: 360, long: 0.19, wide: 0.06, bare: 0, tall: 1.05 }); },
   variegated(m, x, y, z, size, seed, fine) { PLANTS.leaved(m, x, y, z, size, seed, fine, { tones: [0xaab58a, 0xc9cda8, 0x8d9f6c, 0xd8d9bc], many: 1500, long: 0.06, wide: 0.032, bare: 0, tall: 1 }); }, // the clipped head of a standard with cream-edged leaves (P1486)
