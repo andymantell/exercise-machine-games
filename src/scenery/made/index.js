@@ -93,6 +93,7 @@ import { SOLEIL_DOR } from './soleildor.js';
 import { MOONROCK } from './moonrock.js';
 import { BRYHER_COMMUNITY } from './bryhercommunity.js';
 import { BRYHER_HILLSIDE } from './bryherhillside.js';
+import { BRYHER_LANE } from './bryherlane.js';
 import { BRYHER_VERONICA } from './bryherveronica.js';
 import { BRYHER_POST } from './bryherpost.js';
 import { VINE_CAFE } from './vinecafe.js';
@@ -289,6 +290,7 @@ import { PORTHCRESSA_GREEN } from './porthcressagreen.js';
 import { PENNLYON_WEST } from './pennlyonwest.js';
 import { BEACH_ROW } from './beachrow.js';
 import { BEACH_BUNGALOWS } from './beachbungalows.js';
+import { WEST_BUNGALOWS } from './westbungalows.js';
 import { BEACH_WHITE_HOUSE } from './beachwhitehouse.js';
 
 // A line each, so that two branches adding a place do not clash (.gitattributes).
@@ -539,6 +541,7 @@ export const MADE = {
   ...MOONROCK,
   ...BRYHER_COMMUNITY,
   ...BRYHER_HILLSIDE,
+  ...BRYHER_LANE,
   ...BRYHER_VERONICA,
   ...BRYHER_POST,
   ...VINE_CAFE,
@@ -572,6 +575,7 @@ export const MADE = {
   ...PENNLYON_WEST,
   ...BEACH_ROW,
   ...BEACH_BUNGALOWS,
+  ...WEST_BUNGALOWS,
   ...BEACH_WHITE_HOUSE,
   ...WATCH_HOUSE,
   ...LIGHTHOUSE_COTTAGE,

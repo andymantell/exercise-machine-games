@@ -38,12 +38,18 @@ export function slatePitch(m, f, { u0, u1, top, foot, kind, grown = lichen({ rid
 
 const ALOFT = of('slate', 0x5a5854);
 // One side of a roof, slate by slate: from the ridge [o, y] to its foot [o, y]. hips: { left: [y, in], right: [y, in] }: over that height the slope draws in, by `in` metres at the ridge.
-export function hippedSlope(m, f, a, b, top, foot, { hips = {}, ...more }) {
+export function hippedSlope(m, f, a, b, top, foot, { hips = {}, afar = ALOFT, ...more }) { // afar: the one colour it is drawn in from a distance, where its corners are cut
   const run = Math.hypot(foot[0] - top[0], foot[1] - top[1]), inn = (h) => (v) => { if (!h) return 0; const y = top[1] + ((foot[1] - top[1]) * v) / run; return Math.max(0, (h[1] * (y - h[0])) / (top[1] - h[0])); }, l = inn(hips.left), r = inn(hips.right);
   if (m.level > 1 || (!hips.left && !hips.right)) { slated(m, f, { left: (v) => a + l(v), right: (v) => b - r(v), top, foot, ...more }); return; }
   // further off one slope with its corners cut
   const s = Math.sign(foot[0] - top[0]), at = (y) => top[0] + ((foot[0] - top[0]) * (top[1] - y)) / (top[1] - foot[1]), up = 0.03, pts = [[a + (hips.left?.[1] ?? 0), ...top], [b - (hips.right?.[1] ?? 0), ...top], ...(hips.right ? [[b, at(hips.right[0]), hips.right[0]]] : []), [b, ...foot], [a, ...foot], ...(hips.left ? [[a, at(hips.left[0]), hips.left[0]]] : [])];
-  m.flat(f, pts.map(([u, o, y]) => [u, o, y + up]), [0, s * (top[1] - foot[1]), Math.abs(foot[0] - top[0])], { ...ALOFT, whole: true });
+  m.flat(f, pts.map(([u, o, y]) => [u, o, y + up]), [0, s * (top[1] - foot[1]), Math.abs(foot[0] - top[0])], { ...afar, whole: true });
+}
+
+// The sloping end of a hipped roof, slate by slate (the white bungalows above Porthcressa, P1431, P447): f looks out of that end, its o running out of the house. top: [u, o, y], where the ridge ends; foot: [u on the left, u on the right, o, y], its eave; afar: its one colour from a distance; the rest as `slated` has it.
+export function hippedEnd(m, f, [mid, o0, y0], [l, r, o1, y1], { afar = ALOFT, ...more } = {}) {
+  const run = Math.hypot(o1 - o0, y0 - y1), n = [0, y0 - y1, o1 - o0], bed = m.level > 1 ? 0.05 : -0.03; m.flat(f, [[l, o1, y1 - bed], [r, o1, y1 - bed], [mid, o0, y0 - bed]], n, m.level > 1 ? SLATY : { ...afar, whole: true });
+  if (m.level > 1) slated(m, f, { left: (v) => mid + ((l - mid) * v) / run, right: (v) => mid + ((r - mid) * v) / run, top: [o0, y0], foot: [o1, y1], ...more });
 }
 
 // The end of a half-hipped roof: the small slope that leans in over the end wall. g looks out of the end; its o runs out, so the ridge lies at -inn.
