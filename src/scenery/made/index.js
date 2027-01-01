@@ -233,6 +233,8 @@ import { STEVAL } from './steval.js';
 import { SUNNYSIDE } from './sunnyside.js';
 import { BOARDED_HOUSE } from './boardedhouse.js';
 import { DIBBLE_AND_GRUB } from './dibbleandgrub.js';
+import { TOURIST_INFORMATION } from './touristinformation.js';
+import { PORTHCRESSA_LANE } from './porthcressalane.js';
 import { PORTHCRESSA_GLASS } from './porthcressaglass.js';
 import { PORTHCRESSA_FLATS } from './porthcressaflats.js';
 import { NEW_INN } from './newinn.js';
@@ -273,6 +275,8 @@ import { JULIETS_GARDEN } from './julietsgarden.js';
 import { PORTHLOO_SHEDS } from './porthloosheds.js';
 import { PORTHLOO_STUDIOS } from './porthloostudios.js';
 import { CAMBERDOWN } from './camberdown.js';
+import { HIGHER_TRENOWETH } from './highertrenoweth.js';
+import { PORTH_HELLICK_HOUSE } from './porthhellickhouse.js';
 export const MADE = {
   233546431: karma,
   ...TOWN_BEACH,
@@ -479,6 +483,8 @@ export const MADE = {
   ...PORTHMELLON_SHEDS,
   ...PORTHCRESSA_GLASS,
   ...DIBBLE_AND_GRUB,
+  ...TOURIST_INFORMATION,
+  ...PORTHCRESSA_LANE,
   ...BOARDED_HOUSE,
   ...PORTHCRESSA_FLATS,
   ...NEW_INN,
@@ -518,6 +524,8 @@ export const MADE = {
   ...PORTHLOO_SHEDS,
   ...PORTHLOO_STUDIOS,
   ...CAMBERDOWN,
+  ...HIGHER_TRENOWETH,
+  ...PORTH_HELLICK_HOUSE,
   ...HUGH_HOUSE,
   ...VERONICA_LODGE,
   ...OLD_LANE,
