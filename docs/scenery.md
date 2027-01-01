@@ -181,8 +181,8 @@ blocks in rows of uneven height, cut once for the whole tile (`textures.js`).
 
 **The corner of Hugh Street and The Bank by hand** (`src/scenery/made/hughstreet.js`): the street end of the Atlantic Hotel with its bar, the Atlantic Inn, the front of Kavorna, the post
 office's barge boards, the pavements, kerbs, yellow lines, garden wall and its planting, off two photographs of 2011, one from each end (P214, P190). Its granite is laid block by block
-(`granite`), each its own shade. Judged, not seen: the backs, the gable's second window, the pictures on the hanging signs, and the words on Kavorna's two other boards, which are left
-blank. Kavorna's lettering is too small on the photograph to match closely. The post office's windows are still by rule.
+(`granite`), each its own shade. Judged, not seen: the backs, the gable's second window, the pictures on the hanging signs. Kavorna's
+front and the bank's porch beside it are as about 2010 (P117, P191, solved together): read off the photos to about 10 cm. Judged there: the small writing on the menus and the poster, and the length of the bank's flagpole, good to half a metre. The post office's windows are still by rule.
 
 **The Harbourside by hand** (`src/scenery/made/harbourside.js`), with the store, rails, ladders, steps, benches and signs on the quay before it, off two photographs of 2011 (P199, P221); from 2015 on with the deck on blue columns along its front (P717, P1694, P1137), whose exact year isn't known
 fitted together on 13 windows to about a pixel; roofs off the survey. A photograph of 2018 and the survey show a shallow flat-topped strip built along the front since: it is **not** drawn, for want of a
