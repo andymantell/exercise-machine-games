@@ -53,7 +53,7 @@ function wing(m) {
   const v = wingAt(), lintel = { block: of('ashlar', 0x9b9078), blocks: [[3.3, 4.62, 38.87, 39.1], [6.66, 7.6, 38.51, 38.68]] }; gabledBlock(m, v, { ...roofed, u0: 0, u1: 13.3, ridge: [-2.55, 41.09], front: { o: 0, eave: [0.1, 39.28] }, back: { o: -5.1, eave: [-5.2, 39.28] }, seed: 23, walls: { front: stone(LOW, { holes: [DOOR, PAIR], ...lintel }), back: stone(LOW), left: stone(LOW) } });
   if (m.level > 2) laidWall(m, v, { u0: 7.72, u1: 11, o: 0.012, y0: FOOT, top: [[7.72, 39.2], [11, 39.2]] }, stone({ ...FIELD, tones: DARKS, mortar: of('concrete', 0x8f8164), size: [0.3, 0.15], joint: 0.035 }), 1, 29); if (m.level > 1) { m.box(v, 3.55, 4.4, -0.14, 0.32, 36.9, 37.16, of('ashlar', 0x8a806e), { under: true }); verge(m, v.across(0, 0, 1), -1, -2.55, 41.09, [[0.1, 39.28], [-5.2, 39.28]]); } stoveFlue(m, v, 8.27, -2.9, 40.9, 41.55, gloss(0x1b1c1e, 'black'), 0.1);
 }
-const WALL = [[9.26, 0.2, 37.84], ...Array.from({ length: 7 }, (_, i) => [8.5 + 0.76 * Math.cos(i * 0.2618), 3.42 + 0.78 * Math.sin(i * 0.2618), 37.82]), [5.05, 4.12, 37.84]];
+const WALL = [[9.26, 0.46, 37.84], ...Array.from({ length: 7 }, (_, i) => [8.5 + 0.76 * Math.cos(i * 0.2618), 3.42 + 0.78 * Math.sin(i * 0.2618), 37.82]), [5.05, 4.12, 37.84]];
 function garden(m) {
   const f = front(), fine = m.level > 1, face = stone({ ...FIELD, tones: [...DARKS, ...WARM.slice(0, 3)], mortar: SAND, size: [0.26, 0.18], joint: 0.034, pale: 0.12 }), at = { foot: 36.7, face, bed: of('concrete', 0xbcab88) };
   beddedWall(m, f, WALL, { ...at, ends: [false, true], seed: 3 }); beddedWall(m, f, [[3.42, 3.72, 37.9], [-0.9, 3.64, 37.8]], { ...at, ends: [true, false], seed: 31 }); beddedWall(m, f, [[10.46, 0.3, 38.7], [13.9, 0.2, 38.6]], { ...at, ends: [true, true], seed: 61 });

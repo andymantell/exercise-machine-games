@@ -183,6 +183,20 @@ export function partyStack(m, f, u, [o0, o1], y, top, look, { wide = 0.58, pots 
   for (let i = 0; i < pots; i++) chimneyPot(m, f, u, o0 + ((o1 - o0) * (i + 0.5)) / pots, top, high, tint(clay, i + u), 0.11);
 }
 
+// The foot of a stack that stands out on a wall above the ground (the Strand's Catholic church, P182, P668): a broad course under the shaft, and below it a narrow tongue with a round end. u0, u1: the shaft's sides; out: how far it stands from the wall; y: the shaft's foot; drop: how deep the broad course is, tongue: [its width, its height]; proud: how far the course stands out past the shaft.
+export function corbelFoot(m, f, { u0, u1, out, y, drop = 0.34, tongue: [wide, high] = [0.34, 0.42], look, proud = 0.03 }) {
+  m.box(f, u0 - proud, u1 + proud, -0.05, out + proud, y - drop, y, look, { under: true }); if (m.level < 2) return;
+  const c = (u0 + u1) / 2, r = wide / 2, k = y - drop - (high - r), N = m.level > 2 ? 10 : 4, t = out * 0.62, at = (i) => { const a = Math.PI + (Math.PI * i) / N; return [c + r * Math.cos(a), k + r * Math.sin(a)]; };
+  m.box(f, c - r, c + r, 0, t, k, y - drop, look); for (let i = 0; i < N; i++) { const [p, h] = at(i), [q, l] = at(i + 1); m.flat(f, [[p, t, h], [q, t, l], [q, t, k], [p, t, k]], [0, 1, 0], look); m.flat(f, [[p, 0, h], [q, 0, l], [q, t, l], [p, t, h]], [(p + q) / 2 - c, 0, (h + l) / 2 - k], look); }
+}
+
+// A low stack of cement whose shoulders draw in steeply to one square pot (the Strand, P207, P80). u, o: its middle; l, w: along u and o; y0: its foot, y1: where it begins to draw in, y2: under its pot.
+export function shoulderedStack(m, f, { u, o, l = 1.0, w = 0.6, y0, y1, y2, pot = 0.65, look, clay }) {
+  m.box(f, u - l / 2, u + l / 2, o - w / 2, o + w / 2, y0, y1, look, { back: true }); const s = 0.2, A = [[-l / 2, -w / 2], [l / 2, -w / 2], [l / 2, w / 2], [-l / 2, w / 2]], B = A.map(([a, b]) => [Math.sign(a) * s, Math.sign(b) * s]);
+  for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; m.flat(f, [[u + A[i][0], o + A[i][1], y1], [u + A[j][0], o + A[j][1], y1], [u + B[j][0], o + B[j][1], y2], [u + B[i][0], o + B[i][1], y2]], [A[i][0] + A[j][0], A[i][1] + A[j][1], 0.5], look); } m.flat(f, B.map(([a, b]) => [u + a, o + b, y2]), [0, 0, 1], look);
+  if (m.level > 0.5) { m.box(f, u - 0.14, u + 0.14, o - 0.14, o + 0.14, y2, y2 + pot, clay, { back: true }); if (m.level > 1) m.box(f, u - 0.17, u + 0.17, o - 0.17, o + 0.17, y2 + pot * 0.8, y2 + pot * 0.92, clay, { back: true, under: true }); }
+}
+
 // A tall clay pot with four short horns standing out round its shoulder to let the smoke out in a wind, its rim pierced with a row of holes (P515). u, o: its middle; y: its foot; turn: which way the first horn looks.
 export function hornedPot(m, f, u, o, y, { high = 0.56, r = 0.13, look = of('concrete', 0xb5603c), dark = of('concrete', 0x3a1d14), turn = 0.5 } = {}) {
   turnedPot(m, f, u, o, [[r * 1.12, y], [r * 1.1, y + high * 0.08], [r, y + high * 0.12], [r, y + high * 0.76], [r * 1.18, y + high * 0.79], [r * 1.18, y + high * 0.85], [r * 1.02, y + high * 0.87], [r * 1.02, y + high * 0.95], [r * 1.15, y + high], [r * 0.82, y + high], [r * 0.78, y + high * 0.8], [0.001, y + high * 0.8]], look); if (m.level < 2) return;
