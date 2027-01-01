@@ -1,9 +1,9 @@
 // Roofs: slopes of slates and tiles with their undersides, edges, hips and boards.
-import { ashlar, block, chance, gutter, rolltiles, ridge, PAINTS, corrugated, shiplap } from '../kit.js';
+import { block, chance, gutter, rolltiles, ridge, PAINTS, corrugated, shiplap, ashlar } from '../kit.js';
 import { lin, Frame } from '../parts.js';
 import { lichen, slated } from '../recipes.js';
 import { LAYER } from '../textures.js';
-import { gloss, of, edged, paint, xz, between, outward, mix, tint } from './basics.js';
+import { gloss, of, edged, outward, paint, xz, between, mix, tint } from './basics.js';
 
 const BLACK = gloss(0x24262a, 'black');
 const GLAZED = { ...gloss(0x9fb0b4, 'varnish') };
@@ -524,4 +524,17 @@ export function mansard(m, f, { u0, u1, o0, o1, y0, y1, lean = [0.8, 0.8, 0.8, 0
 // A black steel cowl over slates, as extractor fans and small boilers have (P1599): a pipe through the slope at u, o from height y, a fatter drum at its head.
 export function roofCowl(m, f, u, o, y, { high = 0.5, r = 0.07, look = gloss(0x1d1f21, 'black') } = {}) {
   if (m.level < 1) return; const [x, , z] = f.at(u, o, 0); m.mesh.lathe({ x, z, sides: m.level > 2 ? 10 : 5, rings: [[r * 1.7, y - 0.1], [r, y + high * 0.25], [r, y + high * 0.5], [r * 1.55, y + high * 0.52], [r * 1.55, y + high * 0.95], [0.01, y + high]], ...look });
+}
+
+// A roof's slope carried on past its eave from u0 to u1, over a balcony or a door: from [o, y] on the slope to [o, y] at its own edge; slates: settings of `slated`, cover: what it is further off; board: the painted boards along its edge and up its sides (Lobster and Oyster, P1271).
+export function eaveOver(m, f, { u0, u1, from: [o0, y0], to: [o1, y1], slates, cover, board, deep = 0.18, soffit = SOFFIT, spout = BLACK, seed = 1 }) {
+  const way = Math.sign(o1 - o0), T = 0.05, p = [o0, y0], q = [o1, y1]; if (m.level > 2) slated(m, f, { left: () => u0, right: () => u1, top: p, foot: q, ...slates, seed }); else m.flat(f, [[u0, ...p], [u1, ...p], [u1, ...q], [u0, ...q]], [0, way * (y0 - y1), Math.abs(o1 - o0)], { ...cover, whole: true });
+  m.flat(f, [[u0, o0, y0 - T - deep], [u1, o0, y0 - T - deep], [u1, o1, y1 - T - 0.03], [u0, o1, y1 - T - 0.03]], [0, 0, -1], soffit); eaveBoards(m, f, u0, u1, o1, y1, { deep, inn: 0.04, look: board, spout, way });
+  for (const [u, s] of [[u0, -1], [u1, 1]]) for (const k of [s, -s]) m.flat(f, [[u + k * 0.012, o0, y0 + 0.02], [u + k * 0.012, o1, y1 + 0.02], [u + k * 0.012, o1, y1 - deep], [u + k * 0.012, o0, y0 - deep]], [k, 0, 0], board);
+}
+
+// A roof planted with stonecrop: low mats of green, rust and straw over the whole slope, from o0 to o1 at the height y(u), patched by luck (the extension of the old fire station on Porthcressa, P1430).
+export function livingRoof(m, f, { u0, u1, o0, o1, y, tones = [0x62633b, 0x69673d, 0x706842, 0x5d6039, 0x776d47], cell = 0.36, seed = 1 }) {
+  const fine = m.level > 1, n = fine ? Math.round((u1 - u0) / cell) : 1, k = fine ? Math.round((o1 - o0) / cell) : 1, P = (i, j) => { const u = u0 + ((u1 - u0) * i) / n, rim = !i || !j || i === n || j === k; return [u, o0 + ((o1 - o0) * j) / k, y(u) + (rim || !fine ? 0 : 0.05 * chance(i * 3.1 + j * 7.3 + seed))]; }, way = [0, 0, 1];
+  for (let i = 0; i < n; i++) for (let j = 0; j < k; j++) { const c = of('render', tones[fine ? Math.floor(chance(i * 5.1 + j * 2.9 + seed) * tones.length) : 0]); m.flat(f, [P(i, j), P(i + 1, j), P(i + 1, j + 1)], way, { ...c, whole: true }); m.flat(f, [P(i, j), P(i + 1, j + 1), P(i, j + 1)], way, { ...c, whole: true }); }
 }

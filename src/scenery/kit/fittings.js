@@ -556,6 +556,23 @@ export function handPump(m, f, u, o, y, { high = 0.98, iron = gloss(0x25282a, 'b
   line([[0, 0.05, 0.68], [0, 0.2, 0.67], [0, 0.25, 0.58]], 0.03); line([[-0.04, 0, 0.88], [0.14, 0.02, 0.93], [0.25, 0.03, 0.82], [0.28, 0.04, 0.45]], 0.014);
 }
 
+// Small coloured bulbs on a dark wire, in shallow loops along a wall from u0 to u1 (the cafe on Porthcressa, P1151). Close to only.
+export function festoon(m, f, u0, u1, o, y, { gap = 0.33, sag = 0.035, seed = 1, hues = [0xc8352c, 0x2f9a57, 0x2b62b8, 0xe0b52a, 0xd9742a] } = {}) {
+  if (m.level < 3) return; const WIRE = gloss(0x24262a, 'black'), n = Math.round((u1 - u0) / gap), at = (i) => [u0 + ((u1 - u0) * i) / n, o, y - sag * Math.abs(Math.sin(i * 0.8 + seed))];
+  for (let i = 0; i < n; i++) { const p = at(i), q = at(i + 1); m.mesh.bar(f.at(...p), f.at(...q), 0.004, WIRE, 3); m.mesh.bar(f.at(...p), f.at(p[0], p[1], p[2] - 0.03), 0.011, WIRE, 6); m.mesh.bar(f.at(p[0], p[1], p[2] - 0.03), f.at(p[0], p[1] + 0.005, p[2] - 0.085), 0.019, gloss(hues[i % hues.length]), 8); }
+}
+
+// A round bulkhead lamp with a hooded brow: a dark ring on the wall, its glass showing under the hood (the cafe on Porthcressa, P1151). r: half its width.
+export function browLamp(m, f, u, o, y, { r = 0.15, look = gloss(0x2b2d2f, 'black'), glass = gloss(0xd9d3b4) } = {}) {
+  if (m.level < 2) return; const n = m.level > 2 ? 20 : 8, P = (q, t, d) => [u + q * Math.cos(t), o + d, y + q * Math.sin(t)], face = (a, b, q, d, l) => { const ring = []; for (let i = 0; i <= n; i++) ring.push(P(q, a + ((b - a) * i) / n, d)); m.flat(f, ring, [0, 1, 0], l); };
+  face(0, 6.2832 * (1 - 1 / n), r, 0.05, look); for (let i = 0; i < n; i++) m.mesh.bar(f.at(...P(r - 0.015, (i / n) * 6.2832, 0.045)), f.at(...P(r - 0.015, ((i + 1) / n) * 6.2832, 0.045)), 0.03, look, m.level > 2 ? 6 : 3); face(3.35, 6.07, r * 0.78, 0.075, glass); face(-0.2, 3.34, r * 0.8, 0.1, look);
+}
+
+// A ladder of aluminium or wood, leaning or lying on its side: a and b are the two ends of one rail, `across` the way to its other rail, each [u, o, y]; n: how many rungs (P1442).
+export function leaningLadder(m, f, a, b, across, n = 12, look = gloss(0xa9adb0, 'grey')) {
+  if (m.level < 2) return; const near = m.level > 2, to = (p, t) => p.map((v, i) => v + across[i] * t), mid = (t, k) => to(a.map((v, i) => v + (b[i] - v) * t), k), bar = (p, q, r) => m.mesh.bar(f.at(...p), f.at(...q), r, look, near ? 8 : 4); bar(a, b, 0.032); bar(to(a, 1), to(b, 1), 0.032); if (near) for (let i = 0; i < n; i++) bar(mid((i + 0.5) / n, 0), mid((i + 0.5) / n, 1), 0.017);
+}
+
 const POST_RED = gloss(0x8e1522, 'red'), POST_IRON = gloss(0x1a1b1d, 'black');
 // A small letter box on a black post: a red iron case under a cap with a lip, its slot, door and white plate of times towards +o (P36). u, o: the post's middle; y: the ground; foot, head: the case's.
 export function letterBoxOnPost(m, f, u, o, y, { foot, head, wide = 0.37, deep = 0.3 }) {

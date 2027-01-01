@@ -23,6 +23,9 @@ SIGNS = {
     "way coastal": ("COASTAL", "barlow-condensed", 600, 1.12, 0.1, 0, 0.0),  # black, painted by hand on a white board by the boat sheds at Porthloo (P1699), as is the next
     "way path": ("PATH", "barlow-condensed", 600, 1.0, 0.1, 0, 0.0),
     "art": ("ART", "arimo", 700, 1.0, 0.04, 0, 0.0),  # black on a small white board by Porthloo Studios (P1656)
+    "dibble": ("dibble", "short-stack", 400, 0.95, 0.12, 0, 0.0),  # a cafe's board: thin round hand lettering over and under a small sun (P1151), as are the next two
+    "dibble and": ("&", "short-stack", 400, 1.0, 0, 0, 0.0),
+    "grub": ("grub", "short-stack", 400, 0.95, 0.12, 0, 0.0),
     "farmer brown": ("FARMER BROWN'S", "arimo", 700, 0.92, 0.07, 0.12, 0.02),  # black on a white board in the gable of a bulb shop (P1565), as is the next
     "bulb shop": ("BULB SHOP", "arimo", 700, 0.92, 0.07, 0.12, 0.02),
     "periglis cottage": ("PERIGLIS COTTAGE", "tinos", 700, 1.15, 0.12, 0.1, 0.01),  # small dark capitals on the blue board under its window (P51)
@@ -244,6 +247,9 @@ SIGNS = {
     "heron": ("HERON", "tinos", 400, 1.0, 0.05, 0, 0.004),
     "snipe": ("SNIPE", "tinos", 400, 1.0, 0.05, 0, 0.004),
     "seahorse": ("SEA HORSE", "tinos", 400, 1.0, 0.05, 0, 0.004),  # its neighbours' (P1295)
+    "lobster": ("LOBSTER", "tinos", 400, 1.0, 0.05, 0, 0.004),  # white on slate by the corner of its wing (P1259), as are the next two (P1280, P1215)
+    "oyster": ("OYSTER", "tinos", 400, 1.0, 0.05, 0, 0.004),
+    "abalone": ("ABALONE", "tinos", 400, 1.0, 0.05, 0, 0.004),
     "sunfish": ("SUNFISH", "tinos", 400, 1.0, 0.05, 0, 0.004),  # its neighbours' (P1352)
     "watch house": ("WATCH HOUSE", "tinos", 400, 1.0, 0.07, 0.1, 0.006),  # white on a dark board over its door (P1316)
     "coral": ("CORAL", "tinos", 400, 1.0, 0.05, 0, 0.004),  # its neighbours' (P1229), as are the next two (P1302, P1238)

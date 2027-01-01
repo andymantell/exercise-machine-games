@@ -649,6 +649,16 @@ export function leaningGoal(m, f, { u0, u1, foot, head, out = 0.6, twin = 0.13, 
   if (m.level > 2 && strap) { const y = head - strap; for (const d of [-r * 1.3, twin + r * 1.3]) bar(P(u0 - 0.03, y, d), P(u0 + 0.03, y, d), 0.014, GOALSTRAP); for (const s of [-1, 1]) bar(P(u0 + s * 0.034, y, -r), P(u0 + s * 0.034, y, twin + r), 0.012, GOALSTRAP); }
 }
 
+const CAST_DARK = gloss(0x3d3b3a, 'black'), SLATE_TOP = gloss(0x57514d, 'grey', 120);
+// A cast garden table, dark, on four legs that bow out and curl at the foot: its top pierced in rings, round or, with `long`, oblong with rounded ends (the cafe on Porthcressa, P1151). r: half its width.
+export function scrollTable(m, f, u, o, y, { r = 0.52, long = 0, high = 0.72, turn = 0, top = SLATE_TOP, look = CAST_DARK } = {}) {
+  if (m.level < 2) return; const near = m.level > 2, N = near ? 28 : 10, c = Math.cos(turn), s = Math.sin(turn), at = (a, b, h) => f.at(u + a * c - b * s, o + a * s + b * c, y + h), edge = (k, q = r) => { const t = (k / N) * Math.PI * 2, x = Math.cos(t); return [x * q + Math.sign(Math.round(x * 1e6)) * (long / 2), Math.sin(t) * q]; }, plate = (q, h, l) => { const ring = Array.from({ length: N }, (_, k) => edge(k, q)); m.flat(f, ring.map(([a, b]) => [u + a * c - b * s, o + a * s + b * c, y + h]), [0, 0, 1], l); m.flat(f, ring.map(([a, b]) => [u + a * c - b * s, o + a * s + b * c, y + h - 0.02]), [0, 0, -1], look); };
+  plate(r, high, top); for (let k = 0; k < N; k++) m.mesh.bar(at(...edge(k), high - 0.008), at(...edge(k + 1), high - 0.008), 0.017, look, near ? 6 : 3);
+  if (near) for (const q of [0.45, 0.72]) for (let k = 0; k < N; k++) m.mesh.bar(at(...edge(k, r * q), high + 0.001), at(...edge(k + 1, r * q), high + 0.001), 0.005, look, 4);
+  for (const [i, j] of [[1, 1], [-1, 1], [-1, -1], [1, -1]]) { const leg = [[0.62, high - 0.03], [0.74, high * 0.8], [0.7, high * 0.55], [0.56, high * 0.3], [0.6, high * 0.1], [0.72, 0.015]], p = ([w, h]) => at(i * (long / 2 + r * w * 0.71), j * r * w * 0.71, h); for (let k = 1; k < leg.length; k++) m.mesh.bar(p(leg[k - 1]), p(leg[k]), 0.014, look, near ? 6 : 3); }
+  if (near) { const q = 0.55 * r * 0.71, l = long / 2; for (const [a, b] of [[[l + q, q], [-l - q, -q]], [[-l - q, q], [l + q, -q]]]) m.mesh.bar(at(...a, high * 0.3), at(...b, high * 0.3), 0.009, look, 5); }
+}
+
 // A sign for the pavement outside a shop: a picture in a rounded frame that swings on a heavy round foot, its two faces alike (P36). u, o: its middle; turn: round from the way f looks towards more u; frame: its paint;
 // bands: fields of colour across the picture from its foot up, [height at the left, in the middle, at the right, colour], shares of its height, the later over the earlier.
 export function swingSign(m, f, u, o, y, { wide = 0.58, high = 0.95, turn = 0, frame, paper = 0xd9dcd8, bands = [] }) {

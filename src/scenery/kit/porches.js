@@ -6,9 +6,9 @@ import { granite, lichen, POINTING, slated, pantiles } from '../recipes.js';
 import { LAYER } from '../textures.js';
 import { gloss, of, outward as side, between, hexes as tones, xz } from './basics.js';
 import { tubChair } from './furniture.js';
-import { sideWall as flank, post, GREY_RUBBLE as STONES, hungSlates } from './walls.js';
-import { oakLight as oak } from './windows.js';
 import { outSlope, slatePitch } from './roofs.js';
+import { hungSlates, rubbleFace, sideWall as flank, post, GREY_RUBBLE as STONES } from './walls.js';
+import { oakLight as oak, roundArch } from './windows.js';
 
 const WALL = of('render', 0xf1eee6);
 const WHITE = gloss(0xf6f6f2);
@@ -330,4 +330,48 @@ export function pedimentCase(m, f, { u0, u1, y0, head, wide = 0.28, frieze = 0.4
     m.flat(f, [P[0], P[1], [mid, -0.01, top], [E, -0.01, foot - 0.02]], [s * k, 0, 1], look); m.flat(f, [lo[0], lo[1], P[1], P[0]], [0, 1, 0], look); m.flat(f, [lo[0], lo[1], [mid, face, lo[1][2]], [lo[0][0], face, lo[0][2]]], [-s * k, 0, -1], look); void run;
     if (fine) { const q = (u, o, y) => [u - s * 0.05, o, y - 0.05]; m.flat(f, [q(lo[0][0], lip - 0.07, lo[0][2] + 0.05), [mid, lip - 0.07, lo[1][2] - 0.045], [mid, lip - 0.07, lo[1][2]], [lo[0][0], lip - 0.07, lo[0][2]]], [0, 1, 0], look); } }
   if (panel) panel(m, f, face);
+}
+
+const SHEET_EDGE = { ...gloss(0xa9b8ba, 'varnish') };
+// A rail of weathered timber round a terrace or a deck: square posts along a line of [u, o] places at height y, a flat board on their heads, and between them sheets of glass, of which only the edges can be drawn, or level boards (Abalone, P1215, P1214; Nautilus).
+// bays: for each stretch of the line what fills each of its bays, g for glass, b for boards, a dot for nothing: 'ggb'; post: how thick; hex: [posts, boards].
+export function glassRail(m, f, line, y, { high = 1.1, bays = [], post: w = 0.11, hex: [POST, LEVEL] = [0x8a8378, 0x7d766c] } = {}) {
+  const near = m.level > 2, h = w / 2; for (let i = 1; i < line.length; i++) {
+    const [a, b] = [line[i - 1], line[i]], A = f.at(...a, 0), B = f.at(...b, 0), g = new Frame(A[0], A[2], B[0] - A[0], B[2] - A[2]), L = Math.hypot(b[0] - a[0], b[1] - a[1]), fill = bays[i - 1] ?? 'g'.repeat(Math.max(1, Math.round(L / 1.15))), n = fill.length;
+    if (m.level < 1) { m.box(g, -h, L + h, -h, h, y - 0.02, y + high, timber(g, LEVEL, 'u', i), { back: true }); continue; } m.box(g, -h, L + h, -h - 0.02, h + 0.02, y + high - (m.level > 1 ? 0.05 : 0.12), y + high, timber(g, POST, 'u', i), { under: true, back: true });
+    for (let k = i > 1 ? 1 : 0; k <= n; k++) { const c = (L * k) / n; m.box(g, c - h, c + h, -h, h, y - 0.02, y + high - 0.05, timber(g, POST, 'y', i * 3 + k), { back: true }); }
+    [...fill].forEach((c, k) => { const p = (L * k) / n + h, q = (L * (k + 1)) / n - h; if (c === 'b') { const rows = near ? 6 : 1, d = (high - 0.11) / rows; for (let r = 0; r < rows; r++) { const t = timber(g, LEVEL, 'u', r + k * 7 + i), s = 0.86 + 0.28 * chance(r * 3.1 + k * 7.7 + i); m.box(g, p, q, -0.014, 0.014, y + 0.03 + r * d, y + 0.03 + (r + 1) * d - (near ? 0.008 : 0), { ...t, color: t.color.map((v) => v * s) }, { under: true, back: true }); } } else if (c === 'g' && near) { for (const v of [y + 0.05, y + high - 0.14]) m.box(g, p + 0.02, q - 0.02, -0.005, 0.005, v, v + 0.01, SHEET_EDGE, { back: true, under: true }); for (const u of [p + 0.02, q - 0.03]) m.box(g, u, u + 0.01, -0.005, 0.005, y + 0.05, y + high - 0.13, SHEET_EDGE, { back: true }); } });
+  }
+}
+
+const PORCH_PANE = { ...PAINTS.navy, color: lin(0x9fb0b2), door: 30 }, PORCH_LIT = { ...PAINTS.navy, color: lin(0xb4bab3), door: 40 }, PORCH_FOOT = of('concrete', 0x57544e), PORCH_SPOUT = gloss(0x24262a, 'black');
+// A gabled porch all of glass, its roof too, in a slim white frame on a low plinth (the white house on Higher Town's lane, P710).
+// u, half, out: its middle, half its width, how far it stands out; foot, sill, eave, peak: heights of the ground, the plinth's top, the eaves and the ridge; posts: how many lights across its front, side: along each side; spout: the gutters and the pipes at its two front corners.
+export function glassPorch(m, f, { u, half, out, foot, sill, eave, peak, posts = 4, side: beside = 3, look = WHITE, spout = PORCH_SPOUT, plinth = PORCH_FOOT, over = 0.1, bars = beside + 1 }) {
+  const fine = m.level > 1, cuts = (a, b, n) => Array.from({ length: n - 1 }, (_, i) => a + ((b - a) * (i + 1)) / n), a = u - half, b = u + half, k = (peak - eave) / half, y = (v) => peak - k * Math.abs(v - u), line = [[a, eave], [u, peak], [b, eave]], g = new Frame(f.at(0, out, 0)[0], f.at(0, out, 0)[2], ...f.t);
+  m.box(f, a - 0.06, b + 0.06, 0, out + 0.06, foot, sill, plinth, { back: true });
+  if (m.level < 1) m.wall(g, { u0: a, u1: b, y0: sill, top: line, look }); else glazing(m, g, 0, { u0: a, u1: b, y0: sill, top: line, at: cuts(a, b, posts), rails: [eave - 0.03], look, w: 0.06, bare: true }); if (m.level >= 1) m.flat(g, [[a, -0.02, sill], [b, -0.02, sill], [b, -0.02, eave], [u, -0.02, peak], [a, -0.02, eave]], [0, 1, 0], PORCH_LIT); // pale, as one sees the white wall behind through it
+  for (const [v, way] of [[a, -1], [b, 1]]) {
+    const { g: q, s } = side(f, v, way), [p, r] = [0, s * out].sort((i, j) => i - j), wall = { u0: p, u1: r, y0: sill, top: [[p, eave], [r, eave]] }; if (m.level < 1) m.wall(q, { ...wall, look }); else glazing(m, q, 0, { ...wall, at: cuts(p, r, beside), look, w: 0.06, bare: true }); if (m.level >= 1) m.flat(q, [[p, -0.02, sill], [r, -0.02, sill], [r, -0.02, eave], [p, -0.02, eave]], [0, 1, 0], PORCH_LIT);
+    const e = u + way * (half + over), low = y(e); for (const d of [1, -1]) m.flat(f, [[u, 0, peak + 0.03], [u, out + over, peak + 0.03], [e, out + over, low + 0.03], [e, 0, low + 0.03]], [way * k * d, 0, d], { ...PORCH_PANE, whole: true }); if (!fine) continue;
+    for (const o of [0.03, ...cuts(0, out + over, bars), out + over]) { const lo = Math.min(u, e), hi = Math.max(u, e); block(m, f, lo, hi, o - 0.022, o + 0.022, 0.03, 0.065, look, { way: ([i, p0, h]) => [i, p0, y(i) + h] }); }
+    m.mesh.bar(f.at(e + way * 0.03, 0, low - 0.01), f.at(e + way * 0.03, out + over, low - 0.03), 0.042, spout, m.level > 2 ? 10 : 5); m.mesh.bar(f.at(e - way * 0.03, out + 0.05, low - 0.05), f.at(e - way * 0.07, out + 0.07, foot), 0.032, spout, m.level > 2 ? 10 : 5);
+  }
+  if (fine) block(m, f, u - 0.045, u + 0.045, 0, out + over + 0.02, peak + 0.03, peak + 0.09, look);
+}
+
+// A small gabled porch with a round-headed doorway and no door of its own, as P54 has two on Higher Town's terrace: one white, one of stone.
+// u, half, out: its middle, half its width, how far it stands out; foot, floor, eave, peak: heights; r, spring: half the doorway's width and where its round head begins; wall: { look } or { stone } as `rubbleFace` takes it; rim: the band round the doorway; cover: its roof.
+export function archedPorch(m, f, { u, half, out, foot, floor = foot, eave, peak, r = 0.48, spring, wall, rim, cover = SLATES, over = 0.12, step = of('concrete', 0x86807a), seed = 1 }) {
+  const p = roundArch({ c: u, r, foot: floor, spring }), a = u - half, b = u + half, k = (peak - eave) / half, g = new Frame(f.at(0, out, 0)[0], f.at(0, out, 0)[2], ...f.t), lay = (q, w, n) => (wall.stone ? rubbleFace(m, q, w, { cell: 0.1, ...wall.stone }, seed + n) : m.wall(q, { ...w, look: wall.look }));
+  lay(g, { u0: a, u1: b, y0: foot, top: [[a, eave], [u, peak], [b, eave]], holes: m.level < 1 ? [] : p.holes }, 0);
+  for (const [v, way] of [[a, -1], [b, 1]]) {
+    const { g: q, s } = side(f, v, way), [i, j] = [0, s * out].sort((x, y) => x - y); lay(q, { u0: i, u1: j, y0: foot, top: [[i, eave], [j, eave]] }, 2 + way);
+    const e = v + way * over, low = eave - k * over; m.flat(f, [[u, 0, peak + 0.06], [u, out + 0.1, peak + 0.06], [e, out + 0.1, low + 0.06], [e, 0, low + 0.06]], [way * k, 0, 1], cover); m.flat(f, [[u, 0, peak], [u, out + 0.1, peak], [e, out + 0.1, low], [e, 0, low]], [-way * k, 0, -1], BLACK);
+    m.flat(f, [[u, out + 0.1, peak - 0.01], [e, out + 0.1, low - 0.01], [e, out + 0.1, low + 0.06], [u, out + 0.1, peak + 0.06]], [0, 1, 0], BLACK); m.flat(f, [[e, 0, low], [e, out + 0.1, low], [e, out + 0.1, low + 0.06], [e, 0, low + 0.06]], [way, 0, 0], BLACK);
+  }
+  if (m.level < 1) { m.flat(g, [[u - r, 0.02, floor], [u + r, 0.02, floor], [u + r, 0.02, spring + r * 0.6], [u - r, 0.02, spring + r * 0.6]], [0, 1, 0], BLACK); return; }
+  const n = m.level > 2 ? 8 : 3, w = 0.11, inner = p.arc(n), outer = p.arc(n, w), face = (q) => m.flat(g, q.map(([x, y]) => [x, 0.03, y]), [0, 1, 0], rim), deep = (q) => q; for (let i = 1; i < inner.length; i++) { face([inner[i - 1], inner[i], outer[i], outer[i - 1]]); const [c, d] = [inner[i - 1], inner[i]]; m.flat(g, deep([[c[0], 0.03, c[1]], [d[0], 0.03, d[1]], [d[0], -0.16, d[1]], [c[0], -0.16, c[1]]]), [u - (c[0] + d[0]) / 2, 0, spring - (c[1] + d[1]) / 2], rim); }
+  for (const s of [-1, 1]) { const x = u + s * r; face([[x, floor], [x + s * w, floor], [x + s * w, spring], [x, spring]]); m.flat(g, [[x, 0.03, floor], [x, 0.03, spring], [x, -0.16, spring], [x, -0.16, floor]], [-s, 0, 0], rim); }
+  m.box(f, a, b, 0, out + 0.25, foot, floor, step, { back: true }); // its floor, a step before it
 }
