@@ -31,6 +31,7 @@ function house(m) {
   // the white steps up to the front, along the wall
   if (m.level > 0.5) { const n = m.level > 1 ? 7 : 3; for (let i = 0; i < n; i++) m.box(F, 2.9 - ((i + 1) * 2.1) / n, 2.9 - (i * 2.1) / n, 0.02, 1.0, FOOT, 8.75 + ((i + 1) * 1.15) / n, of('concrete', 0xd9d8d2), { back: true }); m.wall(F, { u0: -0.1, u1: 3.0, o: 1.15, y0: FOOT, top: [[-0.1, 10.45], [0.9, 10.45], [3.0, 9.35]], look: WHITE }); m.wall(F.back(0, 1.02), { u0: -3.0, u1: 0.1, y0: FOOT, top: [[-3.0, 9.35], [-0.9, 10.45], [0.1, 10.45]], look: WHITE }); for (const [p, q] of [[[-0.1, 10.45], [0.9, 10.45]], [[0.9, 10.45], [3.0, 9.35]]]) m.flat(F, [[p[0], 1.02, p[1]], [q[0], 1.02, q[1]], [q[0], 1.15, q[1]], [p[0], 1.15, p[1]]], [q[0] - p[0] > 1.5 ? 0.4 : 0, 0, 1], WHITE); m.flat(F, [[3.0, 1.02, FOOT], [3.0, 1.15, FOOT], [3.0, 1.15, 9.35], [3.0, 1.02, 9.35]], [1, 0, 0], WHITE); m.flat(F, [[-0.1, 1.02, FOOT], [-0.1, 1.15, FOOT], [-0.1, 1.15, 10.45], [-0.1, 1.02, 10.45]], [-1, 0, 0], WHITE); }
   if (m.level > 1) { pipeRun(m, F, [[9.05, 0.07, 14.6], [9.05, 0.07, 8.9]], BLACK); pipeRun(m, F, [[-0.15, -4.5, 14.6], [-0.75, -4.4, 14.5]], BLACK, 0.02); m.box(F, -0.26, -0.1, -4.62, -4.42, 14.35, 14.62, gloss(0x8a8d90, 'grey'), { under: true }); m.box(F, -0.24, -0.1, -2.95, -2.8, 13.75, 13.95, gloss(0xdfe2e3), { under: true }); }
+  treesBehind(m);
 }
 
 // The grey boarded shed: a low roof of dark felt, five white squares of light let into its west slope.
@@ -38,7 +39,6 @@ function shed(m) {
   const S = new Frame(134.6, -392.1, 0, -1), L = 4.9, D = -2.55, GREYED = of('boards', 0x8f9697), FELT = of('concrete', 0x3c3d42), top = 14.4, eave = 13.55, y0 = 9.6; // S looks east
   gabledBlock(m, S, { u0: 0, u1: L, ridge: [D / 2, top], front: { o: 0, eave: [0.12, eave] }, back: { o: D, eave: [D - 0.12, eave] }, over: [0.12, 0.12], foot: y0, cover: FELT, barge: { look: gloss(0x2c2d31, 'black'), high: 0.1 }, spout: null, seed: 7, walls: { front: { look: GREYED, holes: [{ u0: 2.0, u1: 2.9, y0: 11.3, y1: 13.2, style: 'door', leaf: 'boards', paint: gloss(0x858b8b, 'grey'), step: false, sill: false, deep: 0.04 }] }, back: { look: GREYED }, left: { look: GREYED }, right: { look: GREYED } } });
   const k = (top - eave) / (D / -2 + 0.12); if (m.level > 0.5) for (let i = 0; i < 5; i++) { const u = 0.3 + i * 0.98, P = (v, o) => [v, o, top - k * (D / 2 - o) + 0.06]; m.flat(S, [P(u, -1.6), P(u + 0.3, -1.6), P(u + 0.3, -1.9), P(u, -1.9)], [0, -k, 1], gloss(0xdfe6ea)); }
-  treesBehind(m);
 }
 
 export const BEACH_WHITE_HOUSE = { 233003469: built(house), 992434067: built(shed) };

@@ -82,5 +82,5 @@ export function behindRow(m) {
 
 // The leafy trees between the white house and the grey shed, green to the ground (P1121).
 export function treesBehind(m) {
-  const LEAF = [0x4a642a, 0x577132, 0x3c5422, 0x647d3a, 0x465f27, 0x33491e].map((c) => of('render', c)); for (const [x, z, y, r, high, seed] of [[137.0, -407.4, 11.0, 1.9, 4.6, 3], [138.0, -403.2, 11.0, 2.1, 5.1, 5], [139.6, -399.0, 10.8, 1.8, 4.5, 8], [141.3, -394.0, 10.3, 2.0, 4.7, 13]]) domedTree(m, [x, z, y], { clear: 0.5, r, high, clumps: 7, stems: 3, looks: LEAF, seed });
+  const LEAF = [0x4a642a, 0x577132, 0x3c5422, 0x647d3a, 0x465f27, 0x33491e].map((c) => of('render', c)); for (const [x, z, y, r, high, seed] of [[137.0, -407.4, 11.0, 1.9, 4.6, 3], [138.0, -403.2, 11.0, 2.1, 5.1, 5], [139.6, -399.0, 10.8, 1.8, 4.5, 8], [141.3, -394.0, 10.3, 2.0, 4.7, 13]]) if (m.level < 1) leafMound(m, [x, z, y], r * 1.12, high * 1.08, { afar: LEAF, seed }); else domedTree(m, [x, z, y], { clear: 0.5, r, high, clumps: 7, stems: 3, looks: LEAF, seed });
 }
