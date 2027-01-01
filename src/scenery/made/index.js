@@ -70,6 +70,7 @@ import { ABBEY_GLASSHOUSES } from './abbeyglasshouses.js';
 import { ISLAND_OFFICE } from './islandoffice.js';
 import { FLYING_BOAT_BARNS } from './flyingboatbarns.js';
 import { FLYING_BOAT_LANE } from './flyingboatlane.js';
+import { TRESCO_FARM_SHEDS } from './trescofarmsheds.js';
 import { PENTLE_HOUSE } from './pentlehouse.js';
 import { BLOCKHOUSE_COTTAGES } from './blockhousecottages.js';
 import { ABOVE_CHURCH } from './abovechurch.js';
@@ -776,6 +777,7 @@ export const MADE = {
   ...ISLAND_OFFICE,
   ...FLYING_BOAT_BARNS,
   ...FLYING_BOAT_LANE,
+  ...TRESCO_FARM_SHEDS,
   ...VALHALLA,
   ...ABBEY_COURT,
   ...ABBEY_GLASSHOUSES,
