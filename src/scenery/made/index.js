@@ -122,6 +122,7 @@ import { JASMINE } from './jasmine.js';
 import { NORTHWETHEL } from './northwethel.js';
 import { NEAP_TIDE } from './neaptide.js';
 import { PROSPECT } from './prospect.js';
+import { CUSTOMS_HOUSE } from './customshouse.js';
 import { BAY_TREE } from './baytree.js';
 import { BELL_ROCK } from './bellrock.js';
 import { MARYS_HALL } from './maryshall.js';
@@ -236,6 +237,7 @@ import { SILVER_STREET } from './silverstreet.js';
 import { PORTHCRESSA_VIEW } from './porthcressaview.js';
 import { THE_WRASSE } from './thewrasse.js';
 import { PORTHCRESSA_CORNER } from './porthcressacorner.js';
+import { HUGH_STREET_BACKS } from './hughstreetbacks.js';
 import { HALANGY_POINT } from './halangypoint.js';
 import { SPANISH_LEDGE } from './spanishledge.js';
 import { TOWN_HALL } from './townhall.js';
@@ -450,6 +452,7 @@ export const MADE = {
   ...NORTHWETHEL,
   ...NEAP_TIDE,
   ...PROSPECT,
+  ...CUSTOMS_HOUSE,
   ...BAY_TREE,
   ...APPLETREE,
   ...CHY_CARN,
@@ -471,6 +474,7 @@ export const MADE = {
   ...PORTHCRESSA_VIEW,
   ...THE_WRASSE,
   ...PORTHCRESSA_CORNER,
+  ...HUGH_STREET_BACKS,
   ...HALANGY_POINT,
   ...LOWER_STRAND,
   ...STRAND_CHURCH,
