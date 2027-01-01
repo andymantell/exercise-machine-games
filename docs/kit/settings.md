@@ -61,6 +61,7 @@ Chimneys: shafts, pots and cowls.
 - `cementStack(f, u0, u1, o0, o1, { foot, band, top, look, inn = 0.14, rise = 0.1 })`: A stack of bare cement from `foot`: its shaft, a thin course standing out at `band`, more shaft, and a top that slopes in to its pots.
 - `oldStack(f, [u0, u1, o0, o1, y0, y1], { far = WEATHERED_FAR, ...more } = {})`: An old stone stack worn to a rounded block, lichen on it; courses: heights of its joints over y0. Two, one on the other, make a stack that steps in.
 - `turnedPot(f, u, o, rings, look)`: A pot or cowl of any outline, turned: rings are [[how wide from its middle, height], ...] from the foot up.
+- `drumCowl(f, u, o, y, pot, { look = STEEL, wide = 0.5 } = {})`: A short clay pot with a steel cowl on it: a pipe across, an upright open drum at each end, in the shape of an H (P1190). y: the top of the stack; the drums stand `wide` apart along u.
 
 ### kit/fittings.js
 What is fixed to a house: aerials, lamps, name slates, meters, pipes.
@@ -76,6 +77,7 @@ What is fixed to a house: aerials, lamps, name slates, meters, pipes.
 - `telegraphPole([x, z], y0, y1, { turn = 0.2, look = TARRED } = {})`: A telegraph pole at [x, z], from y0 to y1, with two short irons at its head; turn: which way those point.
 - `basketBracket(f, u, o, y, look = ENAMEL)`: A bracket on a wall with a hanging basket on it, the basket's earth at y; its plants are the house's own.
 - `hoseCoil(f, u, y, look = HOSE)`: A garden hose hung in a coil on a wall, its middle at u, y.
+- `streetLamp(f, u, o, y, { high = 6.15, band, ring = gloss(0xc9b640), post = LAMPPOST, head = LAMPHEAD } = {})`: A modern street lamp at u, o on ground at y: a grey steel post, thick for its first metre and a half, and a flat dark head tipped up over the road (P1190, P1606). high: to its head; band: a painted ring at this height, in `ring`.
 
 ### kit/furniture.js
 What stands in a garden or on a terrace: chairs, tables, parasols, barbecues, pots. Most of it stands at u, o of a frame, at height y; `turn` is round from the way the frame looks.
@@ -101,6 +103,8 @@ What stands in a garden or on a terrace: chairs, tables, parasols, barbecues, po
 - `cafeTable(f, u, o, y, { l = 0.75, w = 0.75, high = 0.735, round = false, look = ALLOY } = {})`: A square or long table of the same, l along u and w along o; round: on one foot, l across.
 - `leaningBoard(f, { u0, u1, o, y0, y1, lean = 0.14, look, thick = 0.03 }, write = null)`: A board that leans back, its foot at o and y0; lean: how far back for each metre up. write(g) letters it: g is a frame bent to its face, o outward from it.
 - `leaningParasol(f, p, q, look = gloss(0x1d1e20, 'black'))`: A parasol folded and leant, from its foot p to its tip q, both [u, o, y]: a pole in hanging folds of cloth.
+- `bowBench(f, a, b, o, y, woods = TEAKS)`: A teak garden bench from u = a to b, its back at o and its front half a metre out, with a bowed top rail over upright slats (P1535). Close to only.
+- `ovalTrestle(f, u, o, y, { long = 0.68, wide = 0.48, high = 0.72, woods = OILED } = {})`: An oval table of teak slats in a rim, on two pairs of splayed legs (P1535): half its length and width, its height. Close to only.
 
 ### kit/ground.js
 What is underfoot: paving, flags, brick.
@@ -158,6 +162,7 @@ Roofs: slopes of slates and tiles with their undersides, edges, hips and boards.
 - `lichenSlate(hex, patch, much)`: Slates with the grey-green and orange lichen the sea wind brings, as a cover for `roof`: their colour, the lichen's, how much of it.
 - `lappedTiles(f, P, { out, down, u0: a, u1: b, courses: n, hex = 0xa39d95, edge = 0x45403c })`: A slope of flat concrete tiles, each course lying on the one below and showing its dark edge, lichen along the top (Santamana, P1486). P(u, k, h): the place at u, a share k down the slope, h over it; out, down: which way the slope and its edges face.
 - `rainStreaks(f, { u0, u1, o, y0, y1, seed = 1, looks = [0x7a665b, 0xa5a09d, 0x82736c, 0x9a9491, 0x6b574d, 0x938884, 0xb3aeab] })`: The inner face of a parapet round a flat roof, run down with rain: narrow streaks from u0 to u1 between heights y0 and y1, o out. looks: their colours, over the wall's own.
+- `glassHips(f, { u0, u1, o0, o1, y, top, ridge: [r0, r1], bars = [], glass = TINTED, look = UPVC, vent = true, crested = true })`: The glass roof of a garden room, hipped all round up to a short ridge (P1535): dark tinted glass between white bars, an opening light in the slope toward +o, finials and a little cresting along the ridge. u0..u1, o0..o1: its eaves, at y; top: the ridge's height; ridge: [from, to] along u; bars: more bars, at these u, in the two long slopes; vent, crested: false for none.
 
 ### kit/walls.js
 Walls of a house: stone, boards, hung slates, piers, and plain ones with their openings; lower blocks and wings.

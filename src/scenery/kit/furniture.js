@@ -118,3 +118,21 @@ export function leaningParasol(m, f, p, q, look = gloss(0x1d1e20, 'black')) {
   if (m.level < 2) return; m.mesh.bar(f.at(...p), f.at(...q), 0.022, look, m.level > 2 ? 7 : 4); const n = m.level > 2 ? 12 : 6, P = (t, r, i) => { const a = (i / n) * 6.2832, [u, o, y] = p.map((v, k) => v + (q[k] - v) * t); return f.at(u + Math.cos(a) * r, o + Math.sin(a) * r, y); }, R = [[0.42, 0.17], [0.55, 0.16], [0.8, 0.1], [0.97, 0.035]];
   for (let j = 1; j < R.length; j++) for (let i = 0; i < n; i++) { const k = i % 2 ? 0.7 : 1, l = i % 2 ? 1 : 0.7; m.mesh.poly([P(R[j - 1][0], R[j - 1][1] * k, i), P(R[j - 1][0], R[j - 1][1] * l, i + 1), P(R[j][0], R[j][1] * l, i + 1), P(R[j][0], R[j][1] * k, i)], look); }
 }
+
+const TEAKS = [0x56392c, 0x604334, 0x4d3327].map((h) => of('boards', h));
+// A teak garden bench from u = a to b, its back at o and its front half a metre out, with a bowed top rail over upright slats (P1535). Close to only.
+export function bowBench(m, f, a, b, o, y, woods = TEAKS) {
+  if (m.level < 2) return; const near = m.level > 2, wood = (i) => woods[i % woods.length], e = o + 0.5, bow = (u) => 0.1 * (1 - ((2 * (u - a)) / (b - a) - 1) ** 2), put = (u0, u1, p, q, c, d, l) => m.box(f, u0, u1, p, q, c, d, l, { back: true, under: true });
+  for (const u of [a, b - 0.06]) { put(u, u + 0.06, o, o + 0.06, y - 0.1, y + 0.88, wood(0)); put(u, u + 0.06, e - 0.06, e, y - 0.1, y + 0.62, wood(1)); put(u - 0.01, u + 0.07, o, e + 0.03, y + 0.6, y + 0.64, wood(2)); put(u, u + 0.06, o, e, y + 0.34, y + 0.4, wood(0)); }
+  for (let i = 0; i < 5; i++) put(a, b, o + 0.07 + i * 0.088, o + 0.145 + i * 0.088, y + 0.4, y + 0.425, wood(i)); put(a + 0.06, b - 0.06, o, o + 0.035, y + 0.46, y + 0.51, wood(1));
+  for (let i = 0, n = near ? 14 : 5; i < n; i++) { const u = a + 0.05 + ((b - a - 0.1) * i) / n, v = a + 0.05 + ((b - a - 0.1) * (i + 1)) / n, [p, q] = [y + 0.8 + bow(u), y + 0.8 + bow(v)]; for (const [d, s] of [[o + 0.045, 1], [o, -1]]) m.flat(f, [[u, d, p], [v, d, q], [v, d, q + 0.085], [u, d, p + 0.085]], [0, s, 0], wood(0)); m.flat(f, [[u, o, p + 0.085], [v, o, q + 0.085], [v, o + 0.045, q + 0.085], [u, o + 0.045, p + 0.085]], [0, 0, 1], wood(1)); if (near && i) put(u - 0.022, u + 0.022, o + 0.008, o + 0.026, y + 0.5, p + 0.01, wood(i)); }
+}
+
+const OILED = [0x77594a, 0x836553, 0x6c5042].map((h) => of('boards', h));
+// An oval table of teak slats in a rim, on two pairs of splayed legs (P1535): half its length and width, its height. Close to only.
+export function ovalTrestle(m, f, u, o, y, { long = 0.68, wide = 0.48, high = 0.72, woods = OILED } = {}) {
+  if (m.level < 2) return; const near = m.level > 2, h = y + high, k = near ? 11 : 4, wood = (i) => woods[i % woods.length], bar = (p, q, r, l) => m.mesh.bar(f.at(...p), f.at(...q), r, l, near ? 6 : 4);
+  for (let i = 0; i < k; i++) { const p = -wide + (2 * wide * (i + 0.06)) / k, q = -wide + (2 * wide * (i + 0.94)) / k, half = long * Math.sqrt(Math.max(0.06, 1 - ((p + q) / 2 / wide) ** 2)); m.box(f, u - half, u + half, o + p, o + q, h - 0.028, h, wood(i), { back: true, under: true }); }
+  const n = near ? 28 : 12, on = (i, r, t) => { const a = (i * 6.2832) / n; return [u + r * long * Math.cos(a), o + r * wide * Math.sin(a), t]; }; for (let i = 0; i < n; i++) { const a = ((i + 0.5) * 6.2832) / n; m.flat(f, [on(i, 1.02, h - 0.055), on(i + 1, 1.02, h - 0.055), on(i + 1, 1.02, h + 0.004), on(i, 1.02, h + 0.004)], [Math.cos(a), Math.sin(a), 0], wood(1)); m.flat(f, [on(i, 1.02, h + 0.004), on(i + 1, 1.02, h + 0.004), on(i + 1, 0.9, h + 0.004), on(i, 0.9, h + 0.004)], [0, 0, 1], wood(0)); }
+  for (const s of [-1, 1]) { for (const t of [-1, 1]) for (const g of [-0.035, 0.035]) bar([u + s * long * 0.35 + g, o + t * 0.12, h - 0.04], [u + s * long * 0.62 + g, o + t * 0.34, y - 0.05], 0.032, wood(2)); bar([u + s * long * 0.5, o - 0.24, y + 0.3], [u + s * long * 0.5, o + 0.24, y + 0.3], 0.025, wood(1)); } bar([u - long * 0.5, o, y + 0.3], [u + long * 0.5, o, y + 0.3], 0.025, wood(0));
+}

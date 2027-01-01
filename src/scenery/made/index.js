@@ -73,6 +73,8 @@ import { ROSEVEAN } from './rosevean.js';
 import { PORTHCRESSA_ROW } from './porthcressarow.js';
 import { CLARENCE } from './clarence.js';
 import { PEACEHAVEN } from './peacehaven.js';
+import { ESCALLONIA } from './escallonia.js';
+import { PIER_HOUSE } from './pierhouse.js';
 import { PENNLYON } from './pennlyon.js';
 import { SEA_SPRAY } from './seaspray.js';
 import { APPLETREE } from './appletree.js';
@@ -166,6 +168,8 @@ export const MADE = {
   ...CARRON_CHALET,
   ...GREEN_CHALETS,
   ...PEACEHAVEN,
+  ...ESCALLONIA,
+  ...PIER_HOUSE,
   ...PENNLYON,
   ...SEA_SPRAY,
   ...SPANISH_LEDGE,

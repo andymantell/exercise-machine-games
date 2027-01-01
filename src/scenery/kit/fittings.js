@@ -54,3 +54,13 @@ const HOSE = gloss(0x1f5b3a, 'grey');
 export function hoseCoil(m, f, u, y, look = HOSE) {
   if (m.level < 2) return; const near = m.level > 2, n = near ? 22 : 9; for (let k = 0; k < (near ? 3 : 1); k++) for (let i = 0; i < n; i++) { const p = (j) => { const a = (j / n) * 6.2832; return f.at(u + Math.cos(a) * (0.2 + 0.03 * k), 0.06 + 0.035 * k, y + Math.sin(a) * (0.27 + 0.02 * k)); }; m.mesh.bar(p(i), p(i + 1), near ? 0.016 : 0.05, look, near ? 6 : 4); }
 }
+
+const LAMPPOST = gloss(0x6d7276, 'grey');
+const LAMPHEAD = gloss(0x3b4044, 'black');
+// A modern street lamp at u, o on ground at y: a grey steel post, thick for its first metre and a half, and a flat dark head tipped up over the road (P1190, P1606). high: to its head; band: a painted ring at this height, in `ring`.
+export function streetLamp(m, f, u, o, y, { high = 6.15, band, ring = gloss(0xc9b640), post = LAMPPOST, head = LAMPHEAD } = {}) {
+  const near = m.level > 2, T = y + high, [x, , z] = f.at(u, o, 0); if (m.level < 2) { m.box(f, u - 0.05, u + 0.05, o - 0.05, o + 0.05, y - 0.2, T, post, { back: true }); m.box(f, u - 0.15, u + 0.15, o - 0.05, o + 0.6, T - 0.05, T + 0.06, head, { under: true, back: true }); return; }
+  const turn = (rings, look) => m.mesh.lathe({ x, z, sides: near ? 16 : 8, rings, ...look }); turn([[0.085, y - 0.3], [0.085, y + 1.35], [0.055, y + 1.48], [0.05, T - 2], [0.042, T - 1.9], [0.036, T - 0.02], [0.001, T]], post); if (band) turn([[0.059, band], [0.059, band + 0.26]], ring);
+  const half = [[-0.04, -0.1, 0], [0.1, -0.06, 0.02], [0.16, 0.1, 0.05], [0.14, 0.52, 0.13], [0, 0.6, 0.15]], all = [...half, ...half.slice(1, -1).reverse().map(([a, b, h]) => [-a, b, h])], at = (k, h) => all.map(([a, b, c]) => [u + a * k, o + b, T - 0.1 + c + h]), lo = at(1, 0), hi = at(0.8, 0.085);
+  m.flat(f, lo, [0, 0, -1], head); m.flat(f, hi, [0, 0, 1], post); lo.forEach((p, i) => { const j = (i + 1) % lo.length; m.flat(f, [p, lo[j], hi[j], hi[i]], [(p[0] + lo[j][0]) / 2 - u, (p[1] + lo[j][1]) / 2 - o - 0.3, 0], post); });
+}

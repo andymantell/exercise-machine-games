@@ -92,3 +92,16 @@ export function rainStreaks(m, f, { u0, u1, o, y0, y1, seed = 1, looks = [0x7a66
   if (m.level < 2) return; const near = m.level > 2, high = y1 - y0, kinds = looks.map((h) => of('render', h));
   for (let u = u0, i = 0; u < u1; i++) { const q = chance(seed + i * 3.1), w = 0.025 + 0.11 * chance(seed + i * 1.7) ** 2, lo = y0 + high * 0.55 * chance(seed + i * 4.3) ** 2, hi = y1 - high * 0.5 * chance(seed + i * 2.3) ** 2, e = Math.min(u1, u + w); if (near || i % 3 === 0) m.flat(f, [[u + w * 0.3, o, lo], [e - w * 0.2, o, lo + 0.02], [e, o, (lo + hi) / 2], [e - w * 0.1, o, hi], [u, o, hi - 0.02]], [0, 1, 0], kinds[Math.floor(q * (kinds.length - 0.01))]); u += w * (0.8 + 1.1 * chance(seed + i * 5)); }
 }
+
+const TINTED = gloss(0x1d2733, 'black', 26);
+// The glass roof of a garden room, hipped all round up to a short ridge (P1535): dark tinted glass between white bars, an opening light in the slope toward +o, finials and a little cresting along the ridge.
+// u0..u1, o0..o1: its eaves, at y; top: the ridge's height; ridge: [from, to] along u; bars: more bars, at these u, in the two long slopes; vent, crested: false for none.
+export function glassHips(m, f, { u0, u1, o0, o1, y, top, ridge: [r0, r1], bars = [], glass = TINTED, look = UPVC, vent = true, crested = true }) {
+  const mid = (o0 + o1) / 2, P = [[u0, o1, y], [u1, o1, y], [u1, o0, y], [u0, o0, y]], R0 = [r0, mid, top], R1 = [r1, mid, top], near = m.level > 2;
+  m.flat(f, [P[0], P[1], R1, R0], [0, 1, 1], glass); m.flat(f, [P[1], P[2], R1], [1, 0, 1], glass); m.flat(f, [P[2], P[3], R0, R1], [0, -1, 1], glass); m.flat(f, [P[3], P[0], R0], [-1, 0, 1], glass); if (m.level < 2) return;
+  const bar = (p, q, r = 0.032) => m.mesh.bar(f.at(p[0], p[1], p[2] + 0.02), f.at(q[0], q[1], q[2] + 0.02), r, look, near ? 8 : 5), up = (k) => y + (top - y) * k; for (const [p, q] of [[P[0], R0], [P[1], R1], [P[2], R1], [P[3], R0]]) bar(p, q, 0.045); bar(R0, R1, 0.055);
+  for (const u of [...bars, r0, r1]) { const k = u < r0 ? (u - u0) / (r0 - u0) : u > r1 ? (u1 - u) / (u1 - r1) : 1; for (const o of [o0, o1]) bar([u, o, y], [u, o + (mid - o) * k, up(k)]); } for (const t of [0.25, 0.5, 0.75]) { const o = o0 + (o1 - o0) * t, k = 2 * Math.min(t, 1 - t); bar([u0, o, y], [u0 + (r0 - u0) * k, o, up(k)]); bar([u1, o, y], [u1 + (r1 - u1) * k, o, up(k)]); }
+  if (vent) { const V = (u, k) => [u, o1 + (mid - o1) * k, up(k) + 0.05], [a, b] = [r0 + 0.08, r1 - 0.08], c = [V(a, 0.42), V(b, 0.42), V(b, 0.86), V(a, 0.86)]; m.flat(f, c, [0, 1, 1], glass); c.forEach((p, i) => bar(p, c[(i + 1) % 4], 0.03)); }
+  if (!crested) return; for (const u of [r0, r1]) { const [x, , z] = f.at(u, mid, 0); m.mesh.lathe({ x, z, sides: near ? 12 : 6, rings: [[0.055, top], [0.05, top + 0.12], [0.02, top + 0.15], [0.045, top + 0.22], [0.03, top + 0.28], [0.001, top + 0.44]], ...look }); }
+  if (near) for (let i = 1; i < 8; i++) { const u = r0 + ((r1 - r0) * i) / 8, t = i === 4 ? 0.2 : 0.11; m.mesh.bar(f.at(u, mid, top + 0.03), f.at(u, mid, top + t), 0.018, look, 6); m.mesh.bar(f.at(u - 0.045, mid, top + t * 0.75), f.at(u + 0.045, mid, top + t * 0.75), 0.014, look, 6); }
+}
