@@ -11,6 +11,8 @@ import { OLD_TOWN_INN } from './oldtowninn.js';
 import { PORTHMELLON_SHEDS } from './porthmellonsheds.js';
 import { OLD_TOWN_STREET } from './oldtownstreet.js';
 import { SCHOOL_HOUSE } from './schoolhouse.js';
+import { NORRARD_HOUSE } from './norrard.js';
+import { SANDY_LANE } from './sandylane.js';
 import { GREENSIDE_HOUSE } from './greenside.js';
 import { BEACH_COTTAGE } from './beachcottage.js';
 import { BAY_VIEW } from './bayview.js';
@@ -76,6 +78,8 @@ import { HIGHER_TOWN } from './highertown.js';
 import { HUGH_STREET } from './hughstreet.js';
 import { THE_BANK } from './thebank.js';
 import { STRAND_EAST } from './strandeast.js';
+import { STRAND_TWELVE } from './strand12.js';
+import { MARY_LIFEBOAT } from './marylifeboat.js';
 import { STRAND_FLAT } from './strandflat.js';
 import { karma } from './karma.js';
 import { ST_MARYS } from './stmarys.js';
@@ -324,6 +328,8 @@ export const MADE = {
   ...SHEARWATER,
   ...OLD_TOWN_STREET,
   ...SCHOOL_HOUSE,
+  ...NORRARD_HOUSE,
+  ...SANDY_LANE,
   ...GREENSIDE_HOUSE,
   ...BEACH_COTTAGE,
   ...OLD_TOWN_INN,
@@ -335,6 +341,8 @@ export const MADE = {
   ...CARN_THOMAS,
   ...STRAND_ROW,
   ...STRAND_EAST,
+  ...STRAND_TWELVE,
+  ...MARY_LIFEBOAT,
   ...STRAND_FLAT,
   ...ALDERSYDE,
   ...ABBEY_FARM,
