@@ -2,7 +2,8 @@
 import LETTERS from '../made/letters.gen.js';
 import { chance, timber } from '../kit.js';
 import { gigLines, stations } from '../../boats/gigs/lines.js';
-import { gloss, of, turnedAt, tint } from './basics.js';
+import { gloss, of, tint, turnedAt } from './basics.js';
+import { Frame } from '../parts.js';
 
 const WOOD = [0xa58a62, 0x947a56, 0xb39a72], BLUE = [0x24508c, 0x1f4680, 0x2c5a98];
 // Pallets stacked `high` deep, their long side along u: u, o the middle of the stack, y its foot. paints: hex colours, one picked for each
@@ -155,4 +156,22 @@ export function rimBuoy(m, f, u, o, y, { r = 0.38, w = 0.5, turn = 0, look = glo
   const g = turnedAt(f, u, o, turn), n = m.level > 2 ? 28 : m.level > 1 ? 14 : 8, rings = m.level > 1 ? [[0, -w / 2 + 0.02], [r * 0.34, -w / 2], [r * 0.8, -w / 2 + 0.02], [r, -w * 0.28], [r * 1.0, -w * 0.06], [r * 0.95, 0], [r, w * 0.06], [r, w * 0.28], [r * 0.8, w / 2 - 0.02], [r * 0.34, w / 2], [0, w / 2 - 0.02]] : [[0, -w / 2], [r, -w / 2], [r, w / 2], [0, w / 2]], P = ([R, d], i) => { const a = (i / n) * 6.28318; return [Math.cos(a) * R, d, y + r + Math.sin(a) * R]; };
   for (let k = 0; k + 1 < rings.length; k++) { const [a, b] = [rings[k], rings[k + 1]], dr = b[0] - a[0], dd = b[1] - a[1], l = Math.hypot(dr, dd); for (let i = 0; i < n; i++) { const t = ((i + 0.5) / n) * 6.28318, q = [P(a, i), P(a, i + 1), P(b, i + 1), P(b, i)].filter((p, j, all) => Math.hypot(p[0] - all[(j + 1) % 4][0], p[2] - all[(j + 1) % 4][2], p[1] - all[(j + 1) % 4][1]) > 1e-6); if (q.length > 2) m.flat(g, q, [(Math.cos(t) * dd) / l, -dr / l, (Math.sin(t) * dd) / l], look); } }
   if (m.level > 2 && hole) for (const s of [1, -1]) m.flat(g, Array.from({ length: 10 }, (_, i) => [Math.cos(i * 0.628) * hole, s * (w / 2 + 0.004), y + r + Math.sin(i * 0.628) * hole]), [0, s, 0], RUBBER);
+}
+
+// Plastic crates as bulb and vegetable growers stack them (P1644): `high` of them one on another, open sided, l by w each, turned a little every one its own way; u, o: the middle of the stack, y its foot; paint: their colour.
+export function growersCrates(m, f, u, o, y, { high = 2, l = 0.6, w = 0.4, h = 0.2, paint = 0xc8432e, turn = 0, seed = 1 } = {}) {
+  if (m.level < 1) return; const look = of('render', paint), near = m.level > 2; for (let i = 0; i < high; i++) { const t = turn + (chance(seed + i * 3.7) - 0.5) * 0.14, [x, , z] = f.at(u, o, 0), c = Math.cos(t), s = Math.sin(t), g = new Frame(x, z, f.t[0] * c - f.n[0] * s, f.t[1] * c - f.n[1] * s), a = y + i * (h + 0.004), B = (...q) => m.box(g, ...q, look, { under: true, back: true }); if (!near) { B(-l / 2, l / 2, -w / 2, w / 2, a, a + h); continue; }
+    B(-l / 2, l / 2, -w / 2, w / 2, a, a + 0.015); for (const q of [-1, 1]) { for (const [k, d] of [[0.02, 0.05], [h * 0.48, 0.03], [h - 0.04, 0.04]]) { B(-l / 2, l / 2, q * w / 2 - 0.008, q * w / 2 + 0.008, a + k, a + k + d); B(q * l / 2 - 0.008, q * l / 2 + 0.008, -w / 2, w / 2, a + k, a + k + d); } for (let j = 0; j <= 4; j++) B(-l / 2 + (l * j) / 4 - 0.012, -l / 2 + (l * j) / 4 + 0.012, q * w / 2 - 0.01, q * w / 2 + 0.01, a, a + h); for (let j = 1; j < 3; j++) B(q * l / 2 - 0.01, q * l / 2 + 0.01, -w / 2 + (w * j) / 3 - 0.012, -w / 2 + (w * j) / 3 + 0.012, a, a + h); } }
+}
+
+const SIGNAL = gloss(0xb8301f, 'red', 150);
+// A road works' barrier of moulded red plastic, standing by itself: a frame with two bars across, a white reflecting board on the upper, a foot at each end (the yard at Old Town, P701). u, o: its middle; turn: from u, in radians.
+export function plasticBarrier(m, f, u, o, y, { turn = 0, wide = 1.9, high = 1.0, look = SIGNAL, board = gloss(0xe6e3dc) } = {}) {
+  if (m.level < 1) return; const g = turnedAt(f, u, o, turn), h = wide / 2, b = (a, c, p, q, d, l = look) => m.box(g, a, c, -d, d, y + p, y + q, l, { under: true, back: true });
+  for (const s of [-1, 1]) { const e = s * (h - 0.05); b(e - 0.05, e + 0.05, 0.02, high, 0.03); m.box(g, e - 0.04, e + 0.04, -0.28, 0.28, y, y + 0.06, of('render', 0x2c2c2d), { back: true }); } b(-h + 0.1, h - 0.1, high - 0.08, high, 0.03); b(-h + 0.1, h - 0.1, 0.14, 0.24, 0.03); b(-h + 0.1, h - 0.1, 0.5, 0.58, 0.03); if (m.level > 1) b(-h + 0.14, h - 0.14, 0.66, 0.84, 0.022, board);
+}
+// Something heaped under a sheet drawn down to the ground: a low lumpy mound, l by w, `high` at its highest, creased (the yard at Old Town, P701). look: the sheet.
+export function sheetedHeap(m, f, u, o, y, { l = 1.6, w = 1.1, high = 0.8, turn = 0, look = of('render', 0x26282b), seed = 1 } = {}) {
+  if (m.level < 1) return; const g = turnedAt(f, u, o, turn), N = m.level > 2 ? 14 : 6, M = m.level > 2 ? 9 : 4, at = (i, j) => { const p = (i / N) * 2 - 1, q = (j / M) * 2 - 1, r = Math.min(1, Math.max(Math.abs(p), Math.abs(q))), k = (1 - r ** 3) * (0.72 + 0.28 * Math.sin(p * 2.6 + seed) * Math.cos(q * 2.1 + seed * 1.7)) + 0.07 * (chance(seed + i * 3.1 + j * 7.7) - 0.5) * (r < 1 ? 1 : 0); return [(p * l) / 2, (q * w) / 2, y - 0.04 + high * Math.max(0, k)]; };
+  for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { const q = [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)], tone = { ...look, color: look.color.map((v) => v * (0.85 + 0.35 * chance(seed + i * 5.3 + j * 2.9))) }, out = [(i + 0.5) / N - 0.5, (j + 0.5) / M - 0.5, 0.8]; m.flat(g, [q[0], q[1], q[2]], out, tone); m.flat(g, [q[0], q[2], q[3]], out, tone); }
 }

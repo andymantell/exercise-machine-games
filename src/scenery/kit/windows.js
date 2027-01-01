@@ -5,6 +5,7 @@ import { LAYER } from '../textures.js';
 import { edged, gloss, of, paint, hexes as shades } from './basics.js';
 import { slated } from '../recipes.js';
 import { uprightBoards } from './walls.js';
+import { writing } from './fittings.js';
 
 const UPVC_WHITE = gloss(0xf2f3f1);
 const OAK = gloss(0x866748, 'brown');
@@ -570,8 +571,8 @@ export function blockedJambs(m, f, { u0, u1, y0, y1, tones, lintel, high = 0.36,
 }
 
 // A white sash at the back of a deep opening in a rendered wall, whose sides, head and ledge are painted `look` (the pink house on the Strand, P668, P207). h: the hole, left bare by its wall; deep: how far back the sash stands.
-export function paintedReveal(m, f, { u0, u1, y0, y1 }, look, { deep = 0.16, sash = gloss(0xeeefec) } = {}) {
-  const D = -deep; m.window(f, D, boxSash(u0 + 0.05, u1 - 0.02, y0 + 0.12, y1 - 0.01, 2, { paint: sash, frame: 0.085 })); if (m.level < 1) return;
+export function paintedReveal(m, f, { u0, u1, y0, y1 }, look, { deep = 0.16, sash = gloss(0xeeefec), across = 2, style } = {}) {
+  const D = -deep; m.window(f, D, boxSash(u0 + 0.05, u1 - 0.02, y0 + 0.12, y1 - 0.01, across, { paint: sash, frame: 0.085, style })); if (m.level < 1) return;
   for (const [u, s] of [[u0 + 0.004, 1], [u1 - 0.004, -1]]) m.flat(f, [[u, 0.01, y0], [u, D - 0.01, y0], [u, D - 0.01, y1], [u, 0.01, y1]], [s, 0, 0], look); m.box(f, u0, u0 + 0.06, D - 0.05, D + 0.02, y0, y1, look); m.flat(f, [[u0, 0, y1 - 0.004], [u1, 0, y1 - 0.004], [u1, D, y1 - 0.004], [u0, D, y1 - 0.004]], [0, 0, -1], look);
   m.box(f, u0, u1, D - 0.05, D + 0.03, y0, y0 + 0.13, look); m.box(f, u0 - 0.07, u1 + 0.07, D, 0.07, y0 - 0.06, y0 + 0.01, look, { under: true });
 }
@@ -587,3 +588,117 @@ export function foldingDoors(m, f, { u0, u1, y0, y1, o = 0, look, seams = [], hi
 
 // One stone over an opening from u0 to u1 whose ends run outward as they rise, wider by `splay` at each end at its top (P699); y: its underside. Lies just in front of the wall's own stones.
 export const splayedLintel = (m, f, u0, u1, y, { high = 0.3, splay = 0.24, look, out = 0.018, o = 0 } = {}) => { if (m.level < 1) return; const p = o + out; m.flat(f, [[u0 - 0.01, p, y], [u1 + 0.01, p, y], [u1 + splay, p, y + high], [u0 - splay, p, y + high]], [0, 1, 0], look); if (m.level > 2) m.flat(f, [[u0 - 0.01, p, y], [u1 + 0.01, p, y], [u1 + 0.01, o - 0.1, y], [u0 - 0.01, o - 0.1, y]], [0, 0, -1], look); };
+
+const DOORGAP = of('concrete', 0x1f1c19), DOORIRON = gloss(0x3a3633, 'grey', 190);
+// Doors of old upright boards let into a boarded wall, one leaf or two, as on a shed (P1607): u0..u1, y0..y1 the opening, its face `deep` behind o; leaves: where two leaves meet, or none; wide: a board; tones: their colours; trim: boards round the opening, { w, look };
+// bolt: [u0, u1, y] a bar across; pull: [u, y] a handle; hinges: heights of strap hinges on each leaf's outer side.
+export function plankDoors(m, f, { u0, u1, y0, y1, o = 0, deep = 0.08, leaves = [], wide = 0.105, tones = [0x8f897f, 0x857f75, 0x99938a], trim, bolt, pull, hinges = [], seed = 1 }) {
+  const d = o - deep, near = m.level > 2, flat = of('render', tones[0]); if (m.level < 1.5) { m.flat(f, [[u0, o + 0.01, y0], [u1, o + 0.01, y0], [u1, o + 0.01, y1], [u0, o + 0.01, y1]], [0, 1, 0], flat); return; }
+  m.flat(f, [[u0, d, y0], [u1, d, y0], [u1, d, y1], [u0, d, y1]], [0, 1, 0], near ? DOORGAP : flat); m.flat(f, [[u0, d, y1], [u1, d, y1], [u1, o, y1], [u0, o, y1]], [0, 0, -1], DOORGAP); for (const [u, s] of [[u0, 1], [u1, -1]]) m.flat(f, [[u, d, y0], [u, o, y0], [u, o, y1], [u, d, y1]], [s, 0, 0], flat);
+  const ends = [u0, ...leaves, u1], T = 0.016;
+  if (near) for (let k = 1; k < ends.length; k++) { const a = ends[k - 1] + 0.008, b = ends[k] - 0.008, n = Math.max(1, Math.round((b - a) / wide)), w = (b - a) / n; for (let i = 0; i < n; i++) { const s = seed + k * 17 + i * 3.1, t = timber(f, tones[Math.floor(chance(s) * tones.length)], 'y', s), v = 0.86 + 0.26 * chance(s + 1), foot = y0 + 0.02 + 0.015 * chance(s + 2); block(m, f, a + i * w + 0.002, a + (i + 1) * w - 0.002, d, d + T, foot, y1 - 0.012, { ...t, color: t.color.map((c) => c * v) }, { c: 0.003 }); }
+    for (const y of hinges) { const left = k === 1; block(m, f, left ? a : b - 0.34, left ? a + 0.34 : b, d + T, d + T + 0.006, y - 0.018, y + 0.018, DOORIRON, { c: 0.002 }); } }
+  else for (const u of leaves) if (m.level > 1) m.flat(f, [[u - 0.012, d + 0.004, y0], [u + 0.012, d + 0.004, y0], [u + 0.012, d + 0.004, y1], [u - 0.012, d + 0.004, y1]], [0, 1, 0], DOORGAP);
+  if (trim && m.level > 1) { const w = trim.w; for (const [a, b, p, q] of [[u0 - w, u0, y0, y1 + w], [u1, u1 + w, y0, y1 + w], [u0, u1, y1, y1 + w]]) block(m, f, a, b, o, o + 0.045, p, q, trim.look, { c: 0.004 }); }
+  if (near && bolt) { const [a, b, y] = bolt; m.mesh.bar(f.at(a, d + T + 0.02, y), f.at(b, d + T + 0.02, y), 0.011, DOORIRON, 8); for (const u of [a + 0.06, b - 0.06]) block(m, f, u - 0.02, u + 0.02, d + T, d + T + 0.034, y - 0.025, y + 0.025, DOORIRON, { c: 0.003 }); } if (near && pull) block(m, f, pull[0] - 0.018, pull[0] + 0.018, d + T, d + T + 0.035, pull[1] - 0.07, pull[1] + 0.07, DOORIRON, { c: 0.006 });
+}
+
+// A smooth band of cut stone round a square opening h ({ u0, u1, y0, y1 }) in a rough wall: one long lintel, one sill, a tall stone each side, their inner edges cut back at a slant, and their sides going `deep` into the wall (the Masonic Hall, P1144).
+// Give the wall the hole `bandHole(h, how)` and set the window at -deep yourself. over, side, foot: how broad the band is; chamfer: the slant's width; out: how far it stands from the wall.
+export function stoneBand(m, f, h, { over = 0.24, side = 0.24, foot = 0.24, deep = 0.3, out = 0.022, chamfer = 0.05, tones = [0xb3a68f, 0xaa9d87, 0xbaad97], seed = 1 } = {}) {
+  const { u0, u1, y0, y1 } = h, T = shades(tones), look = (i) => ({ layer: LAYER.concrete, color: T[Math.floor(chance(seed + i * 2.3) * T.length)].map((v) => v * (0.94 + 0.12 * chance(seed + i))) }), c = m.level > 1 ? chamfer : 0, q = (p, n, k) => m.flat(f, p, n, k), e = m.level > 2 ? 0.004 : 0;
+  [[u0, -1], [u1, 1]].forEach(([u, s], i) => { const a = u + s * c, b = u + s * side, k = look(i); q([[a, out, y0 + e], [b, out, y0 + e], [b, out, y1 - e], [a, out, y1 - e]], [0, 1, 0], k); if (c) q([[a, out, y0 - c], [u, out - c, y0], [u, out - c, y1], [a, out, y1 + c]], [-s, 1, 0], k); q([[u, out - c, y0], [u, -deep, y0], [u, -deep, y1], [u, out - c, y1]], [-s, 0, 0], k); if (c) q([[b, 0, y0], [b, out, y0], [b, out, y1], [b, 0, y1]], [s, 0, 0], k); });
+  [[y1, 1, over, look(3)], [y0, -1, foot, look(4)]].forEach(([y, s, w, k]) => { const a = y + s * c, b = y + s * w, l = u0 - side, r = u1 + side, L = u0 - c, R = u1 + c; q([[l, out, b], [r, out, b], [r, out, a], [l, out, a]], [0, 1, 0], k); if (c) for (const [x, z] of [[l, L], [R, r]]) q([[x, out, y], [z, out, y], [z, out, a], [x, out, a]], [0, 1, 0], k); if (c) q([[L, out, a], [R, out, a], [u1, out - c, y], [u0, out - c, y]], [0, 1, -s], k); q([[u0, out - c, y], [u1, out - c, y], [u1, -deep, y], [u0, -deep, y]], [0, 0, -s], k); if (c) q([[l, 0, b], [r, 0, b], [r, out, b], [l, out, b]], [0, 0, s], k); });
+}
+// The hole in the wall for a `stoneBand` round h, with the same settings.
+export const bandHole = (h, { over = 0.24, side = 0.24, foot = 0.24, deep = 0.3 } = {}) => ({ u0: h.u0 - side, u1: h.u1 + side, y0: h.y0 - foot, y1: h.y1 + over, style: null, sill: false, deep });
+
+// The same band round a doorway with an arched head p (`roundArch`, its `holes` the wall's): a tall smooth stone up each side on a foot that stands out, and a few long ones round the head (the Masonic Hall, P1144). ring: how broad; feet: { high, out, wide, look } or null.
+export function stoneArch(m, f, p, { ring = 0.26, deep = 0.35, out = 0.03, chamfer = 0.06, tones = [0xb3a68f, 0xaa9d87, 0xbaad97], stones = 5, feet = null, seed = 1 } = {}) {
+  const n = m.level > 2 ? 10 : 4, c = m.level > 1 ? chamfer : 0, T = shades(tones), look = (i) => ({ layer: LAYER.concrete, color: T[Math.floor(chance(seed + i * 2.3) * T.length)].map((v) => v * (0.94 + 0.12 * chance(seed + i))) }), line = (w) => { const a = p.arc(n, w); return [[p.c - p.r - w, p.foot], ...(a[0][0] > a.at(-1)[0] ? [...a].reverse() : a), [p.c + p.r + w, p.foot]]; }, A = line(0), B = line(c), C = line(ring);
+  for (let i = 1; i < A.length; i++) {
+    const k = look(i === 1 ? 0 : i === A.length - 1 ? 1 : 2 + Math.floor(((i - 2) / (A.length - 3)) * stones)), j = i - 1, n1 = [p.c - (A[i][0] + A[j][0]) / 2, 0, i === 1 || i === A.length - 1 ? 0 : p.spring - (A[i][1] + A[j][1]) / 2], up = ([u, y], o) => [u, o, y];
+    m.flat(f, [up(B[j], out), up(B[i], out), up(C[i], out), up(C[j], out)], [0, 1, 0], k); if (c) m.flat(f, [up(A[j], out - c), up(A[i], out - c), up(B[i], out), up(B[j], out)], [n1[0], 0.6, n1[2]], k); m.flat(f, [up(A[j], out - c), up(A[i], out - c), up(A[i], -deep), up(A[j], -deep)], n1, k); if (c) m.flat(f, [up(C[j], 0), up(C[i], 0), up(C[i], out), up(C[j], out)], n1.map((v) => -v), k);
+  }
+  if (feet && m.level > 0.5) for (const s of [-1, 1]) { const a = p.c + s * (p.r - 0.005), b = p.c + s * (p.r + ring + (feet.wide ?? 0.12)); block(m, f, Math.min(a, b), Math.max(a, b), -deep, out + (feet.out ?? 0.05), p.foot - 0.3, p.foot + feet.high, feet.look, { c: 0.05 }); }
+}
+
+// A run of n lights close under the eaves between deep stone posts, over one long sill (the Masonic Hall, P1144): plain white frames set far back. Give the wall the hole `runHole(r)`. post: how wide each stone is; deep: how far back the glass is; band: how high the sill's face is.
+export function lightRun(m, f, { u0, u1, y0, y1, n, post = 0.2, deep = 0.3, band = 0.2, out = 0.03, tones = [0xbfb29c, 0xb5a892, 0xc8bba6], paint = SASH_WHITE, seed = 1 }) {
+  const T = shades(tones), look = (i) => ({ layer: LAYER.concrete, color: T[Math.floor(chance(seed + i * 2.9) * T.length)].map((v) => v * (0.93 + 0.14 * chance(seed + i))) }), w = (u1 - u0 + post) / n, near = m.level > 2;
+  if (m.level < 1) { m.window(f, 0.02, { u0, u1, y0, y1, style: n, look: look(0), frame: post * 0.6 }); return; }
+  for (let i = 0; i < n; i++) { const a = u0 + w * i, b = a + w - post; m.window(f, -deep + 0.04, { u0: a, u1: b, y0, y1, style: { split: [] }, make: 'casement', paint, frame: 0.05, ajar: false, sill: false }); if (i < n - 1) near ? block(m, f, b, b + post, -deep, 0.012, y0, y1, look(i), { c: 0.012 }) : m.box(f, b, b + post, -deep, 0.012, y0, y1, look(i)); }
+  const k = near ? Math.max(1, Math.round((u1 - u0) / 1.3)) : 1; for (let i = 0; i < k; i++) { const a = u0 - 0.1 + ((u1 - u0 + 0.2) * i) / k, b = u0 - 0.1 + ((u1 - u0 + 0.2) * (i + 1)) / k - (near ? 0.006 : 0); m.box(f, a, b, -deep, out, y0 - band, y0, look(i + 20), { under: true }); }
+  for (const [u, s] of [[u0, 1], [u1, -1]]) m.flat(f, [[u + s * 0.004, 0, y0], [u + s * 0.004, -deep, y0], [u + s * 0.004, -deep, y1], [u + s * 0.004, 0, y1]], [s, 0, 0], look(s + 9));
+}
+// The hole in the wall for a `lightRun`.
+export const runHole = ({ u0, u1, y0, y1, deep = 0.3 }) => ({ u0, u1, y0, y1, style: null, sill: false, deep });
+
+const HOOD_STONE = shades([0x8a7c68, 0x7e705d, 0x96876f]);
+const outline = (p, n, d, foot) => [[p.c + p.r + d, foot], ...p.arc(n, d), [p.c - p.r - d, foot]]; // up one side of an arched opening, over and down the other, d outside it
+// A moulding of stone that follows the head of an arched opening p (a `roundArch`) and comes down `legs` below its spring, or to the height `foot` (the Town Hall, P465, P1598): from: how far outside the opening it begins, wide: its breadth, out: how proud it stands, in two steps; stops: how far its feet turn outward; key: { wide, high, out } of a keystone, or null.
+export function archHood(m, f, p, { from = 0, wide = 0.2, out = 0.11, legs = 0.25, foot = p.spring - legs, stops = 0, key = { wide: 0.2, high: 0.36, out: 0.17 }, tones = HOOD_STONE, grown = of('concrete', 0x96896e), step = 0.45, seed = 1 } = {}) {
+  const n = m.level > 2 ? 9 : m.level > 1 ? 3 : 2, A = outline(p, n, from, foot), M = outline(p, n, from + wide * step, foot), B = outline(p, n, from + wide, foot), low = out * 0.55, look = (i) => ({ layer: LAYER.concrete, color: tones[Math.floor(chance(Math.floor(i / 3) * 3.1 + seed) * tones.length)].map((v) => v * (0.92 + 0.16 * chance(Math.floor(i / 3) + seed))) });
+  for (let i = 1; i < A.length; i++) {
+    const q = (P, Q, a, b, dir) => m.flat(f, [[P[i - 1][0], a, P[i - 1][1]], [P[i][0], a, P[i][1]], [Q[i][0], b, Q[i][1]], [Q[i - 1][0], b, Q[i - 1][1]]], dir, look(i)), e = [(A[i][0] + A[i - 1][0]) / 2 - p.c, 0, Math.max(0, (A[i][1] + A[i - 1][1]) / 2 - p.spring)];
+    if (m.level > 1) { q(A, M, low, low, [0, 1, 0]); q(M, M, low, out, [-e[0], 0, -e[2]]); q(M, B, out, out, [0, 1, 0]); } else q(A, B, out, out, [0, 1, 0]);
+    if (m.level < 2) continue; q(A, A, 0, low, [-e[0], 0, -e[2]]); m.flat(f, [[B[i - 1][0], out, B[i - 1][1]], [B[i][0], out, B[i][1]], [B[i][0], 0, B[i][1]], [B[i - 1][0], 0, B[i - 1][1]]], e, i > 2 && i < A.length - 2 ? grown : look(i));
+  }
+  for (const s of [-1, 1]) { const a = p.c + s * (p.r + from), b = a + s * (wide + stops); if (stops) block(m, f, Math.min(a, b), Math.max(a, b), 0, out + 0.01, foot - wide * 0.5, foot + wide * 0.35, look(1), { c: 0.01, back: false }); else if (m.level > 1) m.flat(f, [[a, 0, foot], [b, 0, foot], [b, out, foot], [a, out, foot]], [0, 0, -1], look(1)); }
+  if (key && m.level < 2) { const w = key.wide / 2; m.flat(f, [[p.c - w, key.out, p.top + from], [p.c + w, key.out, p.top + from], [p.c + w, key.out, p.top + key.high], [p.c - w, key.out, p.top + key.high]], [0, 1, 0], look(5)); } else if (key) { const y = p.top + from - 0.015, h = p.top + key.high, w = key.wide / 2, t = look(5); m.flat(f, [[p.c - w * 0.78, key.out, y], [p.c + w * 0.78, key.out, y], [p.c + w, key.out, h], [p.c - w, key.out, h]], [0, 1, 0], t); for (const s of [-1, 1]) m.flat(f, [[p.c + s * w * 0.78, 0, y], [p.c + s * w * 0.78, key.out, y], [p.c + s * w, key.out, h], [p.c + s * w, 0, h]], [s, 0, 0], t); m.flat(f, [[p.c - w * 0.78, 0, y], [p.c + w * 0.78, 0, y], [p.c + w * 0.78, key.out, y], [p.c - w * 0.78, key.out, y]], [0, 0, -1], t); if (m.level > 1) block(m, f, p.c - w - 0.03, p.c + w + 0.03, 0, key.out + 0.03, h, h + 0.06, t, { c: 0.012, back: true }); else m.flat(f, [[p.c - w, 0, h], [p.c + w, 0, h], [p.c + w, key.out, h], [p.c - w, key.out, h]], [0, 0, 1], t); }
+}
+
+// A window or a fixed light filling an arched opening p (a `roundArch`), its glass at o behind the wall's face: a painted frame that follows the arch, upright `bars` at shares of its width, a meeting rail at the share `meet` of its height (0: none), the lower sash a little behind the upper. rails: other level bars, as shares; fan: bars like a fan over the spring; low: [share of its height, look] of a panel in its foot; reveal: the sides of the opening. From afar give it an `o` a little in front of the wall, which then needs no hole.
+export function archedSash(m, f, p, o, { look = UPVC_WHITE, reveal = of('concrete', 0x8b7d68), frame = 0.075, bar = 0.028, bars = [0.5], meet = 0.5, rails = [], fan = 0, low = null, seed = 1, curtains = true } = {}) {
+  const near = m.level > 2, n = near ? 9 : m.level > 1 ? 5 : 2, edge = outline(p, n, 0, p.foot), H = p.top - p.foot, box = { layer: LAYER.render, color: lin(0xffffff), whole: true, seed, face: [2 * p.r, H], uv: (q) => [(q[0] - f.x) * f.t[0] + (q[2] - f.z) * f.t[1] - p.c + p.r, q[1] - p.foot] };
+  if (o < 0) for (let i = 1; i < edge.length; i++) { const [a, y] = edge[i - 1], [b, z] = edge[i]; m.flat(f, [[a, 0, y], [b, 0, z], [b, o, z], [a, o, y]], [p.c - (a + b) / 2, 0, i > 1 && i < edge.length - 1 ? p.spring - 0.2 - (y + z) / 2 : 0], reveal); } if (o < 0) m.flat(f, [[p.c - p.r, 0, p.foot], [p.c + p.r, 0, p.foot], [p.c + p.r, o, p.foot], [p.c - p.r, o, p.foot]], [0, 0, 1], reveal);
+  m.flat(f, edge.map(([u, y]) => [u, o, y]), [0, 1, 0], m.level < 2 ? { ...box, open: 6, door: (meet ? 10 : 0) + bars.length + 1, color: look.color } : { ...box, open: 7, door: curtains ? 0 : 1 }); if (m.level < 2) { if (low) m.flat(f, [[p.c - p.r, o + 0.02, p.foot], [p.c + p.r, o + 0.02, p.foot], [p.c + p.r, o + 0.02, p.foot + H * low[0]], [p.c - p.r, o + 0.02, p.foot + H * low[0]]], [0, 1, 0], low[1]); return; }
+  const inner = outline(p, n, -frame, p.foot + frame * 1.2).map(([u, y]) => [Math.max(p.c - p.r + frame, Math.min(p.c + p.r - frame, u)), y]), F = o + 0.06, B = (a, b, y, z, q = F - 0.012, from = o) => block(m, f, a, b, from, q, y, z, look, { c: near ? 0.005 : 0.003, back: false });
+  for (let i = 1; i < edge.length; i++) { const E = (L, k, q) => [L[k][0], q, L[k][1]]; m.flat(f, [E(edge, i - 1, F), E(edge, i, F), E(inner, i, F), E(inner, i - 1, F)], [0, 1, 0], look); m.flat(f, [E(inner, i - 1, F), E(inner, i, F), E(inner, i, o), E(inner, i - 1, o)], [p.c - (inner[i][0] + inner[i - 1][0]) / 2, 0, i > 1 && i < edge.length - 1 ? p.spring - 0.2 - inner[i][1] : 0], look); }
+  B(p.c - p.r, p.c + p.r, p.foot, p.foot + frame * 1.2, F + 0.02); const at = (k) => p.foot + H * k, head = (u) => { const d = Math.abs(u - p.c); let a = p.spring - 0.3, b = p.top; for (let i = 0; i < 14; i++) { const y = (a + b) / 2; if (p.wide(y) > d + 0.01) a = y; else b = y; } return a - frame * 0.7; }, L = p.c - p.r + frame, R = p.c + p.r - frame, foot = low ? at(low[0]) : p.foot + frame, top = fan ? p.spring : null;
+  for (const t of bars) { const u = L + (R - L) * t; B(u - bar / 2, u + bar / 2, foot, top ?? head(u), F - 0.02); } if (meet) { B(L, R, at(meet) - 0.022, at(meet) + 0.022, F + 0.004); if (near) for (const [s, u] of [[1, L], [-1, R]]) B(Math.min(u, u + s * 0.03), Math.max(u, u + s * 0.03), at(meet) - 0.075, at(meet) - 0.022, F); } for (const k of rails) B(L, R, at(k) - bar / 2, at(k) + bar / 2, F - 0.016);
+  if (fan) { B(L, R, p.spring - 0.03, p.spring + 0.03, F); for (let i = 1; i <= fan; i++) { const t = (Math.PI * i) / (fan + 1), c = Math.cos(t), s = Math.sin(t); let k = 0.05; while (k < 3 && p.spring + s * k < p.top - frame && Math.abs(c * k) < p.wide(p.spring + s * k) - frame) k += 0.02; const e = bar / 2; m.flat(f, [[p.c - s * e, F - 0.02, p.spring + c * e], [p.c + s * e, F - 0.02, p.spring - c * e], [p.c + c * k + s * e, F - 0.02, p.spring + s * k - c * e], [p.c + c * k - s * e, F - 0.02, p.spring + s * k + c * e]], [0, 1, 0], look); } }
+  if (low) { const y = at(low[0]); block(m, f, L, R, o, F - 0.02, p.foot + frame, y, low[1], { c: 0.004 }); B(L, R, y - 0.025, y + 0.03, F); }
+}
+
+// An arched opening p that has been walled up: a smooth panel `deep` behind the wall's face, its sides in `reveal`.
+export function blindArch(m, f, p, { deep = 0.12, look = of('render', 0xc9bda0), reveal = of('concrete', 0x8b7d68) } = {}) {
+  const n = m.level > 2 ? 9 : m.level > 1 ? 5 : 2, edge = outline(p, n, 0, p.foot); m.flat(f, edge.map(([u, y]) => [u, -deep, y]), [0, 1, 0], look); if (deep <= 0) return;
+  for (let i = 1; i < edge.length; i++) { const [a, y] = edge[i - 1], [b, z] = edge[i]; m.flat(f, [[a, 0, y], [b, 0, z], [b, -deep, z], [a, -deep, y]], [p.c - (a + b) / 2, 0, i > 1 && i < edge.length - 1 ? p.spring - 0.2 - (y + z) / 2 : 0], reveal); } m.flat(f, [[p.c - p.r, 0, p.foot], [p.c + p.r, 0, p.foot], [p.c + p.r, -deep, p.foot], [p.c - p.r, -deep, p.foot]], [0, 0, 1], reveal);
+}
+
+// A heavy stone sill from u0 to u1, its top at y, on a pair of small corbels (or none, `under` false).
+export function corbelSill(m, f, u0, u1, y, { high = 0.14, out = 0.16, under = true, look = of('concrete', 0x877965) } = {}) {
+  block(m, f, u0, u1, -0.05, out, y - high, y, look, { c: 0.018 }); if (!under || m.level < 2) return;
+  for (const u of [u0 + 0.06, u1 - 0.24]) { block(m, f, u, u + 0.18, -0.02, out * 0.72, y - high - 0.1, y - high, look, { c: 0.02 }); block(m, f, u + 0.03, u + 0.15, -0.02, out * 0.4, y - high - 0.17, y - high - 0.1, look, { c: 0.02 }); }
+}
+
+// Papers taped up inside a window or stood on its sill, notices and price lists and a blind half down, drawn on the glass at o: each [u0, u1, y0, y1, its colour, the colour of its writing if it has any] (P36).
+export function windowPapers(m, f, o, papers) {
+  if (m.level < 2) return; papers.forEach(([u0, u1, y0, y1, hex, ink], i) => { const z = o + 0.0015 * (i % 4); m.flat(f, [[u0, z, y0], [u1, z, y0], [u1, z, y1], [u0, z, y1]], [0, 1, 0], of('concrete', hex)); if (ink !== undefined) writing(m, f, u0 + 0.02, u1 - 0.02, y0 + 0.02, y1 - 0.02, z + 0.001, of('render', ink), 0.032, i * 3.3 + u0); });
+}
+
+// A narrow white door of boards with two tall clear lights in its upper half, as garden rooms have (Covean Cottage, P630): y: where its glass begins; flap: [u from its left edge, y over its foot] of a cat's door in it. Its glass is left out close to, like that of `clearLights`.
+export function slimLightDoor(m, f, { u0, u1, o = 0, y0, y1, y, paint = WHITE, flap = null }) {
+  const near = m.level > 2, B = (a, b, p, q, c, d, l = paint) => block(m, f, a, b, o + p, o + q, c, d, l, { c: 0.005, back: true }), c = (u0 + u1) / 2;
+  if (!near) m.flat(f, [[u0, o - 0.02, y], [u1, o - 0.02, y], [u1, o - 0.02, y1], [u0, o - 0.02, y1]], [0, 1, 0], { ...PAINTS.black });
+  for (const [a, b] of [[u0, u0 + 0.07], [u1 - 0.07, u1]]) B(a, b, -0.09, 0.05, y0, y1); B(u0 + 0.07, u1 - 0.07, -0.09, 0.05, y1 - 0.06, y1); // its frame
+  B(u0 + 0.075, u1 - 0.075, -0.04, 0.02, y0 + 0.01, y); B(u0 + 0.075, u1 - 0.075, -0.04, 0.02, y1 - 0.17, y1 - 0.065); for (const [a, b] of [[u0 + 0.075, u0 + 0.2], [c - 0.03, c + 0.03], [u1 - 0.2, u1 - 0.075]]) B(a, b, -0.04, 0.02, y, y1 - 0.17);
+  if (!near) return; m.mesh.bar(f.at(u0 + 0.13, o + 0.02, y - 0.06), f.at(u0 + 0.13, o + 0.06, y - 0.06), 0.016, gloss(0xb59a5a, 'grey'), 8); if (flap) { const [a, h] = [u0 + flap[0], y0 + flap[1]]; B(a, a + 0.16, 0.02, 0.026, h, h + 0.2, PAINTS.black); }
+}
+
+// A window in a box of painted boards that stands out from a flat wall at o, as council houses of the 1950s have on the ground floor (Old Town, P1073): a blank cheek at each side, a flat top, its underside in shade.
+// rails: heights of the bars across it from side to side; split: where its uprights stand, in u; bars: thin bars as [from u, to u, y] or [u, from y, to y, true]; out: how far it stands from the wall. Give the wall no hole for it.
+export function boxedWindow(m, f, { u0, u1, y0, y1, rails = [], split = [(u0 + u1) / 2], bars = [], o = 0, out = 0.32, look = UPVC, under = of('render', 0x3a3936), frame = 0.075, seed = 90 }) {
+  const e = o + out; m.box(f, u0, u1, o - 0.02, e - 0.05, y0, y1, look); if (m.level < 2) { m.window(f, e - (m.level < 1 ? -0.03 : 0.03), { u0, u1, y0, y1, style: split.length + 1, paint: look }); return; }
+  glazing(m, f, e - 0.012, { u0, u1, y0, top: [[u0, y1], [u1, y1]], at: split, rails, look, w: frame, seed });
+  for (const [a, b, c, up] of bars) if (up) m.box(f, a - 0.011, a + 0.011, e - 0.045, e - 0.018, b, c, look); else m.box(f, a, b, e - 0.045, e - 0.018, c - 0.011, c + 0.011, look);
+  for (const u of [u0, u1]) m.box(f, u - 0.012, u + 0.012, o - 0.02, e + 0.004, y0, y1, look); m.box(f, u0 - 0.03, u1 + 0.03, o, e + 0.03, y1 - 0.005, y1 + 0.03, look, { under: true });
+  m.flat(f, [[u0, o, y0 - 0.022], [u1, o, y0 - 0.022], [u1, e - 0.01, y0 - 0.022], [u0, e - 0.01, y0 - 0.022]], [0, 0, -1], under);
+}
+
+const CAST_HEAD = of('render', 0xe9e7e0);
+// The flat concrete head of a 1960s window, standing proud of the render, with a thin lip along its top (Godolphin House, P43). list: the openings of a wall that stands at o; high: of the whole; out: how far it stands forward, its lip 7 cm more.
+export function slabHeads(m, f, o, list, { look = CAST_HEAD, high = 0.42, out = 0.05, side = 0.12 } = {}) {
+  if (m.level > 1) for (const { u0, u1, y1 } of list) { m.box(f, u0 - side, u1 + side, o - 0.01, o + out, y1, y1 + high - 0.06, look, { under: true }); m.box(f, u0 - side - 0.03, u1 + side + 0.03, o - 0.01, o + out + 0.07, y1 + high - 0.06, y1 + high, look, { under: true }); }
+}
