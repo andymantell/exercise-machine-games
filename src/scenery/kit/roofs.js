@@ -67,6 +67,15 @@ export function gableCopings(m, g, { mid, half: wide, eave: low, top, thick = 0.
   m.box(g, mid - 0.15, mid + 0.15, back, front, top - 0.05, top + thick + 0.12, look, { back: true });
 }
 
+const DORMER_LID = of('concrete', 0x9fa3a4);
+// A wide boxed dormer under a flat lid, with any windows in its front: f looks out of it, its front at o from u0 to u1, from `foot` up to `lid`. slope: [[o, y] of the ridge, [o, y] of the eave], so its cheeks end where the tiles reach the lid;
+// holes: its windows; over: how far the lid stands out; sides: which cheeks are to be seen, [left, right]; to: where its lid ends behind, if it runs on.
+export function boxDormer(m, f, { u0, u1, o, foot, lid, slope: [[mid, top], [e, ye]], holes = [], look = UPVC, cheeks = look, edge = UPVC, cover = DORMER_LID, thick = 0.12, over = 0.1, sides = [1, 1], to = null }) {
+  const y = (v) => top + ((ye - top) * (v - mid)) / (e - mid), meet = Math.min(Math.max(mid, e - ((lid - ye) * (e - mid)) / (top - ye)), o), back = to ?? meet - 0.05; m.wall(f, { u0, u1, o, y0: foot - 0.12, top: [[u0, lid], [u1, lid]], look, holes });
+  [[u0, -1], [u1, 1]].forEach(([u, s], i) => sides[i] && m.flat(f, [[u, o, y(o) - 0.1], [u, o, lid], [u, meet, lid], [u, meet, y(meet) - 0.1]], [s, 0, 0], cheeks));
+  const a = u0 - over, b = u1 + over, p = o + over; m.box(f, a, b, p - 0.04, p, lid, lid + thick, edge, { under: true }); for (const [u, s] of [[a, -1], [b, 1]]) m.flat(f, [[u, p, lid], [u, p, lid + thick], [u, back, lid + thick], [u, back, lid]], [s, 0, 0], edge); m.flat(f, [[a, p, lid], [b, p, lid], [b, back, lid], [a, back, lid]], [0, 0, -1], edge); m.flat(f, [[a, p, lid + thick], [b, p, lid + thick], [b, back, lid + thick], [a, back, lid + thick]], [0, 0, 1], cover);
+}
+
 // Interlocking concrete tiles, each tone with the orange of lichen over it
 const KINDS = {
   brown: { far: 0x5d564e, tones: [0x5d564e, 0x59524a, 0x625a51], wide: 0.3, gauge: 0.34 },
