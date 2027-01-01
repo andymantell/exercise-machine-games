@@ -3,6 +3,7 @@ import { chance, PAINTS } from '../kit.js';
 import { Frame } from '../parts.js';
 import { gloss, of } from './basics.js';
 
+const UPVC_WHITE = gloss(0xf2f3f1);
 const OAK = gloss(0x866748, 'brown');
 // Glazed doors or a fixed window in oak, its uprights at the shares `split`.
 export const oakLight = (u0, u1, y0, y1, split = [], more) => ({ u0, u1, y0, y1, style: { split }, make: 'casement', paint: OAK, frame: 0.09, deep: 0.15, sill: false, ajar: false, ...more });
@@ -71,3 +72,20 @@ export function bowWindow(m, f, { a, b, y0, y1, rise = 0.24, hood = 0, light = {
   const p = ring(0.07, y1 + 0.03), top = y1 + 0.2; for (let i = 0; i < N; i++) { const [u] = p[i], [v] = p[i + 1], look = { ...HUNG, color: HUNG.color.map((k) => k * (0.85 + 0.3 * chance(seed + i))) }; m.flat(f, [p[i], p[i + 1], [v, LIP + 0.014, top], [u, LIP + 0.014, top]], [0, 1, 0.8], look); }
   m.flat(f, ring(0.07, y1 + 0.03), [0, 0, -1], paint);
 }
+
+// A round light in a flat rim, on a wall or a door at o: r its glass.
+export function porthole(m, f, u, y, r, { o = 0, rim = gloss(0xd7dad8), wide = 0.035 } = {}) {
+  if (m.level < 1) return; const n = m.level > 2 ? 20 : 10, ring = (q) => Array.from({ length: n }, (_, i) => [u + q * Math.cos((i / n) * 6.2832), y + q * Math.sin((i / n) * 6.2832)]), a = ring(r), b = ring(r + wide);
+  m.flat(f, a.map(([v, w]) => [v, o + 0.004, w]), [0, 1, 0], gloss(0x16201f, 'black', 30)); for (let i = 0; i < n; i++) { const j = (i + 1) % n; m.flat(f, [[...a[i]], [...a[j]], [...b[j]], [...b[i]]].map(([v, w]) => [v, o + 0.016, w]), [0, 1, 0], rim); m.flat(f, [[b[i][0], o, b[i][1]], [b[j][0], o, b[j][1]], [b[j][0], o + 0.016, b[j][1]], [b[i][0], o + 0.016, b[i][1]]], [b[i][0] - u, 0, b[i][1] - y], rim); }
+}
+
+// A flat painted door in its frame, flush with a boarded wall at o, a porthole at eye height (port: how high over its foot, 0 for none).
+export function portholeDoor(m, f, u0, u1, y0, y1, { o = 0, look, port = 1.5, r = 0.13 } = {}) {
+  const w = 0.07; m.box(f, u0, u1, o - 0.05, o + 0.03, y0, y1, look, { under: true }); if (m.level < 2) { if (port) porthole(m, f, (u0 + u1) / 2, y0 + port, r, { o: o + 0.03 }); return; }
+  for (const [a, b, p, q] of [[u0, u0 + w, y0, y1], [u1 - w, u1, y0, y1], [u0 + w, u1 - w, y1 - w, y1]]) m.box(f, a, b, o, o + 0.055, p, q, look, { under: true }); if (port) porthole(m, f, (u0 + u1) / 2, y0 + port, r, { o: o + 0.03, rim: look }); m.box(f, u1 - w - 0.12, u1 - w - 0.04, o + 0.03, o + 0.07, y0 + 0.98, y0 + 1.01, gloss(0xb9bcbd, 'grey', 60), { under: true });
+}
+
+// The hole for a glazed garden door or window with a white panel below its glass: the panel stands from y0 up to `sill`, drawn by `panelled`.
+export const panelLight = (u0, u1, y0, y1, sill, more) => ({ u0, u1, y0: sill, y1, foot: y0, style: { split: [] }, make: 'casement', paint: UPVC_WHITE, frame: 0.07, deep: 0.07, ajar: false, sill: false, ...more });
+// The panels under the `panelLight`s of a wall at o.
+export const panelled = (m, f, holes, o = 0) => { for (const h of holes) if (h.foot) { m.box(f, h.u0, h.u1, o, o + 0.02, h.foot, h.y0, UPVC_WHITE, { under: true }); if (m.level > 2) m.box(f, h.u0 + 0.1, h.u1 - 0.1, o + 0.02, o + 0.032, h.foot + 0.12, h.y0 - 0.08, UPVC_WHITE, { under: true }); } };

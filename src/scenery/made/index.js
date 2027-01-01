@@ -121,6 +121,8 @@ import { GRENOFEN } from './grenofen.js';
 import { WEST_FRONT } from './westfront.js';
 import { ROCKY_HILL } from './rockyhill.js';
 import { SUNNYSIDE } from './sunnyside.js';
+import { PORTHCRESSA_GLASS } from './porthcressaglass.js';
+import { PORTHCRESSA_FLATS } from './porthcressaflats.js';
 
 // A line each, so that two branches adding a place do not clash (.gitattributes).
 export const MADE = {
@@ -247,4 +249,6 @@ export const MADE = {
   ...LEUMEAH,
   ...SANTAMANA,
   ...PORTHMELLON_LANE,
+  ...PORTHCRESSA_GLASS,
+  ...PORTHCRESSA_FLATS,
 };

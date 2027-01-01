@@ -102,6 +102,7 @@ What is underfoot: paving, flags, brick.
 - `flags(f, ring, y, seed)`: Paving inside a ring of [u, o] that turns no corner inwards along o: one bed, and close to a flag to each 0.6 by 0.45 m on it.
 - `brickPaving(f, u0, u1, o0, o1, y)`: Brick paving inside u0..u1, o0..o1: one bed, and close to each brick to itself.
 - `flatRing(f, ring, y, look)`: One level sheet inside a ring of [u, o] at height y: a lawn, a bed, a terrace.
+- `brickPath(f, line, wide, tones = DARKBRICK)`: A path of brick paving along places [u, o, y], `wide` across: each brick to itself close to, one ribbon from further off.
 
 ### kit/lettering.js
 The words on signs (tools/scenery/lettering.py makes their shapes from open typefaces, each picked to match its sign's photograph).
@@ -146,6 +147,10 @@ Roofs: slopes of slates and tiles with their undersides, edges, hips and boards.
 - `tileSlope(f, { left, right, top: [o0, y0], foot: [o1, y1], kind = 'brown', seed = 1 })`: One slope of rolled tiles. left, right: where its sides are, a share t of the way down from its top to its foot; kind: one of KINDS, or your own { far, tones, wide, gauge }.
 - `lichenSlate(hex, patch, much)`: Slates with the grey-green and orange lichen the sea wind brings, as a cover for `roof`: their colour, the lichen's, how much of it.
 - `lappedTiles(f, P, { out, down, u0: a, u1: b, courses: n, hex = 0xa39d95, edge = 0x45403c })`: A slope of flat concrete tiles, each course lying on the one below and showing its dark edge, lichen along the top (Santamana, P1486). P(u, k, h): the place at u, a share k down the slope, h over it; out, down: which way the slope and its edges face.
+- `seamedZinc(f, { u0, u1, top: [o0, y0], foot: [o1, y1], pitch = 0.98, look = ZINC, growth = RUST, stain = 0.6, thick = 0.2, seed = 1 })`: A slope of zinc sheets with standing seams up it, `pitch` apart, grey going orange where lichen has hold. top, foot: [o, y]; stain: how much of it is orange.
+- `solarPanels(f, { u0, u1, top: [o0, y0], foot: [o1, y1], across, down = 1, lift = 0.11 })`: Solar panels side by side on a slope from `top` to `foot` ([o, y] on the tiles): `across` of them in `down` rows, a hand above the roof in thin black frames.
+- `eaveBoards(f, a, b, o, y, { deep = 0.17, inn = 0.3, look = UPVC, spout = UPVC, way = 1 } = {})`: The boards and gutter under an eave that runs from u = a to b, its edge at o, y; `way` is the side it looks to.
+- `hippedTiles(f, { u0, u1, o0, o1, eave, mid = (o0 + o1) / 2, ridge: top, left = 0, right = 0, kind = 'dark', seed = 1, caps = CREST, deep = 0.17, spout = UPVC })`: A whole roof of rolled tiles over a rectangle of eaves, u0..u1 by o0..o1, its ridge at `mid`. left, right: how far in from that end the ridge begins, where the roof falls to the end too; 0 leaves that end open. `caps`: the tiles along ridge and hips.
 
 ### kit/walls.js
 Walls of a house: stone, boards, hung slates, piers, and plain ones with their openings; lower blocks and wings.
@@ -191,6 +196,10 @@ Windows, doors and what goes with them, more than kit.js has: what a wall leaves
 - `ledgesAndHeads(g, holes, o, stone)`: Slate sills under openings that have `ledge`, long stone lintels over those that have `head` when the wall is of `stone`.
 - `flushCasement(u0, u1, y0, y1, style, more)`: A white casement almost flush with its wall.
 - `bowWindow(f, { a, b, y0, y1, rise = 0.24, hood = 0, light = {}, seed = 1 })`: A shallow bow window from a to b: four lights round a curve, `rise` forward at its middle, on a white sill under a hood of slate, or, with `hood`, a flat white one that high. light: what its windows are given (paint, style and so on).
+- `porthole(f, u, y, r, { o = 0, rim = gloss(0xd7dad8), wide = 0.035 } = {})`: A round light in a flat rim, on a wall or a door at o: r its glass.
+- `portholeDoor(f, u0, u1, y0, y1, { o = 0, look, port = 1.5, r = 0.13 } = {})`: A flat painted door in its frame, flush with a boarded wall at o, a porthole at eye height (port: how high over its foot, 0 for none).
+- `panelLight(u0, u1, y0, y1, sill, more)`: The hole for a glazed garden door or window with a white panel below its glass: the panel stands from y0 up to `sill`, drawn by `panelled`.
+- `panelled(f, holes, o = 0)`: The panels under the `panelLight`s of a wall at o.
 
 ### kit/yardwalls.js
 Walls, boulders and fences of gardens and yards, along a line of places.
@@ -206,6 +215,8 @@ Walls, boulders and fences of gardens and yards, along a line of places.
 - `pickets(f, line, y, high = 0.95, PALE = GREY, gap = 0.15)`: A fence of pale upright boards on two rails, posts behind.
 - `boardRail(f, line, { low = 0.5, paint = 0x36443a, post = gloss(0x8d9497, 'grey', 150) } = {})`: Two painted boards bolted to galvanised posts, sloping with the ground they follow (Leumeah's ramp, P1502). line: [u, o, foot, head] for each post; low: how far the second board is under the first.
 - `iviedWall(line, { stones = GREY_RUBBLE, bare = 1, size = 0.3, leaves = 2300, ivy = IVY_LEAF, seed = 1 } = {})`: An old stone wall with ivy grown over its upper half and its top, hanging in lumps. line: [[x, z, foot, how high the ivy stands], ...], each at least 1.3 m high; it shows its stones to the left hand as the line runs back. bare: the height of stone left showing.
+- `boardGate(f, u0, u1, o, y, high = 1.15, hex = SILVERED)`: A garden gate of old boards between two posts, a row of square openings under its top rail (P1152). u0, u1: the gap; y: the ground.
+- `windShelter(f, u, o, y, { r = 2.05, high = 1.75, thick = 0.24, seat = 0.5, long = 1.2 } = {})`: A wind shelter on a promenade: a rendered wall bent round in a horseshoe, falling at its two ends, with a slatted seat inside (P22, P92). It opens along +o; u, o: the middle of its curve, r: half its width, `long` its depth as a share of that.
 
 ## kit.js: `window(m, f, ...)`
 - `chance(n)`

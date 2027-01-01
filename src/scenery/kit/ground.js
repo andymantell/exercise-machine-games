@@ -20,3 +20,11 @@ export function brickPaving(m, f, u0, u1, o0, o1, y) {
 
 // One level sheet inside a ring of [u, o] at height y: a lawn, a bed, a terrace.
 export const flatRing = (m, f, ring, y, look) => { const p = ring.map(([u, o]) => { const [x, , z] = f.at(u, o, 0); return [x, y, z]; }); let a = 0; for (let i = 0; i < p.length; i++) { const q = p[(i + 1) % p.length]; a += p[i][0] * q[2] - q[0] * p[i][2]; } m.mesh.poly(a < 0 ? p : p.reverse(), look); };
+
+const DARKBRICK = [0x655850, 0x6f5e55, 0x5b4f49, 0x776960, 0x6a6058].map((h) => of('concrete', h));
+// A path of brick paving along places [u, o, y], `wide` across: each brick to itself close to, one ribbon from further off.
+export function brickPath(m, f, line, wide, tones = DARKBRICK) {
+  const at = line.map((p, i) => { const a = line[Math.max(0, i - 1)], b = line[Math.min(line.length - 1, i + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [-(b[1] - a[1]) / L, (b[0] - a[0]) / L]; return (t, up = 0) => [p[0] + n[0] * t, p[1] + n[1] * t, p[2] + up]; }), bed = of('concrete', 0x4f443c), h = wide / 2;
+  for (let i = 1; i < line.length; i++) { const P = at[i - 1], Q = at[i], mix = (t, k, up) => P(t, up).map((v, j) => v + (Q(t, up)[j] - v) * k); m.flat(f, [P(-h), P(h), Q(h), Q(-h)], [0, 0, 1], m.level > 2 ? bed : tones[1]); for (const s of [-1, 1]) m.flat(f, [P(s * h), Q(s * h), Q(s * h, -0.3), P(s * h, -0.3)], [Q(s)[0] - Q(0)[0], Q(s)[1] - Q(0)[1], 0], bed); if (m.level < 3) continue;
+    const L = Math.hypot(line[i][0] - line[i - 1][0], line[i][1] - line[i - 1][1]), n = Math.max(1, Math.round(L / 0.215)), c = Math.round(wide / 0.11), W = wide / c; for (let j = 0; j < n; j++) for (let k = 0; k < c; k++) { const a = -h + W * k + 0.004, b = a + W - 0.008, off = (k % 2) * 0.5, p = Math.max(0, (j - off) / n) + 0.004 / L, q = Math.min(1, (j + 1 - off) / n) - 0.004 / L; if (q > p) m.flat(f, [mix(a, p, 0.006), mix(b, p, 0.006), mix(b, q, 0.006), mix(a, q, 0.006)], [0, 0, 1], tones[Math.floor(chance(i * 31 + j * 3.3 + k * 7.7) * tones.length)]); } }
+}
