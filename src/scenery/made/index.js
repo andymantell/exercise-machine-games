@@ -27,6 +27,8 @@ import { OLDGRIMSBYBOARDED } from './oldgrimsbyboarded.js';
 import { ROUNDISLAND } from './roundisland.js';
 import { VICARAGE } from './vicarage.js';
 import { WESTERLY_HOUSE } from './westerlyhouse.js';
+import { WESTERLY_SHEDS } from './westerlysheds.js';
+import { NORTH_TRACK_SHED } from './northtrackshed.js';
 import { COVEAN_COTTAGE } from './coveancottage.js';
 import { THE_BARN } from './thebarn.js';
 import { THE_LOOKOUT } from './thelookout.js';
@@ -84,6 +86,7 @@ import { AGNES_MIDDLE_TOWN } from './agnesmiddletown.js';
 import { AGNES_PARSONAGE } from './agnesparsonage.js';
 import { AGNES_SCHOOL } from './agnesschool.js';
 import { AGNES_PHONE_BOX_STORES } from './agnesphoneboxstores.js';
+import { HUGH_TOWN_LEFTOVERS } from './hughtownleftovers.js';
 import { PORTHMELLON_INLAND } from './porthmelloninland.js';
 import { AGNES_LIGHT_SHEDS } from './agneslightsheds.js';
 import { GARRISON_GATE } from './garrisongate.js';
@@ -122,6 +125,7 @@ import { BRYHER_HILLSIDE } from './bryherhillside.js';
 import { BRYHER_LANE } from './bryherlane.js';
 import { BRYHER_NORTH_LANE } from './bryhernorthlane.js';
 import { GREAT_PORTH_FARM } from './greatporthfarm.js';
+import { GREAT_PORTH_SHORE } from './greatporthshore.js';
 import { BRYHER_VERONICA } from './bryherveronica.js';
 import { BRYHER_POST } from './bryherpost.js';
 import { VINE_CAFE } from './vinecafe.js';
@@ -182,6 +186,7 @@ import { TOWN_PLACE } from './townplace.js';
 import { MIDDLE_TOWN_APPLE } from './middletownapple.js';
 import { PLAINS_HOUSE } from './plainshouse.js';
 import { SIGNAL_ROCK_WEST } from './signalrockwest.js';
+import { SIGNAL_ROCK_BARN } from './signalrockbarn.js';
 import { HIGHER_TOWN_LONG } from './highertownlong.js';
 import { HUGH_HOUSE } from './hughhouse.js';
 import { VERONICA_LODGE } from './veronicalodge.js';
@@ -257,6 +262,7 @@ import { PORTHCRESSA_VIEW } from './porthcressaview.js';
 import { THE_WRASSE } from './thewrasse.js';
 import { PORTHCRESSA_CORNER } from './porthcressacorner.js';
 import { HUGH_STREET_BACKS } from './hughstreetbacks.js';
+import { BLUE_FRONTED_SHOP } from './bluefrontedshop.js';
 import { HALANGY_POINT } from './halangypoint.js';
 import { SPANISH_LEDGE } from './spanishledge.js';
 import { TOWN_HALL } from './townhall.js';
@@ -328,6 +334,7 @@ import { PORTHCRESSA_FLATS } from './porthcressaflats.js';
 import { NEW_INN } from './newinn.js';
 import { COBBLERS } from './cobblers.js';
 import { COBBLERS_ROW } from './cobblersrow.js';
+import { COBBLERS_BARN } from './cobblersbarn.js';
 import { SLIP_HOUSE } from './sliphouse.js';
 import { BAKERY_NEIGHBOUR } from './bakeryneighbour.js';
 import { TERRACE_FACING } from './terracefacing.js';
@@ -378,6 +385,7 @@ import { HIGHER_TRENOWETH } from './highertrenoweth.js';
 import { PORTH_HELLICK_HOUSE } from './porthhellickhouse.js';
 import { BELOW_HIGHER_TOWN } from './belowhighertown.js';
 import { THREE_DORMERS } from './threedormers.js';
+import { TWO_DORMERS } from './twodormers.js';
 import { HALANGY_MAST } from './halangymast.js';
 export const MADE = {
   233546431: karma,
@@ -499,6 +507,7 @@ export const MADE = {
   ...THE_WRASSE,
   ...PORTHCRESSA_CORNER,
   ...HUGH_STREET_BACKS,
+  ...BLUE_FRONTED_SHOP,
   ...HALANGY_POINT,
   ...LOWER_STRAND,
   ...STRAND_CHURCH,
@@ -546,6 +555,7 @@ export const MADE = {
   ...AGNES_SCHOOL,
   ...AGNES_PHONE_BOX_STORES,
   ...PORTHMELLON_INLAND,
+  ...HUGH_TOWN_LEFTOVERS,
   ...AGNES_LIGHT_SHEDS,
   ...GARRISON_GATE,
   ...GATEHOUSE_COTTAGE,
@@ -617,6 +627,7 @@ export const MADE = {
   ...BRYHER_LANE,
   ...BRYHER_NORTH_LANE,
   ...GREAT_PORTH_FARM,
+  ...GREAT_PORTH_SHORE,
   ...BRYHER_VERONICA,
   ...BRYHER_POST,
   ...VINE_CAFE,
@@ -639,6 +650,7 @@ export const MADE = {
   ...NEW_INN,
   ...COBBLERS,
   ...COBBLERS_ROW,
+  ...COBBLERS_BARN,
   ...SLIP_HOUSE,
   ...BAKERY_NEIGHBOUR,
   ...TERRACE_FACING,
@@ -677,6 +689,7 @@ export const MADE = {
   ...MIDDLE_TOWN_APPLE,
   ...PLAINS_HOUSE,
   ...SIGNAL_ROCK_WEST,
+  ...SIGNAL_ROCK_BARN,
   ...HIGHER_TOWN_LONG,
   ...LOBSTER_OYSTER,
   ...ABALONE,
@@ -704,6 +717,8 @@ export const MADE = {
   ...LEMON_HALL,
   ...NETTED_BARN,
   ...WESTERLY_HOUSE,
+  ...WESTERLY_SHEDS,
+  ...NORTH_TRACK_SHED,
   ...HILL_WHITE_HOUSE,
   ...BEACH_ROAD_HOUSE,
   ...BEHIND_STRAND,
@@ -744,6 +759,7 @@ export const MADE = {
   ...GLEN_HOUSE, ...COMMUNITY_CENTRE,
   ...HALANGY_MAST,
   ...THREE_DORMERS,
+  ...TWO_DORMERS,
   ...DOLPHIN_ROW, ...WHITE_BY_BAY_HOUSE,
   ...AGNES_ISLAND_HALL,
   ...AGNES_SMALLEST_HOUSE,
