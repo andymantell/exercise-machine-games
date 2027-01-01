@@ -3,4 +3,4 @@
   "ground": [
     {"kind": "garden", "colour": [0.075, 0.08, 0.035], "ring": [[851.4, -630.5], [831.0, -649.7], [827.9, -646.4], [848.3, -627.2]], "for": "under the thicket between the two sheds"}, 
     {"kind": "garden", "colour": [0.1, 0.1, 0.05], "ring": [[842.3, -673.3], [844.3, -674.6], [854.5, -662.3], [853, -660.6]], "for": "under the bushes by the lane"}, 
-    {"kind": "paved", "colour": [0.27, 0.245, 0.225], "ring": [[840, -670], [853, -656], [862, -651], [868, -651], [886, -665], [886, -674], [881, -683], [868, -699], [862, -690], [852, -680], [847, -676]], "for": "the yard round the big sheds, pale trodden concrete"}]}
+    {"kind": "paved", "colour": [0.215, 0.205, 0.2], "ring": [[840, -670], [853, -656], [862, -651], [868, -651], [886, -665], [886, -674], [881, -683], [868, -699], [862, -690], [852, -680], [847, -676]], "for": "the yard round the big sheds, pale trodden concrete"}]}
