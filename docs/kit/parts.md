@@ -19,7 +19,7 @@ What there is and what it is for. Every setting with what it is when left out: [
 | `churchyard.js` | gravestones with eleven and more heads, crosses on steps, broken crosses, kerbs round graves, posts with chains, a hung bell |
 | `furniture.js`, `planting.js` | chairs, tables, parasols, barbecues, airers, wheels; the plants of a place, palms and other plants drawn by themselves |
 | `quayside.js` | pallets, lobster pots, steel tanks |
-| `seawalls.js` | sea walls of any cross-section in concrete and laid stone, piers of slabs, crash barriers, chains on posts |
+| `seawalls.js` | sea walls of any cross-section in concrete and laid stone, piers of slabs, crash barriers, chains on posts; a painted skin over them (`coatOf`), hanging weed (`hungWrack`) |
 | `lettering.js` | the words on signs |
 | `forts.js` | parapets with openings for guns, a gateway with a low stone arch, rough squared walling seen from near, a barred door |
 | `shopfronts.js` | old painted shop fronts: canted bays on turned posts, leaning name boards, canopies, cast-iron cresting, consoles, pilasters, glass lights in the pavement |
