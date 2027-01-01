@@ -72,6 +72,7 @@ import { JACKSONS_HILL } from './jacksonshill.js';
 import { STRAND_SLOPE } from './strandslope.js';
 import { PORTHMELLON_HILL } from './porthmellonhill.js';
 import { PORTHMELLON_ESTATE } from './porthmellonestate.js';
+import { PORTHMELLON_ESTATE_NORTH } from './porthmellonestatenorth.js';
 import { BY_HOSPITAL } from './byhospital.js';
 import { MARYS_HOSPITAL } from './maryshospital.js';
 import { ABBEY_FARM } from './abbeyfarm.js';
@@ -275,6 +276,7 @@ import { STRAND_CHURCH } from './strandchurch.js';
 import { STRAND_WEST } from './strandwest.js';
 import { TURKS_HEAD } from './turkshead.js';
 import { THE_FORGE } from './theforge.js';
+import { OLD_QUAY } from './oldquay.js';
 import { TOWN_BEACH } from './townbeach.js';
 import { MIDDLE } from './middle.js';
 import { MIDDLE_TOWN } from './middletown.js';
@@ -390,6 +392,7 @@ import { HALANGY_MAST } from './halangymast.js';
 export const MADE = {
   233546431: karma,
   ...TOWN_BEACH,
+  ...OLD_QUAY,
   ...DIAL_ROCKS,
   ...READING_ROOM,
   ...HILLTOP_HOUSE,
@@ -747,6 +750,7 @@ export const MADE = {
   ...JACKSONS_HILL,
   ...PORTHMELLON_HILL,
   ...PORTHMELLON_ESTATE,
+  ...PORTHMELLON_ESTATE_NORTH,
   ...BY_HOSPITAL,
   ...MARYS_HOSPITAL,
   ...AIRPORT,
