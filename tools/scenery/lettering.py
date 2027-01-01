@@ -85,6 +85,11 @@ SIGNS = {
     "sandpiper": ("SANDPIPER", "cinzel", 700, 0.86, 0.0, 0, 0),  # in the shop window, a flared roman (P1123)
     "sandpiper wall": ("sandpiper", "uncial-antiqua", 400, 1.0, 0.06, 0, 0),  # pale blue round letters painted under it (P1123)
     "daymark": ("TE 1637", "cabin", 700, 0.98, 0.06, 0.12, 0),  # cut in the Daymark's stone and standing out of it under the paint (P1057); plain strokes, their typeface judged
+    "old town": ("OLD TOWN", "tinos", 400, 1.0, 0.1, 0.15, 0.01),  # white on a small slate by the door (P1365)
+    "cottage": ("COTTAGE", "tinos", 400, 1.0, 0.1, 0, 0.01),
+    "calypso": ("CALYPSO", "open-sans-condensed", 700, 1.15, 0.03, 0, 0.02),  # blue, over the list of trips (P1683)
+    "v r": ("V R", "tinos", 700, 1.0, 0.0, 2.2, 0),  # either side of the crown on the post box (P1651)
+    "old town barn": ("OLD TOWN BARN", "tinos", 700, 1.0, 0.08, 0.1, 0),  # too far off in P1651 to be sure of its typeface
 }
 FINE = 0.012  # how far a curve may stray from its chords, in capitals
 
