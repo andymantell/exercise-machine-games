@@ -12,6 +12,7 @@ import { lichen, slated } from '../recipes.js';
 import { LAYER } from '../textures.js';
 import { gloss, of } from '../kit/basics.js';
 import { lettering } from '../kit/lettering.js';
+import { gatePath } from './grenofenpath.js';
 
 const F = new Frame(912.82, -1016.46, -0.55, 13), W = 13.03, BACK = -10.32, LOW = 9.3, LEDGE = 12.55, EAVE = 15.5, FLOOR = 10.3;
 const WHITE = of('render', 0xf0f1f1), SHADE = of('render', 0xd5dbd8), UPVC = gloss(0xf4f5f4), FELT = of('concrete', 0x5a5b5c), EDGE = gloss(0x3f3c3a, 'black', 140), SLATE = of('slate', 0x5d5f63), DARK = of('render', 0x23272a), PANES = gloss(0xb4c5cb, 'white', 40), BOARDS = of('render', 0x7d746a), POST = of('render', 0x5e564e), RED = of('concrete', 0x8c4531), CEMENT = of('concrete', 0xb5afa3), BROWN = of('boards', 0x47302b);
@@ -106,11 +107,11 @@ function balcony(m) {
 
 // The garden room: white frames over a low panel, a glazed door, and a roof of clear sheets in one slope falling away from the house (P505, P1517 and P1523, solved together within 2 pixels).
 function gardenRoom(m) {
-  const f = F, fine = m.level > 1, A = -4.84, O = -1.32, P = -7.27, SILL = 11.0, LOWER = 12.78, UPPER = 13.43, H = A0 + 0.14, y = (u) => LOWER + ((UPPER - LOWER) * (u - A)) / -A, side = f.across(A, 0, -1), rear = f.back(0, 0), a = A - 0.12, n = O + 0.12, r = P - 0.12;
+  const f = F, fine = m.level > 1, A = -4.61, O = -1.08, P = -7.67, SILL = 11.0, LOWER = 12.74, UPPER = 13.41, H = A0 + 0.14, y = (u) => LOWER + ((UPPER - LOWER) * (u - A)) / -A, side = f.across(A, 0, -1), rear = f.back(0, 0), a = A - 0.12, n = O + 0.12, r = P - 0.12;
   if (!fine) { m.wall(f, { u0: A, u1: H, o: O, y0: LOW, top: [[A, LOWER], [H, y(H)]], look: of('render', 0xaab6ba) }); m.wall(rear, { u0: -H, u1: -A, o: -P, y0: LOW, top: [[-H, y(H)], [-A, LOWER]], look: of('render', 0xaab6ba) }); m.wall(side, { u0: P, u1: O, y0: LOW, top: [[P, LOWER], [O, LOWER]], look: of('render', 0xaab6ba) }); } else {
-    const low = (g, p, q, o) => m.flat(g, [[p, o, FLOOR - 0.5], [q, o, FLOOR - 0.5], [q, o, SILL], [p, o, SILL]], [0, 1, 0], UPVC), glass = (g, p, q, o, at, h) => { low(g, p, q, o); glazing(m, g, o, { u0: p, u1: q, y0: SILL, top: [[p, h(p)], [q, h(q)]], at, rails: [12.24, 12.58], look: UPVC, seed: 30 }); };
-    glass(f, A, -3.3, O, [-4.1], y); glass(f, -2.33, H, O, [-1.43], y); glazing(m, f, O, { u0: -3.3, u1: -2.33, y0: 12.58, top: [[-3.3, y(-3.3)], [-2.33, y(-2.33)]], look: UPVC, seed: 30 }); m.door(f, O - 0.03, { u0: -3.3, u1: -2.33, y0: FLOOR + 0.02, y1: 12.56, kind: 'glazed', look: UPVC, frame: UPVC, leaves: 1, panes: [1, 1], step: false, metal: UPVC });
-    glass(side, P, O, 0, [-6.1, -4.9, -3.7, -2.5], () => LOWER); glass(rear, -H, -A, -P, [2.0, 3.4], (u) => y(-u)); m.box(f, -3.5, -2.1, O, O + 0.35, FLOOR - 0.4, FLOOR, CEMENT);
+    const low = (g, p, q, o) => m.flat(g, [[p, o, FLOOR - 0.5], [q, o, FLOOR - 0.5], [q, o, SILL], [p, o, SILL]], [0, 1, 0], UPVC), glass = (g, p, q, o, at, h) => { low(g, p, q, o); glazing(m, g, o, { u0: p, u1: q, y0: SILL, top: [[p, h(p)], [q, h(q)]], at, rails: [12.14, 12.46], look: UPVC, seed: 30 }); };
+    glass(f, A, -3.11, O, [-3.86], y); glass(f, -2.2, H, O, [-1.35], y); glazing(m, f, O, { u0: -3.11, u1: -2.2, y0: 12.46, top: [[-3.11, y(-3.11)], [-2.2, y(-2.2)]], look: UPVC, seed: 30 }); m.door(f, O - 0.03, { u0: -3.11, u1: -2.2, y0: FLOOR + 0.02, y1: 12.44, kind: 'glazed', look: UPVC, frame: UPVC, leaves: 1, panes: [1, 1], step: false, metal: UPVC });
+    glass(side, P, O, 0, [-6.35, -5.0, -3.7, -2.4], () => LOWER); glass(rear, -H, -A, -P, [2.0, 3.4], (u) => y(-u)); m.box(f, -3.3, -2.0, O, O + 0.35, FLOOR - 0.4, FLOOR, CEMENT);
   }
   const q = [[a, n, y(a) + 0.05], [H, n, y(H) + 0.05], [H, r, y(H) + 0.05], [a, r, y(a) + 0.05]]; m.flat(f, q, [-0.13, 0, 1], PANES); m.flat(f, q.map(([u, o, v]) => [u, o, v - 0.03]), [0.13, 0, -1], PANES); for (const [o, s] of [[n, 1], [r, -1]]) m.flat(f, [[a, o, y(a) - 0.1], [H, o, y(H) - 0.1], [H, o, y(H) + 0.06], [a, o, y(a) + 0.06]], [0, s, 0], UPVC);
   if (!fine) return; const bar = (p, v, w = 0.03) => m.mesh.bar(f.at(...p), f.at(...v), w, UPVC, m.level > 2 ? 6 : 4); for (let i = 1; i < 6; i++) { const o = n + ((r - n) * i) / 6; bar([a, o, y(a) + 0.07], [H, o, y(H) + 0.07]); } bar([a - 0.05, n, y(a) - 0.03], [a - 0.05, r, y(a) - 0.03], 0.06);
@@ -197,4 +198,4 @@ function garden(m) {
   const spare = ['straps', 'tuft', 'greenflax']; let n = 0; plant(m.mesh, near ? rows : fine ? rows.filter(([k]) => !spare.includes(k) && (!['heathery', 'leafy'].includes(k) || n++ % 2 === 0)) : rows.filter(([k], i) => i % 5 === 0), near ? m.level : fine ? 1 : 0.5, true);
 }
 
-export const GRENOFEN = { 233103611: (mesh, level, b, Maker) => { const m = new Maker(mesh, level); house(m); balcony(m); gardenRoom(m); garden(m); } };
+export const GRENOFEN = { 233103611: (mesh, level, b, Maker) => { const m = new Maker(mesh, level); house(m); balcony(m); gardenRoom(m); garden(m); gatePath(m); } };
