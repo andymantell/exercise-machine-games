@@ -209,6 +209,8 @@ import { ESTATE_OFFICE } from './estateoffice.js';
 import { ROCKPOOL } from './rockpool.js';
 import { BEACH_CAFE } from './ruinbeachcafe.js';
 import { RAVENS_COTTAGE } from './ravenscottage.js';
+import { LEMON_HALL } from './lemonhall.js';
+import { MASONIC_HALL } from './masonichall.js';
 import { PORTHLOO_SHEDS } from './porthloosheds.js';
 import { PORTHLOO_STUDIOS } from './porthloostudios.js';
 import { CAMBERDOWN } from './camberdown.js';
@@ -424,4 +426,6 @@ export const MADE = {
   ...PERIGLIS_COTTAGE,
   ...LANE_COTTAGES,
   ...CONNEMARA_COTTAGE,
+  ...MASONIC_HALL,
+  ...LEMON_HALL,
 };

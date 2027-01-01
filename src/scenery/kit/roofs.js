@@ -1,9 +1,9 @@
 // Roofs: slopes of slates and tiles with their undersides, edges, hips and boards.
-import { block, chance, gutter, rolltiles, ridge, PAINTS, shiplap, corrugated } from '../kit.js';
+import { block, chance, gutter, rolltiles, ridge, shiplap, PAINTS, corrugated } from '../kit.js';
 import { lin, Frame } from '../parts.js';
 import { lichen, slated } from '../recipes.js';
 import { LAYER } from '../textures.js';
-import { gloss, of, edged, paint, xz, between, outward, mix, tint } from './basics.js';
+import { between, edged, gloss, of, paint, xz, outward, mix, tint } from './basics.js';
 
 const BLACK = gloss(0x24262a, 'black');
 const GLAZED = { ...gloss(0x9fb0b4, 'varnish') };
@@ -479,4 +479,14 @@ export function seamedPyramid(m, f, { u0, u1, o0, o1, eave, head: H, pitch = 0.5
 export function hipTiles(m, f, a, b, { look = of('concrete', 0xc4714c), r = 0.125, long = 0.42, joint = of('concrete', 0x8a5a42), seed = 1 } = {}) {
   if (m.level < 2) { crest(m, f, a, b, look, r); return; } const L = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), n = Math.max(1, Math.round(L / long)), at = (t) => f.at(...a.map((v, i) => v + (b[i] - v) * t)), near = m.level > 2, gap = 0.014 / L;
   for (let i = 0; i < n; i++) { m.mesh.bar(at(i / n + (near ? gap / 2 : 0)), at((i + 1) / n - (near ? gap / 2 : 0)), r, tint(look, seed + i * 3.3, 0.16), near ? 12 : 5); } if (near) m.mesh.bar(at(0), at(1), r - 0.007, joint, 10);
+}
+
+// Broad old boards along a gable's two edges, their dark boarded soffit going back to the wall at o = 0, and paint come off in flakes along them (the Masonic Hall, P1144). line: [u, y] of the roof's edge, left foot, top, right foot; out: how far the edge stands from the wall; deep: the board's height; flakes: how many, and `bare` what shows there.
+export function oldBarge(m, f, line, { out = 0.3, deep = 0.34, look, soffit = look, bare = of('render', 0xbdbab2), flakes = 20, seed = 1 }) {
+  for (let i = 1; i < line.length; i++) {
+    const [a, p] = line[i - 1], [b, q] = line[i]; m.flat(f, [[a, out, p], [b, out, q], [b, out, q - deep], [a, out, p - deep]], [0, 1, 0], look); if (m.level < 1) continue;
+    m.flat(f, [[a, out, p - deep], [b, out, q - deep], [b, out - 0.04, q - deep], [a, out - 0.04, p - deep]], [0, 0, -1], look); m.flat(f, [[a, out - 0.04, p - deep * 0.5], [b, out - 0.04, q - deep * 0.5], [b, -0.02, q - deep * 0.5], [a, -0.02, p - deep * 0.5]], [0, 0, -1], soffit);
+    if (m.level > 2) for (let k = 0; k < flakes; k++) { const t = chance(seed + k * 3.7 + i * 11) * 0.9 + 0.05, l = 0.015 + 0.06 * chance(seed + k * 1.3) ** 3, d = 0.03 + (deep - 0.07) * chance(seed + k * 7.1 + i), u = a + (b - a) * t, y = p + (q - p) * t - d, s = (q - p) / (b - a); m.flat(f, [[u - l, out + 0.003, y - l * s - 0.008], [u + l * 0.7, out + 0.003, y + l * 0.7 * s - 0.012], [u + l, out + 0.003, y + l * s + 0.006], [u - l * 0.5, out + 0.003, y - l * 0.5 * s + 0.012]], [0, 1, 0], bare); }
+  }
+  for (const [[u, y], s] of [[line[0], -1], [line.at(-1), 1]]) m.flat(f, [[u, out, y], [u, out, y - deep], [u, -0.02, y - deep], [u, -0.02, y]], [s, 0, 0], look);
 }
