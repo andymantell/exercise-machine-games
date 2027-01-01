@@ -1,0 +1,127 @@
+{
+  "id": "harrys-walls",
+  "name": "Harry's Walls",
+  "island": "St Mary's",
+  "about": "The great fort that was never finished",
+  "at": [955, -890],
+  "up": 6,
+  "view": [915, 52, -804, -0.436, -0.296],
+  "sections": [
+    {
+      "title": "A modern fort",
+      "parts": [
+        {
+          "says": "This was begun in 1551 to guard the harbour. Only one side was built: two pointed corners and the wall between them, 27 metres long.",
+          "from": [
+            {
+              "source": "eh-harrys-walls"
+            }
+          ]
+        },
+        {
+          "says": "It isn't Harry's. Henry VIII had died in 1547, and it was built for his son, Edward VI.",
+          "from": [
+            {
+              "source": "eh-harrys-walls"
+            }
+          ]
+        },
+        {
+          "says": "The pointed corners were a new idea from Italy. If it had been finished it would have been one of the first forts like it in England.",
+          "from": [
+            {
+              "source": "eh-harrys-walls"
+            }
+          ]
+        },
+        {
+          "differ": "Why was it never finished?",
+          "versions": [
+            {
+              "says": "The builders soon saw that it was in the wrong place.",
+              "from": [
+                {
+                  "source": "eh-harrys-walls"
+                }
+              ]
+            },
+            {
+              "says": "It cost too much.",
+              "from": [
+                {
+                  "source": "conservation-2024",
+                  "where": "page 45"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "says": "People took the cut stone away to use again.",
+          "from": [
+            {
+              "source": "eh-harrys-walls"
+            },
+            {
+              "source": "conservation-2024",
+              "where": "page 45"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The standing stone",
+      "parts": [
+        {
+          "says": "Just beyond the fort is a tall standing stone, probably from the Bronze Age.",
+          "from": [
+            {
+              "source": "eh-harrys-walls"
+            }
+          ]
+        },
+        {
+          "says": "It may also have been used as a mark to steer by.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 216"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "to": "star-castle",
+      "says": "The fort that was built instead.",
+      "from": [
+        {
+          "source": "eh-harrys-walls"
+        }
+      ]
+    },
+    {
+      "to": "king-charless-castle",
+      "says": "Attention moved to Tresco, and this was built.",
+      "from": [
+        {
+          "source": "eh-harrys-walls"
+        }
+      ]
+    },
+    {
+      "to": "story-first-islanders",
+      "says": "The people who set up stones like this.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 22"
+        }
+      ]
+    }
+  ],
+  "missing": []
+}

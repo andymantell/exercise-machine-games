@@ -1,9 +1,10 @@
 // The histories of places (src/history), to read while flying round (Andy, 2026-12-31): a list for the menu, a sign over each place and a page that tells of it.
 // It belongs with the explorer mode and has nothing to do with the rowing. docs/histories.md.
 import { Vector3 } from 'three';
-import { PLACES, SOURCES } from '../history/index.js';
+import { CHAPTERS, PLACES, SOURCES } from '../history/index.js';
 import { pageHtml } from './history-page.js';
 
+const ALL = [...CHAPTERS, ...PLACES], under = (q) => (q.island && !q.name.startsWith(q.island) ? `${q.island}. ${q.about}` : q.about);
 const FAR = 500; // m: from how far off a sign can be seen
 
 const HTML = `<style>
@@ -45,22 +46,28 @@ export class Histories {
       const b = Object.assign(document.createElement('button'), { type: 'button', className, textContent: place.name }); b.dataset.place = place.id;
       if (small) b.append(Object.assign(document.createElement('small'), { textContent: small })); into.append(b); return b;
     };
-    for (const place of PLACES) button(menu, place, 'scene', `${place.island}. ${place.about}`).onclick = () => (this.place === place ? this.close() : this.open(place.id));
+    // Two lists, each folded away until it is wanted: there are too many to stand open above the rest of the menu.
+    this.lists = [['The story of the islands', CHAPTERS], ['Places', PLACES]].map(([title, list]) => {
+      const box = menu.appendChild(document.createElement('details')); box.append(Object.assign(document.createElement('summary'), { textContent: `${title} (${list.length})` }));
+      for (const q of list) button(box, q, 'scene', under(q)).onclick = () => (this.place === q ? this.close() : this.open(q.id));
+      return box;
+    });
     this.menu = menu; this.signs = PLACES.map((place) => { const b = button(ui.signs, place, ''); b.hidden = true; b.onclick = () => { if (place !== this.place) this.open(place.id, false); }; return { place, b, y: null, wide: 0 }; });
     ui.shut.onclick = () => this.close();
     ui.text.addEventListener('click', (e) => { const b = e.target.closest('[data-go]'); if (b) this.open(b.dataset.go); });
     window.addEventListener('keydown', (e) => { if (e.code === 'Escape' && this.place) this.close(); });
   }
 
-  // fly: whether the eye goes there too; not when its sign was pressed, as it is in view already.
+  // fly: whether the eye goes there too: never for a chapter, and not when its sign was pressed, as it is in view already.
   open(id, fly = true) {
-    const place = PLACES.find((q) => q.id === id); if (!place) return; const { ui } = this;
-    this.place = place; ui.name.textContent = place.name; ui.about.textContent = `${place.island}. ${place.about}`;
-    ui.text.innerHTML = pageHtml(place, SOURCES, PLACES); ui.page.hidden = false; ui.text.scrollTop = 0; this.mark(); this.opened();
-    if (fly) { const [x, y, z, yaw, pitch] = place.view; const [right, down] = this.aside(); this.go([x, y, z, yaw - right, pitch - down]); }
+    const place = ALL.find((q) => q.id === id); if (!place) return; const { ui } = this;
+    this.place = place; ui.name.textContent = place.name; ui.about.textContent = under(place);
+    ui.text.innerHTML = pageHtml(place, SOURCES, ALL); ui.page.hidden = false; ui.text.scrollTop = 0; this.mark(); this.opened();
+    this.lists[place.view ? 1 : 0].open = true;
+    if (fly && place.view) { const [x, y, z, yaw, pitch] = place.view; const [right, down] = this.aside(); this.go([x, y, z, yaw - right, pitch - down]); }
   }
   close() { this.place = null; this.ui.page.hidden = true; this.mark(); }
-  mark() { for (const b of this.menu.children) b.setAttribute('aria-pressed', b.dataset.place === this.place?.id); for (const s of this.signs) s.b.toggleAttribute('aria-current', s.place === this.place); }
+  mark() { for (const b of this.menu.querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.place === this.place?.id); for (const s of this.signs) s.b.toggleAttribute('aria-current', s.place === this.place); }
   // How far to turn from a place's view so that it stands clear of what is on the screen: [to the right, downwards], radians. The page is beside it, or on a phone held upright below it.
   aside() {
     const page = this.ui.page.getBoundingClientRect(), left = this.menu.getBoundingClientRect().right, f = innerHeight / 2 / Math.tan((this.camera.fov * Math.PI) / 360);

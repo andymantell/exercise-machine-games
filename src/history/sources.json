@@ -138,6 +138,106 @@
     "url": "https://archaeologydataservice.ac.uk/catalogue/adsdata/arch-1062-1/dissemination/pdf/cornwall2-346328_1.pdf",
     "rights": "All rights reserved. Told here in our own words, with short quotations."
   },
+  "eh-scilly": {
+    "title": "Historic sites of Scilly",
+    "by": "English Heritage",
+    "short": "English Heritage, Historic sites of Scilly",
+    "url": "https://www.english-heritage.org.uk/learn/histories/historic-sites-of-scilly/",
+    "rights": "All rights reserved. Told here in our own words, with short quotations."
+  },
+  "eh-bants-carn": {
+    "title": "History of Bant's Carn Burial Chamber and Halangy Down Ancient Village",
+    "by": "English Heritage",
+    "short": "English Heritage, Bant's Carn",
+    "url": "https://www.english-heritage.org.uk/visit/places/bants-carn-burial-chamber-and-halangy-down-ancient-village/history/",
+    "rights": "All rights reserved. Told here in our own words, with short quotations."
+  },
+  "eh-porth-hellick": {
+    "title": "History of Porth Hellick Down Burial Chamber",
+    "by": "English Heritage",
+    "short": "English Heritage, Porth Hellick Down",
+    "url": "https://www.english-heritage.org.uk/visit/places/porth-hellick-down-burial-chamber/history/",
+    "rights": "All rights reserved. Told here in our own words, with short quotations."
+  },
+  "eh-garrison": {
+    "title": "History of Garrison Walls",
+    "by": "English Heritage",
+    "short": "English Heritage, Garrison Walls",
+    "url": "https://www.english-heritage.org.uk/visit/places/garrison-walls/history/",
+    "rights": "All rights reserved. Told here in our own words, with short quotations."
+  },
+  "eh-king-charless": {
+    "title": "History of King Charles's Castle",
+    "by": "English Heritage",
+    "short": "English Heritage, King Charles's Castle",
+    "url": "https://www.english-heritage.org.uk/visit/places/king-charless-castle/history/",
+    "rights": "All rights reserved. Told here in our own words, with short quotations."
+  },
+  "eh-cromwells": {
+    "title": "History of Cromwell's Castle",
+    "by": "English Heritage",
+    "short": "English Heritage, Cromwell's Castle",
+    "url": "https://www.english-heritage.org.uk/visit/places/cromwells-castle/history/",
+    "rights": "All rights reserved. Told here in our own words, with short quotations."
+  },
+  "eh-old-blockhouse": {
+    "title": "History of the Old Blockhouse",
+    "by": "English Heritage",
+    "short": "English Heritage, Old Blockhouse",
+    "url": "https://www.english-heritage.org.uk/visit/places/old-blockhouse/history/",
+    "rights": "All rights reserved. Told here in our own words, with short quotations."
+  },
+  "eh-harrys-walls": {
+    "title": "History of Harry's Walls",
+    "by": "English Heritage",
+    "short": "English Heritage, Harry's Walls",
+    "url": "https://www.english-heritage.org.uk/visit/places/harrys-walls/history/",
+    "rights": "All rights reserved. Told here in our own words, with short quotations."
+  },
+  "th-bishop-rock": {
+    "title": "Bishop Rock Lighthouse",
+    "by": "Trinity House",
+    "short": "Trinity House, Bishop Rock",
+    "url": "https://www.trinityhouse.co.uk/lighthouses-and-lightvessels/bishop-rock-lighthouse",
+    "rights": "All rights reserved. Told here in our own words, with short quotations."
+  },
+  "th-round-island": {
+    "title": "Round Island Lighthouse",
+    "by": "Trinity House",
+    "short": "Trinity House, Round Island",
+    "url": "https://www.trinityhouse.co.uk/lighthouses-and-lightvessels/round-island-lighthouse",
+    "rights": "All rights reserved. Told here in our own words, with short quotations."
+  },
+  "heath-1750": {
+    "title": "A Natural and Historical Account of the Islands of Scilly",
+    "by": "Robert Heath",
+    "year": 1750,
+    "short": "Heath, 1750",
+    "url": "https://archive.org/details/bim_eighteenth-century_a-natural-and-historical_heath-robert_1750",
+    "rights": "Out of copyright"
+  },
+  "lysons-1814": {
+    "title": "The Scilly Islands, in Magna Britannia, volume 3, Cornwall",
+    "by": "Daniel Lysons and Samuel Lysons",
+    "year": 1814,
+    "short": "Lysons, 1814",
+    "url": "https://www.british-history.ac.uk/magna-britannia/vol3/pp330-337",
+    "rights": "Out of copyright"
+  },
+  "wiki-samson": {
+    "title": "Samson, Isles of Scilly",
+    "by": "Wikipedia contributors",
+    "short": "Wikipedia, Samson",
+    "url": "https://en.wikipedia.org/wiki/Samson,_Isles_of_Scilly",
+    "rights": "CC BY-SA 4.0"
+  },
+  "wiki-old-style": {
+    "title": "Old Style and New Style dates",
+    "by": "Wikipedia contributors",
+    "short": "Wikipedia, Old Style and New Style dates",
+    "url": "https://en.wikipedia.org/wiki/Old_Style_and_New_Style_dates",
+    "rights": "CC BY-SA 4.0"
+  },
   "geograph-1945481": {
     "title": "Bryher Stores and Post Office",
     "by": "Richard Croft, Geograph",

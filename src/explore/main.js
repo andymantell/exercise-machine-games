@@ -19,14 +19,14 @@ async function start() {
     if (live && sky.id === 'live') { status('Asking the Met Office about the sea…'); await Promise.race([live, new Promise((r) => setTimeout(r, 6000))]); }
     return (sky.conditions = conditionsFor(seaOf(sky.id), { year: TODAY, date: q.get('date'), time: q.get('time'), tide }));
   } });
-  const { ctx, camera, sea, scillonian, lyonesse, fly } = world;
+  const { ctx, camera, sea, scillonian, lyonesse, comings, fly } = world;
 
-  // The Scillonian and Lyonesse Lady lie at St Mary's quay, or are away while there is too little water there. One thing after another, as a ship still loading would otherwise turn
+  // The Scillonian and Lyonesse Lady lie at St Mary's quay, or are away, and the yachts stay on their moorings, while there is too little water there. One thing after another, as a ship still loading would otherwise turn
   // up after she had been sent away.
   let berthed = true, which = ship, moving = world.ships({ sea: sky.conditions, which });
   const send = () => { const on = berthed; moving = moving.then(async () => {
     const { date, time } = sky.conditions, d = on ? { year: ctx.year, date, time, which } : { year: 0 };
-    await Promise.all([scillonian.begin({ ...d, racing: false }), lyonesse.begin({ ...d, level: on ? sea.conditions.tide.level : 0 })]);
+    await Promise.all([scillonian.begin({ ...d, racing: false }), lyonesse.begin({ ...d, level: on ? sea.conditions.tide.level : 0 }), comings.begin({ year: on ? ctx.year : 0 })]);
   }).catch((e) => console.error('the ships:', e)); };
   await moving;
 

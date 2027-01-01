@@ -1,0 +1,132 @@
+{
+  "id": "old-blockhouse",
+  "name": "The Old Blockhouse",
+  "island": "Tresco",
+  "about": "A gun platform over Old Grimsby harbour",
+  "landmark": "Old Blockhouse",
+  "at": [-266, -5466],
+  "up": 6,
+  "view": [-210, 45, -5498, 2.094, -0.367],
+  "sections": [
+    {
+      "title": "Building it",
+      "parts": [
+        {
+          "says": "This small fort was built to guard the harbour of Old Grimsby. Stone steps lead up to a platform for guns, seven metres by six, on top of a natural rock.",
+          "from": [
+            {
+              "source": "eh-old-blockhouse"
+            }
+          ]
+        },
+        {
+          "differ": "When was it built?",
+          "versions": [
+            {
+              "says": "Between 1548 and 1554.",
+              "from": [
+                {
+                  "source": "eh-old-blockhouse"
+                },
+                {
+                  "source": "framework-2019",
+                  "where": "page 230"
+                }
+              ]
+            },
+            {
+              "says": "Probably in the late 1540s.",
+              "from": [
+                {
+                  "source": "eh-scilly"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "says": "A few men kept watch from a small lean-to in one corner.",
+          "from": [
+            {
+              "source": "eh-old-blockhouse"
+            }
+          ]
+        },
+        {
+          "says": "In the 1600s and 1700s it was called Dover, or Dover Fort.",
+          "from": [
+            {
+              "source": "borlase-1756",
+              "where": "page 49"
+            },
+            {
+              "source": "conservation-2024",
+              "where": "page 45"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The attack of 1651",
+      "parts": [
+        {
+          "says": "It saw no fighting until the Civil War. The King's men defended it hard, but it was little use against the longer guns of Blake's ships.",
+          "from": [
+            {
+              "source": "eh-old-blockhouse"
+            }
+          ]
+        },
+        {
+          "says": "A second room with a fireplace was probably added for soldiers at that time.",
+          "from": [
+            {
+              "source": "eh-old-blockhouse"
+            }
+          ]
+        },
+        {
+          "says": "In 1750 it was still thought that it could guard the harbour, if it was fitted up again.",
+          "from": [
+            {
+              "source": "heath-1750",
+              "where": "page 92"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "to": "king-charless-castle",
+      "says": "Its larger partner on the west side.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 45"
+        }
+      ]
+    },
+    {
+      "to": "harrys-walls",
+      "says": "The fort begun on St Mary's at about the same time.",
+      "from": [
+        {
+          "source": "eh-old-blockhouse"
+        }
+      ]
+    },
+    {
+      "to": "story-civil-war",
+      "says": "How Blake took the islands.",
+      "from": [
+        {
+          "source": "eh-old-blockhouse"
+        }
+      ]
+    }
+  ],
+  "missing": []
+}

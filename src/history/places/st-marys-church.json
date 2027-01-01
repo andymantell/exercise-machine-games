@@ -1,0 +1,150 @@
+{
+  "id": "st-marys-church",
+  "name": "St Mary's Church",
+  "island": "St Mary's",
+  "about": "Augustus Smith's church in Hugh Town",
+  "landmark": "St Mary's Church",
+  "at": [652, -583],
+  "up": 20,
+  "view": [610, 45, -657, -2.618, -0.329],
+  "sections": [
+    {
+      "title": "Building it",
+      "parts": [
+        {
+          "says": "Hugh Town had no church of its own. In 1822 Woodley wrote that a new one near the town was badly needed, but hardly to be hoped for.",
+          "from": [
+            {
+              "source": "woodley-1822",
+              "where": "pages 195 and 196"
+            }
+          ]
+        },
+        {
+          "says": "Augustus Smith had to build one under the terms of his lease.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 109"
+            },
+            {
+              "source": "framework-2019",
+              "where": "page 227"
+            }
+          ]
+        },
+        {
+          "differ": "When was it built?",
+          "versions": [
+            {
+              "says": "1836 to 1838.",
+              "from": [
+                {
+                  "source": "churches-uk"
+                }
+              ]
+            },
+            {
+              "says": "1838.",
+              "from": [
+                {
+                  "source": "framework-2019",
+                  "where": "page 227"
+                },
+                {
+                  "source": "mothersole-1910",
+                  "where": "page 126"
+                }
+              ]
+            },
+            {
+              "says": "By 1839, to Smith's own design.",
+              "from": [
+                {
+                  "source": "framework-2019",
+                  "where": "page 224"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "says": "The Reverend North found it plain, and liked it for that.",
+          "from": [
+            {
+              "source": "north-1850",
+              "where": "page 73",
+              "quote": "Its extreme simplicity is, perhaps, its chief ornament"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "What is in it",
+      "parts": [
+        {
+          "says": "A carved wooden lion from the Association, the flagship wrecked in 1707.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 71"
+            }
+          ]
+        },
+        {
+          "says": "Two lead rainwater tanks of 1727 from Star Castle, with King George I's monogram and cherubs' heads.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 49"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "to": "old-town-church",
+      "says": "The church it took over from.",
+      "from": [
+        {
+          "source": "mothersole-1910",
+          "where": "page 126"
+        }
+      ]
+    },
+    {
+      "to": "star-castle",
+      "says": "Where the lead tanks came from.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 49"
+        }
+      ]
+    },
+    {
+      "to": "story-augustus-smith",
+      "says": "The man who built it.",
+      "from": [
+        {
+          "source": "framework-2019",
+          "where": "page 227"
+        }
+      ]
+    },
+    {
+      "to": "story-wrecks-and-lights",
+      "says": "The wreck that the lion came from.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 71"
+        }
+      ]
+    }
+  ],
+  "missing": []
+}

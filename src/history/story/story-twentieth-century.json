@@ -1,0 +1,173 @@
+{
+  "id": "story-twentieth-century",
+  "name": "11. The twentieth century",
+  "about": "Guns, flying boats, ferries and visitors",
+  "sections": [
+    {
+      "title": "Guns",
+      "parts": [
+        {
+          "says": "Large new batteries were built on the Garrison between 1898 and 1901, in case of war with France.",
+          "from": [
+            {
+              "source": "eh-garrison"
+            },
+            {
+              "source": "framework-2019",
+              "where": "page 231"
+            }
+          ]
+        },
+        {
+          "says": "Mothersole wrote that in 1905, after five years and a quarter of a million pounds, it was found that firing the guns would bring down the houses of Hugh Town. They were given up.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "pages 38 and 39"
+            }
+          ]
+        },
+        {
+          "says": "The Garrison was armed again in the First World War, with almost 1,000 servicemen.",
+          "from": [
+            {
+              "source": "eh-garrison"
+            }
+          ]
+        },
+        {
+          "says": "Flying boats were based at Porth Mellon on St Mary's and at the Abbey Farm on Tresco in the First World War.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 232"
+            }
+          ]
+        },
+        {
+          "says": "In the Second World War, 27 pillboxes were built round St Mary's. Some are hidden inside the old batteries on the Garrison.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 231"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Boats and planes",
+      "parts": [
+        {
+          "says": "After the First World War the islanders set up their own steamship company, in 1920. The first Scillonian made her first regular trip on 2 February 1926.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 215, citing Chudleigh 1992"
+            }
+          ]
+        },
+        {
+          "says": "Scillonian II came in 1955 and Scillonian III in 1977.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 215"
+            }
+          ]
+        },
+        {
+          "says": "Planes began to fly to St Mary's on 15 September 1937, and landed on the golf course.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 218, citing Gill 1975"
+            }
+          ]
+        },
+        {
+          "says": "Helicopters came in May 1964.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 218"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Running the islands",
+      "parts": [
+        {
+          "says": "Scilly got a council of its own in 1891.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 23"
+            }
+          ]
+        },
+        {
+          "says": "In 1949 the people of Hugh Town were able to buy the land their houses stood on. The Duchy of Cornwall still owns the rest.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 24"
+            }
+          ]
+        },
+        {
+          "says": "Electric lights were put up in the streets of Hugh Town in the 1930s. Mains electricity reached the off islands in 1985.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 226"
+            }
+          ]
+        },
+        {
+          "says": "Visitors are now the biggest part of how Scilly earns its living.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 224"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "to": "star-castle",
+      "says": "The castle and the Garrison.",
+      "from": [
+        {
+          "source": "eh-garrison"
+        }
+      ]
+    },
+    {
+      "to": "telegraph-tower",
+      "says": "Where Marconi listened for wireless signals.",
+      "from": [
+        {
+          "source": "framework-2019",
+          "where": "page 217"
+        }
+      ]
+    },
+    {
+      "to": "story-drowned-land",
+      "says": "Back to the beginning.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 15"
+        }
+      ]
+    }
+  ],
+  "missing": []
+}

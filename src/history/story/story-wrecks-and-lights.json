@@ -1,0 +1,308 @@
+{
+  "id": "story-wrecks-and-lights",
+  "name": "7. Wrecks and lights",
+  "about": "From the loss of the fleet in 1707 to the last light of 1911",
+  "sections": [
+    {
+      "title": "The loss of the fleet",
+      "parts": [
+        {
+          "says": "On 22 October 1707 Admiral Sir Cloudesley Shovell's fleet, coming home from Toulon in fog, ran onto the Western Rocks. Four ships were lost.",
+          "from": [
+            {
+              "source": "woodley-1822",
+              "where": "pages 44 and 45"
+            },
+            {
+              "source": "framework-2019",
+              "where": "page 213"
+            }
+          ]
+        },
+        {
+          "differ": "How many people died?",
+          "versions": [
+            {
+              "says": "More than 1,500.",
+              "from": [
+                {
+                  "source": "framework-2019",
+                  "where": "page 213"
+                }
+              ]
+            },
+            {
+              "says": "About 2,000.",
+              "from": [
+                {
+                  "source": "woodley-1822",
+                  "where": "page 45"
+                },
+                {
+                  "source": "th-bishop-rock"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "says": "Only one man lived from the Admiral's own ship, the Association. He floated on a piece of timber to a rock, and waited there for days until a boat could reach him.",
+          "from": [
+            {
+              "source": "woodley-1822",
+              "where": "page 46"
+            }
+          ]
+        },
+        {
+          "says": "The Admiral's body came ashore at Porth Hellick and was buried in the sand, then moved to Westminster Abbey.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "page 134"
+            },
+            {
+              "source": "conservation-2024",
+              "where": "page 71"
+            }
+          ]
+        },
+        {
+          "says": "The disaster helped to bring about the Longitude Act of 1714, which offered a large prize for a way to work out a ship's position at sea.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 213"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Lights",
+      "parts": [
+        {
+          "says": "The lighthouse on St Agnes was built in 1680, and burned coal. The Daymark on St Martin's followed in the same decade.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 70"
+            },
+            {
+              "source": "framework-2019",
+              "where": "page 216"
+            }
+          ]
+        },
+        {
+          "says": "The Bishop Rock was lit in 1858 and Round Island in 1887. Peninnis took over from St Agnes in 1911.",
+          "from": [
+            {
+              "source": "th-bishop-rock"
+            },
+            {
+              "source": "th-round-island"
+            },
+            {
+              "source": "conservation-2024",
+              "where": "page 119"
+            },
+            {
+              "source": "framework-2019",
+              "where": "page 216"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Wrecks",
+      "parts": [
+        {
+          "says": "There are 771 recorded losses of ships in Scilly since 1547.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 208, citing Johns and others 2004"
+            }
+          ]
+        },
+        {
+          "says": "On 4 January 1841 the steamer Thames, on her way from Dublin to London, was wrecked on the Western Rocks. Four of the 65 people on board were saved.",
+          "from": [
+            {
+              "source": "north-1850",
+              "where": "page 37"
+            }
+          ]
+        },
+        {
+          "says": "On 7 May 1875 the German liner Schiller struck the Retarrier Ledges in fog.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 217"
+            },
+            {
+              "source": "mothersole-1910",
+              "where": "page 98"
+            }
+          ]
+        },
+        {
+          "differ": "How many died in the Schiller?",
+          "versions": [
+            {
+              "says": "310.",
+              "from": [
+                {
+                  "source": "mothersole-1910",
+                  "where": "page 98"
+                }
+              ]
+            },
+            {
+              "says": "311, of whom 147 were brought to Old Town to be buried.",
+              "from": [
+                {
+                  "source": "conservation-2024",
+                  "where": "page 119, citing Arlott 1972"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "says": "At Christmas time in 1907 the Thomas W. Lawson, a seven-masted sailing ship full of oil, broke up off Annet in a gale. An islander remembered that everything reeked of oil. The gig Slippen from St Agnes rescued survivors.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "pages 105 to 107"
+            },
+            {
+              "source": "conservation-2024",
+              "where": "page 119"
+            }
+          ]
+        },
+        {
+          "says": "In April 1910 the liner Minnehaha ran onto the Scilly Rock in fog. Everyone was saved. Her cattle swam for it and were put on Samson, and islanders brought in clocks, sewing machines, pianos and motor cars. She was later floated off.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "pages 98 to 105"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "False lights",
+      "parts": [
+        {
+          "differ": "Did islanders ever lure ships onto the rocks?",
+          "versions": [
+            {
+              "says": "There are stories of it, such as a lantern tied between a cow's horns.",
+              "from": [
+                {
+                  "source": "mothersole-1910",
+                  "where": "page 161"
+                }
+              ]
+            },
+            {
+              "says": "There may or may not be any truth in them. By 1910 islanders did all they could to prevent a wreck.",
+              "from": [
+                {
+                  "source": "mothersole-1910",
+                  "where": "page 98"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "says": "Crews from the islands have long gone out to save lives, in gigs and then also in lifeboats. The first lifeboat came to St Mary's in 1840.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "pages 217 and 218"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "to": "st-agnes-lighthouse",
+      "says": "The first lighthouse.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 70"
+        }
+      ]
+    },
+    {
+      "to": "daymark",
+      "says": "The tower for daylight.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 70"
+        }
+      ]
+    },
+    {
+      "to": "bishop-rock",
+      "says": "The hardest one to build.",
+      "from": [
+        {
+          "source": "th-bishop-rock"
+        }
+      ]
+    },
+    {
+      "to": "round-island",
+      "says": "The red light in the north.",
+      "from": [
+        {
+          "source": "th-round-island"
+        }
+      ]
+    },
+    {
+      "to": "porth-hellick",
+      "says": "Near the bay where the Admiral was found.",
+      "from": [
+        {
+          "source": "mothersole-1910",
+          "where": "page 134"
+        }
+      ]
+    },
+    {
+      "to": "old-town-church",
+      "says": "Where many of the drowned are buried.",
+      "from": [
+        {
+          "source": "mothersole-1910",
+          "where": "page 126"
+        }
+      ]
+    },
+    {
+      "to": "story-hungry-years",
+      "says": "The next chapter: the bad years.",
+      "from": [
+        {
+          "source": "framework-2019",
+          "where": "page 226"
+        }
+      ]
+    }
+  ],
+  "missing": []
+}

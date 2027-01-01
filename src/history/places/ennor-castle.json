@@ -1,0 +1,223 @@
+{
+  "id": "ennor-castle",
+  "name": "Ennor Castle",
+  "island": "St Mary's",
+  "about": "The lost castle of Old Town",
+  "at": [1406, -346],
+  "up": 8,
+  "view": [1343, 50, -256, -0.611, -0.275],
+  "sections": [
+    {
+      "title": "The castle",
+      "parts": [
+        {
+          "says": "Ennor Castle was the chief place of southern Scilly in the Middle Ages. It is first recorded in 1244.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 35"
+            }
+          ]
+        },
+        {
+          "says": "In 1306 Ralph Blanchminster held it from the King in return for keeping twelve armed men there.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 172"
+            },
+            {
+              "source": "mothersole-1910",
+              "where": "page 27"
+            }
+          ]
+        },
+        {
+          "says": "Soon after that the coroner, William le Poer, complained that Blanchminster sheltered thieves instead of keeping the peace. Blanchminster threw him into prison and made him pay a hundred marks.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "page 28"
+            }
+          ]
+        },
+        {
+          "differ": "When was the coroner locked up?",
+          "versions": [
+            {
+              "says": "In 1305, after he went to Tresco to take charge of goods from a wreck.",
+              "from": [
+                {
+                  "source": "framework-2019",
+                  "where": "page 170"
+                }
+              ]
+            },
+            {
+              "says": "About two years after 1306.",
+              "from": [
+                {
+                  "source": "mothersole-1910",
+                  "where": "page 28"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "differ": "When was Blanchminster allowed to fortify the castle?",
+          "versions": [
+            {
+              "says": "1314.",
+              "from": [
+                {
+                  "source": "lysons-1814"
+                }
+              ]
+            },
+            {
+              "says": "1315.",
+              "from": [
+                {
+                  "source": "conservation-2024",
+                  "where": "page 35, citing Henderson 1960"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "says": "By 1554 a garrison of 150 men, with five light guns, was based in Scilly. The castle was its armoury.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 230"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The end of it",
+      "parts": [
+        {
+          "differ": "What happened to the castle?",
+          "versions": [
+            {
+              "says": "The stone was carried off to build Star Castle, in 1593.",
+              "from": [
+                {
+                  "source": "woodley-1822",
+                  "where": "page 197"
+                },
+                {
+                  "source": "mothersole-1910",
+                  "where": "page 128"
+                }
+              ]
+            },
+            {
+              "says": "It was mostly taken down before the middle of the 1500s.",
+              "from": [
+                {
+                  "source": "conservation-2024",
+                  "where": "page 35"
+                }
+              ]
+            },
+            {
+              "says": "It is said that Oliver Cromwell beat it down.",
+              "from": [
+                {
+                  "source": "north-1850",
+                  "where": "page 90"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "says": "Around 1800 the last of the walls went to build cottages at the foot of the hill.",
+          "from": [
+            {
+              "source": "north-1850",
+              "where": "page 90"
+            },
+            {
+              "source": "woodley-1822",
+              "where": "page 198"
+            }
+          ]
+        },
+        {
+          "says": "Only the rock and a little walling are left, hidden in trees. It is private ground.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 35"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "A legend",
+      "parts": [
+        {
+          "says": "One tale says that a chain was stretched across the bay, and that monks took a toll from everyone who landed. The Earl of Cornwall came in disguise, leapt over the chain and killed the prior, who cursed him as he died. People blamed the curse for the decline of Old Town. Mothersole calls it a tradition.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "pages 125 and 126"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "to": "old-town-church",
+      "says": "The church across the bay.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 36"
+        }
+      ]
+    },
+    {
+      "to": "star-castle",
+      "says": "The castle said to be built from its stones.",
+      "from": [
+        {
+          "source": "woodley-1822",
+          "where": "page 197"
+        }
+      ]
+    },
+    {
+      "to": "tresco-priory",
+      "says": "The monks who held the northern islands.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 35"
+        }
+      ]
+    },
+    {
+      "to": "story-monks-and-lords",
+      "says": "How this fits into the story of the islands.",
+      "from": [
+        {
+          "source": "framework-2019",
+          "where": "page 172"
+        }
+      ]
+    }
+  ],
+  "missing": [
+    "any picture or plan of the castle while it stood"
+  ]
+}

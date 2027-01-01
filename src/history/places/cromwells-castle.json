@@ -1,0 +1,217 @@
+{
+  "id": "cromwells-castle",
+  "name": "Cromwell's Castle",
+  "island": "Tresco",
+  "about": "The round tower that guards New Grimsby",
+  "landmark": "Cromwell's Castle",
+  "at": [-1820, -5968],
+  "up": 20,
+  "view": [-1883, 29, -5878, -0.611, -0.136],
+  "sections": [
+    {
+      "title": "Building it",
+      "parts": [
+        {
+          "says": "Parliament's men built this tower after they took the islands from the King's men in 1651. Its guns could sweep the channel close to the water.",
+          "from": [
+            {
+              "source": "eh-cromwells"
+            },
+            {
+              "source": "mothersole-1910",
+              "where": "page 37"
+            }
+          ]
+        },
+        {
+          "differ": "When was it finished?",
+          "versions": [
+            {
+              "says": "It was built in 1651.",
+              "from": [
+                {
+                  "source": "eh-cromwells"
+                }
+              ]
+            },
+            {
+              "says": "In 1651 to 1652.",
+              "from": [
+                {
+                  "source": "framework-2019",
+                  "where": "page 230"
+                }
+              ]
+            },
+            {
+              "says": "It was called “new” in 1652, but may have been built in stages.",
+              "from": [
+                {
+                  "source": "conservation-2024",
+                  "where": "page 49"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "says": "An older blockhouse is thought to have stood on the spot.",
+          "from": [
+            {
+              "source": "eh-cromwells"
+            },
+            {
+              "source": "framework-2019",
+              "where": "page 230"
+            }
+          ]
+        },
+        {
+          "says": "Some of the stone came from King Charles's Castle on the hill above.",
+          "from": [
+            {
+              "source": "eh-cromwells"
+            },
+            {
+              "source": "mothersole-1910",
+              "where": "page 37"
+            }
+          ]
+        },
+        {
+          "says": "The walls are nearly four metres thick. The first door was high up, and reached by wooden stairs.",
+          "from": [
+            {
+              "source": "eh-cromwells"
+            }
+          ]
+        },
+        {
+          "says": "It is named in honour of Oliver Cromwell. He was never here.",
+          "from": [
+            {
+              "source": "borlase-1756",
+              "where": "page 44"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "After the war",
+      "parts": [
+        {
+          "says": "Twenty soldiers guarded it after Charles II came back to the throne.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "page 38"
+            }
+          ]
+        },
+        {
+          "says": "In 1740, during a war with Spain, it was repaired and made ready. A gun platform was added on the side towards the sea.",
+          "from": [
+            {
+              "source": "borlase-1756",
+              "where": "page 48"
+            },
+            {
+              "source": "eh-cromwells"
+            }
+          ]
+        },
+        {
+          "differ": "What state was it in after that?",
+          "versions": [
+            {
+              "says": "In the 1750s nobody was kept there and the timber was rotting.",
+              "from": [
+                {
+                  "source": "borlase-1756",
+                  "where": "page 48"
+                }
+              ]
+            },
+            {
+              "says": "By 1822 the floors had fallen in.",
+              "from": [
+                {
+                  "source": "woodley-1822",
+                  "where": "page 301"
+                }
+              ]
+            },
+            {
+              "says": "In 1850 and 1852 it was in good order, kept up by the Board of Ordnance.",
+              "from": [
+                {
+                  "source": "north-1850",
+                  "where": "page 15"
+                },
+                {
+                  "source": "whitfeld-1852",
+                  "where": "page 117"
+                }
+              ]
+            },
+            {
+              "says": "In 1910 most of the woodwork was gone and the inside was green with damp. The walls were as strong as ever.",
+              "from": [
+                {
+                  "source": "mothersole-1910",
+                  "where": "page 150"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Hangman's Island",
+      "parts": [
+        {
+          "says": "The high rock in the channel is called Hangman's Island. It is said that Parliament's officers hanged some mutinous soldiers there.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "page 150"
+            },
+            {
+              "source": "north-1850",
+              "where": "page 15, citing Troutbeck"
+            },
+            {
+              "source": "woodley-1822",
+              "where": "page 301"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "to": "king-charless-castle",
+      "says": "The older fort on the hill above.",
+      "from": [
+        {
+          "source": "eh-cromwells"
+        }
+      ]
+    },
+    {
+      "to": "story-civil-war",
+      "says": "How Parliament took the islands.",
+      "from": [
+        {
+          "source": "eh-cromwells"
+        }
+      ]
+    }
+  ],
+  "missing": [
+    "the names of the soldiers said to have been hanged, or a record made at the time"
+  ]
+}
