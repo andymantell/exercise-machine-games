@@ -157,6 +157,8 @@ Look here for the nearest thing to what your photograph shows, and open only tha
 - `townshill.js` (Townshill, Tresco, P1313, P1314, P1203, P1285): a granite front with its end painted white, a rendered wing behind in an L (`gabledCross` from the main roof), slates hung down one verge, an oak screen of glass on a deck, oval bulkhead lamps (`ovalLamp`), a dry wall holding the terrace, and a small open tree (`boughTree`)
 - `newgrimsby.js`: New Grimsby, Tresco: the houses round the harbour, its sea wall, and the cafe on the quay with its garden. Openings and heights were read off photographs
 - `made/bayhouse.js` (Bay House, an L of old squared granite under new slates, and the low house against its gable), `made/cliffcottage.js` (Cliff Cottage) and `made/thewarren.js` (The Warren), all at New Grimsby: nothing to import. What came of them is in the kit: `hipCorner` (the outer corner of an L's roof), `plankSeat` (a bleached bench by a lane), `looseHedge` (a hedge let grow, lumpy, for one that `hedgeAlong` makes too square). Cliff Cottage's lawn is a mesh of its own, level with the slabs where the survey's ground falls away.
+- `stnicholaschurch.js` with `stnicholaschurchyard.js` (St Nicholas' Church, Dolphin Town, Tresco, P285, P1579, P1581, P622, P1110), a landmark: `roseWindow`, `splayedLight` lancets, a tower with `belfryLouvres` and a `tentRoof` patched with gold lichen, thirty gravestones with `lichenFreckles`, `graveRails` round a plot, a traced lane wall under `ivyCoat`, `strutGate`, an `enamelPlate`
+- `thatch.js` (Thatch, across the lane, P1312, P1204, P1205): limewashed rubble over a black foot, `paintedSash` in black frames with white reveals (`reveal`), a catslide at the back
 
 ## St Martin's
 
