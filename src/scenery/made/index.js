@@ -267,6 +267,8 @@ import { THE_WRASSE } from './thewrasse.js';
 import { PORTHCRESSA_CORNER } from './porthcressacorner.js';
 import { HUGH_STREET_BACKS } from './hughstreetbacks.js';
 import { BLUE_FRONTED_SHOP } from './bluefrontedshop.js';
+import { CHAPEL_ROW } from './chapelrow.js';
+import { OLD_WESLEYAN_CHAPEL } from './oldwesleyanchapel.js';
 import { HALANGY_POINT } from './halangypoint.js';
 import { SPANISH_LEDGE } from './spanishledge.js';
 import { TOWN_HALL } from './townhall.js';
@@ -513,7 +515,7 @@ export const MADE = {
   ...THE_WRASSE,
   ...PORTHCRESSA_CORNER,
   ...HUGH_STREET_BACKS,
-  ...BLUE_FRONTED_SHOP,
+  ...BLUE_FRONTED_SHOP, ...CHAPEL_ROW, ...OLD_WESLEYAN_CHAPEL,
   ...HALANGY_POINT,
   ...LOWER_STRAND,
   ...STRAND_CHURCH,
