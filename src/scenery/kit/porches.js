@@ -6,9 +6,9 @@ import { granite, lichen, POINTING, slated, pantiles } from '../recipes.js';
 import { LAYER } from '../textures.js';
 import { gloss, of, outward as side, between, hexes as tones, xz } from './basics.js';
 import { tubChair } from './furniture.js';
-import { outSlope, slatePitch } from './roofs.js';
-import { hungSlates, sideWall as flank, post, GREY_RUBBLE as STONES, rubbleFace } from './walls.js';
+import { sideWall as flank, post, GREY_RUBBLE as STONES, hungSlates, rubbleFace } from './walls.js';
 import { oakLight as oak, roundArch } from './windows.js';
+import { outSlope, slatePitch } from './roofs.js';
 
 const WALL = of('render', 0xf1eee6);
 const WHITE = gloss(0xf6f6f2);
@@ -384,4 +384,16 @@ export function clearLights(m, f, o, { u0, u1, y0, y1, posts = [], vents = [], p
   const B = (a, b, p, q, c, d) => block(m, f, a, b, o + p, o + q, c, d, paint, { c: 0.006, back: true });
   B(u0, u1, -0.1, 0.03, y0, y0 + 0.06); B(u0, u1, -0.08, 0.0, y1 - 0.06, y1); for (const [u, w] of [[u0 + 0.035, 0.07], ...posts, [u1 - 0.035, 0.07]]) B(u - w / 2, u + w / 2, -0.045, 0.005, y0 + 0.055, y1 - 0.055);
   for (const [a, b, y] of vents) { B(a, b, -0.07, 0.012, y - 0.045, y + 0.045); for (const u of [a + 0.03, b - 0.03]) B(u - 0.03, u + 0.03, -0.05, 0.014, y + 0.045, y1 - 0.06); B(a, b, -0.05, 0.014, y1 - 0.11, y1 - 0.06); }
+}
+
+const LEAD_STRIP = of('render', 0xb9bdbd);
+// A small closed porch under a lean-to roof of slates against a wall at o = 0 of f (the end doors at Old Town, P1073). out: how far it stands; eave, top: heights of the slates at their foot and at the wall; front: holes of the wall before you; near, far: of the
+// walls at u0 and u1, near's u running outward from 0 to out, far's from -out to 0.
+export function slateLean(m, f, { u0, u1, out, y0, eave, top, look, front = [], near = [], far = [], lip = 0.1, edge = WHITE, slates = {}, lead = LEAD_STRIP, seed = 1 }) {
+  const fall = (top - eave) / (out + lip), at = (o) => top - fall * o - 0.05, L = f.across(u0, 0, -1), R = f.across(u1, 0, 1);
+  m.wall(f, { u0, u1, o: out, y0, top: [[u0, at(out)], [u1, at(out)]], look, holes: front }); m.wall(L, { u0: 0, u1: out, y0, top: [[0, at(0)], [out, at(out)]], look, holes: near }); m.wall(R, { u0: -out, u1: 0, y0, top: [[-out, at(out)], [0, at(0)]], look, holes: far });
+  const a = u0 - lip, b = u1 + lip, e = out + lip; slated(m, f, { left: () => a, right: () => b, top: [0, top], foot: [e, eave], grown: lichen({ ridge: 0.1, all: 0.05, seed }), wide: 0.26, gauge: 0.19, seed, ...slates });
+  m.flat(f, [[a, 0, top - 0.03], [b, 0, top - 0.03], [b, e, eave - 0.03], [a, e, eave - 0.03]], [0, 0, -1], edge); if (m.level < 1) return;
+  m.box(f, a, b, out - 0.01, e - 0.02, eave - 0.15, eave - 0.02, edge, { under: true, back: true }); for (const [u, s] of [[a, -1], [b, 1]]) m.flat(f, [[u, 0, top - 0.15], [u, e - 0.02, eave - 0.15], [u, e - 0.02, eave + 0.005], [u, 0, top + 0.005]], [s, 0, 0], edge);
+  m.box(f, a + 0.02, b - 0.02, 0, 0.04, top - 0.02, top + 0.1, lead, { under: true });
 }

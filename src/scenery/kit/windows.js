@@ -678,3 +678,19 @@ export function slimLightDoor(m, f, { u0, u1, o = 0, y0, y1, y, paint = WHITE, f
   B(u0 + 0.075, u1 - 0.075, -0.04, 0.02, y0 + 0.01, y); B(u0 + 0.075, u1 - 0.075, -0.04, 0.02, y1 - 0.17, y1 - 0.065); for (const [a, b] of [[u0 + 0.075, u0 + 0.2], [c - 0.03, c + 0.03], [u1 - 0.2, u1 - 0.075]]) B(a, b, -0.04, 0.02, y, y1 - 0.17);
   if (!near) return; m.mesh.bar(f.at(u0 + 0.13, o + 0.02, y - 0.06), f.at(u0 + 0.13, o + 0.06, y - 0.06), 0.016, gloss(0xb59a5a, 'grey'), 8); if (flap) { const [a, h] = [u0 + flap[0], y0 + flap[1]]; B(a, a + 0.16, 0.02, 0.026, h, h + 0.2, PAINTS.black); }
 }
+
+// A window in a box of painted boards that stands out from a flat wall at o, as council houses of the 1950s have on the ground floor (Old Town, P1073): a blank cheek at each side, a flat top, its underside in shade.
+// rails: heights of the bars across it from side to side; split: where its uprights stand, in u; bars: thin bars as [from u, to u, y] or [u, from y, to y, true]; out: how far it stands from the wall. Give the wall no hole for it.
+export function boxedWindow(m, f, { u0, u1, y0, y1, rails = [], split = [(u0 + u1) / 2], bars = [], o = 0, out = 0.32, look = UPVC, under = of('render', 0x3a3936), frame = 0.075, seed = 90 }) {
+  const e = o + out; m.box(f, u0, u1, o - 0.02, e - 0.05, y0, y1, look); if (m.level < 2) { m.window(f, e - (m.level < 1 ? -0.03 : 0.03), { u0, u1, y0, y1, style: split.length + 1, paint: look }); return; }
+  glazing(m, f, e - 0.012, { u0, u1, y0, top: [[u0, y1], [u1, y1]], at: split, rails, look, w: frame, seed });
+  for (const [a, b, c, up] of bars) if (up) m.box(f, a - 0.011, a + 0.011, e - 0.045, e - 0.018, b, c, look); else m.box(f, a, b, e - 0.045, e - 0.018, c - 0.011, c + 0.011, look);
+  for (const u of [u0, u1]) m.box(f, u - 0.012, u + 0.012, o - 0.02, e + 0.004, y0, y1, look); m.box(f, u0 - 0.03, u1 + 0.03, o, e + 0.03, y1 - 0.005, y1 + 0.03, look, { under: true });
+  m.flat(f, [[u0, o, y0 - 0.022], [u1, o, y0 - 0.022], [u1, e - 0.01, y0 - 0.022], [u0, e - 0.01, y0 - 0.022]], [0, 0, -1], under);
+}
+
+const CAST_HEAD = of('render', 0xe9e7e0);
+// The flat concrete head of a 1960s window, standing proud of the render, with a thin lip along its top (Godolphin House, P43). list: the openings of a wall that stands at o; high: of the whole; out: how far it stands forward, its lip 7 cm more.
+export function slabHeads(m, f, o, list, { look = CAST_HEAD, high = 0.42, out = 0.05, side = 0.12 } = {}) {
+  if (m.level > 1) for (const { u0, u1, y1 } of list) { m.box(f, u0 - side, u1 + side, o - 0.01, o + out, y1, y1 + high - 0.06, look, { under: true }); m.box(f, u0 - side - 0.03, u1 + side + 0.03, o - 0.01, o + out + 0.07, y1 + high - 0.06, y1 + high, look, { under: true }); }
+}

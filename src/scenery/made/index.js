@@ -17,6 +17,8 @@ import { OLD_TOWN_CAFE } from './oldtowncafe.js';
 import { OLD_TOWN_INN } from './oldtowninn.js';
 import { PORTHMELLON_SHEDS } from './porthmellonsheds.js';
 import { OLD_TOWN_STREET } from './oldtownstreet.js';
+import { LAUNCESTON_CLOSE } from './launcestonclose.js';
+import { LONG_SHED } from './longshed.js';
 import { OLD_TOWN_TERRACE } from './oldtownterrace.js';
 import { SCHOOL_HOUSE } from './schoolhouse.js';
 import { NORRARD_HOUSE } from './norrard.js';
@@ -126,6 +128,8 @@ import { SAMPHIRE } from './samphire.js';
 import { MONAVEEN } from './monaveen.js';
 import { MERRICKTOWN } from './merricktown.js';
 import { ROSEVEAN } from './rosevean.js';
+import { GODOLPHIN } from './godolphin.js';
+import { METHODIST_MANSE } from './methodistmanse.js';
 import { PORTHCRESSA_ROW } from './porthcressarow.js';
 import { CLARENCE } from './clarence.js';
 import { PEACEHAVEN } from './peacehaven.js';
@@ -278,6 +282,8 @@ export const MADE = {
   ...MONAVEEN,
   ...MERRICKTOWN,
   ...ROSEVEAN,
+  ...GODOLPHIN,
+  ...METHODIST_MANSE,
   ...PORTHCRESSA_ROW,
   ...CLARENCE,
   ...CARRON_CHALET,
@@ -377,6 +383,7 @@ export const MADE = {
   ...PARADE,
   ...RIVIERA_HOUSE,
   ...SHEARWATER,
+  ...LAUNCESTON_CLOSE, ...LONG_SHED,
   ...OLD_TOWN_STREET, ...OLD_TOWN_TERRACE,
   ...SCHOOL_HOUSE,
   ...NORRARD_HOUSE,
