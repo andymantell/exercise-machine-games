@@ -547,6 +547,20 @@ export function mortaredHip(m, f, a, b, { wide = 0.16, seed = 1 } = {}) {
     m.flat(f, p, [side[0], side[1], 1], look); m.flat(f, s, [-side[0], -side[1], 1], tint(look, i)); m.flat(f, [at(v, w * 0.9, -0.05), at(v, 0.02, h), at(v, -q * 0.9, -0.05)], [d[0], d[1], 0], tint(look, i, 0.5)); }
 }
 
+const CURB = of('render', 0x8f8d87), SKY = gloss(0x232f44, 'grey'), DULLED = gloss(0x6d4c41, 'brown', 170);
+// Small lights bolted over a roof of cement sheets in one long row, each a sheet of glass on a raised kerb (the long shed at Old Town, P701). at: [u0, u1] of each; top, foot: [o, y] of the ROOF at the row's upper and lower edge; up: how high the kerb; dull: numbers of
+// those whose glass is a brown sheet in its place.
+export function raisedLights(m, f, { at, top: [o0, y0], foot: [o1, y1], up = 0.16, look = CURB, glass = SKY, dull = [] }) {
+  const L = Math.hypot(o1 - o0, y1 - y0), s = Math.sign(o1 - o0), n = [0, ((y0 - y1) / L) * s, Math.abs(o1 - o0) / L], P = (u, t, h) => [u, o0 + (o1 - o0) * t + n[1] * h, y0 + (y1 - y0) * t + n[2] * h], g = 0.05 / L;
+  at.forEach(([a, b], i) => {
+    const pane = dull.includes(i) ? DULLED : glass; if (m.level < 1) { m.flat(f, [P(a, 0, 0.1), P(b, 0, 0.1), P(b, 1, 0.1), P(a, 1, 0.1)], n, pane); return; }
+    m.flat(f, [P(a, 0, up), P(b, 0, up), P(b, 1, up), P(a, 1, up)], n, look); m.flat(f, [P(a + 0.05, g, up + 0.008), P(b - 0.05, g, up + 0.008), P(b - 0.05, 1 - g, up + 0.008), P(a + 0.05, 1 - g, up + 0.008)], n, pane);
+    for (const [t, d] of [[0, -s], [1, s]]) m.flat(f, [P(a, t, 0), P(b, t, 0), P(b, t, up), P(a, t, up)], [0, d, 0], look); for (const [u, d] of [[a, -1], [b, 1]]) m.flat(f, [P(u, 0, 0), P(u, 1, 0), P(u, 1, up), P(u, 0, up)], [d, 0, 0], look);
+  });
+}
+// The round cap of a drain's vent low on a slope of tiles, the slope's height there y (Old Town, P1073).
+export const roofCap = (m, f, u, o, y, look = gloss(0xc9cac6)) => { if (m.level < 2) return; const [x, , z] = f.at(u, o, 0); m.mesh.lathe({ x, z, sides: m.level > 2 ? 12 : 6, rings: [[0.07, y - 0.1], [0.065, y + 0.14], [0.13, y + 0.15], [0.14, y + 0.2], [0.1, y + 0.25], [0.001, y + 0.27]], ...look }); };
+
 const PALE_FELT = of('concrete', 0xb9bbb8), METAL_EDGE = gloss(0x70767b, 'grey');
 // A flat roof of pale felt from (u0, o0) to (u1, o1), its top at y, with a thin metal edge standing a little proud of the walls (Godolphin House, P43). sides: [front, back, left, right], those that have the edge; high: of the edge.
 export function edgedFelt(m, f, { u0, u1, o0, o1, y, look = PALE_FELT, edge = METAL_EDGE, high = 0.11, over = 0.04, sides = [true, true, true, true] }) {
