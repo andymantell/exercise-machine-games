@@ -8,8 +8,8 @@ import { bicycle } from '../kit-bicycle.js';
 import { Frame } from '../parts.js';
 import { gloss, hexes, of } from '../kit/basics.js';
 import { nameplate } from '../kit/fittings.js';
-import { coveredGrill, kettleGrill, ovalTable, rotaryAirer, slattedChest, steamer, sunshade, teakChair, teakTable, tiedParasol } from '../kit/furniture.js';
-import { brickPaving, drainCover, flags, herringbone } from '../kit/ground.js';
+import { coveredGrill, kettleGrill, ovalTable, openAirer, slattedChest, steamer, sunshade, teakChair, teakTable, tiedParasol } from '../kit/furniture.js';
+import { brickPaving, drainCover, flags, herringboneRing } from '../kit/ground.js';
 import { cabbagePalm, growTall, hedgeAlong, mat, set } from '../kit/planting.js';
 import { boulderLine, dryWall, lineWall, paintedFence, panelFence, picketGate } from '../kit/yardwalls.js';
 
@@ -55,8 +55,8 @@ export function schoolYard(m) {
   ovalTable(m, f, 11.7, 3.5, 2.1, 1.15, Y + 0.04, 0.5); seats(m, f, 11.7, 3.5, Y + 0.05, [[10.15, 2.5], [9.95, 3.6], [10.35, 4.7], [11.6, 4.9], [13.0, 4.5], [13.4, 3.3], [12.7, 2.2], [11.3, 2.0]]);
   for (const [u, way, paint, lean] of [[5.85, 1, gloss(0x3a3f45), 0.14], [7.5, -1, gloss(0x55606a), 0.16], [8.5, 1, gloss(0x30343a), 0.2]]) bicycle(m, f, u, 0.42, Y, { way, paint, lean });
   cabbagePalm(m, f, 14.3, 8.1, 3.7, 5.2, [[14.35, 8.15, 5.95, 1.5]]); cabbagePalm(m, f, 12.9, 6.3, 3.1, 4.0, [[12.0, 5.9, 5.6, 1.7], [14.1, 5.6, 5.85, 1.6]]);
-  // brick in a herringbone: up beside the wall, and along the front to the gate and the lane
-  const high = Y + 0.02; herringbone(m, f, [[17.45, -10], [18.75, -10], [18.95, 11.2], [17.55, 11.2]], high, { seed: 2 }); herringbone(m, f, [[6.3, 10.4], [17.6, 11.3], [17.6, 12.5], [6.3, 11.6]], high - 0.02, { seed: 3 }); herringbone(m, f, [[-1.6, 9.5], [6.3, 10.4], [6.3, 11.6], [-1.6, 10.6]], high - 0.02, { seed: 5 }); herringbone(m, f, [[4.95, 8.55], [6.25, 8.7], [6.5, 10.42], [4.7, 10.22]], high, { seed: 7 });
+  // brick in a herringboneRing: up beside the wall, and along the front to the gate and the lane
+  const high = Y + 0.02; herringboneRing(m, f, [[17.45, -10], [18.75, -10], [18.95, 11.2], [17.55, 11.2]], high, { seed: 2 }); herringboneRing(m, f, [[6.3, 10.4], [17.6, 11.3], [17.6, 12.5], [6.3, 11.6]], high - 0.02, { seed: 3 }); herringboneRing(m, f, [[-1.6, 9.5], [6.3, 10.4], [6.3, 11.6], [-1.6, 10.6]], high - 0.02, { seed: 5 }); herringboneRing(m, f, [[4.95, 8.55], [6.25, 8.7], [6.5, 10.42], [4.7, 10.22]], high, { seed: 7 });
   panelFence(m, f, [[-1.0, -0.35], [-0.3, 0.1]], 2.95, { high: 1.2, tones: DARK });
   // the store's ivy, grown over its end and up its sheets
   set(m, f, [['creeper', 11.0, -11.3, 4.85, 0.7, 1], ['creeper', 11.5, -11.0, 5.0, 0.7, 2], ['creeper', 12.2, -11.2, 4.95, 0.65, 11], ['creeper', 11.1, -10.4, 5.15, 0.65, 7], ['creeper', 11.7, -10.1, 5.25, 0.55, 12], ['creeper', 11.0, -9.6, 5.35, 0.55, 13], ['mirrorbush', 10.5, -11.9, 3.0, 2.4, 3], ['leafy', 11.9, -12.2, 3.0, 2.2, 4], ['leafy', 10.2, -10.4, 3.0, 2.2, 14], ['creeper', 14.6, -8.5, 5.4, 0.7, 5], ['creeper', 15.0, -9.1, 5.35, 0.7, 6], ['creeper', 15.1, -9.8, 5.1, 0.7, 8], ['creeper', 15.2, -10.5, 4.9, 0.7, 10], ['creeper', 15.3, -11.1, 4.5, 0.75, 15], ['mirrorbush', 15.5, -10.6, 3.2, 2.0, 16], ['leafy', 15.3, -11.7, 3.0, 2.0, 9]]);
@@ -77,7 +77,7 @@ export function greenGarden(m) {
   flags(m, f, [[0.2, 0.06], [8.2, 0.06], [8.2, 1.25], [0.2, 1.5]], y + 0.03, 3);
   const [x, , z] = S.at(16.2, -12.9, 0), [u, o] = [(x + 687.7) * 0.6999 - (z + 5534.71) * 0.7142, (x + 687.7) * 0.7142 + (z + 5534.71) * 0.6999];
   ovalTable(m, f, u, o, 2.0, 1.1, y, 0.9); seats(m, f, u, o, y, [[u - 1.3, o - 0.5], [u - 0.9, o + 0.9], [u + 0.2, o + 1.35], [u + 1.25, o + 0.5], [u + 0.9, o - 0.9], [u - 0.3, o - 1.35]]);
-  steamer(m, f, 3.9, 3.5, y, -0.5); steamer(m, f, 5.0, 4.3, y, -0.5); kettleGrill(m, f, 1.5, 0.75, y + 0.03); rotaryAirer(m, S, 15.7, -10.4, y, 4.9, 1.15);
+  steamer(m, f, 3.9, 3.5, y, -0.5); steamer(m, f, 5.0, 4.3, y, -0.5); kettleGrill(m, f, 1.5, 0.75, y + 0.03); openAirer(m, S, 15.7, -10.4, y, 4.9, 1.15);
 }
 
 // --- Greenside and the cafe

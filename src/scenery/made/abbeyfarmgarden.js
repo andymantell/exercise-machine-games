@@ -3,13 +3,12 @@
 import { PAINTS, timber } from '../kit.js';
 import { bicycle } from '../kit-bicycle.js';
 import { Frame } from '../parts.js';
-import { plant } from '../garden.js';
 import { dryWall as drystone, fieldWall as low } from '../kit/yardwalls.js';
 import { flags } from '../kit/ground.js';
 import { gloss, of } from '../kit/basics.js';
-import { growBig as plants, hedgeAlong as hedge, set } from '../kit/planting.js';
+import { growBig as plants, hedgeAlong as hedge, set, brownPalm } from '../kit/planting.js';
 import { paintedBoards as level } from '../kit/walls.js';
-import { rotaryAirer, steamer, sunshade, teakTable as board } from '../kit/furniture.js';
+import { steamer, sunshade, teakTable as board, openAirer as airer } from '../kit/furniture.js';
 // Moved to the kit on 2027-01-01; still to be had here for work begun before that. Take them from the kit.
 export { growBig as plants } from '../kit/planting.js';
 export { sunshade, steamer } from '../kit/furniture.js';
@@ -17,8 +16,6 @@ export { dryWall as drystone } from '../kit/yardwalls.js';
 
 const F = new Frame(-1056.88, -4862.81, 0.9871, 0.1598), S = new Frame(-1035.514, -4881.308, 0.5122, -0.8589), M = new Frame(-1049.079, -4886.671, 0.5362, -0.8441);
 const GREEN = gloss(0x2f5a3a, 'green'), WICKER = [0x8a7458, 0x7b664c, 0x97815f], LEAF = [0x54702f, 0x445f27, 0x6a863c, 0x38501f], GOLDEN = [0x6f7f34, 0x5b6c2a, 0x84903f, 0x4a5a22];
-// An old palm by the front, its two heads gone brown in the wind (P1240, P1241).
-function brownPalm(m, f, u, o, y, high) { if (m.level < 1) return; const B = of('rubble', 0x96897a), fork = f.at(u, o, y + high * 0.62), base = f.at(u, o, y - 0.2); m.mesh.bar(base, fork, 0.1, B, 7); for (const [a, h] of [[-0.35, 0.95], [0.4, 0.86]]) { const t = f.at(u + a, o - 0.1, y + high * h); m.mesh.bar(fork, t, 0.075, B, 6); plant(m.mesh, [['saltcrown', t[0], t[2], t[1], 1.7, a * 3]], m.level, true); } }
 
 
 
@@ -35,7 +32,7 @@ export function aroundFarm(m) {
   if (m.level < 1) return; for (const [u, o] of [[16.45, 6.15], [17.2, 5.25]]) m.box(f, u - 0.08, u + 0.08, o - 0.08, o + 0.08, 5.7, 7.35, PAINTS.white, { back: true });
   flags(m, f, [[-0.1, 0.05], [2.35, 0.05], [2.35, 2.7], [2.6, 4.1], [1.2, 3.7], [-0.2, 2.4]], 6.13, 5);
   sunshade(m, f, 4.75, 7.9, 6.2, { top: 2.6, r: 1.65 }); if (m.level < 2) return;
-  rotaryAirer(m, f, -8.0, -0.9, 6.5, 8.1); board(m, f, 4.3, 7.75, 2.1, 1.05, 6.2); const N = Math.PI, y = 6.25; set(m, f, [...[-0.45, 0.5].flatMap((d) => [['seat', 4.3 + d, 6.85, y, 0.6, 0.1], ['seat', 4.3 + d, 8.7, y, 0.6, N - 0.1]]), ['seat', 2.85, 7.6, y, 0.6, -N / 2 + 0.2], ['seat', 5.75, 7.7, y, 0.6, N / 2]]);
+  airer(m, f, -8.0, -0.9, 6.5, 8.1); board(m, f, 4.3, 7.75, 2.1, 1.05, 6.2); const N = Math.PI, y = 6.25; set(m, f, [...[-0.45, 0.5].flatMap((d) => [['seat', 4.3 + d, 6.85, y, 0.6, 0.1], ['seat', 4.3 + d, 8.7, y, 0.6, N - 0.1]]), ['seat', 2.85, 7.6, y, 0.6, -N / 2 + 0.2], ['seat', 5.75, 7.7, y, 0.6, N / 2]]);
 }
 
 export function aroundLoft(m) {
@@ -55,5 +52,5 @@ export function aroundMill(m) {
   // two half rings of woven cane that make one round seat
   { const [x, , z] = f.at(4.35, -10.05, 0), n = near ? 28 : 12, at = (a, r, h) => [x + r * Math.cos(a), h, z + r * Math.sin(a)]; for (let i = 0; i < n; i++) { const a = (i / n) * 2 * Math.PI, b = ((i + 1) / n) * 2 * Math.PI; if (i % (n / 2) === 0) continue; for (const [r0, h0, r1, h1, k] of [[1.02, y, 1.1, y + 0.72, 1], [1.1, y + 0.72, 0.97, y + 0.72, 0], [0.97, y + 0.72, 0.95, y + 0.4, 2], [0.95, y + 0.4, 0.5, y + 0.38, 1], [0.5, y + 0.38, 0.52, y, 2]]) { const p = [at(a, r0, h0), at(b, r0, h0), at(b, r1, h1), at(a, r1, h1)]; m.mesh.poly(p, of('boards', WICKER[k])); m.mesh.poly([...p].reverse(), of('boards', WICKER[k])); } } if (m.level > 1) { m.mesh.lathe({ x, z, sides: near ? 20 : 10, rings: [[0.12, y], [0.12, y + 0.5], [0.42, y + 0.52], [0.42, y + 0.56], [0.01, y + 0.56]], ...of('boards', WICKER[0]) }); } }
   if (m.level < 2) return; steamer(m, f, 3.95, -16.6, 6.85, 0.05); steamer(m, f, 1.75, -17.1, 6.85, -0.05);
-  rotaryAirer(m, f, 17.9, -11.6, 6.6, 8.45);
+  airer(m, f, 17.9, -11.6, 6.6, 8.45);
 }

@@ -1,13 +1,13 @@
 // What stands round Ivy, Rose and Dolphin Cottages at Dolphin Town, Tresco: the gravel and its stone kerb along the lane, tubs, garden walls, the bin stores, the lane's poles and wires, and Dolphin Cottage's garden
 // with its palms, terrace and chairs (P1254, P1287, P1336, P707, P1234, P1235). R and D: the frames of ivyrose.js and dolphincottage.js. Plants and the lane itself: tools/scenery/own/dolphintown.json.
 // Judged: how the walls run where leaves hide them, the far side of the terrace. Left out: people, a handcart, the wires that go on beyond the second pole.
-import { block, chance, cobble, tub, timber } from '../kit.js';
+import { chance, cobble, tub, timber } from '../kit.js';
 import { Frame } from '../parts.js';
 import { brickPaving as paving, flags } from '../kit/ground.js';
 import { dryWall as drystone, lineWall } from '../kit/yardwalls.js';
 import { gloss, hexes, of } from '../kit/basics.js';
-import { cabbagePalm as cabbage, growBig as plants, hedgeAlong as hedge } from '../kit/planting.js';
-import { steamer, sunshade, teakTable as board } from '../kit/furniture.js';
+import { growBig as plants, hedgeAlong as hedge, cabbagePalm as cabbage } from '../kit/planting.js';
+import { steamer, sunshade, teakTable as board, binStore as binstore, slattedArmchair as armchair } from '../kit/furniture.js';
 
 const R = new Frame(-838.85, -5386.02, 0.2353, -0.9719), D = new Frame(-823.12, -5385.18, -0.3499, 0.9368);
 const KERB = [0x6b5f54, 0x5c5249, 0x786c60, 0x4f4841, 0x80766c].map((h) => of('concrete', h)), PEBBLES = of('concrete', 0x9c978f), GRIT = [0x7f7c78, 0xb9b5ad, 0x8f8a84, 0xc9c5bc, 0x6d6b69].map((h) => of('concrete', h)), STONES = [0x9c9184, 0x8b8074, 0xaaa093, 0x80766b].map((h) => of('concrete', h)), POT = of('render', 0x9d6b4e), IRON = of('concrete', 0x55524e), RED = [0x45292a, 0x4e2f2e, 0x3b2424], GREY = of('boards', 0x8a7f6f), POLE = of('boards', 0x877a68), WIRE = gloss(0x25272a, 'black');
@@ -20,13 +20,6 @@ const EDGE = [[0.3, 1.5], [1, 1.72], [3, 1.62], [7.6, 1.5], [9.5, 1.45], [12, 1.
 function potted(m, u, o) {
   const y = ground(u) + 0.04, near = m.level > 2, [x, , z] = R.at(u, o, 0), r = 0.32, rings = [[0.29, y], [0.3, y + 0.03], [0.3, y + 0.06], [0.285, y + 0.08], [r, y + 0.56], [r + 0.02, y + 0.57], [r + 0.025, y + 0.63], [r, y + 0.65], [r - 0.05, y + 0.65], [r - 0.06, y + 0.6], [0.01, y + 0.6]]; m.mesh.lathe({ x, z, sides: near ? 26 : 9, rings, ...POT }); if (!near) return;
   for (let i = 0; i < 9; i++) for (const s of [1, -1]) { const a0 = i * 0.698, at = (t) => { const a = a0 + s * 0.24 * Math.sin(t * 3.6) * (1 - 0.4 * t), h = 0.13 + 0.36 * t, q = 0.292 + 0.06 * t; return [x + q * Math.cos(a), y + h, z + q * Math.sin(a)]; }; for (let k = 0; k < 6; k++) m.mesh.bar(at(k / 6), at((k + 1) / 6), 0.014, POT, 4); }
-}
-// A store for bins: dark red boards with gaps between them, under a sloping lid of the same. Its front is at o.
-function binstore(m, f, u0, u1, o, y, high, doors) {
-  const d = 0.85, W = (i, way = 'y') => timber(f, RED[i % 3], way, i); if (m.level < 2) { m.box(f, u0, u1, o - d, o, y, y + high, of('boards', RED[0]), { back: true }); return; } m.box(f, u0 + 0.03, u1 - 0.03, o - d + 0.03, o - 0.03, y, y + high - 0.06, of('boards', 0x2a1514), { back: true });
-  const n = Math.round((u1 - u0) / 0.115); for (let i = 0; i < n; i++) m.box(f, u0 + ((u1 - u0) * i) / n + 0.008, u0 + ((u1 - u0) * (i + 1)) / n - 0.008, o - 0.03, o, y + 0.04, y + high - 0.05, W(i), { back: true }); for (let i = 0; i < 7; i++) for (const [a, b] of [[u0 - 0.02, u0 + 0.03], [u1 - 0.03, u1 + 0.02]]) m.box(f, a, b, o - d + i * 0.122 + 0.006, o - d + (i + 1) * 0.122 - 0.006, y + 0.04, y + high - 0.05, W(i + 3), { back: true });
-  const g = [[u0 - 0.06, o + 0.06, y + high - 0.04], [u1 + 0.06, o + 0.06, y + high - 0.04], [u1 + 0.06, o - d - 0.05, y + high + 0.1], [u0 - 0.06, o - d - 0.05, y + high + 0.1]]; m.flat(f, g, [0, 0.2, 1], W(1, 'u')); m.box(f, u0 - 0.06, u1 + 0.06, o + 0.03, o + 0.06, y + high - 0.12, y + high - 0.035, W(2, 'u'), { under: true });
-  for (const [a, b, pane] of doors) { for (const [p, q, r, s] of [[a, a + 0.07, 0.06, high - 0.16], [b - 0.07, b, 0.06, high - 0.16], [a, b, 0.06, 0.15], [a, b, high - 0.25, high - 0.16]]) m.box(f, p, q, o, o + 0.025, y + r, y + s, W(5), { back: true }); for (const h of [0.25, high - 0.35]) m.box(f, a, a + 0.3, o + 0.025, o + 0.035, y + h, y + h + 0.04, of('render', 0xb9bcbc)); if (pane) m.box(f, (a + b) / 2 - 0.12, (a + b) / 2 + 0.12, o, o + 0.03, y + high * 0.52, y + high * 0.52 + 0.3, of('render', 0xcfd3d2)); }
 }
 function wire(m, a, b, sag) { if (m.level < 2) return; const at = (t) => [0, 1, 2].map((i) => a[i] + (b[i] - a[i]) * t - (i === 1 ? sag * 4 * t * (1 - t) : 0)), n = m.level > 2 ? 14 : 6; for (let i = 0; i < n; i++) m.mesh.bar(at(i / n), at((i + 1) / n), 0.014, WIRE, 3); }
 
@@ -71,9 +64,4 @@ export function aroundDolphin(m) {
   steamer(m, f, -4.5, -8.6, 6.12, 2.03); steamer(m, f, -3.7, -7.15, 6.15, 2.0); tub(m, f, 2.55, -9.1, Y - 0.05, 0.5, POT);
   { const [x, , z] = f.at(7.05, -11.0, 0), K = of('render', 0x1c1d1f); m.mesh.lathe({ x, z, sides: near ? 14 : 7, rings: [[0.02, Y + 0.5], [0.2, Y + 0.56], [0.28, Y + 0.7], [0.28, Y + 0.76], [0.2, Y + 0.92], [0.03, Y + 0.98], [0.01, Y + 1.02]], ...K }); for (let i = 0; i < 3; i++) { const a = i * 2.094; m.mesh.bar([x + 0.3 * Math.cos(a), Y, z + 0.3 * Math.sin(a)], [x + 0.14 * Math.cos(a), Y + 0.56, z + 0.14 * Math.sin(a)], 0.012, K, 4); } }
   for (let i = 0; i < 13; i++) { const u = 8.35 + 0.17 * i + 0.1 * chance(i), o = 1.75 - 0.3 * Math.sin(i * 0.7) - 0.06 * i, [x, , z] = f.at(u, o, 0), y = 7.0 + 0.28 * chance(i * 5); m.mesh.lathe({ x, z, sides: near ? 9 : 5, rings: [[0.065, 6.3], [0.06, y], [0.055, y + 0.005]], ...of('boards', 0x7a6a58) }); m.mesh.lathe({ x, z, sides: near ? 9 : 5, rings: [[0.056, y + 0.004], [0.01, y + 0.008]], ...of('render', 0xd6cbb6) }); } // logs stood on end along the bed
-}
-// A garden armchair of teak gone grey: slats up its back and along its seat. turn: 0 faces along +o.
-function armchair(m, f, u, o, y, turn) {
-  const [x, , z] = f.at(u, o, 0), c = Math.cos(turn), s = Math.sin(turn), g = new Frame(x, z, f.t[0] * c - f.n[0] * s, f.t[1] * c - f.n[1] * s), W = (i) => timber(g, [0x877d70, 0x7b7165, 0x958b7d][i % 3], i % 2 ? 'u' : 'y', i), b = (i, ...a) => m.box(g, ...a, W(i), { back: true, under: true });
-  for (const p of [-0.29, 0.23]) { b(0, p, p + 0.06, -0.26, -0.2, y, y + 0.96); b(2, p, p + 0.06, 0.22, 0.28, y, y + 0.64); b(1, p - 0.01, p + 0.07, -0.24, 0.32, y + 0.64, y + 0.67); } for (let i = 0; i < 6; i++) b(1, -0.27, 0.27, -0.18 + i * 0.08, -0.115 + i * 0.08, y + 0.42, y + 0.44); for (let i = 0; i < 7; i++) b(2, -0.2 + i * 0.062, -0.165 + i * 0.062, -0.24, -0.22, y + 0.47, y + 0.88); b(1, -0.27, 0.27, -0.26, -0.2, y + 0.88, y + 0.97); b(3, -0.27, 0.27, 0.22, 0.25, y + 0.36, y + 0.42); b(5, -0.27, 0.27, -0.26, -0.22, y + 0.4, y + 0.47);
 }

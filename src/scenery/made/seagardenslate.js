@@ -3,13 +3,13 @@
 // Read from P1018 (the backs, from the air), P1303, P1309, P1290 and P1297 (the first terrace), P1295, P1352 and P1243 (the second), P46 and P1271 (the row), solved together with the laser survey (photo-tools/house).
 // Three frames: u along the front from its left end as seen from the sea, o out from it, metres over mean sea. SLATES holds the first terrace, SHORE the second, BEHIND the row.
 // Judged: the rooms, the sides of the garden rooms that no photograph shows, what the hedges and the wings hide. The sheets of clear glass before the balconies can't be drawn, only their edges.
-import { PAINTS, block, chance, gutter, pipe, ridge, rolltiles, shiplap, timber } from '../kit.js';
-import { Frame, LOOK } from '../parts.js';
+import { chance, gutter, pipe, ridge, rolltiles, shiplap, timber } from '../kit.js';
+import { Frame } from '../parts.js';
 import { clippedHedge, plant } from '../garden.js';
 import { boulderWall } from '../drywall.js';
 import { granite } from '../recipes.js';
-import { BLACK, BLUE, BOARDS, CREST, DIM, EDGE, FAR, INNER, LEAF, SILVER, STEEL, TONES, cottage } from './seagarden.js';
-import { boulderLine as dry, wallCore as core } from '../kit/yardwalls.js';
+import { BLACK, BLUE, BOARDS, CREST, DIM, FAR, INNER, LEAF, SILVER, STEEL, TONES, cottage } from './seagarden.js';
+import { boulderLine as dry, wallCore as core, boardScreen as screen } from '../kit/yardwalls.js';
 import { brickPaving as paving, flatRing as level } from '../kit/ground.js';
 import { built as by, flipped as across, gloss, hexes, of, outward as side, placed as on } from '../kit/basics.js';
 import { flowerpot, kettleGrill as kettle, lounger, openParasol as shade, tiedParasol as parasol, tubChair, whiteChair as chair, whiteTable as table } from '../kit/furniture.js';
@@ -17,11 +17,14 @@ import { granitePier as pier, GREY_LOOSE as LOOSE, GREY_RUBBLE as STONES, post, 
 import { growTall as rowsOf } from '../kit/planting.js';
 import { ledges, oakLight as oak } from '../kit/windows.js';
 import { lettering } from '../kit/lettering.js';
-import { nameSlate as sign, roundLamp as lamp } from '../kit/fittings.js';
+import { nameSlate as sign, roundLamp as lamp, bollardLight as bollard } from '../kit/fittings.js';
+import { balcony, gardenRoom } from '../kit/porches.js';
+import { ridgeStack as stack } from '../kit/chimneys.js';
+import { sleeperSteps as steps } from '../kit/metal.js';
 
 const SLATES = [-706.09, -5863.88, 0.8078, -0.5894], SHORE = [-680.99, -5871.01, 0.8078, -0.5895], BEHIND = [-677.91, -5892.19, -0.5754, -0.8179];
-const CREAM = of('render', 0xd6cfbd), BEIGE = of('render', 0xc2ab92), OCHRE = of('render', 0xd6c1a3), GOLD = of('render', 0xcfb795), BUFF = of('render', 0xcfc2a8), WHITE = gloss(0xe6e7e4), LINE = of('render', 0xb0a792), CLAY = of('render', 0xb98f66), PALE = of('render', 0xd0c9b4), SOOT = of('render', 0x3a3633);
-const SLATE = of('slate', 0x7c8884), DARK = of('slate', 0x58656a), WINGS = of('slate', 0x8b9698), SILL = of('slate', 0x55595c), CAP = of('slate', 0x5c6163), OAK = gloss(0x866748, 'brown'), PALEBLUE = gloss(0x9cb8cc), AQUA = gloss(0x7fc0b6), TRIM = 0x68625b, WEATHERED = 0x928b80, SAND = 0x9a9279;
+const CREAM = of('render', 0xd6cfbd), BEIGE = of('render', 0xc2ab92), OCHRE = of('render', 0xd6c1a3), GOLD = of('render', 0xcfb795), BUFF = of('render', 0xcfc2a8), WHITE = gloss(0xe6e7e4), LINE = of('render', 0xb0a792), PALE = of('render', 0xd0c9b4), SOOT = of('render', 0x3a3633);
+const SLATE = of('slate', 0x7c8884), DARK = of('slate', 0x58656a), WINGS = of('slate', 0x8b9698), SILL = of('slate', 0x55595c), PALEBLUE = gloss(0x9cb8cc), AQUA = gloss(0x7fc0b6), TRIM = 0x68625b, WEATHERED = 0x928b80;
 
 // What goes in a wall. oak: glazed doors or a fixed window in oak, its uprights at the shares `split`.
 const sash = (u0, u1, y0, y1, paint = PALEBLUE, more) => ({ u0, u1, y0, y1, style: { split: [], grid: [2, 2] }, make: 'sash', paint, frame: 0.075, deep: 0.17, sill: false, ledge: true, ajar: false, ...more });
@@ -48,12 +51,6 @@ function body(m, f, S, { u0, u1, look, paint, slate, front = [], behind = [], le
   for (const [u, back] of pipes) if (back) m.pipe(W, -u, -S.rear, S.foot + 1, low(S.rear), BLACK); else if (near) pipe(m, f, u, 0, S.foot + 0.5, low(0) - 0.1, BLACK, 0.18); else m.pipe(f, u, 0, S.foot + 0.5, low(0), BLACK);
 }
 
-// A stack on the ridge from u0 to u1, its slate cap and ringed pot.
-function stack(m, f, S, u0, u1, look, pot = CLAY) {
-  const top = S.y + 0.96, near = m.level > 2; m.box(f, u0, u1, S.o - 0.38, S.o + 0.38, S.y - 0.6, top, look, { back: true }); if (m.level < 0.6) return;
-  m.box(f, u0 - 0.08, u1 + 0.08, S.o - 0.46, S.o + 0.46, top, top + 0.06, CAP, { back: true, under: true }); const [x, , z] = f.at((u0 + u1) / 2, S.o, 0), r = [0.06, 0.31, 0.32, 0.36, 0.37, 0.43, 0.44, 0.48, 0.49, 0.55, 0.56, 0.61, 0.71, 0.72].map((v) => top + v), w = [0.12, 0.11, 0.13, 0.13, 0.11, 0.11, 0.13, 0.13, 0.11, 0.11, 0.14, 0.14, 0.08, 0.01];
-  m.mesh.lathe({ x, z, sides: near ? 14 : 6, rings: near ? r.map((y, i) => [w[i], y]) : [[0.12, top + 0.06], [0.12, top + 0.66], [0.01, top + 0.71]], ...pot });
-}
 
 // A wing behind, gable end on, between walls at p and q, out to `end`. Above `split` it is boarded white, with dark posts beside its windows, below it of `low`; with no split it is all of `look`.
 // end windows `gable` in u; those of its sides, `left` and `right`, in o. open: how far in the lower wall stands, under the boarded room on its posts.
@@ -82,38 +79,7 @@ function hood(m, f, S, { u0, u1, y0 = 10.4, y1 = 9.65, o = -8.0, slate = SLATE, 
   m.flat(f, [[u0, S.rear, y0 - 0.05], [u1, S.rear, y0 - 0.05], [u1, o, y1 - 0.08], [u0, o, y1 - 0.08]], [0, 0, -1], DIM); for (const u of [u0, u1]) m.flat(f, [[u, S.rear, y0 - 0.05], [u, S.rear, y0], [u, o, y1], [u, o, y1 - 0.08]], [u === u0 ? -1 : 1, 0, 0], paint); for (const u of posts) post(m, f, u - 0.05, u + 0.05, o + 0.05, o + 0.15, S.foot + 1, y1 - 0.13, 0x8a7a66);
 }
 
-// A garden room before the house, gable on: walls at a and z round `mid`, its roof `half` wide to each side, its front at `out`. glass: [u0, u1, sill] each; its left side is glazed near the front, or stone if `shut`; its right side is stone, or boards between posts for the last `plank` metres and render behind; stone: where the front turns to granite.
-function gardenRoom(m, f, { a, z, mid, half, out, top, eave, head, floor, foot, glass, stone, shut, plank, paint, seed = 71, boards: cloth = [0x64625f, 0x5a5856, 0x6e6b67], split }) {
-  const fine = m.level > 1, near = m.level > 2, gy = (u) => top - ((top - eave) * Math.abs(u - mid)) / half - 0.05, [nx, , nz] = f.at(0, out, 0), N = new Frame(nx, nz, ...f.t), light = (u0, u1, y0, more) => oak(u0, u1, y0, head, [], { frame: 0.07, deep: 0.05, ...more }), end = stone ?? z;
-  m.wall(N, { u0: a, u1: end, y0: foot, top: [[a, head], [end, head]], look: BOARDS, holes: glass.map(([p, q, y]) => light(p, q, y ?? floor + 0.05)) });
-  if (stone) { const w = { u0: stone, u1: z, y0: foot, top: [[stone, head], [z, head]] }; if (fine) granite(m, N, w, 'coursed', { ...STONES, seed }); else m.wall(N, { ...w, look: STONES.look }); }
-  m.wall(N, { u0: a, u1: z, y0: head, top: [[a, gy(a)], [mid, gy(mid)], [z, gy(z)]], look: of('boards', cloth[0]) });
-  if (near) for (let i = 0, y = head + 0.16; y < top - 0.2; i++, y += 0.15) { const h = Math.min(1, (top - 0.17 - y) / (top - eave)) * half, p = Math.max(a, mid - h), q = Math.min(z, mid + h); if (q - p > 0.1) m.box(N, p, q, 0, 0.02 + 0.004 * chance(i), y, y + 0.142, { ...timber(N, cloth[i % 3], 'u', i) }, { under: true }); }
-  const d = out - 5.4, plain = { y0: foot, y1: head + 0.05 };
-  if (shut) flank(m, f, a, -1, { ...plain, o0: 0, o1: out, stone: true, seed: seed + 3 }); else {
-    const { g, s } = flank(m, f, a, -1, { ...plain, o0: 1.86 + d, o1: out, look: BOARDS, holes: [light(1.93 + d, 2.68 + d, floor + 0.05), light(3.0 + d, 3.85 + d, floor + 0.03, { style: 'door', leaf: 'glazed', plain: true, frame: OAK }), light(4.12 + d, 4.95 + d, floor + 0.05)] });
-    flank(m, f, a, -1, { ...plain, o0: 0, o1: 1.86 + d, stone: true, seed: seed + 3 }); if (fine) for (const [p, q] of [[2.7, 2.96], [3.88, 4.1], [4.98, 5.42]]) post(m, g, Math.min(s * (p + d), s * (q + d)), Math.max(s * (p + d), s * (q + d)), 0, 0.09, floor - 0.15, head, WEATHERED);
-  }
-  if (plank) { const { g, s } = flank(m, f, z, 1, { ...plain, o0: out - plank, o1: out, look: BOARDS }); flank(m, f, z, 1, { ...plain, o0: 0, o1: out - plank, look: OCHRE }); if (fine) for (const o of [out - 0.09, out - plank / 2, out - plank + 0.09]) post(m, g, s * o - 0.09, s * o + 0.09, 0, 0.07, floor - 0.6, head, WEATHERED); }
-  else flank(m, f, z, 1, { ...plain, o0: 0, o1: out, stone: true, seed: seed + 8 });
-  const w = new Frame(f.at(mid, 0, 0)[0], f.at(mid, 0, 0)[2], -f.n[0], -f.n[1]), far = -out - 0.18; for (const o of [half, -half]) rolltiles(m, w, { u0: far, u1: 0, mid: 0, ridge: top, o, y: eave, wide: 0.236, rolls: 1, high: 0.045, tones: hexes([...TONES, 0x6f4a38]), far: FAR, seed: seed + 10 + o });
-  if (near) ridge(m, w, far, 0, 0, top + 0.12, 0.75, CREST, { r: 0.12, long: 0.42 }); else if (fine) m.box(w, far, 0, -0.1, 0.1, top, top + 0.1, CREST);
-  if (fine) for (const k of [1, -1]) { if (near) gutter(m, w, far, -0.05, k * (half - 0.03), eave - 0.03, BLACK, k); m.box(w, far, 0, Math.min(k * (half - 0.12), k * (half - 0.02)), Math.max(k * (half - 0.12), k * (half - 0.02)), eave - 0.2, eave - 0.03, paint, { under: true, back: true }); }
-  for (const k of [1, -1]) { m.flat(N, [[mid, 0.2, top - 0.01], [mid + k * half, 0.2, eave - 0.01], [mid + k * half, 0.2, eave - 0.24], [mid, 0.2, top - 0.25]], [0, 1, 0], paint); if (fine) m.flat(N, [[mid, 0, top - 0.2], [mid + k * half, 0, eave - 0.18], [mid + k * half, 0.2, eave - 0.18], [mid, 0.2, top - 0.2]], [0, 0, -1], paint); }
-  if (!fine) return; const gaps = [[a - 0.02, glass[0][0]], ...glass.slice(1).map((h, i) => [glass[i][1], h[0]]), [glass.at(-1)[1], end]];
-  for (const [p, q] of gaps) post(m, N, p + (p < a ? 0 : 0.015), q - 0.015, 0, 0.09, floor - 0.15, head, WEATHERED); post(m, N, a, end, 0, 0.1, head - 0.04, head + 0.15, 0x89837a, 'u'); m.box(N, a - 0.1, z, 0, 0.35, floor - 0.2, floor, of('slate', 0x5c6468));
-  if (split) { const [p, q] = glass.at(-1); m.box(N, p, q, -0.05, 0.02, split - 0.05, split + 0.05, OAK, { under: true }); }
-}
 
-// A balcony from b0 to b1, `deep` out from the wall: beam, joists, rails and posts, its ends boarded, sheets of glass before it. rests: the u of each post it stands on, down to `foot`.
-function balcony(m, f, { b0, b1, deep = 1.36, deck, rail = deck + 1.1, stands = [], rests = [], foot, seats = [], beam = true }) {
-  if (m.level < 2) { m.box(f, b0, b1, 0, deep, deck - 0.2, deck, BOARDS, { under: true }); return; } const near = m.level > 2, D = deep, mids = [b0 + 0.06, ...stands, b1 - 0.06], n = Math.max(5, Math.round((b1 - b0) / 0.5) + 1);
-  post(m, f, b0, b1, 0, D, deck - 0.06, deck, 0x847d72, 'u'); if (beam) post(m, f, b0 - 0.12, b1 + 0.05, D - 0.18, D - 0.02, deck - 0.39, deck - 0.12, SAND, 'u'); for (let i = 0; i < n; i++) { const u = b0 + 0.12 + (i * (b1 - b0 - 0.24)) / (n - 1); post(m, f, u - 0.05, u + 0.05, 0, D + 0.18, deck - 0.17, deck - 0.05, 0x8c8468, 'o'); }
-  for (const u of mids) post(m, f, u - 0.045, u + 0.045, D - 0.06, D + 0.04, deck - 0.3, rail - 0.05); post(m, f, b0, b1, D - 0.07, D + 0.05, rail - 0.06, rail, 0x8f887e, 'u'); for (const u of [b0 + 0.04, b1 - 0.04]) post(m, f, u - 0.05, u + 0.05, 0, D, rail - 0.06, rail, 0x8f887e, 'o');
-  for (const u of [b0, b1]) for (const way of [1, -1]) { const { g, s } = side(f, u, way), high = (rail - deck - 0.08) / 7; for (let i = 0; i < 7; i++) m.box(g, Math.min(0, s * D), Math.max(0, s * D), -0.012, 0.012, deck + 0.02 + i * high, deck + 0.013 + (i + 1) * high, timber(g, [0x6f6e6e, 0x676669, 0x787672][i % 3], 'u', i)); }
-  if (near) for (let i = 1; i < mids.length; i++) { const p = mids[i - 1] + 0.06, q = mids[i] - 0.06; for (const y of [deck + 0.03, rail - 0.17]) m.box(f, p, q, D - 0.01, D + 0.002, y, y + 0.01, EDGE, { back: true, under: true }); for (const u of [p, q]) m.box(f, u - 0.005, u + 0.005, D - 0.01, D + 0.002, deck + 0.03, rail - 0.16, EDGE, { back: true }); }
-  for (const [u, t] of seats) tubChair(m, f, u, 0.6, deck, t); for (const u of rests) post(m, f, u - 0.08, u + 0.08, D - 0.18, D - 0.02, foot, deck - 0.39, WEATHERED);
-}
 
 // --- The first terrace
 const terrace = () => new Frame(...SLATES);
@@ -187,12 +153,6 @@ const row = (name) => (m) => { const f = new Frame(...BEHIND), h = ROW[name]; co
 // --- What stands round them. The plants are in tools/scenery/own/seagardenslate.json, read off the photographs seen flat on the ground.
 const HEDGE = { leaf: 0.8, coat: 2.4, tint: [0x4f6a30, 0x5e7a3a, 0x415a28, 0x6b8544], under: 0x26351a }, TEAK = of('concrete', 0x9a7a54), TURF = of('concrete', 0x75803f), SOIL = of('concrete', 0x5d5038);
 const hedge = (m, f, line, y, how) => clippedHedge(m.mesh, on(f, line, y), { ...HEDGE, ...how }, m.level);
-// Steps of old sleepers from (o1, y1) at the top down to (o0, y0), between u0 and u1.
-function steps(m, f, u0, u1, o1, y1, o0, y0) { const n = Math.round((y1 - y0) / 0.165); for (let i = 0; i < n; i++) { const o = o1 + ((o0 - o1) * i) / n, y = y1 - ((y1 - y0) * i) / n; m.box(f, u0 + 0.03 * chance(i), u1 - 0.03 * chance(i + 7), Math.min(o, o + (o0 - o1) / n), Math.max(o, o + (o0 - o1) / n) + 0.02, y - 0.75, y, { ...timber(f, [0x94805f, 0x857252, 0xa08d6b][i % 3], 'u', i) }); } }
-// A tall grey screen of level boards between two gardens.
-function screen(m, f, u, o0, o1, y0, y1) { for (const way of [1, -1]) { const { g, s } = side(f, u, way), a = Math.min(s * o0, s * o1), b = Math.max(s * o0, s * o1), n = Math.round((y1 - y0) / 0.16); for (let i = 0; i < n; i++) m.box(g, a, b, 0, 0.02, y0 + (i * (y1 - y0)) / n, y0 + ((i + 0.95) * (y1 - y0)) / n, timber(g, [0x77736d, 0x6b6762, 0x837e77][i % 3], 'u', i), { under: true }); } for (let o = o0, n = Math.ceil((o1 - o0) / 1.8), i = 0; i <= n; i++) post(m, f, u - 0.06, u + 0.06, o0 + ((o1 - o0) * i) / n - 0.06, o0 + ((o1 - o0) * i) / n + 0.06, y0 - 0.3, y1 + 0.05, WEATHERED); }
-// A bollard light: a squat post with a hooded lamp in its face.
-function bollard(m, f, u, o, y) { post(m, f, u - 0.13, u + 0.13, o - 0.13, o + 0.13, y - 0.3, y + 0.75, 0x86817a); lamp(m, f, u, y + 0.58, o + 0.1); }
 
 function gardenFirst(m) { // before and behind Samphire and Starfish
   const f = terrace(); rowsOf(m, 'slates'); const low = { high: 0.95, wide: 1.2, tint: [0x5d6d3a, 0x6f7f48, 0x4d5c30, 0x7f8c55] }; hedge(m, f, [[14.4, -17.4], [9.7, -18.6], [5.3, -19.2], [2.6, -17.0], [1.6, -12.4]], 7.3, low); hedge(m, f, [[19.8, -13.8], [17.3, -15.6]], 7.1, low); hedge(m, f, [[13.9, -11.6], [16.2, -11.2]], 7.3, low); hedge(m, f, [[9.4, -15.0], [5.6, -15.2]], 7.3, { ...low, high: 0.7 });

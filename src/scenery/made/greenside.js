@@ -5,10 +5,9 @@ import { brickStack } from '../kit.js';
 import { Frame } from '../parts.js';
 import { lichen } from '../recipes.js';
 import { built, gloss, of } from '../kit/basics.js';
-import { gabled } from '../kit/bodies.js';
 import { plainPot } from '../kit/chimneys.js';
 import { meterBox, nameplate } from '../kit/fittings.js';
-import { wallFlank } from '../kit/walls.js';
+import { gabledBlock, wallFlank } from '../kit/walls.js';
 import { halfDoor, hoodedBay, hungSash, lightPane } from '../kit/windows.js';
 import { greensideGarden } from './schoolgreengarden.js';
 
@@ -22,7 +21,7 @@ const blue = (a, b, c, d, more) => hungSash(a, b, c, d, BLUE, { frame: 0.085, le
 
 function greenside(m) {
   const f = new Frame(...GREENSIDE), fine = m.level > 1;
-  gabled(m, f, { u0: 0, u1: L, ridge: [O, 8.91], front: { o: 0, eave: [0.17, 6.64] }, back: { o: -8.1, eave: [-8.3, 5.1] }, foot: FOOT, cover: COVER, slates: { ...SLATE, grown: lichen({ ridge: 0.3, all: 0.05, long: L, seed: 3 }) }, crest: of('concrete', 0x9b6a48), over: [0.12, 0.14], barge: { look: of('slate', 0x5b6268), high: 0.2 }, fascia: BLUE, seed: 11, walls: {
+  gabledBlock(m, f, { u0: 0, u1: L, ridge: [O, 8.91], front: { o: 0, eave: [0.17, 6.64] }, back: { o: -8.1, eave: [-8.3, 5.1] }, foot: FOOT, cover: COVER, slates: { ...SLATE, grown: lichen({ ridge: 0.3, all: 0.05, long: L, seed: 3 }) }, crest: of('concrete', 0x9b6a48), over: [0.12, 0.14], barge: { look: of('slate', 0x5b6268), high: 0.2 }, fascia: BLUE, seed: 11, walls: {
     front: { ...CREAM, holes: [blue(3.12, 3.97, 5.43, 6.56), blue(5.75, 6.52, 5.5, 6.56), blue(8.05, 8.87, 5.5, 6.56), halfDoor(5.62, 6.52, 2.98, 4.86, BLUE, { leaf: 'twin' }), lightPane(8.05, 9.0, 3.75, 4.68, BLUE, { style: { split: [0.5] }, ledge: SILL })] },
     back: { ...CREAM, holes: [lightPane(1.5, 2.6, 3.9, 4.8, BLUE, { style: { split: [0.5] } }), halfDoor(5, 5.9, 3, 4.85, BLUE), lightPane(7.6, 8.9, 3.9, 4.8, BLUE, { style: { split: [0.5] } })] }, left: { ...CREAM, foot: 4.9 }, right: { ...CREAM } } });
   hoodedBay(m, f, { u0: 2.42, u1: 4.1, deep: 0.62, splay: 0.28, foot: FOOT, y0: 3.55, y1: 4.72, lights: 3, roof: [5.37, 0.62, 0.14], paint: gloss(0xe3e6e4), wall: CREAM.look, cover: COVER, slates: { ...SLATE, wide: 0.24, gauge: 0.15, grown: lichen({ ridge: 0, left: 0.3, right: 0.3, all: 0.02, long: 2.4, seed: 2 }) }, hips: of('concrete', 0xa8682c), seed: 7 });
@@ -36,7 +35,7 @@ function greenside(m) {
 
 function shop(m) {
   const f = new Frame(...GREENSIDE), tiles = { ...TILE, grown: lichen({ ridge: 0.5, all: 0.03, long: 6.6, seed: 8 }) };
-  gabled(m, f, { u0: -6.6, u1: 0, ridge: [O, 7.54], front: { o: 0, eave: [0.18, 5.34] }, back: { o: -7.5, eave: [-7.65, 5.35] }, foot: FOOT, cover: BROWN, slates: tiles, crest: of('concrete', 0x8b6a45), over: [0.1, 0], barge: { look: of('boards', 0x6b6257), high: 0.16 }, seed: 31, walls: {
+  gabledBlock(m, f, { u0: -6.6, u1: 0, ridge: [O, 7.54], front: { o: 0, eave: [0.18, 5.34] }, back: { o: -7.5, eave: [-7.65, 5.35] }, foot: FOOT, cover: BROWN, slates: tiles, crest: of('concrete', 0x8b6a45), over: [0.1, 0], barge: { look: of('boards', 0x6b6257), high: 0.16 }, seed: 31, walls: {
     front: { ...WARM, holes: [halfDoor(-1.32, -0.3, 2.95, 4.82, BLUE, { leaf: 'glazed', plain: true, panes: [3, 4] }), lightPane(-1.68, -1.32, 2.98, 4.82, BLUE, { style: { split: [], grid: [1, 4] } }), lightPane(-0.3, 0.0, 2.98, 4.82, BLUE, { style: { split: [], grid: [1, 4] } })].sort((a, b) => a.u0 - b.u0) },
     back: { ...WARM, holes: [lightPane(-5.4, -4.2, 3.9, 4.9, BLUE, { style: { split: [0.5] } })] }, left: { ...WARM } } });
   hoodedBay(m, f, { u0: -5.95, u1: -3.15, deep: 0.9, splay: 0.02, foot: FOOT, y0: 3.3, y1: 4.72, lights: 2, split: [0.28, 0.72], roof: [5.3, 0.55, 0.16], paint: BLUE, wall: WARM.look, cover: BROWN, slates: { ...tiles, gauge: 0.2 }, hips: of('concrete', 0x77654f), shut: [true, false], seed: 17 });

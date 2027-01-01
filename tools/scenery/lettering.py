@@ -20,6 +20,43 @@ from shapely.ops import unary_union
 
 # name: text, package, weight, stretch across, extra space between letters, extra between words (shares of a capital), what is added to every stroke
 SIGNS = {
+    "inn the": ("The", "im-fell-english", 400, 1.0, 0.04, 0, 0.01),  # the Old Town Inn's green sign, big and small capitals (P1545)
+    "inn ld": ("LD", "im-fell-english", 400, 1.0, 0.04, 0, 0.01),
+    "inn t": ("T", "im-fell-english", 400, 1.0, 0.04, 0, 0.01),
+    "inn own": ("OWN", "im-fell-english", 400, 1.0, 0.04, 0, 0.01),
+    "inn i": ("I", "im-fell-english", 400, 1.0, 0.04, 0, 0.01),
+    "inn nn": ("NN", "im-fell-english", 400, 1.0, 0.04, 0, 0.01),
+    "inn oti": ("OTI", "limelight", 400, 1, 0.03, 0.05, 0),  # its white board of 2019 (P48)
+    "inn oldtown": ("The Old Town Inn", "special-elite", 400, 1, 0.03, 0.05, 0),
+    "inn pub food": ("Traditional Pub Food", "special-elite", 400, 1, 0.03, 0.05, 0),
+    "inn cask": ("Cask Ales", "special-elite", 400, 1, 0.03, 0.05, 0),
+    "inn beer": ("Large Beer Garden", "special-elite", 400, 1, 0.03, 0.05, 0),
+    "inn function": ("& Function Room", "special-elite", 400, 1, 0.03, 0.05, 0),
+    "inn superior": ("Superior", "special-elite", 400, 1, 0.03, 0.05, 0),
+    "inn old town inn": ("OLD TOWN INN", "patrick-hand-sc", 400, 1, 0.03, 0.05, 0),  # its blackboard (P48)
+    "inn food served daily": ("FOOD SERVED DAILY", "patrick-hand-sc", 400, 1, 0.03, 0.05, 0),
+    "inn a great selection": ("A GREAT SELECTION", "patrick-hand-sc", 400, 1, 0.03, 0.05, 0),
+    "inn of cider real ales": ("OF CIDER & REAL ALES", "patrick-hand-sc", 400, 1, 0.03, 0.05, 0),
+    "inn to enjoy in one of": ("TO ENJOY IN ONE OF", "patrick-hand-sc", 400, 1, 0.03, 0.05, 0),
+    "inn our beer gardens": ("OUR BEER GARDENS", "patrick-hand-sc", 400, 1, 0.03, 0.05, 0),
+    "inn we also serve an": ("WE ALSO SERVE AN", "patrick-hand-sc", 400, 1, 0.03, 0.05, 0),
+    "inn amazing sunday": ("AMAZING SUNDAY", "patrick-hand-sc", 400, 1, 0.03, 0.05, 0),
+    "inn roast": ("ROAST", "patrick-hand-sc", 400, 1, 0.03, 0.05, 0),
+    "the new inn": ("THE NEW INN", "goudy-bookletter-1911", 400, 1.0, 0.06, 0.18, 0.01),  # white on the blue board; the curls on its first and last letters are drawn in newinn.js (P1212, P706)
+    "high barn": ("HIGH BARN", "domine", 700, 0.95, 0.06, 0.1, 0),  # a small slate by the door (P555)
+    "moonrock": ("MOONROCK", "cabin", 400, 1.0, 0.14, 0, 0),  # cut in a grey board at Moonrock, Bryher (P564), as are the next seven
+    "island fish i": ("I", "cinzel", 400, 1.0, 0, 0, 0),
+    "island fish sland": ("SLAND", "cinzel", 400, 1.0, 0.05, 0, 0),
+    "island fish f": ("F", "cinzel", 400, 1.0, 0, 0, 0),
+    "island fish ish": ("ISH", "cinzel", 400, 1.0, 0.05, 0, 0),
+    "up the path": ("UP THE PATH", "cabin", 500, 1.0, 0.1, 0.15, 0),
+    "new p": ("NEW P", "cabin", 500, 1.0, 0.12, 0.2, 0.01),  # all of it that can be seen
+    "post": ("POST", "cabin", 600, 1.0, 0.03, 0, 0),  # the red oval at Bryher's post office (P702), as are the next five
+    "office": ("OFFICE", "cabin", 600, 1.0, 0.03, 0, 0),
+    "sorry": ("Sorry", "architects-daughter", 400, 1.0, 0.0, 0, 0.05),
+    "closed": ("CLOSED", "cabin", 700, 1.0, 0.02, 0, 0.03),
+    "chalk gallery": ("Gallery", "architects-daughter", 400, 1.05, 0.02, 0.1, 0),
+    "chalk open": ("OPEN", "architects-daughter", 400, 1.05, 0.08, 0.1, 0),
     "school house": ("SCHOOL HOUSE", "tinos", 700, 0.95, 0.06, 0.05, 0),  # white on a slate over the gate (P1296)
     "greenside": ("GREENSIDE", "tinos", 700, 0.95, 0.06, 0, 0),  # by the door (P1294)
     "beach cottage": ("BEACH COTTAGE", "tinos", 700, 0.95, 0.06, 0.05, 0),  # on the gable (P1221, P1323)
@@ -104,6 +141,8 @@ SIGNS = {
     "grenofen": ("GRENOFEN", "tinos", 400, 1.0, 0.04, 0, 0),  # white, cut in a slate in the garden wall (P1517)
     "aldersyde": ("Aldersyde", "tinos", 400, 1.0, 0.03, 0, 0.006),  # pale on a small slate by the door; too small to be sure of its typeface (P1383)
     "rose cottage": ("ROSE COTTAGE", "tinos", 400, 1.0, 0.04, 0.05, 0.004),  # white on slate, a Times-like roman, as are the next three (P1254, P1287)
+    "coastguards": ("COASTGUARD'S", "tinos", 400, 1.0, 0.05, 0, 0.004),  # white on slate by its door (P1226); the next hangs in the same row (P1266)
+    "northend": ("NORTHEND", "tinos", 400, 1.0, 0.05, 0, 0.004),
     "ivy": ("IVY", "tinos", 400, 1.0, 0.05, 0, 0.004),
     "dolphin": ("DOLPHIN", "tinos", 400, 1.0, 0.05, 0, 0.004),  # (P1234)
     "cottage": ("COTTAGE", "tinos", 400, 1.0, 0.05, 0, 0.004),
@@ -147,6 +186,12 @@ SIGNS = {
     "stores agnes": ("agneS", "cinzel-decorative", 400, 1.0, 0.1, 0, 0.008),
     "post office": ("POST OFFICE", "open-sans-condensed", 700, 1.1, 0.06, 0.1, 0),  # on the hood of a small wall box for letters (P715)
     "eiir": ("EIIR", "tinos", 700, 1.0, 0.1, 0, 0),
+    "rosevean": ("ROSEVEAN", "rokkitt", 800, 1.02, 0.16, 0, 0),  # black letters with stout feet cut in a marble plate (P1427)
+    "rosevean house": ("HOUSE.", "rokkitt", 800, 1.02, 0.22, 0, 0),
+    "rosevean etched": ("ROSEVEAN", "satisfy", 400, 1.1, 0.02, 0, -0.018),  # a round pen script etched on the glass over the door (P1427)
+    "house etched": ("HOUSE", "satisfy", 400, 1.1, 0.02, 0, -0.018),
+    "star castle 1593": ("1593", "cinzel", 700, 1.0, 0.16, 0, 0),  # cut in the lintel of its gate (P1570)
+    "star castle ER": ("ER", "cinzel", 700, 1.0, 0.02, 0, 0.012),
 }
 FINE = 0.012  # how far a curve may stray from its chords, in capitals
 

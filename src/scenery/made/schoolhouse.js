@@ -5,11 +5,10 @@ import { block, corrugated } from '../kit.js';
 import { Frame } from '../parts.js';
 import { POINTING, lichen, slated } from '../recipes.js';
 import { built, gloss, hexes, of } from '../kit/basics.js';
-import { dressedWall, gabled, wing } from '../kit/bodies.js';
-import { stack } from '../kit/chimneys.js';
-import { dish } from '../kit/fittings.js';
+import { laidStack } from '../kit/chimneys.js';
+import { wallDish } from '../kit/fittings.js';
 import { slatePitch } from '../kit/roofs.js';
-import { wallFlank, wallRear } from '../kit/walls.js';
+import { gabledBlock, gabledCross, laidWall, wallFlank, wallRear } from '../kit/walls.js';
 import { halfDoor, hungSash, lightPane } from '../kit/windows.js';
 import { greenGarden, schoolYard } from './schoolgreengarden.js';
 
@@ -29,24 +28,24 @@ const blue = (a, b, c, d, more) => hungSash(a, b, c, d, BLUE, { frame: 0.085, le
 
 function school(m) {
   const f = new Frame(...SCHOOL), near = m.level > 2;
-  gabled(m, f, { u0: 0, u1: J, ridge: [O, 9.49], front: { o: 0, eave: [0.13, 7.5] }, back: { o: -7.85, eave: [-8.0, 5.6] }, foot: FOOT, cover: OLD_COVER, slates: { ...OLD_SLATE, grown: lichen({ ridge: 0.3, all: 0.2, long: 9, seed: 4 }) }, crest: DARK_CREST, over: [0.1, 0.06], barge: { look: BLACK, high: 0.15 }, fascia: of('render', 0xd8d8d4), seed: 11, walls: {
+  gabledBlock(m, f, { u0: 0, u1: J, ridge: [O, 9.49], front: { o: 0, eave: [0.13, 7.5] }, back: { o: -7.85, eave: [-8.0, 5.6] }, foot: FOOT, cover: OLD_COVER, slates: { ...OLD_SLATE, grown: lichen({ ridge: 0.3, all: 0.2, long: 9, seed: 4 }) }, crest: DARK_CREST, over: [0.1, 0.06], barge: { look: BLACK, high: 0.15 }, fascia: of('render', 0xd8d8d4), seed: 11, walls: {
     front: { stone: SQUARED, block: BEAM, holes: [blue(1.83, 2.65, 6.1, 7.25), blue(4.1, 4.93, 6.1, 7.25), blue(6.27, 7.1, 6.1, 7.25), blue(2.2, 3.05, 4.1, 5.15), halfDoor(4.3, 5.0, 3.1, 5.18, BLUE, { leaf: 'glazed', plain: true }), blue(6.4, 7.22, 4.05, 5.15)], blocks: [[2.0, 3.25, 5.16, 5.46], [4.05, 5.15, 5.19, 5.46], [6.12, 7.42, 5.16, 5.5]] },
     back: { stone: RUBBLE, holes: [casement(6.6, 7.5, 4.15, 5.12), casement(2.3, 3.3, 4.15, 5.12)] }, left: { stone: SQUARED }, right: { ...CEMENT } } });
   wallFlank(m, f, J, 1, { o0: -0.42, o1: 0, y0: FOOT, top: 6.9, stone: SQUARED, seed: 5 });
   // the lower end: its front set back a forearm's length, its back roof running on down beside the taller house as far as CUT
   const low = { ridge: [O, 8.8], front: { o: -0.41, eave: [-0.28, 7.02] }, foot: FOOT, cover: NEW_COVER, crest: RED_CREST, barge: { look: BLACK, high: 0.16 }, fascia: of('render', 0xd8d8d4) }, top = { all: 0.03, long: END - J, seed: 7 };
-  gabled(m, f, { ...low, u0: CUT, u1: END, back: { o: BACK, eave: [-4.6, 7.42] }, slates: { ...NEW_SLATE, grown: lichen({ ridge: 0.35, right: 0.75, ...top }) }, over: [0, 0.1], seed: 23, walls: {
+  gabledBlock(m, f, { ...low, u0: CUT, u1: END, back: { o: BACK, eave: [-4.6, 7.42] }, slates: { ...NEW_SLATE, grown: lichen({ ridge: 0.35, right: 0.75, ...top }) }, over: [0, 0.1], seed: 23, walls: {
     back: { ...DASH, foot: 5.9, holes: [casement(12.4, 13.58, 6.18, 7.16)] }, right: { stone: RUBBLE, block: BEAM, holes: [lightPane(-3.68, -3.12, 6.47, 7.36, of('render', 0x7f959c), { ledge: null })], blocks: [[-3.85, -2.95, 7.37, 7.56]] } } });
-  gabled(m, f, { ...low, u0: J, u1: CUT, back: { o: -7.85, eave: [-8.0, 5.52] }, slates: { ...NEW_SLATE, grown: lichen({ ridge: 0.2, all: 0.02, long: 2, seed: 9 }) }, seed: 29, walls: {
+  gabledBlock(m, f, { ...low, u0: J, u1: CUT, back: { o: -7.85, eave: [-8.0, 5.52] }, slates: { ...NEW_SLATE, grown: lichen({ ridge: 0.2, all: 0.02, long: 2, seed: 9 }) }, seed: 29, walls: {
     back: { ...DASH } } });
-  dressedWall(m, f, { u0: J, u1: END, o: -0.41, y0: FOOT, top: [[J, 7.08], [END, 7.08]] }, { stone: RUBBLE, block: BEAM, holes: [blue(10.53, 11.33, 6.06, 6.9, { ledge: SLATE_SILL }), blue(13.75, 14.58, 6.06, 6.9, { ledge: SLATE_SILL }), halfDoor(10.5, 11.4, 3.1, 5.22, BLUE, { leaf: 'boards' }), blue(12.88, 13.62, 3.98, 5.08, { ledge: SLATE_SILL }), blue(14.85, 15.7, 3.98, 5.08, { ledge: SLATE_SILL })], blocks: [[10.25, 11.7, 5.23, 5.5], [12.7, 13.85, 5.09, 5.34], [14.65, 15.95, 5.09, 5.36]] }, 1, 29);
+  laidWall(m, f, { u0: J, u1: END, o: -0.41, y0: FOOT, top: [[J, 7.08], [END, 7.08]] }, { stone: RUBBLE, block: BEAM, holes: [blue(10.53, 11.33, 6.06, 6.9, { ledge: SLATE_SILL }), blue(13.75, 14.58, 6.06, 6.9, { ledge: SLATE_SILL }), halfDoor(10.5, 11.4, 3.1, 5.22, BLUE, { leaf: 'boards' }), blue(12.88, 13.62, 3.98, 5.08, { ledge: SLATE_SILL }), blue(14.85, 15.7, 3.98, 5.08, { ledge: SLATE_SILL })], blocks: [[10.25, 11.7, 5.23, 5.5], [12.7, 13.85, 5.09, 5.34], [14.65, 15.95, 5.09, 5.36]] }, 1, 29);
   // the strip's rendered cheek, and the lean-to on the back of the lower end, closed by the gable's own stone
   wallFlank(m, f, CUT, 1, { o0: -7.95, o1: BACK, y0: FOOT, top: [[-7.95, 5.47], [BACK, 7.36]], ...DASH });
   slatePitch(m, f, { u0: CUT, u1: END - 0.1, top: [BACK - 0.02, 6.02], foot: [-5.46, 5.42], kind: NEW_SLATE, grown: lichen({ ridge: 0.3, all: 0.03, long: 6, seed: 2 }), seed: 31, spout: BLACK });
   wallRear(m, f, { u0: CUT, u1: END, o: -5.34, y0: FOOT, top: [[CUT, 5.34], [END, 5.34]], ...DASH, holes: [casement(14.6, 15.92, 4.3, 5.22), casement(12.3, 13.3, 4.3, 5.22)] });
   wallFlank(m, f, END, 1, { o0: -5.34, o1: BACK, y0: FOOT, top: [[-5.34, 5.34], [BACK, 5.95]], stone: RUBBLE, seed: 8 });
-  stack(m, f, { u0: 0.08, u1: 0.78, o0: O - 0.4, o1: O + 0.36, y0: 9.0, y1: 10.1 }, GREY, { look: SLAB, high: 0.14, over: 0.07 }, [[0.45, O - 0.1, 'short']], CREAM_POT, 31);
-  stack(m, f, { u0: 8.68, u1: 9.32, o0: O - 0.34, o1: O + 0.34, y0: 8.6, y1: 10.05 }, GOLD, { look: GOLDSLAB, high: 0.17, over: 0.08 }, [[9.0, O, 'red']], POT, 37); stack(m, f, { u0: 16.18, u1: 16.84, o0: O - 0.34, o1: O + 0.34, y0: 8.3, y1: 9.38 }, GOLD, { look: GOLDSLAB, high: 0.18, over: 0.12 }, [[16.52, O, 'red']], POT, 41);
+  laidStack(m, f, { u0: 0.08, u1: 0.78, o0: O - 0.4, o1: O + 0.36, y0: 9.0, y1: 10.1 }, GREY, { look: SLAB, high: 0.14, over: 0.07 }, [[0.45, O - 0.1, 'short']], CREAM_POT, 31);
+  laidStack(m, f, { u0: 8.68, u1: 9.32, o0: O - 0.34, o1: O + 0.34, y0: 8.6, y1: 10.05 }, GOLD, { look: GOLDSLAB, high: 0.17, over: 0.08 }, [[9.0, O, 'red']], POT, 37); laidStack(m, f, { u0: 16.18, u1: 16.84, o0: O - 0.34, o1: O + 0.34, y0: 8.3, y1: 9.38 }, GOLD, { look: GOLDSLAB, high: 0.18, over: 0.12 }, [[16.52, O, 'red']], POT, 41);
   if (m.level < 1) return;
   m.skylight(f, { u0: 4.35, u1: 5.15, mid: O, ridge: 9.52, o: -8, y: 5.63, from: 0.27, to: 0.38 }); m.skylight(f, { u0: 9.35, u1: 10.05, mid: O, ridge: 8.83, o: -8, y: 5.55, from: 0.13, to: 0.24 });
   if (m.level < 2) return;
@@ -69,15 +68,15 @@ function stores(m) {
 function green(m) {
   const f = new Frame(...GREEN), L = 8.56, R = -2.23, near = m.level > 2;
   const slates = { ...BROWN, grown: lichen({ ridge: 0.3, left: 0.35, all: 0.04, long: L, seed: 13 }) };
-  gabled(m, f, { u0: 0, u1: L, ridge: [R, 8.63], front: { o: 0, eave: [0.26, 6.8] }, back: { o: -4.18, eave: [-4.44, 6.74] }, foot: FOOT, cover: BROWN_COVER, slates, crest: DARK_CREST, over: [0.06, 0.08], barge: { look: BLACK, high: 0.15 }, seed: 61, walls: {
+  gabledBlock(m, f, { u0: 0, u1: L, ridge: [R, 8.63], front: { o: 0, eave: [0.26, 6.8] }, back: { o: -4.18, eave: [-4.44, 6.74] }, foot: FOOT, cover: BROWN_COVER, slates, crest: DARK_CREST, over: [0.06, 0.08], barge: { look: BLACK, high: 0.15 }, seed: 61, walls: {
     front: { stone: PALE_STONE, block: BEAM, holes: [white(1.6, 2.42, 5.84, 6.66), white(3.4, 4.08, 6.0, 6.66), white(5.72, 6.56, 5.84, 6.66), white(1.63, 2.47, 4.04, 5.06), white(5.63, 6.47, 4.04, 5.06)], blocks: [[1.35, 2.75, 5.08, 5.36], [5.4, 6.7, 5.08, 5.36]] },
     back: { stone: PALE_STONE, holes: [white(1.8, 2.6, 5.8, 6.6), white(5.8, 6.6, 5.8, 6.6), halfDoor(3.8, 4.65, 3.1, 5.05, WHITE), white(6.2, 7.0, 4.0, 5.0)] }, left: { stone: PALE_STONE }, right: { stone: { ...PALE_STONE, tones: hexes([0x8f887c, 0x857f74, 0x9c958a, 0x7b766c, 0x94897a, 0xa39c90]), look: of('coursed', 0x8c857a), high: [0.14, 0.36], long: [0.16, 0.6] } } } });
   if (near) slated(m, f, { left: () => 6.9, right: (v) => 7.9 + v * 0.35, top: [R + 0.05, 8.63], foot: [R + 0.78, 8.03], wide: 0.38, gauge: 0.27, slate: [0x35322f, 0x3b3835, 0x302e2c], growth: [0x3b3835], grown: () => 0, thick: 0.05, seed: 3 });
-  stack(m, f, { u0: -0.02, u1: 0.5, o0: R - 0.3, o1: R + 0.3, y0: 8.3, y1: 9.3 }, { stone: { ...PALE_STONE, high: [0.5, 0.9], long: [0.5, 0.9], split: 0.3 } }, { look: of('concrete', 0x8f877b), high: 0.12, hip: 0.08, over: 0 }, [], POT, 71);
-  stack(m, f, { u0: L - 0.58, u1: L + 0.02, o0: R - 0.33, o1: R + 0.33, y0: 8.2, y1: 9.2 }, { stone: { ...PALE_STONE, high: [0.1, 0.2], long: [0.14, 0.36] } }, { look: of('concrete', 0xa09682), high: 0.2, hip: 0.2, over: 0.02 }, [[L - 0.28, R, 'red']], POT, 73);
+  laidStack(m, f, { u0: -0.02, u1: 0.5, o0: R - 0.3, o1: R + 0.3, y0: 8.3, y1: 9.3 }, { stone: { ...PALE_STONE, high: [0.5, 0.9], long: [0.5, 0.9], split: 0.3 } }, { look: of('concrete', 0x8f877b), high: 0.12, hip: 0.08, over: 0 }, [], POT, 71);
+  laidStack(m, f, { u0: L - 0.58, u1: L + 0.02, o0: R - 0.33, o1: R + 0.33, y0: 8.2, y1: 9.2 }, { stone: { ...PALE_STONE, high: [0.1, 0.2], long: [0.14, 0.36] } }, { look: of('concrete', 0xa09682), high: 0.2, hip: 0.2, over: 0.02 }, [[L - 0.28, R, 'red']], POT, 73);
   // its porch: a blind front of stone under thick old slates, a white door standing open on the left
-  wing(m, f, { way: 1, mid: 3.68, half: 0.86, from: 0, to: 1.17, top: 5.72, eave: [1.0, 5.14], foot: FOOT, cover: of('slate', 0x56524a), slates: { slate: [0x57534c, 0x625d54, 0x4d4a44], growth: [0xa39c80, 0x8d8a66, 0xb0a890], grown: lichen({ ridge: 0.6, all: 0.5, long: 1.2, seed: 2 }), wide: 0.2, gauge: 0.15, thick: 0.045, vary: 0.4 }, crest: of('concrete', 0x8d8672), barge: { look: WHITE, high: 0.14 }, over: 0.07, seed: 81, walls: { low: { stone: PALE_STONE, holes: [{ u0: 0.16, u1: 0.98, y0: 3.12, y1: 5.0, style: 'door', leaf: 'farm', paint: WHITE, sill: false, deep: 0.08 }] }, high: { look: of('render', 0xdcd8cd), holes: [lightPane(0.3, 0.95, 4.1, 4.95, WHITE)] }, end: { stone: { ...PALE_STONE, seed: 9 } } } });
-  if (m.level < 1) return; m.box(f, 4.78, 5.1, 0, 0.16, 3.62, 4.42, of('render', 0xe6e5df), { under: true }); dish(m, f, -0.05, -0.35, 6.25, of('render', 0xcfc9c2), 0.3, -0.5);
+  gabledCross(m, f, { way: 1, mid: 3.68, half: 0.86, from: 0, to: 1.17, top: 5.72, eave: [1.0, 5.14], foot: FOOT, cover: of('slate', 0x56524a), slates: { slate: [0x57534c, 0x625d54, 0x4d4a44], growth: [0xa39c80, 0x8d8a66, 0xb0a890], grown: lichen({ ridge: 0.6, all: 0.5, long: 1.2, seed: 2 }), wide: 0.2, gauge: 0.15, thick: 0.045, vary: 0.4 }, crest: of('concrete', 0x8d8672), barge: { look: WHITE, high: 0.14 }, over: 0.07, seed: 81, walls: { low: { stone: PALE_STONE, holes: [{ u0: 0.16, u1: 0.98, y0: 3.12, y1: 5.0, style: 'door', leaf: 'farm', paint: WHITE, sill: false, deep: 0.08 }] }, high: { look: of('render', 0xdcd8cd), holes: [lightPane(0.3, 0.95, 4.1, 4.95, WHITE)] }, end: { stone: { ...PALE_STONE, seed: 9 } } } });
+  if (m.level < 1) return; m.box(f, 4.78, 5.1, 0, 0.16, 3.62, 4.42, of('render', 0xe6e5df), { under: true }); wallDish(m, f, -0.05, -0.35, 6.25, of('render', 0xcfc9c2), 0.3, -0.5);
   if (m.level < 2) return;
   for (const h of [[1.5, 2.52, 5.84], [3.3, 4.18, 6.0], [5.62, 6.66, 5.84], [1.53, 2.57, 4.04], [5.53, 6.57, 4.04]]) block(m, f, h[0], h[1], -0.1, 0.09, h[2] - 0.08, h[2], WHITE, { back: true, c: 0.01 }); // their painted ledges
   for (const u of [4.85, 5.1]) m.mesh.bar(f.at(u, 0.025, 4.4), f.at(u, 0.025, 6.7), 0.014, BLACK, 4); m.pipe(f, L - 0.1, 0.02, FOOT + 0.5, 6.7, BLACK); for (const u of [2.74, 4.62]) m.pipe(f, u, 1.16, FOOT + 0.5, 5.1, BLACK);

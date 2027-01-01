@@ -63,13 +63,15 @@ export function mound(m, f, { u, o, floor, r, high, size = 0.07, looks = BRAMBLE
   if (!far) for (let i = 0; i < many * r * (r + high) * (near ? 1.6 : 0.3); i++) { const a = i * 2.39996 + seed, b = Math.asin(chance(i * 1.9 + seed)), p = at(a, b, 0.7 + 0.38 * chance(i * 3.1)); oval(m, f, p, [Math.cos(a) * Math.cos(b) + 0.6 * (chance(i * 5.3) - 0.5), Math.sin(a) * Math.cos(b) + 0.6 * (chance(i * 7.9) - 0.5), Math.sin(b) + 0.3], size * (0.65 + 0.7 * chance(i * 2.3)) * (near ? 1 : 2), looks[i % looks.length], shade * (0.5 + 0.35 * Math.sin(b) + 0.4 * chance(i * 4.1)), i + seed, false, !near || i % 2 > 0); }
 }
 
-// Long grass over a ring [[u, o], ...]: many blades to a square metre, high from and to; thin: 0 to 1, how patchy
-export function sward(m, f, { ring, floor, many = 420, high = [0.08, 0.2], wide = 0.007, thin = 0.35, looks = GRASS, seed = 1 }) {
+// Long grass over a ring [[u, o], ...]: many blades to a square metre, high from and to; thin: 0 to 1, how patchy; fine: each blade bends with its full width, for grass seen from a metre or two (without it a bent blade is drawn as one wide leaf)
+export function sward(m, f, { ring, floor, many = 420, high = [0.08, 0.2], wide = 0.007, thin = 0.35, looks = GRASS, fine = false, seed = 1 }) {
   if (m.level < 3) return; const us = ring.map((p) => p[0]), os = ring.map((p) => p[1]), u0 = Math.min(...us), o0 = Math.min(...os), w = Math.max(...us) - u0, h = Math.max(...os) - o0, inside = (u, o) => { let c = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const [a, b] = ring[i], [p, q] = ring[j]; if (b > o !== q > o && u < ((p - a) * (o - b)) / (q - b) + a) c = !c; } return c; };
   for (let i = 0; i < w * h * many; i++) {
     const u = u0 + w * chance(i * 1.13 + seed), o = o0 + h * chance(i * 2.57 + seed * 3); if (!inside(u, o) || 0.5 + 0.25 * Math.sin(u * 7.1 + o * 3.3 + seed) + 0.25 * Math.sin(o * 8.3 - u * 4.1) < thin + 0.25 * (chance(i * 4.7) - 0.5)) continue;
     const l = high[0] + (high[1] - high[0]) * chance(i * 3.9) ** 1.4, a = chance(i * 5.9) * 6.28318, c = Math.cos(a), s = Math.sin(a), lean = 0.15 + 0.5 * chance(i * 7.3), y = floor(u, o) - 0.01, x = wide * (0.7 + 0.8 * chance(i * 6.7)), p = (r, z, e) => f.at(u + c * r - s * e, o + s * r + c * e, y + z), look = looks[i % looks.length], k = 0.75 + 0.45 * chance(i * 8.9);
-    m.mesh.blade([p(0, 0, -x), p(0, 0, x), p(l * lean * 0.5, l * 0.62, x * 0.7), p(l * lean * 1.25, l * 0.95, 0)], world(f, unit([c * 0.4, s * 0.4, 0.85])), look, [0.45 * k, 0.45 * k, 0.9 * k, 1.2 * k]);
+    const up = world(f, unit([c * 0.4, s * 0.4, 0.85]));
+    if (fine) { const a = p(l * lean * 0.5, l * 0.62, -x * 0.7), b = p(l * lean * 0.5, l * 0.62, x * 0.7); m.mesh.blade([p(0, 0, -x), p(0, 0, x), b, a], up, look, [0.45 * k, 0.45 * k, 0.9 * k, 0.9 * k]); m.mesh.blade([a, b, p(l * lean * 1.25, l * 0.95, 0)], up, look, [0.9 * k, 0.9 * k, 1.15 * k]); }
+    else m.mesh.blade([p(0, 0, -x), p(0, 0, x), p(l * lean * 0.5, l * 0.62, x * 0.7), p(l * lean * 1.25, l * 0.95, 0)], up, look, [0.45 * k, 0.45 * k, 0.9 * k, 1.2 * k]);
   }
 }
 

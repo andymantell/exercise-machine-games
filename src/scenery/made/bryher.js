@@ -7,6 +7,7 @@ import { house } from '../kit-house.js';
 import { LAYER } from '../textures.js';
 import { Frame, LOOK, lin } from '../parts.js';
 import { built as by, gloss, mix, paint } from '../kit/basics.js';
+import { roundBoulder as boulder } from '../kit/yardwalls.js';
 
 
 // Chafford (P1457 from its lawn, P1456 from the water): a white house of rough painted stone under slates and red ridge tiles; against its south end a garden room, blue framed, glass on two sides
@@ -99,15 +100,6 @@ function rock(m, s, e, foot, [l, w, h], turn, seed, skin = GRANITE[seed % 4]) {
 
 // A stone worn round by the sea, smooth to the light: its middle at u, o and its foot's height y in a frame. Darker low down, where it goes into the wall.
 const FIELD = [0x76695b, 0x5f564c, 0x82786c, 0x6d5f50, 0x8a7c68].map(lin), TOPS = [0x8f857b, 0x857b70, 0x99908a].map(lin);
-function boulder(m, f, u, o, y, [l, w, h], turn, seed, tone) {
-  const M = m.mesh, near = m.level > 2, A = near ? 12 : 6, B = near ? 8 : 3, [x, , z] = f.at(u, o, 0), c = Math.cos(turn), k = Math.sin(turn), first = M.vertices;
-  const at = (a, b) => { const X = Math.cos(a), Z = Math.sin(a), e = Math.cos(b), q = 1 + 0.07 * Math.sin(a * 2 + seed * 1.7) + 0.05 * Math.sin(a * 3 + b * 2 + seed) + 0.035 * Math.sin(a * 5 - b * 4 + seed * 3), sq = 1 / (Math.abs(X) ** 3 + Math.abs(Z) ** 3) ** (1 / 3), r = Math.max(0, e) ** 0.42 * q * (0.55 + 0.45 * sq), p = (X * r * l) / 2, v = (Z * r * w) / 2; const up = Math.sin(b); return [x + c * p - k * v, y + h * (0.5 + 0.5 * Math.sign(up) * Math.abs(up) ** 0.72 * q), z + k * p + c * v]; };
-  for (let j = 0; j <= B; j++) for (let i = 0; i <= A; i++) {
-    const a = ((i % A) / A) * 6.2832, b = -1.5 + (3 * j) / B, p = at(a, b), e = 0.03, s = at(a + e, b), t = at(a, b + e), d = [s[0] - p[0], s[1] - p[1], s[2] - p[2]], g = [t[0] - p[0], t[1] - p[1], t[2] - p[2]]; let n = [g[1] * d[2] - g[2] * d[1], g[2] * d[0] - g[0] * d[2], g[0] * d[1] - g[1] * d[0]]; const L = Math.hypot(...n) || 1; n = n.map((v) => v / L);
-    const shade = (0.5 + 0.55 * Math.min(1, Math.max(0, (p[1] - y) / h) * 1.5)) * (0.94 + 0.12 * Math.sin(p[0] * 9 + p[2] * 7 + seed)); M.position.push(...p); M.normal.push(...n); M.color.push(...tone.map((v) => v * shade)); M.uv.push(p[0] + p[2] * 0.6, p[1] + p[2] * 0.4); M.face.push(0, 0); M.kind.push(LAYER.concrete, 0, 0, 0);
-  }
-  for (let j = 0; j < B; j++) for (let i = 0; i < A; i++) { const a = first + j * (A + 1) + i, b = a + A + 1; M.index.push(a, b, a + 1, a + 1, b, b + 1); }
-}
 
 // What grows on and before Glenhope's wall (P1459): green rosettes as big as plates pressed to the stones, brown-gold creeper over the top, great fountains of agapanthus leaves at its foot down the lane,
 // rough grass where the wall turns up the hill, and a tall broad-leaved evergreen over the corner.

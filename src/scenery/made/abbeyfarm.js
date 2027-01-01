@@ -2,7 +2,7 @@
 // Read from P1240 (the house from the air), P1241, P1289 and P1270 (the Sail Loft), P1269 and P1307 (the mill and its terrace), P1252, P1278 and P1292 (all of it from the east), solved together with the laser survey.
 // A frame for each: u along the front from its left end, o out from it, metres over mean sea. The survey's ground stands a hand higher than the photographs' own: UP lifts every height read from them.
 // Judged: the walls round the yard behind the house, the house's back, the west sides of the barn and the low buildings, the shed's far end. The scaffolding on the mill in P1278 is left out.
-import { brickStack, gutter, pipe, timber } from '../kit.js';
+import { brickStack, gutter, timber } from '../kit.js';
 import { Frame } from '../parts.js';
 import { granite, lichen } from '../recipes.js';
 import { aroundFarm, aroundMill, aroundLoft } from './abbeyfarmgarden.js';
@@ -10,7 +10,7 @@ import { bargeLine as barge, crest, halfHip, slateSlope as slope } from '../kit/
 import { flipped as flip, gloss, hexes, of, outward as side } from '../kit/basics.js';
 import { ledgesAndHeads as ledges } from '../kit/windows.js';
 import { lettering } from '../kit/lettering.js';
-import { paintedBoards as level, wallFace as face, wallFlank as flank, wallRear as rear } from '../kit/walls.js';
+import { paintedBoards as level, wallFace as face, wallFlank as flank, wallRear as rear, bentRound as round } from '../kit/walls.js';
 import { plainPot as pot } from '../kit/chimneys.js';
 
 const UP = 0.15;
@@ -130,13 +130,6 @@ function loft(m) {
   { const u = 5.1, K = of('concrete', 0x98733a), t = 14.0 + UP; m.box(w, u - 0.48, u + 0.48, -0.36, 0.36, R - 0.5, t - 0.12, K, { back: true }); m.box(w, u - 0.6, u + 0.6, -0.48, 0.48, t - 0.12, t, of('concrete', 0x8a7f6d), { back: true, under: true }); m.box(w, u - 0.6, u + 0.6, -0.5, 0.5, R - 0.28, R - 0.1, LEAD, { back: true }); pot(m, w, u, 0, t, { high: 0.3, cowl: POT }); }
 }
 
-// --- The Old Mill
-// A wall bent into a tube: `r(y)` its radius. Stones are laid on the flat and every corner of them is carried round.
-function round(m, [cx, cz], r, draw) {
-  const flat = new Frame(0, 0, 1, 0), bend = ([x, y, z]) => { const R = r(y), a = Math.PI / 2 - x / r(0); return [cx + (R + z) * Math.cos(a), y, cz + (R + z) * Math.sin(a)]; };
-  const mesh = Object.create(m.mesh); mesh.poly = (p, look) => { const q = p.map(bend); m.mesh.poly(q, typeof look.color === 'function' ? { ...look, color: (w) => look.color(p[Math.max(0, q.findIndex((v) => v[0] === w[0] && v[1] === w[1] && v[2] === w[2]))]) } : look); };
-  draw(Object.assign(Object.create(m), { mesh }), flat);
-}
 function mill(m) {
   const f = MILL, fine = m.level > 1, near = m.level > 2, F0 = 6.3, L = 8.766, w = 6.121, E = 14.243 + UP, R = 16.33 + UP, OV = 0.26, C = 2.96, s0 = -3.012, s1 = -5.662, x = f.across(C, 0, 1), lid = (u) => 13.727 + UP - ((13.727 - 11.186) * (u - w)) / (10.677 - w), Z = 10.62, stone = BIG;
   const gold = (i) => lichen({ ridge: 0.6, all: i ? 0.12 : 0.34, left: 0.4, right: 0.4, long: 9, seed: 17 });

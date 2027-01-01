@@ -7,13 +7,15 @@ What there is and what it is for. Every setting with what it is when left out: [
 | Family | What is in it |
 |---|---|
 | `basics.js` | `of`, `gloss`, `paint` (colours), frames and openings turned for a side or back wall, `edged` boxes, `built` |
-| `windows.js` | presets for what a wall leaves open, sills, lintels, a bow window, sashes in painted boards |
-| `roofs.js` | slopes of slates or tiles, half hips, ridges, bargeboards, gable copings |
+| `windows.js` | presets for what a wall leaves open, sills, lintels, bands and boards round openings, bow and shop windows, french doors, shutters, leaded and pointed windows |
+| `roofs.js` | slopes of slates or tiles, whole roofs in two slopes or hipped, half hips, lean-tos, ridges, bargeboards, verges, vents, sun panels |
 | `chimneys.js` | shafts, stacks, pots, cowls |
-| `walls.js` | stone, boards of every sort, hung slates, piers, side and back walls, back blocks, wings |
-| `yardwalls.js` | garden walls, dry walls, boulders, pickets |
-| `metal.js`, `ground.js`, `fittings.js` | railings and steps; flags and brick; aerials, lamps, name slates, meters |
-| `furniture.js`, `planting.js` | chairs, tables, parasols, barbecues; the plants of a place |
+| `walls.js` | stone, boards of every sort, hung slates, corner stones, lichen, piers, side and back walls, broken walls, a whole gabled block and its wings |
+| `porches.js` | porches, balconies, garden rooms, flat-roofed rooms, sheds |
+| `yardwalls.js` | garden walls, dry walls, boulders, banks, fences, gates, screens |
+| `metal.js`, `ground.js`, `fittings.js` | railings and steps; flags, slabs and brick; aerials, dishes, lamps, wires, gutters, signs, name slates, meters |
+| `furniture.js`, `planting.js` | chairs, tables, parasols, barbecues, airers, wheels; the plants of a place, palms and other plants drawn by themselves |
+| `quayside.js` | pallets, lobster pots, steel tanks |
 | `lettering.js` | the words on signs |
 
 Below are the parts of `kit.js`, which windows, doors, chimneys and gutters go through by themselves at level 3, and a few more.
@@ -50,6 +52,14 @@ Below are the parts of `kit.js`, which windows, doors, chimneys and gutters go t
 | `corrugated` | a sheet of corrugated iron or board over a slope from (`o0`, `y0`) to (`o1`, `y1`) (P714) |
 | `packed` | a wall of rough granite, every stone its own shape, fitted close with thin pointing: `size`, `big`, `joint`, `swell`, `round`, `tones`, `stain`, `lichen`, `grain`; `skip` for lintels standing out of it. Use it in place of `ashlar` where the stones are not squared (P980, P983). `grain` 0.04 for a wall people stand before, 0.1 for one they don't: a gable at 0.04 is some 60,000 triangles |
 | `boulder` | a field stone worn round, smooth close to: gateways and garden walls (P980) |
+| `lappedBoards` | upright boards, every other one laid over its neighbours' edges, each its own grey (the quay hut on Church Quay, Bryher) |
+| `tubeRail` | a rail of black tube with a mid rail, its posts given as places; two pale bands from afar |
+| `buoyBox` | the red housing of a lifebuoy, on a wall |
+| `castPanels` | the cast concrete wall of a quay in panels, with open joints and a green tide line |
+| `proppedLight` | a small roof light standing open on its stay |
+| `pallets`, `creels`, `steelTank` | what stands in a working yard: pallets and lobster pots in stacks, a galvanised tank |
+| `seedHead`, `climber` | agapanthus gone to seed; shoots of bramble up a wall |
+| `sward` in `thicket.js` | long grass blade by blade over a ring; `fine: true` beside a photograph's camera |
 
 Which light is ajar, which door colour or pot: by the place, so it is always the same one. **These are guesses** where nobody has said: give `paint`, `door` and `pot` when a photograph shows them.
 
@@ -57,4 +67,4 @@ Which light is ajar, which door colour or pot: by the place, so it is always the
 
 `segment` in `src/scenery/kit.js` turns a square hole into one with a curved head, `carriageLamp` hangs a lantern, `timber` is bare or oiled wood whose grain follows the piece; `shiplap`'s `vary` lets one board differ from the next. Furniture for their gardens: `dining`, `teaset`, `deckchair`, `seat`, `bench` (the same in oiled brown, its back boarded across), `redbench` in `src/scenery/garden.js`; `hydrangea`, `cabbage` (an old forked cabbage palm) and `mophead` (a young one, a single mop), `crown` (a palm's head alone, for a trunk made by hand), `clipped` (the clipped head of a small tree, its stems made by hand), `palehydrangea`, `euryops` (a bush under yellow daisies), `whiteagapanthus`, `leafy` (a bright small shrub), `petunias` and `darkpetunias` (flowers to lay over one), `straps` (agapanthus in leaf) and `alyssum` grow there too; `spindle`, `russet`, `daisies` and `stonecrop` are small leaves or flowers to lay over a `bush` at the same place; `picnic` (a picnic table) and `armchair` (dark folding slats, high back), `darkcrown` (an old palm's head; `shadecrown` is one deep in its shade), `plume` (its brown flower heads), `euonymus`, `rosemary` and `hebe` (close clipped shrubs) are from P1412 and P1402. `clippedHedge` takes `coat`, the share of its leaves, for a big one. Where the survey runs the ground up between close houses, sink it with a ring in `feet.js`; where a yard is paved, add a path of kind 2 so no grass grows in it.
 
-Not in the kit yet: shop fronts, garden gates (one of pales in `stmarys.js`, one of slats in `seaspray.js`, one of iron in `bellrock.js`), stone lintels with a cut face.
+Not in the kit yet: shop fronts, garden gates other than `palingGate` in kit/yardwalls.js (one in `stmarys.js`, one of slats in `seaspray.js`, one of iron in `bellrock.js`), stone lintels with a cut face.

@@ -8,6 +8,7 @@ import { boulderWall } from '../drywall.js';
 import { POINTING, granite } from '../recipes.js';
 import own from './own.gen.js';
 import { hexes as tones, of } from '../kit/basics.js';
+import { gabledPorch as porch } from '../kit/porches.js';
 
 const AT = [-1168.41, -5309.71, 0.6964, 0.7177], L = 41.55, J1 = 16.03, J2 = 33.78, TOP = -2.48, FOOT = 3.2;
 const STONE = { tones: tones([0x857c6c, 0x7c7364, 0x8d8474, 0x736b5d, 0x877b68, 0x80786b, 0x928a7a]), look: of('coursed', 0x877d6c), mortar: POINTING.tan, high: [0.2, 0.34], long: [0.28, 0.85], split: 0.35 };
@@ -25,22 +26,6 @@ const UPS = [[[0.3, 1.15], [2.25, 3.1], [4.75, 5.6], [8.5, 9.4], [11.0, 11.9], [
 const LOWS = [[[4.7, 5.6], [13.4, 14.35]], [[22.65, 23.6], [31.15, 32.1]], [[38.65, 39.6]]], HEADS = [[7.15, 8.1, 4.95, 6.1], [6.93, 7.85, 4.65, 5.76], [6.46, 7.26, 4.58, 5.76]];
 const BEHIND = [[[3.8, 7.3], [12.8, 7.3]], [[21.3, 6.92]], []]; // small windows high in the back wall, over the lean-to: seen far off in P1285, as are the lean-to's dark roof and the stack on the south gable
 
-// A gabled porch: its ridge at u, meeting the wall at `peak`; its roof's edges `half` to each side at `eave`.
-function porch(m, f, { u, half, out, peak, eave, look, stone, cover, tiles = BLUE, boards = true, front = [], side = [], other = [], foot = FOOT, flash = LEAD, bare = false }) {
-  const w = half - 0.17, fall = (peak - eave) / half, y = (d) => peak - fall * d - 0.05, E = f.across(u + w, 0, 1), s = Math.sign((E.at(1, 0, 0)[0] - E.at(0, 0, 0)[0]) * f.n[0] + (E.at(1, 0, 0)[2] - E.at(0, 0, 0)[2]) * f.n[1]);
-  const lay = (g, wall, seed) => (stone ? granite(m, g, wall, 'coursed', { ...STONE, high: [0.2, 0.42], long: [0.3, 0.9], split: 0.5, seed }) : m.wall(g, { ...wall, look }));
-  lay(f, { u0: u - w, u1: u + w, o: out, y0: foot, top: [[u - w, y(w)], [u, y(0)], [u + w, y(w)]], holes: front }, 5 + u);
-  for (const [way, list] of [[1, side], [-1, other]]) { const g = f.across(u + way * w, 0, way), k = way * s, a = Math.min(0, k * out), b = Math.max(0, k * out); lay(g, { u0: a, u1: b, y0: foot, top: [[a, y(w)], [b, y(w)]], holes: list.map(({ o0, o1, ...h }) => ({ ...h, u0: Math.min(k * o0, k * o1), u1: Math.max(k * o0, k * o1) })) }, 9 + u + way); }
-  const o1 = out + (boards ? 0.14 : 0.09), T = 0.06;
-  for (const q of [1, -1]) {
-    const e = u + q * half; m.flat(f, [[u, 0, peak + T], [u, o1, peak + T], [e, o1, eave + T], [e, 0, eave + T]], [q * fall, 0, 1], cover); m.flat(f, [[u, 0, peak], [u, o1, peak], [e, o1, eave], [e, 0, eave]], [-q * fall, 0, -1], LOOK.black);
-    m.flat(f, [[e, 0, eave], [e, o1, eave], [e, o1, eave + T], [e, 0, eave + T]], [q, 0, 0], boards ? WHITE : LOOK.black); m.flat(f, [[u, o1, peak - 0.02], [e, o1, eave - 0.02], [e, o1, eave + T], [u, o1, peak + T]], [0, 1, 0], boards ? WHITE : LOOK.black);
-    if (boards) { m.flat(f, [[u, o1 + 0.02, peak - 0.17], [e, o1 + 0.02, eave - 0.15], [e, o1 + 0.02, eave + 0.07], [u, o1 + 0.02, peak + 0.09]], [0, 1, 0], WHITE); if (m.level > 1) m.box(f, Math.min(e, e - q * 0.1), Math.max(e, e - q * 0.1), 0, o1, eave - 0.1, eave + 0.02, WHITE, { under: true }); }
-    if (m.level > 1) m.flat(f, [[u, 0.015, peak + T], [e, 0.015, eave + T], [e, 0.015, eave + T + 0.17], [u, 0.015, peak + T + 0.19]], [0, 1, 0], flash); // lead or mortar where the roof meets the wall
-  }
-  if (tiles && m.level > 1) m.box(f, u - 0.09, u + 0.09, 0, o1 - 0.02, peak + T, peak + T + 0.075, tiles, { back: true });
-  if (stone && !bare && m.level > 2) block(m, f, u - 0.75, u + 0.75, out - 0.1, out + 0.045, eave - 0.18, eave + 0.17, LINTEL, { c: 0.03 }); // the long stone over the window
-}
 
 // A stack of squared blocks: a sloping slab on it, pots where there are any. Its broad side is across the house.
 function stack(m, f, u0, u1, y0, y1, pots, look = SOOT) {
@@ -77,11 +62,11 @@ function house(m) {
     for (const [u, y0, y1] of [[10.6, 6.2, 8.3], [19.3, 6.2, 7.9], [27.3, 6.6, 7.9]]) m.mesh.bar(f.at(u, 0.02, y0), f.at(u, 0.02, y1), 0.012, LOOK.black, 4); // cables down the stone
     m.mesh.bar(f.at(33.5, -1.6, 10.2), f.at(33.5, -1.6, 10.85), 0.016, LEAD, 4); if (m.level > 2) { m.mesh.bar(f.at(33.5, -1.6, 10.78), f.at(33.5, -2.7, 10.98), 0.01, LEAD, 4); for (let k = 0; k < 9; k++) { const o = -1.62 - k * 0.13, y = 10.78 - (o + 1.6) * 0.18; m.mesh.bar(f.at(33.3, o, y), f.at(33.7, o, y), 0.005, LEAD, 3); } } } // the aerial on the south stack
   const pane = (o0, o1, y0, y1, more) => ({ ...sash(0, 1, y0, y1, { deep: 0.08, frame: 0.09 }), o0, o1, ...more }), door = (o0, o1, y1) => ({ o0, o1, y0: 3.7, y1, style: 'door', leaf: 'glazed', paint: WHITE, frame: WHITE, sill: false, deep: 0.1 });
-  porch(m, f, { u: 1.6, half: 1.15, out: 1.41, peak: 6.72, eave: 5.75, look: RENDER, cover: RED, tiles: null, side: [pane(0.2, 1.1, 4.75, 5.66)] });
-  porch(m, f, { u: 11.45, half: 1.05, out: 1.35, peak: 6.46, eave: 5.68, stone: true, cover: RED, tiles: null, side: [pane(0.12, 0.9, 4.6, 5.6)], bare: true });
-  porch(m, f, { u: 19.85, half: 1.22, out: 1.15, peak: 6.26, eave: 5.42, stone: true, cover: DARK, side: [pane(0.1, 0.85, 4.65, 5.35)] });
-  porch(m, f, { u: 28.4, half: 1.87, out: 1.72, peak: 6.52, eave: 5.44, stone: true, cover: DARK, front: [sash(28.34, 29.1, 4.55, 5.19, { deep: 0.12 })], side: [door(0.22, 1.05, 5.36)] });
-  porch(m, f, { u: 36.4, half: 1.28, out: 1.49, peak: 6.34, eave: 5.66, look: RENDER, cover: OLD, boards: false, flash: LIME });
+  porch(m, f, { foot: FOOT, u: 1.6, half: 1.15, out: 1.41, peak: 6.72, eave: 5.75, look: RENDER, cover: RED, tiles: null, side: [pane(0.2, 1.1, 4.75, 5.66)] });
+  porch(m, f, { foot: FOOT, u: 11.45, half: 1.05, out: 1.35, peak: 6.46, eave: 5.68, stone: true, cover: RED, tiles: null, side: [pane(0.12, 0.9, 4.6, 5.6)], bare: true });
+  porch(m, f, { foot: FOOT, u: 19.85, half: 1.22, out: 1.15, peak: 6.26, eave: 5.42, stone: true, cover: DARK, side: [pane(0.1, 0.85, 4.65, 5.35)] });
+  porch(m, f, { foot: FOOT, u: 28.4, half: 1.87, out: 1.72, peak: 6.52, eave: 5.44, stone: true, cover: DARK, front: [sash(28.34, 29.1, 4.55, 5.19, { deep: 0.12 })], side: [door(0.22, 1.05, 5.36)] });
+  porch(m, f, { foot: FOOT, u: 36.4, half: 1.28, out: 1.49, peak: 6.34, eave: 5.66, look: RENDER, cover: OLD, boards: false, flash: LIME });
   if (fine) { // the old dish leaning by the south porch, rusty in its lower half
     const [x, y, z] = f.at(38.75, 0.6, 4.42), side = [f.t[0], 0, f.t[1]], dir = [f.n[0] * 0.9 + f.t[0] * 0.35, 0.18, f.n[1] * 0.9 + f.t[1] * 0.35], ring = (r, d, n = m.level > 2 ? 24 : 10) => Array.from({ length: n }, (_, i) => { const a = (i / n) * 6.2832; return [x + side[0] * Math.cos(a) * r * 1.12 + dir[0] * d, y + Math.sin(a) * r * 0.93 + dir[1] * d, z + side[2] * Math.cos(a) * r * 1.12 + dir[2] * d]; });
     const look = { ...of('render', 0x6b655d), color: ([, h]) => lin(h < y - 0.1 ? 0x74503a : 0x66625c) }, A = ring(0.38, 0.06), B = ring(0.2, 0); A.forEach((p, i) => { const n = (i + 1) % A.length; for (const q of [[p, A[n], B[n], B[i]], [B[i], B[n], A[n], p]]) m.mesh.poly(q, look); m.mesh.poly([B[i], B[n], [x, y, z]], look); m.mesh.poly([B[n], B[i], [x, y, z]], look); }); m.mesh.bar([x, y - 0.6, z], [x, y - 0.1, z], 0.03, LOOK.black, 6);

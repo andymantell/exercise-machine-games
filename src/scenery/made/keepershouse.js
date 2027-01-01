@@ -1,24 +1,19 @@
 // The lighthouse keepers' house, St Agnes: two Victorian wings side by side with a range between them, white under slates, coped gables, and stone chimneys of eight sides.
 // Read from P1193 (north and west, a long lens), P1086 (over the garden wall) and P88 (from the air), solved together with the lighthouse. Frame K and the finishes are agneslight.js's; heights over mean sea.
 // Judged: the whole of the south-east wing's front, which the tower and trees hide, every wall below P1086's garden wall, the windows' bars, the low room between the wings, and how the garden room joins the house.
-import { block, chance, gutter, ridge } from '../kit.js';
+import { chance, gutter, ridge } from '../kit.js';
 import { Frame, Maker } from '../parts.js';
 import { granite, slated } from '../recipes.js';
 import { CAPSTONE, K, LIGHTSLATE, LIME } from './agneslight.js';
 import { OLD_RUBBLE as OLD } from '../kit/walls.js';
 import { gableCopings as copings } from '../kit/roofs.js';
 import { gloss, of } from '../kit/basics.js';
-import { octagon } from '../kit/chimneys.js';
+import { octagonShaft as shaft } from '../kit/chimneys.js';
 // Moved to the kit on 2027-01-01; still to be had here for work begun before that. Take them from the kit.
 export { octagon } from '../kit/chimneys.js';
 
 const WHITE = gloss(0xf1f2f0), POT = of('concrete', 0x7a6650), DARK = of('concrete', 0x35332f), PALE = of('render', 0xc9d2d8), STONE = [0x7f745c, 0x8a7e66, 0x756b57, 0x867a5f];
 const EAVE = 31.2, TOP = 33.2, HALF = 2.35, FALL = (TOP - EAVE) / HALF, BACK = -8.9, LOW = 24.9, WINGS = [2.41, 11.58], MID = -5.06;
-// One of the house's chimneys: a shaft with a moulded foot and head, and a short pot.
-function shaft(m, f, u, o, r, y0, y1, pot, seed) {
-  const look = of('concrete', STONE[seed % 4]), h = m.level > 1; octagon(m, f, u, o, h ? [[r * 1.32, y0], [r * 1.32, y0 + 0.13], [r, y0 + 0.24], [r * 0.95, y1 - 0.42], [r * 1.14, y1 - 0.36], [r * 1.14, y1 - 0.28], [r, y1 - 0.24], [r * 1.02, y1 - 0.17], [r * 1.3, y1 - 0.07], [r * 1.3, y1]] : [[r * 1.1, y0], [r * 0.97, y1 - 0.3], [r * 1.25, y1 - 0.2], [r * 1.25, y1]], look, seed);
-  if (pot && m.level > 0.5) { const [x, , z] = f.at(u, o, 0); m.mesh.lathe({ x, z, sides: m.level > 2 ? 14 : 7, rings: [[r * 0.62, y1 - 0.02], [r * 0.5, y1 + 0.12], [r * 0.46, y1 + pot - 0.08], [r * 0.58, y1 + pot - 0.05], [r * 0.58, y1 + pot]], ...POT }); }
-}
 const pair = (u0, u1, y0, y1) => ({ u0, u1, y0, y1, style: { split: [0.5], grid: [1, 2] }, make: 'casement', paint: WHITE, frame: 0.06, ajar: false, deep: 0.16, sill: false });
 const sills = (m, f, hs) => { if (m.level > 1) for (const h of hs) m.box(f, h.u0 - 0.08, h.u1 + 0.08, -0.05, 0.06, h.y0 - 0.1, h.y0 - 0.005, LIME, { under: true }); };
 

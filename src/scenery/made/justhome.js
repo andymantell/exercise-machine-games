@@ -8,8 +8,13 @@ import { POINTING, lichen } from '../recipes.js';
 import { clippedHedge, plant } from '../garden.js';
 import { boulderWall } from '../drywall.js';
 import { BLACK, hexes, of, on } from './seagarden.js';
-import { LEAD, LINE, SILL, WHITE, dish, doors, flags, gabled, gloss, leaf, pane, parasolAt, sash, stack, teakChair, teakSet, wing } from './oldgrimsby.js';
+import { LEAD, SILL, WHITE, doors, gloss, leaf, sash } from './oldgrimsby.js';
 import own from './own.gen.js';
+import { bigFlags as flags } from '../kit/ground.js';
+import { gabledBlock as gabled, gabledCross as wing } from '../kit/walls.js';
+import { laidStack as stack } from '../kit/chimneys.js';
+import { poleParasol as parasolAt, slattedChair as teakChair, teakSet } from '../kit/furniture.js';
+import { wallDish as dish } from '../kit/fittings.js';
 
 const AT = [-656.305, -5583.905, 0.6373, -0.7706], J = 6.09, END = 14.58, O = -2.06, FOOT = 4.4;
 const DASH = { look: of('render', 0x8c847a), drip: of('render', 0x6a6259) }, STONE = { tones: hexes([0xa3937d, 0x96866f, 0xb0a18b, 0x887a67, 0xa8957a, 0xb9ac98, 0x8f8272]), look: of('rubble', 0xa0907a), mortar: POINTING.tan, high: [0.17, 0.36], long: [0.22, 0.8], split: 0.5 };
