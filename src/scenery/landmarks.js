@@ -10,6 +10,7 @@ import { methodistChurch as MADE_CHAPEL } from './made/methodistchurch.js';
 import { allSaints as MADE_ALL_SAINTS } from './made/allsaints.js';
 import { oldTownChurch as MADE_OLD_TOWN_CHURCH } from './made/oldtownchurch.js';
 import { stMarysParishChurch as MADE_PARISH } from './made/stmaryschurch.js';
+import { stNicholasChurch as MADE_ST_NICHOLAS } from './made/stnicholaschurch.js';
 import { stAgnesLighthouse as MADE_LIGHT } from './made/agneslight.js';
 import { garrisonTowerNear } from './made/garrisontower.js';
 import { buzzaTowerNear } from './made/buzzatower.js';
@@ -276,20 +277,7 @@ function stAgnesChurch(m) { // from far off; closer to it is made/stagneschurch.
   hall(m, { ...c, u: [-2784, -2779.8], v: [555.6, 559.8], foot: 17, eave: 17.2, ridge: 19.3, roof: 2, cover: 'slate' });
   hall(m, { ...c, u: [-2773.6, -2770.3], v: [562.7, 564.3], eave: 10.8, ridge: 11.8, turn: 1 });
 }
-function stNicholas(m) { // Tresco, 1877-79
-  const a = 0.329, c = { a, foot: 3.4, wall: 'ashlar' };
-  hall(m, { ...c, u: [-2501.4, -2476.7], v: [-4878.2, -4870.3], eave: 9.3, ridge: 13.8, open: 4 });
-  hall(m, { ...c, u: [-2491.2, -2483.2], v: [-4881.6, -4865.4], eave: 9.3, ridge: 13.8, turn: 1, open: 4 });
-  hall(m, { ...c, u: [-2483.4, -2478.8], v: [-4872.2, -4867.4], eave: 17.2, roof: 0, open: 4 });
-  block(m, a, [-2483.6, -2478.6], [-4872.4, -4867.2], 16.7, 17.5, DRESSED);
-  hall(m, { ...c, u: [-2482.8, -2479.4], v: [-4871.6, -4868], foot: 17.4, eave: 17.6, ridge: 20.6, roof: 2, cover: 'slate' });
-  const u = -2501.45, v = -4874.25, x = u * Math.cos(a) - v * Math.sin(a), z = u * Math.sin(a) + v * Math.cos(a); // the rose window
-  m.bar([x, 10.4, z], [x - 0.06 * Math.cos(a), 10.4, z - 0.06 * Math.sin(a)], 1.25, DRESSED, 20);
-  const px = x - 0.08 * Math.cos(a), pz = z - 0.08 * Math.sin(a);
-  m.poly(Array.from({ length: 20 }, (_, i) => { const t = (i / 20) * Math.PI * 2; return [px - Math.sin(a) * Math.cos(t), 10.4 + Math.sin(t), pz + Math.cos(a) * Math.cos(t)]; }), DARK);
-  for (let i = 0; i < 4; i++) { const t = (i / 4) * Math.PI, q = 0.98, d = -0.03; m.bar([px + d - Math.sin(a) * Math.cos(t) * q, 10.4 + Math.sin(t) * q, pz + Math.cos(a) * Math.cos(t) * q], [px + d + Math.sin(a) * Math.cos(t) * q, 10.4 - Math.sin(t) * q, pz - Math.cos(a) * Math.cos(t) * q], 0.05, DRESSED, 3); }
-  cross(m, x + 0.3, 13.7, z, a);
-}
+const stNicholas = (mesh) => MADE_ST_NICHOLAS(mesh, 0, null, Maker); // Tresco, 1877-79: one drawing for near and far
 function allSaints(m) { // Bryher, from far off; closer to it is made/allsaints.js, whose sizes these are
   const a = 0.0881, c = { a, foot: 3.6 };
   hall(m, { ...c, u: [-2436.12, -2422.15], v: [-4719.59, -4710.3], eave: 8.86, ridge: 11.87, open: 4 });
@@ -375,7 +363,7 @@ export const LANDMARKS = [
   { name: "St Mary's Methodist Church", from: 1899, at: [548, -566], make: methodistChurch, near: MADE_CHAPEL },
   { name: "St Martin's Church", from: 0, at: [2843, -5619], make: stMartinsChurch, near: MADE_MARTINS },
   { name: 'St Agnes Church', from: 0, at: [-2259, 1705], make: stAgnesChurch, near: MADE_CHURCH },
-  { name: "St Nicholas's Church, Tresco", from: 1879, at: [-780, -5415], make: stNicholas },
+  { name: "St Nicholas's Church, Tresco", from: 1879, at: [-780, -5415], make: stNicholas, near: MADE_ST_NICHOLAS },
   { name: "All Saints' Church, Bryher", from: 0, at: [-2008, -4909], make: allSaints, near: MADE_ALL_SAINTS },
   { name: 'Old Town Church', from: 0, at: [1110, -44], make: oldChurch, near: MADE_OLD_TOWN_CHURCH },
   { name: 'Tresco Abbey', from: 1834, at: [-475, -4282], make: trescoAbbey },
@@ -391,6 +379,7 @@ export function addLandmarks(cells, year) {
   for (const l of LANDMARKS) if (year >= l.from) { const m = cells.at(...l.at); if (!l.near) l.make(m, year); }
 }
 // Those made by hand from photographs, `near`, are drawn anew for each level of detail: `make` far off, `near` closer to. here: (x, z) => whether it is in the square being built.
-export function addNearLandmarks(mesh, year, level, here) {
-  for (const l of LANDMARKS) if (l.near && year >= l.from && here(...l.at)) level > 0 ? l.near(mesh, level, null, Maker) : l.make(mesh, year);
+// sound: Squares' own, for one with a mistake in it.
+export function addNearLandmarks(mesh, year, level, here, sound = (m, what, make) => make()) {
+  for (const l of LANDMARKS) if (l.near && year >= l.from && here(...l.at)) sound(mesh, `landmark at ${l.at}`, () => (level > 0 ? l.near(mesh, level, null, Maker) : l.make(mesh, year)), () => l.make(mesh, year));
 }

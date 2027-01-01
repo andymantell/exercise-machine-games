@@ -269,6 +269,13 @@ export function stoneCross(m, g, u, o, y, { foot, neck, arms, top, wide, thick =
   for (const s of [-1, 1]) face([[s * q * 0.5, arms - q], [s * wide / 2, arms - e], [s * wide / 2, arms + e], [s * q * 0.5, arms + q]].slice(0, near ? 4 : 4));
 }
 
+const BUFF_POST = gloss(0x7b7468, 'grey'), DRUM_GLASS = gloss(0xe9e6d8);
+// A plain street lamp of the 1960s (the Strand, P80): a slim straight post and on its tip a shallow lit drum under a flat round hood. high: to the hood.
+export function promenadeLamp(m, f, u, o, y, { high = 4.9, post = BUFF_POST, hood = BUFF_POST } = {}) {
+  const T = y + high, [x, , z] = f.at(u, o, 0), sides = m.level > 2 ? 14 : 7; if (m.level < 2) { m.mesh.bar([x, y - 0.1, z], [x, T - 0.25, z], 0.06, post, 4); m.box(f, u - 0.2, u + 0.2, o - 0.2, o + 0.2, T - 0.25, T, DRUM_GLASS, { under: true, back: true }); return; }
+  const turn = (rings, look) => m.mesh.lathe({ x, z, sides, rings, ...look }); turn([[0.075, y - 0.2], [0.075, y + 1.1], [0.05, y + 1.2], [0.04, T - 0.3], [0.1, T - 0.27], [0.1, T - 0.24]], post); turn([[0.14, T - 0.25], [0.2, T - 0.07], [0.2, T - 0.05]], DRUM_GLASS); turn([[0.2, T - 0.06], [0.25, T - 0.05], [0.24, T - 0.01], [0.05, T + 0.05], [0.001, T + 0.055]], hood);
+}
+
 const LAMPPOST = gloss(0x6d7276, 'grey');
 const LAMPHEAD = gloss(0x3b4044, 'black');
 // A modern street lamp at u, o on ground at y: a grey steel post, thick for its first metre and a half, and a flat dark head tipped up over the road (P1190, P1606). high: to its head; band: a painted ring at this height, in `ring`.
@@ -661,4 +668,20 @@ const EU_BLUE = of('render', 0x1b2860), EU_GOLD = of('render', 0xe6c93f);
 export function europeanFlag(m, f, u0, u1, y0, y1, o, { blue = EU_BLUE, gold = EU_GOLD } = {}) {
   if (m.level < 2) return; m.flat(f, [[u0, o, y0], [u1, o, y0], [u1, o, y1], [u0, o, y1]], [0, 1, 0], blue); if (m.level < 3) return; const c = (u0 + u1) / 2, h = y1 - y0, mid = (y0 + y1) / 2;
   for (let i = 0; i < 12; i++) { const a = (i * Math.PI) / 6, x = c + Math.cos(a) * h / 3, y = mid + (Math.sin(a) * h) / 3, P = (k, r) => [x + r * h * Math.sin((k * Math.PI) / 5), o + 0.003, y + r * h * Math.cos((k * Math.PI) / 5)]; for (let k = 0; k < 5; k++) m.flat(f, [[x, o + 0.003, y], P(2 * k - 1, 0.018), P(2 * k, 0.045), P(2 * k + 1, 0.018)], [0, 1, 0], gold); }
+}
+
+// A round white lamp against a wall, a shallow drum with its glass bowed out a little (the Community Centre on Bryher, P1575). r: half its width.
+export function drumLamp(m, f, u, o, y, { r = 0.16, deep = 0.09, look = gloss(0xe9e9e4), glass = gloss(0xf4f2e8) } = {}) {
+  if (m.level < 2) return; const n = m.level > 2 ? 24 : 10, at = (q, i, d) => [u + q * Math.cos((i / n) * 6.2832), o + d, y + q * Math.sin((i / n) * 6.2832)];
+  for (let i = 0; i < n; i++) { const t = ((i + 0.5) / n) * 6.2832, c = Math.cos(t), s = Math.sin(t); m.flat(f, [at(r, i, 0), at(r, i + 1, 0), at(r, i + 1, deep * 0.6), at(r, i, deep * 0.6)], [c, 0, s], look); m.flat(f, [at(r, i, deep * 0.6), at(r, i + 1, deep * 0.6), at(r * 0.88, i + 1, deep * 0.7), at(r * 0.88, i, deep * 0.7)], [c * 0.3, 1, s * 0.3], look); m.flat(f, [at(r * 0.88, i, deep * 0.7), at(r * 0.88, i + 1, deep * 0.7), [u, o + deep, y]], [c * 0.2, 1, s * 0.2], glass); }
+}
+
+const PLATE = gloss(0x14181d, 'black'), GILT = of('render', 0xbfb391);
+// A cast name plate whose top rises in a shallow bow to a small shield with bars across it, in a thin raised rim (Higher Trenoweth, P335). u, y: the middle of its foot; wide, high: its own, the shield not counted; lines: [name, height of its foot over the plate's, how wide, how high its capitals].
+export function crestedPlate(m, f, u, y, lines, { o = 0, wide = 0.8, high = 0.36, rise = 0.11, deep = 0.03, look = PLATE, letters = GILT } = {}) {
+  if (m.level < 2) return; const n = m.level > 2 ? 14 : 6, rim = (g) => [[u - wide / 2 + g, y + g], [u + wide / 2 - g, y + g], ...Array.from({ length: n + 1 }, (_, i) => { const k = 1 - (2 * i) / n; return [u + k * (wide / 2 - g), y + high - rise * k * k - g]; })], A = rim(0), B = rim(0.018), put = (R, d) => R.map(([a, b]) => [a, o + d, b]), dim = { ...look, color: look.color.map((v) => v * 1.5) };
+  m.flat(f, put(B, deep - 0.006), [0, 1, 0], look); const P = put(A, deep), Q = put(B, deep), W = put(A, 0); for (let i = 0; i < A.length; i++) { const j = (i + 1) % A.length; m.flat(f, [P[i], P[j], Q[j], Q[i]], [0, 1, 0], dim); m.flat(f, [W[i], W[j], P[j], P[i]], [A[j][1] - A[i][1], 0, A[i][0] - A[j][0]], look); }
+  const h = high * 0.5, w = h * 0.84, c = y + high - h * 0.36, shield = [[-0.5, 0.5], [-0.5, 0], [-0.3, -0.34], [0, -0.5], [0.3, -0.34], [0.5, 0], [0.5, 0.5]], ring = (k, d) => shield.map(([a, b]) => [u + a * w * k, o + d, c + b * h * k]), S = ring(1, deep + 0.022), T = ring(1, 0); m.flat(f, S, [0, 1, 0], dim); m.flat(f, ring(0.84, deep + 0.023), [0, 1, 0], look); for (let i = 0; i < S.length; i++) { const j = (i + 1) % S.length; m.flat(f, [T[i], T[j], S[j], S[i]], [S[i][2] - S[j][2], 0, S[j][0] - S[i][0]], look); }
+  if (m.level > 2) for (const k of [0.28, 0.1, -0.08]) m.box(f, u - w * 0.34, u + w * 0.34, o + deep + 0.02, o + deep + 0.027, c + h * k, c + h * (k + 0.07), letters, { under: true });
+  for (const [name, at, across, tall] of lines) lettering(m, f, name, { mid: u, o: o + deep + 0.001, y: y + at, high: tall, wide: across, look: letters });
 }
