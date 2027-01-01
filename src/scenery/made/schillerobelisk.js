@@ -18,7 +18,7 @@ export function schillerObelisk(mesh, level, b, Make) {
   if (level > 1) obelisk(m, O, 0, 0, FLOOR, [[0.76, -0.1], [0.73, FOOT + 0.27 - FLOOR], [0.69, FOOT + 0.3 - FLOOR]], { cap: 0.001, tones: [0x8a877a, 0x4e4c43], spots: 0.36, grain: 0.03, seed: 3 }); else m.box(O, -0.7, 0.7, -0.7, 0.7, FLOOR, FOOT + 0.3, ROUGH[0], { back: true });
   const S = [1073.8, -39.1]; // the second one
   { const g = new Frame(...S, -0.432, -0.902); obelisk(m, g, 0, 0, 15.0, [[0.42, 0], [0.4, 1.2], [0.3, 1.26], [0.16, 4.05]], { cap: 0.4, tones: [0x98957f, 0x7a765c], spots: 0.3, grain: 0.07, seed: 5 }); }
-  plant(m.mesh, [['flatcypress', 1097.5, -64.5, 8.9, 16.5, 2.3], ['flatcypress', 1099.5, -68, 8.3, 14, 0.8]], level < 2 ? Math.min(level, 1.5) : level, true); // the two old cypresses down the slope to the north-east, where the survey has them
+  plant(m.mesh, [['flatcypress', 1097.5, -64.5, 8.9, 16.5, 2.3], ['flatcypress', 1099.5, -68, 8.3, 14, 0.8]], level < 1 ? 0 : level < 2 ? 1 : level, true); // the two old cypresses down the slope to the north-east, where the survey has them
   if (level < 1) return;
   spearRails(m, O, [[-R, R, FLOOR, RAIL], [R, R, FLOOR, RAIL], [R, -R, FLOOR, RAIL], [-R, -R, FLOOR, RAIL], [-R, R, FLOOR, RAIL]]);
   lineWall(m, O, [[-R - 0.5, R + 0.02], [R + 0.5, R + 0.02]], { foot: 15.9, top: [FLOOR, FLOOR], wide: 0.5, seed: 4 });
