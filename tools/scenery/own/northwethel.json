@@ -1,0 +1,6 @@
+{ "from": "Northwethel, Pilots Retreat, St Mary's (P1485)",
+  "frames": { "N": [909.3, -380.28, -0.6509, -0.7592] },
+  "feet": [
+    { "floor": 18.1, "ring": [["N", -0.2, 0], ["N", 4, 0], ["N", 4, 4.2], ["N", -0.2, 4.2]], "for": "the drive, where the survey runs the bank's slope on over it" },
+    { "floor": 17.9, "ring": [["N", 4, 0], ["N", 8.2, 0], ["N", 8.2, 3.2], ["N", 4, 4.2]], "for": "the drive before the porch" },
+    { "floor": 17.75, "ring": [["N", -0.2, 4.2], ["N", 4, 4.2], ["N", 4, 8.2], ["N", -0.2, 8.2]], "for": "the drive towards the road" } ] }

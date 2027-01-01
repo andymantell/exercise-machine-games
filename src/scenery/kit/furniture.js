@@ -69,3 +69,25 @@ export function caneTable(m, f, u, o, y, turns, r = 0.75) {
 
 // A teak garden chair with arms, gone grey.
 export function teakChair(m, f, u, o, y, turn, hex = 0xa39a8a) { const [x, , z] = f.at(u, o, 0), c = Math.cos(turn), s = Math.sin(turn), g = new Frame(x, z, f.t[0] * c - f.n[0] * s, f.t[1] * c - f.n[1] * s), B = (...a) => m.box(g, ...a, timber(g, hex, 'y', u), { back: true, under: true }); B(-0.26, 0.26, -0.24, 0.24, y + 0.41, y + 0.45); for (const p of [-0.26, 0.21]) for (const q of [-0.24, 0.19]) B(p, p + 0.05, q, q + 0.05, y, y + (q < 0 ? 0.96 : 0.64)); for (let i = 0; i < 6; i++) B(-0.185 + i * 0.07, -0.145 + i * 0.07, -0.235, -0.21, y + 0.45, y + 0.9); B(-0.26, 0.26, -0.24, -0.195, y + 0.88, y + 0.96); for (const p of [-0.28, 0.22]) B(p, p + 0.06, -0.24, 0.27, y + 0.62, y + 0.66); }
+
+// A big sunshade of eight panels in two colours by turns, with a hanging edge; lean: how far it tips along u, seed: turns it on its pole.
+export function panelSunshade(m, f, u, o, y, { lean = 0, seed = 0, r = 1.12, high = 2.32, colours = [0x5b2f86, 0xf0eef2] } = {}) {
+  const n = 8, near = m.level > 2, k = near ? 4 : 1, WHITE = gloss(0xecebe4), V = colours.map((h) => gloss(h)), tip = [u + lean * 0.3, o, y + high], R = (i, t) => { const a = (i / (n * k)) * 6.2832 + seed, c = 1 - 0.045 * Math.sin((i / k) * 3.1416) ** 2 * t; return f.at(tip[0] + Math.cos(a) * r * t * c, tip[1] + Math.sin(a) * r * t * c, tip[2] - 0.5 * t ** 1.35 + Math.cos(a) * r * t * -lean * 0.35); };
+  m.mesh.bar(f.at(u, o, y), f.at(...tip), 0.02, WHITE, 6); for (let i = 0; i < n * k; i++) { const look = V[Math.floor(i / k) % 2], dark = { ...look, color: look.color.map((v) => v * 0.6) }, e = f.at(tip[0], tip[1], tip[2] + 0.02); m.mesh.poly([R(i + 1, 1), R(i, 1), R(i, 0.5), R(i + 1, 0.5)], look); m.mesh.poly([R(i + 1, 0.5), R(i, 0.5), e], look); m.mesh.poly([R(i, 1), R(i + 1, 1), f.at(tip[0], tip[1], tip[2] - 0.03)], dark); if (near) { const a = R(i, 1), b = R(i + 1, 1), d = (p) => [p[0], p[1] - 0.1, p[2]]; m.mesh.poly([a, b, d(b), d(a)], look); m.mesh.poly([b, a, d(a), d(b)], dark); } }
+  if (near) for (let i = 0; i < n; i++) m.mesh.bar(f.at(tip[0], tip[1], tip[2] - 0.34), R(i * k, 0.55), 0.005, WHITE, 3);
+}
+
+// A painted garden seat: three boards to its back, its scrolled ends of cast iron. u, o: the end it starts from, at the back; `long` runs from there.
+export function castSeat(m, f, u0, o0, y, turn, { long: len = 1.5, paint = 0xefeee8 } = {}) {
+  const p = f.at(u0, o0, 0), c = Math.cos(turn), s = Math.sin(turn), g = new Frame(p[0], p[2], f.t[0] * c - f.n[0] * s, f.t[1] * c - f.n[1] * s), W = gloss(paint), near = m.level > 2, slat = (o0, o1, y0, y1) => m.box(g, 0, len, o0, o1, y + y0, y + y1, W, { under: true, back: true }); for (let i = 0; i < 5; i++) slat(0.02 + i * 0.095, 0.095 + i * 0.095, 0.42, 0.445); for (const [h, o] of [[0.5, -0.02], [0.62, -0.06], [0.74, -0.1]]) slat(o - 0.02, o + 0.005, h, h + 0.09);
+  const iron = (u, line, r) => { for (let i = 1; i < line.length; i++) m.mesh.bar(g.at(u, line[i - 1][0], y + line[i - 1][1]), g.at(u, line[i][0], y + line[i][1]), r, W, near ? 6 : 4); }, curl = (v, h, r, a, b) => Array.from({ length: 11 }, (_, i) => { const t = a + ((b - a) * i) / 10, q = r * (1 - i * 0.045); return [v + Math.cos(t) * q, h + Math.sin(t) * q]; });
+  for (const u of [0.07, len - 0.07]) { iron(u, [[-0.16, 0], [-0.07, 0.1], [-0.02, 0.25], [0.0, 0.42], [-0.04, 0.6], [-0.12, 0.88]], 0.02); iron(u, [[0.58, 0], [0.5, 0.08], [0.45, 0.25], [0.47, 0.42]], 0.02); iron(u, [[0.0, 0.41], [0.5, 0.41]], 0.018); iron(u, [[-0.05, 0.64], [0.15, 0.66], [0.38, 0.65], ...curl(0.44, 0.57, 0.08, 1.57, -3.6)], 0.018); if (near) { iron(u, [[0.47, 0.42], [0.5, 0.5]], 0.016); iron(u, curl(0.22, 0.25, 0.12, 2.4, -3.6), 0.012); iron(u, curl(0.22, 0.54, 0.075, 0.6, 6.6), 0.01); } }
+}
+
+const NET = of('boards', 0x1c1e21), TUBE = gloss(0x2a2c2f, 'black', 110);
+// A garden chair of black net stretched on a tube frame, with arms (P1524).
+export function netChair(m, f, u, o, y, turn) {
+  const [x, , z] = f.at(u, o, 0), c = Math.cos(turn), s = Math.sin(turn), g = new Frame(x, z, f.t[0] * c - f.n[0] * s, f.t[1] * c - f.n[1] * s), bar = (p, q, r = 0.013) => m.mesh.bar(g.at(p[0], p[1], y + p[2]), g.at(q[0], q[1], y + q[2]), r, TUBE, 6);
+  for (const a of [-0.26, 0.26]) { bar([a, 0.24, 0.42], [a, -0.22, 0.38]); bar([a, -0.22, 0.38], [a, -0.42, 0.95]); bar([a, 0.24, 0.42], [a, 0.28, 0]); bar([a, -0.18, 0.4], [a, -0.34, 0]); bar([a, 0.26, 0.62], [a, -0.31, 0.64], 0.016); bar([a, 0.24, 0.42], [a, 0.26, 0.62]); } bar([-0.26, -0.42, 0.95], [0.26, -0.42, 0.95]); bar([-0.26, 0.24, 0.42], [0.26, 0.24, 0.42]);
+  for (const s2 of [1, -1]) { m.flat(g, [[-0.25, 0.24, y + 0.425], [0.25, 0.24, y + 0.425], [0.25, -0.22, y + 0.385], [-0.25, -0.22, y + 0.385]], [0, 0, s2], NET); m.flat(g, [[-0.25, -0.22, y + 0.385], [0.25, -0.22, y + 0.385], [0.25, -0.415, y + 0.94], [-0.25, -0.415, y + 0.94]], [0, s2, 0.3 * s2], NET); }
+}
