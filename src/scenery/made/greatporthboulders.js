@@ -27,7 +27,7 @@ const BAND = [
 const LAST = BAND.length - 1, W = new Frame(0, 0, 1, 0), TONES = [0xc3beb3, 0xb2ada3, 0xd0cbc0, 0xa19c93, 0xbdb5a5, 0x8f8b84].map(lin), BED = of('concrete', 0xa8a297);
 const ground = landTable(BAND.map((_, i) => i), [0, 0.5, 1], [4, 5, 6].map((k) => BAND.map((r) => r[k]))), place = (s, t) => { const i = Math.min(LAST - 1, Math.floor(s)), q = s - i, v = (k) => BAND[i][k] + (BAND[i + 1][k] - BAND[i][k]) * q; return [v(0) + (v(2) - v(0)) * t, v(1) + (v(3) - v(1)) * t, ground(s, t)]; };
 export function greatPorthBoulders(mesh, level, b, Make) {
-  const m = new Make(mesh, level), many = level > 1 ? 900 : level > 0.5 ? 190 : 22, big = level > 1 ? 1 : level > 0.5 ? 1.5 : 2.6, lay = (s, t, h) => { const [x, z, y] = place(s, t); return [x, z, y + h]; };
+  const m = new Make(mesh, level), many = level > 1 ? 900 : level > 0.5 ? 180 : 22, big = level > 1 ? 1 : level > 0.5 ? 1.5 : 2.6, lay = (s, t, h) => { const [x, z, y] = place(s, t); return [x, z, y + h]; };
   for (let i = 0; i < LAST; i++) for (const [a, c] of [[-0.02, 0.5], [0.5, 1]]) m.flat(W, [lay(i, a, 0.1), lay(i + 1, a, 0.1), lay(i + 1, c, 0.1), lay(i, c, 0.1)], [0, 0, 1], BED); // the stones too small to see one by one
   for (let n = 0; n < many; n++) { const q = (k) => chance(n * 1.37 + k * 11.3 + 5), [x, z, y] = place(LAST * ((n + q(1)) / many) * 0.9999, Math.min(1.06, Math.max(-0.05, q(2)))), l = (0.45 + 1.05 * q(3) ** 2) * big, h = l * (0.5 + 0.22 * q(4)); boulder(m, W, x, z, y + h * 0.28, [l, l * (0.66 + 0.28 * q(5)), h], q(6) * 3.14, n * 1.9 + 3, { tones: TONES, sides: [10, 6], square: 0.3 + 0.35 * q(7), rough: 0.06, cut: level > 1 ? 3 : 0 }); }
 }
