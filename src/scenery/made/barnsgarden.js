@@ -3,36 +3,14 @@
 import { PAINTS } from '../kit.js';
 import { Frame } from '../parts.js';
 import { plant } from '../garden.js';
-import { barbecue, steamer, teakTable as board, tiedParasol as parasol } from '../kit/furniture.js';
+import { barbecue, steamer, cushionBox as chest, diningSet as table, wickerChair as wicker } from '../kit/furniture.js';
 import { dryWall as drystone, pickets } from '../kit/yardwalls.js';
-import { flags } from '../kit/ground.js';
-import { growBig as plants, hedgeAlong as hedge, set } from '../kit/planting.js';
+import { flags, flagPath as path } from '../kit/ground.js';
+import { growBig as plants, hedgeAlong as hedge, forkedPalm as palm, youngPalm as spike } from '../kit/planting.js';
 import { of } from '../kit/basics.js';
 
 const G = new Frame(-1048.69, -4825.97, 0.8976, 0.4408), T = new Frame(-1033.24, -4826.2, 0.4557, -0.8901), H = new Frame(-1012.35, -4839.16, 0.4552, -0.8904), PI = Math.PI;
-const RED = [0x51231a, 0x49201a, 0x58271c, 0x431c15], PALES = [0x8f887e, 0x827b72, 0x9a9389, 0x878077], BARK = of('rubble', 0x8f8474), CHEST = of('render', 0x8a979b), LID = of('render', 0xa9b4b6), WICKER = [0x6a5d52, 0x5f5349, 0x75675b], CONCRETE = of('concrete', 0xa19a8f), WALL = of('render', 0x8f8980), BROWN = of('boards', 0x7a4630), HEDGE = [0x54702f, 0x445f27, 0x6a863c, 0x38501f], DARK = of('render', 0x2b2c2e);
-// A cabbage palm as these are: a thin stem that forks low, each limb a small round head of blades; dead: bare limbs as well (P1311, P1251).
-function palm(m, f, u, o, y, high, heads, seed, dead = 0) {
-  if (m.level < 1) { const [x, , z] = f.at(u, o, 0); m.mesh.bar(f.at(u, o, y - 0.3), f.at(u, o, y + high * 0.7), 0.13, BARK, 3); plant(m.mesh, [['roundbush', x, z, y + high * 0.5, high * 0.42, seed]], m.level, true); return; }
-  const fine = m.level > 1, r = 0.055 + 0.012 * high, rnd = (i) => { const s = Math.sin(seed * 12.9 + i * 78.2) * 43758.5; return s - Math.floor(s); }, fork = high * 0.42, lean = 0.12 * (rnd(0) - 0.5) * high, F = f.at(u + lean * 0.4, o, y + fork), n = fine ? 7 : 4;
-  m.mesh.bar(f.at(u, o, y - 0.3), F, r, BARK, n);
-  for (let i = 0; i < heads + dead; i++) {
-    const a = i * 2.39996 + seed, out = (0.1 + 0.135 * Math.sqrt(i)) * high * 0.55, top = y + high * (1 - 0.085 * i * (0.7 + 0.5 * rnd(i + 3))), at = (k) => f.at(u + lean * 0.4 + Math.cos(a) * out * k ** 0.7, o + Math.sin(a) * out * k ** 0.7, y + fork + (top - y - fork) * k), bare = i >= heads;
-    if (fine) { m.mesh.bar(F, at(0.45), r * 0.62, BARK, 6); m.mesh.bar(at(0.45), at(1), r * 0.45, BARK, 5); } else m.mesh.bar(F, at(1), r * 0.5, BARK, 3); if (bare) continue;
-    const [x, h, z] = at(1); plant(m.mesh, [['crown', x, z, h, 1.2 + 0.25 * rnd(i + 9), a * 3]], m.level, true);
-  }
-}
-// A young one, all blades from the ground (P1291).
-const spike = (m, f, u, o, y, size) => { if (m.level < 2) return; const [x, , z] = f.at(u, o, 0); plant(m.mesh, [['crown', x, z, y + 0.12 * size, size, u]], m.level, true); };
-// A box for cushions.
-const chest = (m, f, u0, u1, o0, o1, y) => { if (m.level < 2) return; m.box(f, u0, u1, o0, o1, y, y + 0.58, CHEST, { back: true }); m.box(f, u0 - 0.03, u1 + 0.03, o0 - 0.03, o1 + 0.03, y + 0.58, y + 0.64, LID, { back: true, under: true }); };
-// Flags laid down a slope, a length at a time.
-const path = (m, f, u0, u1, line, seed) => { for (let i = 1; i < line.length; i++) flags(m, f, [[u0, line[i - 1][0]], [u1, line[i - 1][0]], [u1, line[i][0]], [u0, line[i][0]]], line[i - 1][1], seed + i); };
-// A table for so many a side, a chair at each end, with a parasol shut over it.
-function table(m, f, u, o, y, { l = 1.9, w = 0.95, side = 2, ends = 2, shade = 2.4, turn = false } = {}) {
-  if (m.level < 1) return; if (shade) parasol(m, f, u, o, y, y + shade); if (m.level < 2) return; if (turn) { const g = f.across(u, o, 1); return table(m, g, 0, 0, y, { l, w, side, ends, shade: 0 }); }
-  board(m, f, u, o, l, w, y); const rows = []; for (let i = 0; i < side; i++) { const d = ((i + 0.5) / side - 0.5) * l * 0.95; rows.push(['seat', u + d, o - w / 2 - 0.35, y + 0.05, 0.58, 0.04 * i], ['seat', u + d, o + w / 2 + 0.38, y + 0.05, 0.58, PI]); } if (ends > 0) rows.push(['seat', u - l / 2 - 0.4, o, y + 0.05, 0.58, -PI / 2]); if (ends > 1) rows.push(['seat', u + l / 2 + 0.42, o + 0.05, y + 0.05, 0.58, PI / 2]); set(m, f, rows);
-}
+const RED = [0x51231a, 0x49201a, 0x58271c, 0x431c15], PALES = [0x8f887e, 0x827b72, 0x9a9389, 0x878077], CONCRETE = of('concrete', 0xa19a8f), WALL = of('render', 0x8f8980), BROWN = of('boards', 0x7a4630), HEDGE = [0x54702f, 0x445f27, 0x6a863c, 0x38501f], DARK = of('render', 0x2b2c2e);
 
 export function aroundGadwall(m) {
   const f = G, Y = 3.5; plants(m, 'gadwall'); for (const p of [[16.5, -4.9, 6.5, 6, 1], [17.1, -5.9, 5.0, 4, 2.3], [16.2, -3.9, 4.2, 3, 4.1], [16.5, -1.9, 5.7, 5, 5.2], [17.0, -1.1, 4.6, 3, 3.3]]) palm(m, f, p[0], p[1], 3.2, p[2], p[3], p[4]); if (m.level < 1) { // from afar: the lane's wall, the fences as boards, the lawn at the back and its great bush
@@ -57,11 +35,6 @@ export function aroundGadwall(m) {
 }
 // Plants on ground that is the model's own: [kind, u, o, y, size, turn].
 function grow(m, f, rows) { plant(m.mesh, rows.map(([k, u, o, y, size, turn]) => { const [x, , z] = f.at(u, o, 0); return [k, x, z, y, size, turn]; }), m.level, true); }
-// A wicker armchair, dark brown, looking `a` round from +o.
-function wicker(m, f, u, o, y, a) {
-  const [x, , z] = f.at(u, o, 0), c = Math.cos(a), s = Math.sin(a), g = new Frame(x, z, f.t[0] * c + f.n[0] * s, f.t[1] * c + f.n[1] * s), B = (p, q, r, t, lo, hi, k = 0) => m.box(g, p, q, r, t, y + lo, y + hi, of('boards', WICKER[k]), { under: true, back: true });
-  B(-0.33, 0.33, -0.33, 0.36, 0.08, 0.4); B(-0.36, 0.36, -0.42, -0.32, 0.08, 0.95, 2); for (const k of [-1, 1]) B(k * 0.36 - 0.055, k * 0.36 + 0.055, -0.36, 0.36, 0.05, 0.63, 1); if (m.level > 2) for (let i = 1; i < 11; i++) { const h = 0.05 + i * 0.052; B(-0.418, 0.418, -0.425, 0.364, h, h + 0.008, 1); }
-}
 export function aroundWigeon(m) {
   const f = T, Y = 3.46; plants(m, 'wigeon'); if (m.level < 1) return; flags(m, f, [[0, -0.17], [5.2, -0.17], [5.2, 3.9], [0, 3.9]], Y, 71); path(m, f, 4.2, 5.1, [[3.9, 3.4], [5.5, 3.26], [7.1, 3.16], [8.9, 3.1]], 73);
   pickets(m, f, [[-2.9, 4.6], [0.6, 6.7]], 3.12, 0.95, PALES, 0.13); pickets(m, f, [[0.6, 6.7], [3.25, 8.35]], 3.04, 0.95, PALES, 0.13); pickets(m, f, [[4.6, 9.2], [5.6, 9.8]], 3.02, 0.95, PALES, 0.13); pickets(m, f, [[5.75, 4.2], [5.8, 9.7]], 3.16, 0.95, PALES, 0.13); if (m.level < 2) return;

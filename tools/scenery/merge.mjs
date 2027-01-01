@@ -9,7 +9,7 @@ import { FILES, bytesOf, changed, difference, rowsOf } from './own.mjs';
 const root = fileURLToPath(new URL('../../', import.meta.url)), BASE = 'tools/scenery/base/', REST = 'src/scenery/made/rests.gen.js', SETTINGS = 'docs/kit/settings.md';
 const BUILT = [...FILES, 'cover.png', 'ground.webp'].map((n) => `public/scenery/${n}`).concat('src/scenery/made/own.gen.js', `${BASE}ground.sum`, REST, SETTINGS);
 // Lists where a line of theirs and a line of yours at the same spot are simply both wanted. Code is not among them: that is for whoever wrote it to read. Only the kit's families are (src/scenery/kit/),
-// where two houses each add a part at the end; two parts of one name there fail in test/kit.test.js.
+// where two houses each add a part at the end; two parts of one name there fail in test/kit.test.js, and import lines that both changed take every name of either.
 const KEEP = (f) => /^docs\/.*\.md$/.test(f) || /^src\/scenery\/kit\/\w+\.js$/.test(f) || ['tools/scenery/lettering.py', 'src/scenery/made/letters.gen.js'].includes(f);
 const git = (...a) => execFileSync('git', a, { cwd: root, maxBuffer: 1 << 28 }), words = (...a) => git(...a).toString().trim(), clashing = () => words('diff', '--name-only', '--diff-filter=U').split('\n').filter(Boolean);
 const run = (...a) => execFileSync('node', a, { cwd: root, stdio: ['ignore', 'pipe', 'inherit'] }).toString().trim().split('\n').at(-1);
@@ -21,10 +21,15 @@ if (!merging) {
   const r = spawnSync('git', ['merge', '--no-commit', '--no-ff', other], { cwd: root }); if (r.status && !clashing().length) { console.log(`${r.stdout}${r.stderr}`); process.exit(1); }
   if (!existsSync(words('rev-parse', '--path-format=absolute', '--git-path', 'MERGE_HEAD'))) { console.log('Nothing new in', other); process.exit(0); }
 }
+// Two sets of import lines made one: every name either side takes, from where it takes it. Null if anything else stands among them.
+function imports(...sides) {
+  const from = new Map(); for (const line of sides.join('').split('\n').filter(Boolean)) { const q = line.match(/^import \{ (.*) \} from '(.*)';$/); if (!q) return null; from.set(q[2], new Set([...(from.get(q[2]) ?? []), ...q[1].split(', ')])); }
+  return [...from].map(([file, names]) => `import { ${[...names].join(', ')} } from '${file}';\n`).join('') || null;
+}
 // Both sides' lines where each only added some; null if either changed or took out a line that was there.
 function added(file) {
   const d = mkdtempSync(`${tmpdir()}/merge-`), names = [2, 1, 3].map((k) => { const f = `${d}/${k}`; let was = ''; try { was = git('show', `:${k}:${file}`); } catch { return null; } writeFileSync(f, was); return f; }); if (names.includes(null)) return null;
-  let ok = true; const text = spawnSync('git', ['merge-file', '-p', '--diff3', ...names], { maxBuffer: 1 << 28 }).stdout.toString().replace(/^<{7} .*\n([^]*?)^\|{7} .*\n([^]*?)^={7}\n([^]*?)^>{7} .*\n/gm, (_, ours, before, theirs) => { if (before) ok = false; return theirs + ours; });
+  let ok = true; const text = spawnSync('git', ['merge-file', '-p', '--diff3', ...names], { maxBuffer: 1 << 28 }).stdout.toString().replace(/^<{7} .*\n([^]*?)^\|{7} .*\n([^]*?)^={7}\n([^]*?)^>{7} .*\n/gm, (_, ours, before, theirs) => { const both = imports(ours, theirs); if (both) return both; if (before) ok = false; return theirs + ours; });
   return ok ? text : null;
 }
 const mine = [];

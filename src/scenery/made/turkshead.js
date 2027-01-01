@@ -8,6 +8,7 @@ import { LAYER } from '../textures.js';
 import { furniture, yard } from './turksyard.js';
 import { gloss, of } from '../kit/basics.js';
 import { lettering } from '../kit/lettering.js';
+import { wallOfLights } from '../kit/windows.js';
 
 export const F = new Frame(-1632.69, 1520.16, -0.7526, -0.6585);
 const L = 0.21, R = 6.49, MID = 3.35, FACE = 0.01, BACK = -16.2, RIDGE = 15.02, EAVE = 12.88, FOOT = 7.8, FALL = (RIDGE - EAVE) / (R - MID);
@@ -131,10 +132,6 @@ function kitchen(m) {
   m.flat(f, [[e0, S - 0.06, y1], [L, S - 0.06, y2], [L, N + 0.06, y2], [e0, N + 0.06, y1]], [-tilt, 0, 1], MILKY);
   if (some) for (const [o, w] of [[N + 0.04, 0.05], [S - 0.04, 0.05], ...(fine ? Array.from({ length: 9 }, (_, i) => [S + ((i + 1) * (N - S)) / 10, 0.028]) : [])]) block(m, f, e0, L, o - w, o + w, 0, 0.04, WHITE, { back: true, way: ([u, p, y]) => [u, p, y1 + (u - e0) * tilt + y - 0.01] });
   if (fine) pipe(m, glass, N - 0.08, 0, 10.45, HEAD, WHITE);
-}
-function wallOfLights(m, g, a, b, y0, y1, n, o = 0) { // tall panes with a small one over each
-  const w = (b - a) / n, mid = y1 - 0.34; if (m.level < 2) { m.window(g, o + 0.005, { u0: a, u1: b, y0, y1, style: n, look: WHITE }); return; }
-  for (let i = 0; i < n; i++) for (const [p, q, seed] of [[y0, mid, 60], [mid, y1, 61]]) m.window(g, o - 0.03, { u0: a + i * w, u1: a + (i + 1) * w, y0: p, y1: q, style: 'one', look: WHITE, frame: 0.055, make: 'casement', ajar: false, seed });
 }
 
 // The sign on its iron bracket: a turbaned head on a green oval, the same on both sides (as it was in 2010 and 2023; in 2003 it was brown).

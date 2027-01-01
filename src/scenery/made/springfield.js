@@ -5,13 +5,14 @@
 // u runs along the front from the west corner; o out from the granite's face to the street; heights are above mean sea level.
 import { ashlar, block, carriageLamp, castRail, chance, gutter, pipe, ridge, rolltiles, segment } from '../kit.js';
 import { clippedHedge, plant } from '../garden.js';
-import { blunt, hewn } from '../hewn.js';
+import { hewn } from '../hewn.js';
 import { Frame, lin } from '../parts.js';
 import { lichen, slated } from '../recipes.js';
 import { LAYER } from '../textures.js';
 import OWN from './own.gen.js';
 import { gloss, of, tint } from '../kit/basics.js';
 import { lettering } from '../kit/lettering.js';
+import { roughCourse as course, roughJambs as stones, slateSkirt as skirt } from '../kit/walls.js';
 
 const F = new Frame(562.977, -561.237, 0.9688, -0.2479), B = F.back(0, 0), L = 33.11;
 const WHITE = gloss(0xf0f0ec), CREAM = gloss(0xe7e1c6), IRON = gloss(0x1a1b1e, 'black'), LACE = gloss(0xdedcd0), RENDER = of('render', 0xe3e1bd), GREY = of('render', 0x8d8a80), BRICK = of('pantile', 0x7c4438), FELT = of('concrete', 0x8b8c83), MOSSY = of('concrete', 0x8c8a63), DARKSLATE = of('slate', 0x3f4045), CHEEK = of('slate', 0x80827f);
@@ -33,11 +34,6 @@ const WALL = [6.5, 6.9], street = (u) => 6.18 + 0.031 * u, KERBTOP = (u) => stre
 const sash = (u0, u1, y0, y1, grid, more) => ({ u0, u1, y0, y1, style: { split: [], grid, ...more?.style }, make: 'sash', paint: CREAM, frame: 0.055, deep: 0.05, ajar: false, sill: false, ...Object.fromEntries(Object.entries(more ?? {}).filter(([k]) => k !== 'style')) });
 const plain = (u0, u1, y0, y1, more) => ({ u0, u1, y0, y1, style: { split: [0.5] }, make: 'casement', paint: WHITE, frame: 0.06, deep: 0.07, ajar: false, sill: false, ...more });
 
-// Rough stones that stand out at a side of an opening or a corner, short and long by turns. s: which way they run from u.
-function stones(m, f, u, s, y0, y1, seed, { out = 0.07, wide = [0.24, 0.46], skip = 0 } = {}) {
-  if (m.level < 3) return; for (let y = y0, i = 0; y < y1 - 0.08; i++) { const h = Math.min(y1 - y, 0.27 + 0.05 * chance(i * 3.7 + seed)), w = wide[i % 2] * (0.9 + 0.2 * chance(i + seed * 3)); if (!skip || i % 2) hewn(m, f, blunt(s > 0 ? u : u - w, s > 0 ? u + w : u, y + 0.006, y + h - 0.006, i + seed * 3), tint(BLOCKS[Math.floor(chance(i * 9.3 + seed) * 5)], i + seed, 0.24), { seed: i * 7 + seed, out: out * (0.8 + 0.4 * chance(i * 5 + seed)), pale: 0.08, grow: 0 }); y += h; }
-}
-const course = (m, f, u0, u1, y0, y1, seed, out = 0.07) => (m.level > 2 ? hewn(m, f, blunt(u0, u1, y0 + 0.004, y1 - 0.004, seed), tint(BLOCKS[Math.floor(chance(seed) * 5)], seed), { seed, out, pale: 0.08, grow: 0 }) : m.box(f, u0, u1, -0.04, out, y0, y1, BLOCKS[1], { under: true }));
 
 // A square bay, two storeys: cream posts about three sashes before and one at each side, a skirt of hung slates between the storeys, a flat lid that carries on the line of the gutter.
 function bay(m, h, c, k) {
@@ -55,14 +51,6 @@ function bay(m, h, c, k) {
   for (const [i, [g, mid, half]] of sides.entries()) skirt(m, g, i ? [i === 1 ? -0 : -D - 0.13, i === 1 ? D + 0.13 : 0, i === 1 ? 0 : -D - 0.01, i === 1 ? D + 0.01 : 0] : [c - W - 0.13, c + W + 0.13, c - W - 0.01, c + W + 0.01], low + 0.05, high, 0.13, h.n * 7 + k * 3 + i);
   // granite under it
   for (const [i, [g, mid, half]] of sides.entries()) { const e = 0.05, w = { u0: mid - half + e, u1: mid + half - e, o: -e, y0: h.yard - 0.4, top: [[mid - half + e, floors[0].y0 + 0.01], [mid + half - e, floors[0].y0 + 0.01]] }; if (near) ashlar(m, g, w, { ...STONE, high: [0.24, 0.3], long: [0.4, 0.8], split: 0, seed: h.n * 9 + i }); else m.wall(g, { ...w, look: STONE.look }); } if (some) m.box(F, c - W - 0.03, c + W + 0.03, 0, D + 0.03, floors[0].y0 - 0.06, floors[0].y0 + 0.02, CREAM, { under: true });
-}
-// Slates hung cornerwise, each row lapping the one under it, on a slope that flares outward to its foot: [a, b] along its foot, [p, q] along its top.
-function skirt(m, g, [a, b, p, q], y0, y1, flare, seed) {
-  const at = (s, t, e = 0) => [a + (b - a) * s + (p + (q - p) * s - a - (b - a) * s) * t, flare * (1 - t) ** 1.4 + 0.012 + e, y0 + (y1 - y0) * t], look = of('slate', 0x8b8878); if (m.level < 3) { m.flat(g, [at(0, 0), at(1, 0), at(1, 1), at(0, 1)], [0, 1, 0.2], look); return; }
-  m.flat(g, [at(0, 0, -0.01), at(1, 0, -0.01), at(1, 0.5, -0.01), at(0, 0.5, -0.01)], [0, 1, 0.2], of('concrete', 0x605d51)); m.flat(g, [at(0, 0.5, -0.01), at(1, 0.5, -0.01), at(1, 1, -0.01), at(0, 1, -0.01)], [0, 1, 0.2], of('concrete', 0x605d51));
-  const n = Math.max(2, Math.round((b - a) / 0.17)), rows = 9, r = 1 / rows, T = [0x8f8c7c, 0x84816f, 0x989484, 0x7a7869, 0x8c8673, 0xa09b88].map(lin);
-  for (let j = rows; j >= 0; j--) for (let i = 0; i <= n; i++) { const s = (i + (j % 2 ? 0.5 : 0)) / n, e = 0.5 / n - 0.0035, clip = (v) => Math.min(1, Math.max(0, v)), t0 = Math.max(0, (j - 1) * r + 0.004), t1 = j * r, t2 = Math.min(1, (j + 1) * r), o = 0.004 + 0.007 * chance(i * 3 + j * 7 + seed), c = T[Math.floor(chance(i * 7.1 + j * 3.3 + seed) * 6)].map((v) => v * (0.88 + 0.24 * chance(i + j * 11 + seed)));
-    const pts = [[s, t0, o + 0.004], [s + e, t1, o], [s, t2, 0], [s - e, t1, o]].map(([u, t, k]) => at(clip(u), clip(t), k)); if (s - e >= 1 || s + e <= 0 || t1 > 1) continue; m.flat(g, [pts[0], pts[1], pts[2]], [0, 1, 0.2], { layer: LAYER.concrete, color: c }); m.flat(g, [pts[0], pts[2], pts[3]], [0, 1, 0.2], { layer: LAYER.concrete, color: c }); }
 }
 
 function doorway(m, h) {

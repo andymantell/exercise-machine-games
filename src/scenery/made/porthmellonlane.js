@@ -7,29 +7,13 @@ import { block, chance, corrugated, gutter, pipe, timber } from '../kit.js';
 import { Frame, lin } from '../parts.js';
 import { granite, lichen, oldBoards, slated } from '../recipes.js';
 import own from './own.gen.js';
-import { built as made, gloss, of } from '../kit/basics.js';
+import { built as made, gloss, of, stretch as between } from '../kit/basics.js';
+import { boardRail as boards } from '../kit/yardwalls.js';
+import { uprightBars as bars } from '../kit/metal.js';
 
 const UPVC = gloss(0xf3f4f1), WHITE = of('render', 0xeff0ed), CREAM = of('render', 0xe9e2c6), BROWN = gloss(0x33221d, 'brown', 120), DARK = of('render', 0x26241f), CEMENT = of('concrete', 0x8f8b82), FELT = of('concrete', 0x7b7f80), STEEL = gloss(0xb9bab4, 'grey', 130);
 const pane = (u0, u1, y0, y1, split = [], vent = [], more) => ({ u0, u1, y0, y1, style: { split: split.map((s) => (s - u0) / (u1 - u0)), vent }, make: 'casement', paint: BROWN, frame: 0.08, deep: 0.1, ajar: false, sill: false, ...more }), white = (a, b, c, d, s, v, more) => pane(a, b, c, d, s, v, { paint: UPVC, frame: 0.075, ...more });
 const levels = (m) => ({ some: m.level > 0.5, fine: m.level > 1, near: m.level > 2 });
-// A wall of its own between two places [u, o] of a frame, seen from the right of the way it runs: u from the first of them.
-const between = (f, [a, p], [b, q]) => { const A = f.at(a, p, 0), B = f.at(b, q, 0); return [new Frame(A[0], A[2], B[0] - A[0], B[2] - A[2]), Math.hypot(b - a, q - p)]; };
-// A rail of level boards along a line of places, between posts.
-function boards(m, f, line, y, { rows, high, look, posts, foot = null, gap = 1.25 }) {
-  for (let i = 1; i < line.length; i++) {
-    const [g, l] = between(f, line[i - 1], line[i]), n = Math.max(1, Math.round(l / gap)); for (const [a, b] of rows) m.box(g, -0.02, l + 0.02, 0, 0.035, y + a, y + b, look(a, i), { back: true, under: true });
-    if (m.level > 0.5) for (let k = i > 1 ? 1 : 0; k <= n; k++) { const u = (posts && i === (posts.at ?? 1) ? posts.list[k] : (l * k) / n); if (u === undefined) break; m.box(g, u - 0.045, u + 0.045, -0.09, 0, y, y + high, look(9, k), { back: true }); if (foot && m.level > 1) m.box(g, u - 0.05, u + 0.05, -0.1, 0.02, y, y + 0.12, foot, { back: true }); }
-  }
-}
-// A rail of thin upright bars.
-function bars(m, f, line, y, { high = 1.0, gap = 0.115, look = STEEL }) {
-  const { some, fine, near } = levels(m), bar = (g, p, q, r, n) => m.mesh.bar(g.at(...p), g.at(...q), r, look, n); if (!some) return;
-  for (let i = 1; i < line.length; i++) {
-    const [g, l] = between(f, line[i - 1], line[i]), y0 = line[i - 1][2] ?? y, y1 = line[i][2] ?? y, at = (u) => y0 + ((y1 - y0) * u) / l; bar(g, [0, 0, y0 + high], [l, 0, y1 + high], 0.022, near ? 7 : 4); bar(g, [0, 0, y0 + 0.08], [l, 0, y1 + 0.08], 0.014, 4); if (fine) bar(g, [0, 0, y0 + high - 0.1], [l, 0, y1 + high - 0.1], 0.012, 4);
-    const posts = Math.max(1, Math.round(l / 1.8)); for (let k = 0; k <= posts; k++) { const u = (l * k) / posts; bar(g, [u, 0, at(u)], [u, 0, at(u) + high], 0.021, near ? 6 : 4); }
-    if (fine) for (let k = 1, n = Math.round(l / (near ? gap : gap * 2)); k < n; k++) { const u = (l * k) / n; bar(g, [u, 0, at(u) + 0.08], [u, 0, at(u) + high - 0.1], near ? 0.0075 : 0.011, near ? 4 : 3); }
-  }
-}
 
 // Porthmellon Flat: cream below, a terrace behind four dark boards, the upper storey set back under a hipped roof of slates with one tall dormer.
 const SLATES = [0x706f6c, 0x686765, 0x787672, 0x626266], MOULD = [0x8a8258, 0x7b7652, 0x97905f];

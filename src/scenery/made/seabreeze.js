@@ -3,22 +3,25 @@
 // u runs along the front from the joint of stone and glass's left as seen from the sea, o out from it. Metres over mean sea.
 // Judged: how deep the balcony is (1.8 m, where two photographs agree best), the far side of the garage, the right-hand gable behind its tree. Clear glass before the balcony can't be drawn, only its edges.
 import { Frame } from '../parts.js';
-import { chance, glazing, timber } from '../kit.js';
-import { POINTING } from '../recipes.js';
+import { chance, timber } from '../kit.js';
 import { clippedHedge, plant } from '../garden.js';
 import { boulderWall } from '../drywall.js';
-import { lettering } from './lettering.js';
-import { BLACK, EDGE, boards, hexes, of, on, pier, post, side } from './seagarden.js';
-import { LEAD, SILL, doors, flags, gabled, gloss, leaf, pane, sash, stack, teakChair, teakSet, wing } from './oldgrimsby.js';
+import { BLACK, EDGE, hexes, of, on, pier, post, side } from './seagarden.js';
+import { SILL, doors, gloss, leaf, pane, sash } from './oldgrimsby.js';
 import own from './own.gen.js';
+import { bigFlags as flags } from '../kit/ground.js';
+import { boardGate as gate, closeFence as fence } from '../kit/yardwalls.js';
+import { boardLounge as lounge, eggChair as egg, slattedChair as teakChair, teakSet } from '../kit/furniture.js';
+import { cedarBoards as clad, gabledBlock as gabled, gabledCross as wing } from '../kit/walls.js';
+import { discLamp as lamp } from '../kit/fittings.js';
+import { laidStack as stack } from '../kit/chimneys.js';
+import { lettering } from '../kit/lettering.js';
 
 const AT = [-672.463, -5633.683, -0.6452, -0.764], GAR = [-693.71, -5615.691, 0.6816, 0.7317], UL = -6.6, US = 2.07, LB = 13.99, O = -2.8, BACK = -5.51, FOOT = 3.4, FLOOR = 4.15;
 const TEAL = gloss(0x67a5ae), OCHRE = of('render', 0xcfb190), LINE = of('render', 0xa98a60), STACK = of('render', 0xdcd0b8), BUFF = of('concrete', 0xc9b596), CAP = of('slate', 0x70777a), SLATE = of('slate', 0x82939a), DARK = of('slate', 0x565f68), CREST = of('slate', 0x4c535b), METAL = of('render', 0x5b6168), EARTH = of('concrete', 0x5d5340);
 const NEWSLATE = { slate: [0x82939a, 0x8a9ba2, 0x7b8c93, 0x91a1a7], wide: 0.3, gauge: 0.2, vary: 0.08, grown: () => 0.01 }, STONE = { tones: hexes([0xab9a88, 0x917f70, 0xbfb2a2, 0x7c6e64, 0xa8886f, 0xcdc2b3, 0x8d837a, 0xb09478]), look: of('rubble', 0xa39078), mortar: of('concrete', 0xbfa988), high: [0.17, 0.33], long: [0.18, 0.58], split: 0.45, rag: 0.036, joint: 0.006, rough: 0.008, vary: 0.34 }, LINTEL = of('concrete', 0xab987c);
-const CEDAR = [0x9c755a, 0x8d684f, 0xaa8368, 0x7f5c46], GREYED = [0x9a8272, 0x8c7566, 0xa68f7f, 0x7f6a5c], CLAD = of('boards', 0x94705a), OAK = 0xc3a079, FENCE = of('boards', 0x9a8068);
-const teal = (a, b, c, d, more) => sash(a, b, c, d, TEAL, more), light = (a, b, c, d, more) => pane(a, b, c, d, TEAL, more), lamp = (m, f, u, y, o = 0) => { const [x, , z] = f.at(u, o + 0.05, 0); m.mesh.lathe({ x, z, sides: m.level > 2 ? 12 : 6, rings: [[0.02, y - 0.13], [0.08, y - 0.11], [0.09, y], [0.08, y + 0.11], [0.02, y + 0.13]], ...of('render', 0x8c8880) }); };
-// Upright cedar boards on a wall between two of its u's.
-const clad = (m, g, p, tones = CEDAR) => boards(m, g, { look: CLAD, wide: 0.13, tones, holes: [], ...p });
+const GREYED = [0x9a8272, 0x8c7566, 0xa68f7f, 0x7f6a5c], CLAD = of('boards', 0x94705a), OAK = 0xc3a079;
+const teal = (a, b, c, d, more) => sash(a, b, c, d, TEAL, more), light = (a, b, c, d, more) => pane(a, b, c, d, TEAL, more);
 
 function body(m) {
   const f = new Frame(...AT), fine = m.level > 1, W = f.back(0, 0), ochre = { look: OCHRE, drip: LINE };
@@ -86,12 +89,6 @@ function yard(m) {
   const CLAY = of('concrete', 0xb3714f); for (const u of [8.35, 6.7, 5.3, 3.9, 2.5]) { const g = new Frame(W.at(-u, 9.95, 0)[0], W.at(-u, 9.95, 0)[2], ...W.t); for (const [r0, r1, p, q] of [[0.2, 0.28, 0, 0.72], [0.31, 0.31, 0.72, 0.84]]) { const c = (r, y) => [[-r, -r, y], [r, -r, y], [r, r, y], [-r, r, y]], A = c(r0, Y + p), B = c(r1, Y + q); for (let i = 0; i < 4; i++) m.flat(g, [A[i], A[(i + 1) % 4], B[(i + 1) % 4], B[i]], [[0, -1, 0], [1, 0, 0], [0, 1, 0], [-1, 0, 0]][i], CLAY); m.flat(g, B, [0, 0, 1], q > 0.8 ? EARTH : CLAY); } }
   egg(m, W, -9.35, 8.1, Y); { const [x, , z] = W.at(-11.6, 6.3, 0); m.mesh.lathe({ x, z, sides: 10, rings: [[0.18, Y], [0.24, Y + 0.42], [0.25, Y + 0.45], [0.02, Y + 0.42]], ...CLAY }); }
 }
-// A chair of woven cane like an egg, hung from a bent pole.
-function egg(m, f, u, o, y) {
-  const CANE = of('boards', 0x3b3431), at = (a, b, c) => f.at(u + a, o + b, y + c), n = m.level > 2 ? 16 : 7, rings = [[0.1, 0.42], [0.32, 0.55], [0.44, 0.8], [0.47, 1.05], [0.43, 1.35], [0.3, 1.65], [0.1, 1.85]]; const P = (i, [r, h]) => { const t = (i / n) * 6.2832; return at(Math.cos(t) * r, Math.sin(t) * r * 0.85, h); };
-  for (let i = 0; i < n; i++) for (let j = 1; j < rings.length; j++) { const open = Math.sin(((i + 0.5) / n) * 6.2832) > 0.25 && rings[j][1] > 0.85; if (!open) m.mesh.bar(P(i, rings[j - 1]), P(i, rings[j]), 0.009, CANE, 3); if (!open || j === rings.length - 1) m.mesh.bar(P(i, rings[j]), P(i + 1, rings[j]), 0.009, CANE, 3); }
-  m.box(f, u - 0.3, u + 0.3, o - 0.25, o + 0.25, y + 0.55, y + 0.68, of('render', 0x77706a), { back: true, under: true }); const pole = [[0, -0.55, 0.03], [0, -0.68, 1.0], [0, -0.55, 1.75], [0, -0.25, 2.1], [0, 0, 2.1], [0, 0, 1.85]]; for (let i = 1; i < pole.length; i++) m.mesh.bar(at(...pole[i - 1]), at(...pole[i]), 0.025, BLACK, 6); const [x, , z] = at(0, 0, 0); m.mesh.lathe({ x, z, sides: 12, rings: [[0.5, y], [0.5, y + 0.04], [0.02, y + 0.05]], ...BLACK });
-}
 
 // The garage, boarded in cedar gone grey, its back to the road.
 export function GARAGE(m) {
@@ -103,10 +100,6 @@ export function GARAGE(m) {
 
 // The gardens. Before: a wall of boulders along the road with two oak gates, a long table. Behind: the lawn, white daisies within a curving wall, cedar fences round the drive, rows of oak stubs.
 const LOOKS = [0xb0a08c, 0x9f8f7c, 0xc1b29f, 0x91836f, 0xa89882].map((h) => of('concrete', h)), TONES = [0xa89a86, 0x988b79, 0xb9ac99, 0x8a7f6f].map((h) => of('concrete', h));
-function fence(m, f, line, y0, y1, seed) {
-  for (let i = 1; i < line.length; i++) { const A = f.at(...line[i - 1], 0), B = f.at(...line[i], 0), g = new Frame(A[0], A[2], B[0] - A[0], B[2] - A[2]), l = Math.hypot(B[0] - A[0], B[2] - A[2]); if (m.level < 3) { m.box(g, 0, l, -0.05, 0.05, y0, y1, FENCE, { back: true }); continue; } for (const s of [1, -1]) { const h = s > 0 ? g : new Frame(B[0], B[2], A[0] - B[0], A[2] - B[2]); boards(m, h, { u0: 0, u1: l, o: 0.03, y0, top: [[0, y1], [l, y1]], tones: GREYED, look: FENCE, wide: 0.14, seed: seed + i + s }); } m.box(g, 0, l, -0.07, 0.07, y1, y1 + 0.04, timber(g, 0xa9978a, 'u', i), { under: true, back: true }); }
-}
-function gate(m, f, a, b, o, y) { const n = 7, w = (b - a) / n; for (let i = 0; i < n; i++) { const k = (i + 0.5) / n - 0.5; post(m, f, a + i * w + 0.01, a + (i + 1) * w - 0.015, o - 0.02, o + 0.02, y, y + 1.18 - 0.5 * k * k, [0xb98f68, 0xa97f5a, 0xc39a73][i % 3]); } for (const h of [0.25, 0.9]) post(m, f, a, b, o - 0.06, o - 0.02, y + h, y + h + 0.09, 0xab815c, 'u'); }
 function garden(m) {
   const f = new Frame(...AT), rows = own.gardens.seabreeze; plant(m.mesh, m.level > 1 ? rows : rows.filter((r) => r[4] > 1.7), m.level);
   const hedge = (line, y, how) => clippedHedge(m.mesh, on(f, line, y), { leaf: 0.85, coat: 1.9, tint: [0x6a7846, 0x7e8c55, 0x56633a, 0x919e68], under: 0x2b331f, ...how }, m.level); if (m.level > 0) { hedge([[-0.4, -29.9], [4, -30], [8, -28.9], [11.2, -26.4]], 4.2, { high: 0.85, wide: 1.1 }); hedge([[-10.4, 9.4], [-5.3, 8.5]], 4.0, { high: 1.15, wide: 1.0 }); }
@@ -119,11 +112,6 @@ function garden(m) {
   for (const [u, o] of [[2.2, -23.6], [2.85, -23.7], [3.5, -23.8], [4.15, -23.9], [4.8, -24], [5.45, -24.1], [6.1, -24.2]]) m.box(f, u - 0.06, u + 0.06, o - 0.9, o + 0.8, 3.6, 3.98, timber(f, 0xa99c8f, 'o', u), { back: true }); for (const [u, o, h] of [[-6.4, -17.2, 1.25], [-6.9, -16.7, 1.5], [-7.4, -17.1, 1.35], [-8.4, -17.1, 1.5], [-8.8, -16.9, 1.15], [-9.1, -16.5, 1.4], [-9.5, -16.3, 1.1]]) post(m, f, u - 0.05, u + 0.05, o - 0.12, o + 0.12, 3.8, 4.0 + h * 0.62, 0xa2968b);
   flags(m, f, -0.2, 1.9, -30.5, -17.5, 3.93, [0xaba79f, 0x9d9991, 0xb7b3ab].map((h) => of('concrete', h)), { size: 1.0, seed: 61 }); m.mesh.lathe({ x: f.at(-13.2, -23.6, 0)[0], z: f.at(-13.2, -23.6, 0)[2], sides: 14, rings: [[0.36, 3.5], [0.36, 3.62], [0.01, 3.63]], ...of('concrete', 0x6a4a38) });
   for (let i = 0; i < 13; i++) { const o = -28.5 - (i > 9 ? (i - 9) * 0.3 : 0), u = -1.2 - i * 0.42, [x, , z] = f.at(u, -28.7 + 0.08 * Math.sin(i * 2), 0); m.mesh.lathe({ x, z, sides: 7, rings: [[0.2, 3.5], [0.22, 3.72], [0.15, 3.88], [0.02, 3.92]], ...LOOKS[i % 5] }); }
-}
-// A low broad chair of boards with wide arms, pale oak.
-function lounge(m, f, u, o, y, turn) {
-  const [x, , z] = f.at(u, o, 0), c = Math.cos(turn), s = Math.sin(turn), g = new Frame(x, z, f.t[0] * c - f.n[0] * s, f.t[1] * c - f.n[1] * s), W = timber(g, 0xc4ab8b, 'y', u); for (let i = 0; i < 5; i++) { const a = -0.28 + i * 0.115, h = 0.95 - 0.02 * (i - 2) ** 2; for (const [k, d] of [[0, 1], [0.03, -1]]) m.flat(g, [[a, -0.2 - k, y + 0.28], [a + 0.1, -0.2 - k, y + 0.28], [a + 0.1, -0.55 - k, y + h], [a, -0.55 - k, y + h]], [0, d, 0.4 * d], W); }
-  m.flat(g, [[-0.28, -0.22, y + 0.28], [0.28, -0.22, y + 0.28], [0.28, 0.32, y + 0.4], [-0.28, 0.32, y + 0.4]], [0, 0, 1], W); m.box(g, -0.28, 0.28, 0.3, 0.33, y + 0.05, y + 0.4, W, { back: true }); for (const p of [-0.4, 0.28]) { m.box(g, p, p + 0.12, -0.4, 0.4, y + 0.56, y + 0.59, W, { back: true, under: true }); for (const q of [-0.35, 0.28]) m.box(g, p + 0.03, p + 0.07, q, q + 0.08, y, y + 0.56, W, { back: true }); }
 }
 // The yard's kitchen, along the wall by the back door: cupboards of grey boards and a stone oven block under slate tops, and over them what is left of an older building, its chimney breast broken off.
 function kitchen(m) {

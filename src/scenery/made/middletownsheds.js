@@ -1,15 +1,16 @@
 // The small slate shed across the slate house's garden at Middle Town, St Martin's, and the sky-blue hut beyond the hedge.
 // Read from P370 (2012), its camera solved with the laser survey. Judged: the sides turned away from it; no door of either can be seen, so none is drawn.
 // S: the shed's north wall, u from its east end, o out. H: the hut's east wall, u from its south end, o out.
-import { block, boulder, chance, shiplap } from '../kit.js';
+import { boulder, shiplap } from '../kit.js';
 import { plant } from '../garden.js';
 import { Frame, lin } from '../parts.js';
 import { airy } from '../thicket.js';
 import { POINTING, granite, lichen, oldBoards, slated } from '../recipes.js';
 import own from './own.gen.js';
-import { gloss, of } from '../kit/basics.js';
+import { edged, gloss, of } from '../kit/basics.js';
+import { flowerSpire as spire } from '../kit/planting.js';
 
-const box = (m, f, ...q) => (m.level > 2 ? block(m, f, ...q, { c: 0.006, back: true }) : m.box(f, ...q, { under: true, back: true }));
+const box = edged(0.006);
 // An end wall at u looking along `way`: its frame, and o there turned into the frame's own u.
 const end = (f, u, way) => [f.across(u, 0, way), (o) => -way * o], sorted = (list) => list.sort((a, b) => a[0] - b[0]);
 
@@ -75,11 +76,6 @@ function garden(m) {
   for (const r of m.level > 2 ? [0.45, 0.65, 0.85, 1.05, 1.25] : [1.25]) arms.forEach((a, i) => m.mesh.bar(up(a, r, top - 0.35 + 0.34 * r), up(arms[(i + 1) % 4], r, top - 0.35 + 0.34 * r), 0.003, LINE, 3));
 }
 
-// A spire of blue flowers over a few leaves (P370): florets all round it, fewer and smaller to the tip.
-function spire(m, x, y, z, high, seed) {
-  const looks = [0x6f78c4, 0x8890d6, 0x5d63b0, 0x9aa0e0].map((h) => of('render', h)), STEM = of('render', 0x5a7038), n = m.level > 2 ? 90 : 16; m.mesh.bar([x, y - 0.05, z], [x, y + high, z], 0.012, STEM, 4);
-  for (let i = 0; i < n; i++) { const k = (i + 0.5) / n, h = y + high * (0.42 + 0.58 * k), a = i * 2.39996 + seed, r = 0.075 * (1 - 0.75 * k), c = Math.cos(a), s = Math.sin(a), w = (m.level > 2 ? 0.026 : 0.06) * (1 - 0.5 * k) * (0.8 + 0.5 * chance(i + seed)); m.mesh.blade([[x + c * r - s * w, h - w, z + s * r + c * w], [x + c * r + s * w, h - w, z + s * r - c * w], [x + c * (r + w * 0.5), h + w, z + s * (r + w * 0.5)]], [c, 0.3, s], looks[i % 4]); }
-}
 
 export const MIDDLETOWN_SHEDS = {
   233562825: (mesh, level, b, Maker) => { const m = new Maker(mesh, level); shed(m); garden(m); },

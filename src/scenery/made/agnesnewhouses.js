@@ -3,76 +3,31 @@
 // The dry stone walls with turf on them, the gate, fence, quad bike and trailer in the yard are P499's too. The name boards over the doors can't be read on it, so they carry no words.
 // Not seen, so judged: every back wall and the low parts behind, from the map's outline and the survey; the rooms; the yard beyond the walls.
 // Each house has its own frame: u along its front from the left as one faces it, o out to the yard; heights are above mean sea level.
-import { HALL, block, boulder, chance, glazing, gutter, ridge, rolltiles, shiplap, timber } from '../kit.js';
-import { slated } from '../recipes.js';
+import { HALL, block, boulder, chance, glazing, ridge, rolltiles, timber } from '../kit.js';
 import { LAYER } from '../textures.js';
 import { Frame, lin } from '../parts.js';
-import { fitted, noise, oldwall, sheet } from '../hewn.js';
-import { BRAMBLE, frond, mound, sward } from '../thicket.js';
+import { noise, sheet } from '../hewn.js';
+import { BRAMBLE, frond, mound } from '../thicket.js';
 import { leafy } from '../../app/air.js';
 import { plant } from '../garden.js';
 import OWN from './own.gen.js';
 import { built as make, gloss, of, xz } from '../kit/basics.js';
+import { cowledStack as stack } from '../kit/chimneys.js';
+import { glazedPorch as porch } from '../kit/porches.js';
+import { mortarVerge as verge, ridgeFinial as finial, simpleSlope as slope, slateVent as vent, sunPanels as solar } from '../kit/roofs.js';
+import { smoothBand as dress } from '../kit/windows.js';
+import { swanPipe as spout } from '../kit/fittings.js';
+import { turfWall as field } from '../kit/yardwalls.js';
+import { tyre } from '../kit/furniture.js';
 
 const S = new Frame(-1717.86, 1772.472, 4.895, 6.903), R = new Frame(-1723.099, 1764.86, 5.342, 7.37), B = new Frame(-1741.08, 1777.677, 12.25, -8.59), LS = 8.423, LR = 9.323, LB = 14.984;
 const leaf = (hex) => ({ layer: LAYER.render, color: lin(hex).map((v, i) => v * leafy[i] * 1.15) });
-const WALL = of('render', 0xf1eee6), BAND = of('render', 0xfaf8f3), WHITE = gloss(0xf6f6f2), SAGE = gloss(0xa3a78a, 'sage'), BLACK = gloss(0x1c1d1f, 'black'), SILL = of('slate', 0x4c5054), SLATES = of('slate', 0x63686a), CLAY = of('render', 0xb85538), FAR_TILES = of('pantile', 0xc2593a), PANEL = { ...gloss(0x11182a, 'navy'), door: 25 }, TIN = of('sheet', 0x3a444c);
-const slate = [0x62676a, 0x585d61, 0x6c7172, 0x5f6363, 0x54595c], tiles = [0xc65a38, 0xcf6540, 0xbb5032, 0xd26c48].map(lin);
-const quad = (m, f, pts, out, look) => m.flat(f, pts, out, look), wash = (look, k) => ({ ...look, color: look.color.map((v) => v * k) });
+const WALL = of('render', 0xf1eee6), BAND = of('render', 0xfaf8f3), WHITE = gloss(0xf6f6f2), SAGE = gloss(0xa3a78a, 'sage'), BLACK = gloss(0x1c1d1f, 'black'), SLATES = of('slate', 0x63686a), CLAY = of('render', 0xb85538), FAR_TILES = of('pantile', 0xc2593a), TIN = of('sheet', 0x3a444c);
+const tiles = [0xc65a38, 0xcf6540, 0xbb5032, 0xd26c48].map(lin);
+const wash = (look, k) => ({ ...look, color: look.color.map((v) => v * k) });
 
-// One slope of a roof between u0 and u1, from its ridge down to its eave; clay lays red tiles in place of slates.
-function slope(m, f, u0, u1, [mid, top], [o, y], { clay = false, seed = 1 } = {}) {
-  const s = Math.sign(o - mid), fall = (top - y) / Math.abs(o - mid), fine = m.level > 1, near = m.level > 2; if (clay) rolltiles(m, f, { u0, u1, mid, ridge: top, o, y, wide: 0.3, rolls: 1, high: 0.036, tones: tiles, far: FAR_TILES, seed }); else slated(m, f, { left: () => u0, right: () => u1, top: [mid, top - 0.03], foot: [o, y - 0.03], grown: () => 0.02, slate, growth: [0x74746a, 0x6c7068], wide: 0.3, gauge: 0.22, thick: 0.013, seed });
-  if (m.level > 0.5) { quad(m, f, [[u0, mid, top - 0.05], [u1, mid, top - 0.05], [u1, o, y - 0.05], [u0, o, y - 0.05]], [0, -s * fall, -1], BLACK); m.box(f, u0, u1, Math.min(o, o - s * 0.03), Math.max(o, o - s * 0.03), y - 0.2, y - 0.03, BLACK, { under: true, back: true }); } // the black board under the eave
-  if (near) gutter(m, f, u0, u1, o, y - 0.05, BLACK, s); else if (fine) m.box(f, u0, u1, Math.min(o, o + s * 0.11), Math.max(o, o + s * 0.11), y - 0.12, y - 0.03, BLACK, { under: true, back: true });
-}
-// The thin white mortar and black strip up a gable's edge; g: the gable's own frame, pts: its roofline in that frame.
-const verge = (m, g, pts, deep = 0.07, out = 0.06, look = BLACK) => { if (m.level > 0.5) for (let i = 1; i < pts.length; i++) { const [a, b] = [pts[i - 1], pts[i]]; quad(m, g, [[a[0], out, a[1]], [b[0], out, b[1]], [b[0], out, b[1] - deep], [a[0], out, a[1] - deep]], [0, 1, 0], look); if (m.level > 1) quad(m, g, [[a[0], 0, a[1] - deep], [b[0], 0, b[1] - deep], [b[0], out, b[1] - deep], [a[0], out, a[1] - deep]], [0, 0, -1], look); } };
-const vent = (m, f, u, o, y, fall) => { if (m.level > 1) block(m, f, u - 0.2, u + 0.2, o - 0.13, o + 0.13, y - 0.04, y + 0.035, BLACK, { back: true, c: 0.015 }); };
-// Two sheets of a sun-warmed water heater on a slope, in black frames.
-function solar(m, f, u0, u1, [mid, top], [o, y], a, b) {
-  const L = Math.hypot(o - mid, top - y), d = [(o - mid) / L, (y - top) / L], n = [-d[1] * Math.sign(o - mid), Math.abs(d[0])], P = (u, e, h) => [u, o - d[0] * e + n[0] * h, y - d[1] * e + n[1] * h], out = [0, n[0], n[1]], half = (u1 - u0) / 2; for (const k of [0, 1]) { const p = u0 + half * k + 0.01, q = p + half - 0.02;
-    const box = (u, v, e, g, h, look) => { quad(m, f, [P(u, e, h), P(v, e, h), P(v, g, h), P(u, g, h)], out, look); if (m.level > 0.5) { quad(m, f, [P(u, e, 0), P(v, e, 0), P(v, e, h), P(u, e, h)], [0, d[0], d[1]], BLACK); for (const [w, s] of [[u, -1], [v, 1]]) quad(m, f, [P(w, e, 0), P(w, g, 0), P(w, g, h), P(w, e, h)], [s, 0, 0], BLACK); } }; box(p, q, a, b, 0.1, BLACK); if (m.level > 0.5) quad(m, f, [P(p + 0.05, a + 0.05, 0.103), P(q - 0.05, a + 0.05, 0.103), P(q - 0.05, b - 0.05, 0.103), P(p + 0.05, b - 0.05, 0.103)], out, PANEL); }
-}
-// A rendered stack: straight, then a band standing out, from which the cap leans in to its flat top; a black steel cowl of three rings.
-function stack(m, f, u0, u1, o0, o1, foot, neck, top) {
-  m.box(f, u0, u1, o0, o1, foot, neck + 0.06, WALL, { back: true }); const e = 0.07, t = -0.03, ring = (g, y) => [[u0 - g, o0 - g, y], [u1 + g, o0 - g, y], [u1 + g, o1 + g, y], [u0 - g, o1 + g, y]], rings = [ring(0, neck - 0.03), ring(e, neck), ring(e, neck + 0.07), ring(t, top)], N = [[0, -1], [1, 0], [0, 1], [-1, 0]];
-  for (let k = 1; k < 4; k++) for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; quad(m, f, [rings[k - 1][i], rings[k - 1][j], rings[k][j], rings[k][i]], [...N[i], [-1, 0, 0.35][k - 1]], BAND); } quad(m, f, rings[3], [0, 0, 1], BAND); if (m.level < 1) return;
-  const [x, z] = xz(f, (u0 + u1) / 2, (o0 + o1) / 2), n = m.level > 2 ? 18 : 8, r = 0.1; m.mesh.lathe({ x, z, sides: n, rings: [[r, top - 0.02], [r, top + 0.1], [r + 0.03, top + 0.1], [r + 0.03, top + 0.13], [r * 0.8, top + 0.14], [r * 0.8, top + 0.19], [r + 0.04, top + 0.2], [r + 0.04, top + 0.225], [r * 0.8, top + 0.24], [r * 0.8, top + 0.28], [r + 0.045, top + 0.29], [r + 0.02, top + 0.32], [0.001, top + 0.33]], ...BLACK });
-}
-const finial = (m, f, u, o, y) => { if (m.level < 1) return; const [x, z] = xz(f, u, o); m.mesh.lathe({ x, z, sides: m.level > 2 ? 12 : 6, rings: [[0.07, y], [0.045, y + 0.08], [0.045, y + 0.24], [0.075, y + 0.27], [0.06, y + 0.32], [0.035, y + 0.35], [0.05, y + 0.39], [0.001, y + 0.44]], ...CLAY }); };
 const sash = (u0, u1, y0, y1, more) => ({ u0, u1, y0, y1, style: { split: [], grid: [2, 2] }, make: 'sash', paint: WHITE, frame: 0.07, deep: 0.08, ajar: false, sill: false, ...more }), lights = (u0, u1, y0, y1, split = [], more) => ({ u0, u1, y0, y1, style: { split }, make: 'casement', paint: WHITE, frame: 0.06, deep: 0.08, ajar: false, sill: false, ...more });
-// A smooth band of render round an opening, and a sill of slate.
-const dress = (m, f, h, o = 0, band = 0.085) => { if (m.level < 2) return; const { u0, u1, y0, y1 } = h; if (band) for (const [a, b, c, d] of [[u0 - band, u0, y0, y1 + band], [u1, u1 + band, y0, y1 + band], [u0, u1, y1, y1 + band]]) m.box(f, a, b, o, o + 0.012, c, d, BAND, { under: true }); m.box(f, u0 - 0.13, u1 + 0.13, o - 0.06, o + 0.07, y0 - 0.055, y0 + 0.002, SILL, { under: true }); };
-const spout = (m, f, u, o, y0, y1, ou) => { if (m.level < 2) return; const k = m.level > 2 ? 10 : 5, bar = (a, b, r = 0.036) => m.mesh.bar(f.at(...a), f.at(...b), r, BLACK, k); bar([u, ou, y1], [u, ou, y1 - 0.1]); bar([u, ou, y1 - 0.09], [u, o + 0.055, y1 - 0.28]); bar([u, o + 0.055, y1 - 0.27], [u, o + 0.055, y0]); if (m.level > 2) for (let y = y1 - 0.4; y > y0; y -= 1.4) bar([u, o + 0.055, y], [u, o + 0.055, y + 0.06], 0.046); };
 
-// A gabled porch: white posts, boards up the gable, windows over a low wall of granite with a slate sill, slates and a red ridge. door: the doorway's edges; panes: the front's windows either side.
-function porch(m, f, { a, b, out, y0, dwarf, eave, top, door, panes, over = 0.3, wide = 0.4, side, plate }) {
-  const c = (a + b) / 2, rise = (top - eave) / ((b - a) / 2 + wide), some = m.level > 0.5, fine = m.level > 1, near = m.level > 2, at = (u) => top - Math.abs(u - c) * rise, head = dwarf ? y0 + 2.12 : y0 + 2.1, hood = (u) => at(u) - 0.12;
-  if (!some) { m.wall(f, { u0: a, u1: b, o: out, y0, top: [[a, hood(a)], [c, hood(c)], [b, hood(b)]], look: WALL }); for (const [g, s] of [[f.across(a, 0, -1), 1], [f.across(b, 0, 1), -1]]) m.wall(g, { u0: s > 0 ? 0 : -out, u1: s > 0 ? out : 0, y0, top: [[s > 0 ? 0 : -out, hood(a)], [s > 0 ? out : 0, hood(a)]], look: WALL }); }
-  else {
-    // the gable of white boards on a beam, and under it posts, doorway and windows
-    m.wall(f, { u0: a, u1: b, o: out, y0: head, top: [[a, hood(a)], [c, hood(c)], [b, hood(b)]], look: near ? wash(WHITE, 0.5) : WHITE }); if (near) shiplap(m, f, { o: out, y0: head + 0.1, y1: hood(c) - 0.05, span: (y) => { const w = Math.max(0, (hood(c) - y) / rise); return [Math.max(a, c - w), Math.min(b, c + w)]; } }, WHITE, { high: 0.15, thick: 0.014, vary: 0.02 }); m.box(f, a, b, out - 0.1, out + 0.02, head - 0.03, head + 0.1, WHITE, { under: true, back: true });
-    for (const u of [a, b - 0.11, door[0] - 0.09, door[1]]) m.box(f, u, u + (u === a || u === b - 0.11 ? 0.11 : 0.09), out - 0.11, out + 0.012, y0, head, WHITE, { back: true });
-    for (const [p, q] of panes) { const foot = dwarf ?? y0 + 0.05; m.wall(f, { u0: p, u1: q, o: out - 0.03, y0, top: [[p, head], [q, head]], look: WHITE, holes: [{ ...lights(p + 0.04, q - 0.04, foot + 0.06, head - 0.06, [], { style: { split: [], grid: [1, 2] }, deep: 0.03, frame: 0.05 }), seed: HALL }] }); if (!dwarf) m.box(f, p, q, out - 0.03, out - 0.01, y0, y0 + 0.5, WHITE, {}); }
-    for (const [g, s, w] of [[f.across(a, 0, -1), 1, 1], [f.across(b, 0, 1), -1, 2]]) { const u0 = s > 0 ? 0 : -out, u1 = u0 + out; m.wall(g, { u0, u1, y0, top: [[u0, hood(a)], [u1, hood(a)]], look: side ? WHITE : WALL, holes: side ? [{ ...lights(u0 + 0.22, u1 - 0.2, (dwarf ?? y0 + 0.8) + 0.06, head - 0.06, [0.5], { style: { split: [0.5], grid: [1, 2] }, frame: 0.05, deep: 0.03 }), seed: HALL }] : [] }); }
-    if (dwarf) { // granite, its stones split and flush, up to the slate sill
-      const how = { tones: [0xb8977a, 0xa68a72, 0xc7a98c, 0x9b8474, 0xb39a85].map(lin), mortar: of('concrete', 0xc0b09a), lay: fitted, size: [0.3, 0.19], joint: 0.02, cell: 0.08, pale: 0.1 }, w = 0.12; for (const [p, q] of [[a - 0.5, door[0] - 0.05], [door[1] + 0.05, b + w]]) { oldwall(m, f.across(0, 0, 1) && new Frame(...xz(f, 0, out + w), ...f.t), { u0: p, u1: q, y0: y0 - 0.3, top: [[p, dwarf - 0.04], [q, dwarf - 0.04]] }, { ...how, seed: p * 7 }); m.box(f, p - 0.02, q + 0.03, out - 0.12, out + w + 0.04, dwarf - 0.045, dwarf, SILL, { under: true }); }
-      const g = f.across(b + w, 0, 1); oldwall(m, g, { u0: -out - w, u1: 0, y0: y0 - 0.3, top: [[-out - w, dwarf - 0.04], [0, dwarf - 0.04]] }, { ...how, seed: 31 }); m.box(f, b - 0.05, b + w + 0.04, 0, out + w + 0.04, dwarf - 0.045, dwarf, SILL, { under: true }); m.box(f, a - 0.5, a - 0.38, 0, out + w, y0 - 0.3, dwarf - 0.04, how.tones[0] && of('rubble', 0xb39a82), { back: true });
-    }
-    // inside: cream walls and a flagged floor
-    m.box(f, a + 0.03, b - 0.03, 0.005, out, y0 - 0.1, y0 + 0.03, of('concrete', 0x8b8577)); quad(m, f, [[a + 0.1, 0.01, y0], [b - 0.1, 0.01, y0], [b - 0.1, 0.01, head], [a + 0.1, 0.01, head]], [0, 1, 0], of('render', 0xe6dfc6)); if (fine) { const d = [c - 0.42, c + 0.42]; quad(m, f, [[d[0], 0.02, y0 + 0.03], [d[1], 0.02, y0 + 0.03], [d[1], 0.02, y0 + 2.0], [d[0], 0.02, y0 + 2.0]], [0, 1, 0], gloss(0xe9e4cf, 'cream')); }
-    if (near) { const e = door[0] + 0.14; m.mesh.bar(f.at(e, out - 0.05, y0 + 0.1), f.at(e + 0.42, out - 0.12, y0 + 1.42), 0.013, of('render', 0x6b4a30), 7); block(m, f, e - 0.15, e + 0.13, out - 0.09, out - 0.02, y0 + 0.03, y0 + 0.16, of('render', 0x8a6b3a), { c: 0.02 }); } // a broom leaning in the doorway
-  }
-  // its roof: black boards up the front, a deep soffit, slates
-  const ends = [a - wide, b + wide], e = out + over; for (const [u, s] of [[ends[0], -1], [ends[1], 1]]) {
-    if (near) { const w = Math.abs(u - c), L = Math.hypot(w, top - eave), n = Math.round(L / 0.2); for (let i = 0; i < n; i++) { const p = i / n, q = (i + 1) / n, cols = Math.round(e / 0.28), step = e / cols, sh = i % 2 ? step / 2 : 0; for (let k = -1; k < cols + 1; k++) { const o0 = Math.max(0, k * step + sh), o1 = Math.min(e, (k + 1) * step + sh - 0.004); if (o1 - o0 < 0.02) continue; const t = 0.85 + 0.3 * chance(i * 7 + k * 3.1 + s), P = (o, v, h) => [c + s * w * v, o, top - (top - eave) * v + h]; quad(m, f, [P(o0, p, 0.006), P(o1, p, 0.006), P(o1, q, 0.028), P(o0, q, 0.028)], [s * rise, 0, 1], { layer: LAYER.concrete, color: lin(slate[(i * 3 + k + 9) % 5]).map((v) => v * t) }); } } }
-    quad(m, f, [[c, 0, top], [c, e, top], [u, e, eave], [u, 0, eave]], [s * rise, 0, 1], near ? wash(SLATES, 0.4) : { ...SLATES, whole: true }); if (!some) continue; quad(m, f, [[c, 0, top - 0.03], [c, e, top - 0.03], [u, e, eave - 0.03], [u, 0, eave - 0.03]], [-s * rise, 0, -1], BLACK);
-    quad(m, f, [[c, e + 0.01, top + 0.02], [u, e + 0.01, eave + 0.02], [u, e + 0.01, eave - 0.18], [c, e + 0.01, top - 0.2]], [0, 1, 0], BLACK); quad(m, f, [[c, e - 0.02, top - 0.2], [u, e - 0.02, eave - 0.18], [u, e - 0.02, eave - 0.02], [c, e - 0.02, top - 0.02]], [0, -1, 0], BLACK); quad(m, f, [[u, 0, eave - 0.14], [u, e, eave - 0.14], [u, e, eave + 0.01], [u, 0, eave + 0.01]], [s, 0, 0], BLACK); if (fine) m.box(f, Math.min(u, u + s * 0.1), Math.max(u, u + s * 0.1), 0, e, eave - 0.1, eave - 0.01, BLACK, { under: true, back: true });
-  }
-  if (fine) ridge(m, new Frame(...xz(f, c, 0), ...f.n), 0, e, 0, top + 0.06, rise, CLAY, { r: 0.085, long: 0.4 });
-  if (fine && plate) { block(m, f, plate[0], plate[1], out + 0.02, out + 0.045, plate[2], plate[3], BLACK, { c: 0.006 }); if (near) for (let i = 0; i < 9; i++) { const p = plate[0] + 0.05 + ((plate[1] - plate[0] - 0.1) * i) / 9; quad(m, f, [[p, out + 0.046, plate[2] + 0.04], [p + 0.03, out + 0.046, plate[2] + 0.04], [p + 0.03, out + 0.046, plate[3] - 0.04], [p, out + 0.046, plate[3] - 0.04]], [0, 1, 0], of('render', 0x8f8f8a)); } } // pale letters, too small on the photograph to read
-}
 
 const SR = { mid: -3.1, top: 26.38, e: 0.17, y: 23.94 }; // the white house's roof: its ridge, and its eaves as far out as the gutter hangs
 function tall(m) {
@@ -84,7 +39,7 @@ function tall(m) {
   vent(m, f, 2.75, SR.mid, SR.top + 0.1); vent(m, f, 5.15, SR.mid, SR.top + 0.1); solar(m, f, 2.95, 5.4, [SR.mid, SR.top], [SR.e, SR.y], 0.6, 2.85); stack(m, f, LS - 0.92, LS, -3.6, -2.6, 25.3, 26.72, 27.02); stack(m, f, 0, 0.92, -3.6, -2.6, 25.3, 26.72, 27.02); spout(m, f, 0.2, 0, 19.4, SR.y - 0.08, SR.e + 0.05);
   porch(m, f, { a: 3.2, b: 5.5, out: 1.45, y0: 19.5, dwarf: 20.35, eave: 21.55, top: 22.68, door: [3.95, 4.85], panes: [[3.31, 3.86], [4.94, 5.39]], side: true, plate: [4.12, 4.78, 21.6, 21.74] });
   // behind: a low lean-to where the map has one
-  const p = [3.2, 5.96, -7.6]; m.wall(f.back(0, p[2]), { u0: -p[1], u1: -p[0], y0, top: [[-p[1], 21.6], [-p[0], 21.6]], look: WALL, holes: hole([lights(-5.2, -4.0, 20.5, 21.4, [0.5])]) }); for (const [u, w] of [[p[0], -1], [p[1], 1]]) { const k = w > 0 ? -1 : 1, q = [[k * W, 22.3], [k * p[2], 21.6]].sort((x, y) => x[0] - y[0]); m.wall(f.across(u, 0, w), { u0: q[0][0], u1: q[1][0], y0, top: q, look: WALL }); } quad(m, f, [[p[0] - 0.08, W, 22.36], [p[1] + 0.08, W, 22.36], [p[1] + 0.08, p[2] - 0.15, 21.6], [p[0] - 0.08, p[2] - 0.15, 21.6]], [0, -0.5, 1], { ...SLATES, whole: true });
+  const p = [3.2, 5.96, -7.6]; m.wall(f.back(0, p[2]), { u0: -p[1], u1: -p[0], y0, top: [[-p[1], 21.6], [-p[0], 21.6]], look: WALL, holes: hole([lights(-5.2, -4.0, 20.5, 21.4, [0.5])]) }); for (const [u, w] of [[p[0], -1], [p[1], 1]]) { const k = w > 0 ? -1 : 1, q = [[k * W, 22.3], [k * p[2], 21.6]].sort((x, y) => x[0] - y[0]); m.wall(f.across(u, 0, w), { u0: q[0][0], u1: q[1][0], y0, top: q, look: WALL }); } m.flat(f, [[p[0] - 0.08, W, 22.36], [p[1] + 0.08, W, 22.36], [p[1] + 0.08, p[2] - 0.15, 21.6], [p[0] - 0.08, p[2] - 0.15, 21.6]], [0, -0.5, 1], { ...SLATES, whole: true });
 }
 
 const RR = { mid: -3.2, top: 25.78, e: 0.17, y: 23.33 };
@@ -100,7 +55,7 @@ function wing(m) {
   else if (some) m.box(f, big.u0, big.u1, -0.02, 0.03, 21.42, 21.83, SAGE, {});
   const L = f.across(A, 0, -1); m.wall(L, { u0: W, u1: 0, y0, top: [[W, yw], [RR.mid, RR.top - 0.06], [0, at(0)]], look: WALL }); m.wall(f.across(LR, 0, 1), { u0: 0, u1: -W, y0: 23, top: [[0, at(0)], [-RR.mid, RR.top - 0.06], [-W, yw]], look: WALL }); m.wall(f.across(LR, 0, 1), { u0: -W, u1: -D, y0, top: [[-W, yw], [-D, yd]], look: WALL }); m.wall(f.across(N, 0, -1), { u0: D, u1: W, y0, top: [[D, yd], [W, yw]], look: WALL });
   m.wall(f.back(0, W), { u0: -N, u1: -A, y0, top: [[-N, yw], [-A, yw]], look: WALL }); m.wall(f.back(0, D), { u0: -LR, u1: -N, y0, top: [[-LR, yd], [-N, yd]], look: WALL, holes: hole([lights(-7.6, -6.0, 20.6, 21.6, [0.33, 0.67]), lights(-4.0, -2.8, 20.6, 21.6, [0.5])]) });
-  slope(m, f, A - 0.07, LR - 0.02, [RR.mid, RR.top], [RR.e, RR.y], { clay: true, seed: 5 }); slope(m, f, A - 0.07, LR - 0.02, [RR.mid, RR.top], [W - 0.06, at(W - 0.06) + 0.05], { clay: true, seed: 9 }); { const q = [[N - 0.07, W, yw + 0.05], [LR, W, yw + 0.05], [LR, D - 0.17, yd + 0.02], [N - 0.07, D - 0.17, yd + 0.02]]; if (fine) rolltiles(m, f, { u0: N - 0.07, u1: LR, mid: W, ridge: yw + 0.05, o: D - 0.17, y: yd + 0.02, wide: 0.3, rolls: 1, high: 0.036, tones: tiles, far: FAR_TILES, seed: 13 }); else quad(m, f, q, [0, -0.5, 1], { ...FAR_TILES, whole: true }); }
+  slope(m, f, A - 0.07, LR - 0.02, [RR.mid, RR.top], [RR.e, RR.y], { clay: true, seed: 5 }); slope(m, f, A - 0.07, LR - 0.02, [RR.mid, RR.top], [W - 0.06, at(W - 0.06) + 0.05], { clay: true, seed: 9 }); { const q = [[N - 0.07, W, yw + 0.05], [LR, W, yw + 0.05], [LR, D - 0.17, yd + 0.02], [N - 0.07, D - 0.17, yd + 0.02]]; if (fine) rolltiles(m, f, { u0: N - 0.07, u1: LR, mid: W, ridge: yw + 0.05, o: D - 0.17, y: yd + 0.02, wide: 0.3, rolls: 1, high: 0.036, tones: tiles, far: FAR_TILES, seed: 13 }); else m.flat(f, q, [0, -0.5, 1], { ...FAR_TILES, whole: true }); }
   if (fine) ridge(m, f, A - 0.07, LR - 0.05, RR.mid, RR.top + 0.06, fall, CLAY, { r: 0.1, long: 0.45 }); verge(m, L, [[W - 0.06, at(W - 0.06) + 0.05], [RR.mid, RR.top + 0.03], [RR.e, RR.y + 0.03]], 0.07, 0.075, BAND); finial(m, f, A + 0.06, RR.mid, RR.top + 0.1); vent(m, f, 2.9, RR.mid, RR.top + 0.11); vent(m, f, 7.0, RR.mid, RR.top + 0.11); solar(m, f, 2.2, 4.6, [RR.mid, RR.top], [RR.e, RR.y], 0.35, 2.6); spout(m, f, A + 0.08, 0, 19.4, RR.y - 0.08, RR.e + 0.05);
 }
 
@@ -114,18 +69,11 @@ function bungalow(m) {
   if (some) m.box(f, 0, LB, 0, 0.012, y0, 18.5, of('brick', 0xa4593f), {}); // a foot of red brick
   porch(m, f, { a: 7.0, b: 9.4, out: 1.2, y0: 18.45, dwarf: null, eave: 20.62, top: 21.95, door: [7.35, 8.3], panes: [[8.39, 8.8], [8.8, 9.29]], wide: 0.42, side: false, plate: [7.55, 8.1, 20.6, 20.72] });
   // behind, lower: a porch and a store at the far end, from the map
-  for (const [a, b, o0, o1, e, t] of [[6.95, 9.5, W, -8.05, 20.5, 21.3], [LB, 19.2, -3.95, -6.1, 20.4, 21.0]]) { const g = f.back(0, o1); m.wall(g, { u0: -b, u1: -a, y0, top: [[-b, e], [-a, e]], look: WALL }); m.wall(f.across(b, 0, 1), { u0: -o0, u1: -o1, y0, top: [[-o0, t], [-o1, e]], look: WALL }); m.wall(f.across(a, 0, -1), { u0: o1, u1: o0, y0, top: [[o1, e], [o0, t]], look: WALL }); if (o0 > W) m.wall(new Frame(...xz(f, 0, o0), ...f.t), { u0: a, u1: b, y0, top: [[a, t], [b, t]], look: WALL }); quad(m, f, [[a - 0.05, o0 + 0.1, t + 0.06], [b + 0.1, o0 + 0.1, t + 0.06], [b + 0.1, o1 - 0.12, e + 0.02], [a - 0.05, o1 - 0.12, e + 0.02]], [0, -0.35, 1], { ...SLATES, whole: true }); if (some) m.box(f, a, b + 0.1, o1 - 0.15, o1 - 0.11, e - 0.14, e + 0.03, BLACK, { under: true, back: true }); }
+  for (const [a, b, o0, o1, e, t] of [[6.95, 9.5, W, -8.05, 20.5, 21.3], [LB, 19.2, -3.95, -6.1, 20.4, 21.0]]) { const g = f.back(0, o1); m.wall(g, { u0: -b, u1: -a, y0, top: [[-b, e], [-a, e]], look: WALL }); m.wall(f.across(b, 0, 1), { u0: -o0, u1: -o1, y0, top: [[-o0, t], [-o1, e]], look: WALL }); m.wall(f.across(a, 0, -1), { u0: o1, u1: o0, y0, top: [[o1, e], [o0, t]], look: WALL }); if (o0 > W) m.wall(new Frame(...xz(f, 0, o0), ...f.t), { u0: a, u1: b, y0, top: [[a, t], [b, t]], look: WALL }); m.flat(f, [[a - 0.05, o0 + 0.1, t + 0.06], [b + 0.1, o0 + 0.1, t + 0.06], [b + 0.1, o1 - 0.12, e + 0.02], [a - 0.05, o1 - 0.12, e + 0.02]], [0, -0.35, 1], { ...SLATES, whole: true }); if (some) m.box(f, a, b + 0.1, o1 - 0.15, o1 - 0.11, e - 0.14, e + 0.03, BLACK, { under: true, back: true }); }
 }
 
 // ---- The yard
-const G = new Frame(0, 0, 1, 0), FIELD = [0xb3916a, 0xc2a27a, 0xa08260, 0xcdb18a, 0x93795c, 0xb7a084].map(lin); // G: the map's own metres, u along x, o along z
-// A dry wall of golden field stones with turf growing over its top, along points [x, z, foot, top].
-function field(m, line, wide, seed, turf = true) {
-  const fine = m.level > 1, near = m.level > 2; for (let i = 1; i < line.length; i++) { const [a, b] = [line[i - 1], line[i]], g = new Frame(a[0], a[1], b[0] - a[0], b[1] - a[1]), l = Math.hypot(b[0] - a[0], b[1] - a[1]), h = wide / 2, foot = Math.min(a[2], b[2]) - 0.3, how = { tones: FIELD, mortar: of('render', 0x4a4032), lay: fitted, size: [0.27, 0.13], big: 0.3, small: 0.35, joint: 0.016, pale: 0.12, cell: 0.06 };
-    for (const [k, c, d, s] of [[new Frame(...xz(g, 0, h), ...g.t), a[3], b[3], 1], [g.back(l, -h), b[3], a[3], 2]]) { const w = { u0: 0, u1: l, y0: foot, top: [[0, c], [l, d]] }; if (fine) oldwall(m, k, w, { ...how, seed: seed + i * 5 + s }); else m.wall(k, { ...w, look: of('rubble', 0xb09370) }); } for (const [u, s, t] of [[0, -1, a[3]], [l, 1, b[3]]]) m.flat(g, [[u, -h, foot], [u, h, foot], [u, h, t], [u, -h, t]], [s, 0, 0], of('rubble', 0xa88c6a));
-    const top = (u, o) => a[3] + ((b[3] - a[3]) * u) / l + (turf ? 0.09 : 0.02) * (1 - (o / (h + 0.03)) ** 2) + (fine ? 0.05 * (noise(u / 0.3, o / 0.2, seed) - 0.5) : 0), n = fine ? Math.round(l / 0.16) : 1, base = lin(turf ? 0x6b6142 : 0x9a8466), moss = lin(0x6f7a3c); sheet(m, g, n, fine ? 5 : 1, (p, q) => { const u = (l * p) / n, o = (h + 0.03) * ((q / (fine ? 5 : 1)) * 2 - 1); return [u, o, top(u, o)]; }, (p, q, [u, o]) => { const t = noise(u / 0.2, o / 0.14, seed + 2); return base.map((v, c) => v + (moss[c] - v) * (t > 0.5 ? 0.8 : 0.1)); }, { out: [0, 0, 1] });
-    if (near && turf) sward(m, g, { ring: [[0, -h], [l, -h], [l, h], [0, h]], floor: top, many: 260, high: [0.03, 0.12], thin: 0.35, looks: [0x7a7a40, 0x66743a, 0x8c8450, 0x5a6b34].map(leaf), seed }); }
-}
+const G = new Frame(0, 0, 1, 0); // G: the map's own metres, u along x, o along z
 const WOOD = (f, k = 1, way = 'u') => wash(timber(f, 0x73654c, way, 5), k);
 // The five-barred gate to the right of the yard between its two great posts, with braces in a V, and the post and rail fence beyond.
 function gate(m) {
@@ -142,13 +90,10 @@ function behind(m) {
 // The dark store of ribbed steel beside the white house, which the map has as 234965139: only its near corner shows, so its door is not known.
 function store(m) {
   const g = new Frame(-1711.75, 1780.75, 2.3, 2.9), W = 2.85, L = 7.0, top = (o) => 22.52 + 0.02 * -o, y0 = 19.2, fine = m.level > 1, shell = (f, u1, a, b) => m.wall(f, { u0: 0, u1, y0, top: [[0, a], [u1, b]], look: TIN }); shell(g, W, top(0), top(0)); shell(g.back(W, -L), W, top(-L), top(-L)); m.wall(g.across(0, 0, -1), { u0: -L, u1: 0, y0, top: [[-L, top(-L)], [0, top(0)]], look: TIN }); m.wall(g.across(W, 0, 1), { u0: 0, u1: L, y0, top: [[0, top(0)], [L, top(-L)]], look: TIN });
-  quad(m, g, [[-0.06, 0.06, top(0) + 0.04], [W + 0.06, 0.06, top(0) + 0.04], [W + 0.06, -L - 0.06, top(-L) + 0.04], [-0.06, -L - 0.06, top(-L) + 0.04]], [0, 0, 1], wash(TIN, 1.2)); m.box(g, -0.06, W + 0.06, 0.0, 0.06, top(0) - 0.05, top(0) + 0.04, wash(TIN, 1.3), { under: true }); m.box(g, -0.06, 0, -L, 0.06, top(0) - 0.05, top(0) + 0.05, wash(TIN, 1.3), { under: true, back: true });
+  m.flat(g, [[-0.06, 0.06, top(0) + 0.04], [W + 0.06, 0.06, top(0) + 0.04], [W + 0.06, -L - 0.06, top(-L) + 0.04], [-0.06, -L - 0.06, top(-L) + 0.04]], [0, 0, 1], wash(TIN, 1.2)); m.box(g, -0.06, W + 0.06, 0.0, 0.06, top(0) - 0.05, top(0) + 0.04, wash(TIN, 1.3), { under: true }); m.box(g, -0.06, 0, -L, 0.06, top(0) - 0.05, top(0) + 0.05, wash(TIN, 1.3), { under: true, back: true });
   if (fine) { for (let i = 0; i <= 12; i++) m.box(g, (W * i) / 12 - 0.02, (W * i) / 12 + 0.02, 0, 0.025, y0, top(0) - 0.05, wash(TIN, 0.85)); const s = g.across(0, 0, -1); for (let i = 0; i <= 23; i++) { const u = -L + (L * i) / 23; m.box(s, u - 0.02, u + 0.02, 0, 0.025, y0, top(u) - 0.05, wash(TIN, 0.85)); } }
 }
-const RUB = of('render', 0x211f1e), HUB = of('sheet', 0x8e9192);
-function tyre(m, g, u, o, y, r, w, hub = HUB, lugs = 0) { // standing, its axle along o
-  const n = m.level > 2 ? 24 : 10, at = (i, q, d) => { const t = (i / n) * 6.2832; return [u + q * Math.cos(t), o + d, y + r + q * Math.sin(t)]; }; for (let i = 0; i < n; i++) { const t = ((i + 0.5) / n) * 6.2832, d = [Math.cos(t), 0, Math.sin(t)], k = lugs && i % 2 ? 0.93 : 1; quad(m, g, [at(i, r * k, -w / 2), at(i + 1, r * k, -w / 2), at(i + 1, r * k, w / 2), at(i, r * k, w / 2)], d, RUB); for (const s of [1, -1]) { quad(m, g, [at(i, r, (s * w) / 2), at(i + 1, r, (s * w) / 2), at(i + 1, r * 0.58, s * w * 0.52), at(i, r * 0.58, s * w * 0.52)], [0, s, 0], RUB); quad(m, g, [at(i, r * 0.58, s * w * 0.42), at(i + 1, r * 0.58, s * w * 0.42), [u, o + s * w * 0.3, y + r]], [d[0] * 0.3, s, d[2] * 0.3], hub); } }
-}
+const HUB = of('sheet', 0x8e9192);
 // A frame in which everything is k times as large, standing on y.
 const scaled = (f, k, y) => Object.assign(Object.create(Object.getPrototypeOf(f)), f, { at: (u, o, h) => f.at(u * k, o * k, y + (h - y) * k) });
 // A farm quad parked tail to the camera: green plastic over the wheels, black racks, a red box behind the seat.
@@ -163,7 +108,7 @@ function bike(m) {
 function trailer(m) {
   const y = 18.95, g = scaled(new Frame(-1720.05, 1793.15, 0.95, 0.3), 0.72, 18.95), GREY = of('sheet', 0x8f9188), box = (a, b, p, q, c, d, look) => m.box(g, a, b, p, q, c, d, look, { under: true, back: true }); if (m.level < 1) { box(-0.9, 0.9, -0.5, 0.5, y + 0.25, y + 0.6, GREY); return; }
   const tip = ([u, o, h]) => [u, o, h + u * 0.26], slab = (a, b, p, q, c, d, look, k = 1) => block(m, g, a, b, p, q, c, d, wash(look, k), { back: true, c: m.level > 2 ? 0.006 : 0.003, way: tip }); slab(-0.95, 0.85, -0.52, 0.52, y + 0.32, y + 0.35, GREY, 0.8); for (const s of [1, -1]) { slab(-0.95, 0.85, s * 0.52 - 0.015, s * 0.52 + 0.015, y + 0.32, y + 0.66, GREY); slab(-0.95, 0.85, s * 0.535 - 0.02, s * 0.535 + 0.02, y + 0.64, y + 0.68, GREY, 1.15); } slab(-0.97, -0.94, -0.52, 0.52, y + 0.32, y + 0.66, GREY); slab(0.84, 0.87, -0.54, 0.54, y + 0.26, y + 0.74, GREY, 1.1);
-  for (const s of [1, -1]) tyre(m, g, 0.28, s * 0.68, y, 0.21, 0.13); m.mesh.bar(g.at(0.28, -0.66, y + 0.21), g.at(0.28, 0.66, y + 0.21), 0.022, GREY, 6); m.mesh.bar(g.at(-0.9, 0, y + 0.22), g.at(-1.75, 0, y + 0.1), 0.028, GREY, 6); for (const s of [0.36, -0.36]) quad(m, g, [[0.873, s - 0.09, y + 0.56], [0.873, s + 0.09, y + 0.56], [0.873, s, y + 0.71]], [1, 0, 0], gloss(0xc42022, 'red')); quad(m, g, [[0.62, 0.562, y + 0.52], [0.8, 0.562, y + 0.56], [0.71, 0.562, y + 0.69]], [0, 1, 0], gloss(0xc42022, 'red')); // the side's own triangle, which P499 sees
+  for (const s of [1, -1]) tyre(m, g, 0.28, s * 0.68, y, 0.21, 0.13); m.mesh.bar(g.at(0.28, -0.66, y + 0.21), g.at(0.28, 0.66, y + 0.21), 0.022, GREY, 6); m.mesh.bar(g.at(-0.9, 0, y + 0.22), g.at(-1.75, 0, y + 0.1), 0.028, GREY, 6); for (const s of [0.36, -0.36]) m.flat(g, [[0.873, s - 0.09, y + 0.56], [0.873, s + 0.09, y + 0.56], [0.873, s, y + 0.71]], [1, 0, 0], gloss(0xc42022, 'red')); m.flat(g, [[0.62, 0.562, y + 0.52], [0.8, 0.562, y + 0.56], [0.71, 0.562, y + 0.69]], [0, 1, 0], gloss(0xc42022, 'red')); // the side's own triangle, which P499 sees
   const w = gloss(0xe9ece8); for (const [x, z, a, t] of [[-1718.77, 1792.4, 0.3, 19.3], [-1720.35, 1788.05, 0.3, 19.1], [-1719.95, 1788.1, 0.15, 19.13]]) { const b = scaled(new Frame(x, z, Math.cos(a), Math.sin(a)), 0.52, t); for (const [p, q, r, s] of [[-0.35, 0.35, 0.18, 0.21], [-0.35, 0.35, -0.21, -0.18], [-0.35, -0.32, -0.2, 0.2], [0.32, 0.35, -0.2, 0.2]]) m.box(b, p, q, r, s, t, t + 0.24, w, { back: true }); m.box(b, -0.35, 0.35, -0.2, 0.2, t - 0.05, t + 0.03, wash(w, 0.7), { back: true }); }
   const n = m.level > 2 ? 16 : 7; m.mesh.bar([-1721.7, 18.9, 1788.0], [-1721.7, 19.32, 1788.0], 0.15, of('boards', 0x8b6a4a), n); m.flat(G, Array.from({ length: n }, (_, i) => [-1721.7 + 0.15 * Math.cos((i / n) * 6.2832), 1788 + 0.15 * Math.sin((i / n) * 6.2832), 19.322]), [0, 0, 1], of('render', 0xb98a5e));
 }
