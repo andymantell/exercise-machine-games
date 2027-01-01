@@ -5,7 +5,7 @@ import { Frame, lin, LOOK } from '../parts.js';
 import { granite, lichen, POINTING, slated } from '../recipes.js';
 import { LAYER } from '../textures.js';
 import { between, edged, flipped, gloss, hexes, lineAt, mirrored, of, outward, paint, tint, xz } from './basics.js';
-import { crossSlope, lichenSlate, milkyStrip, rolledRidge, sheetVerge, slatePitch } from './roofs.js';
+import { crossSlope, eaveBoards, hippedRoof, lichenSlate, milkyStrip, rolledRidge, sheetVerge, slatePitch } from './roofs.js';
 import { boardTrim, ledgesAndHeads } from './windows.js';
 
 const BARE = hexes([0x8f8371, 0x7d7264, 0xa0917b, 0x857a6c, 0x9a8a72]);
@@ -457,6 +457,17 @@ export function ruinWall(m, f, { u0, u1, o0, o1, foot, back = foot, top, holes =
 const BLACK = gloss(0x24262a, 'black');
 // A wall by `laidWall` that runs outward from o0 to o1 along u, seen from its `way` side; top (a height, or [[o, y], ...]), its openings and blocks give their places in o. w: as for `laidWall`.
 export function laidFlank(m, f, u, way, { o0, o1, y0, top }, w, seed = 1) { const { g, s } = outward(f, u, way), line = typeof top === 'number' ? [[o0, top], [o1, top]] : top; laidWall(m, g, { u0: Math.min(s * o0, s * o1), u1: Math.max(s * o0, s * o1), y0, top: line.map(([o, y]) => [s * o, y]).sort((p, q) => p[0] - q[0]) }, w, s, seed); }
+
+// A plain block under a hipped roof whose eaves stand well out, walls and roof in one call (the white pairs below the Garrison, P447, P1121, P1430). u0, u1, o0, o1: its walls, o0 the front; foot: where they start;
+// eave: the roof's height straight over the walls; top: the ridge's; inn: how far in from each end wall the ridge begins; over: how far the eaves stand out; walls: what `laidWall` takes for { front, back, left, right }, or one for all
+// (openings at the back and on the end walls in the house's own u and o); slates: settings of `hippedRoof` (slate, growth, grown, bed ...); parts: [[sides, settings]] where slopes differ, as when one was slated again; hips, fascia: their looks.
+export function hippedBlock(m, f, { u0, u1, o0, o1, foot, eave, top, inn = (o0 - o1) / 2, over = 0.35, walls, slates = {}, parts = [[['front', 'right', 'back', 'left'], {}]], hips, fascia, soffit = fascia, seed = 1 }) {
+  const w = (k) => walls[k] ?? walls, mid = (o0 + o1) / 2, head = eave - 0.02, line = (a, b) => [[a, head], [b, head]], flip = (v) => (v.holes ? { ...v, holes: mirrored(v.holes) } : v);
+  laidWall(m, f, { u0, u1, o: o0, y0: foot, top: line(u0, u1) }, w('front'), 1, seed); laidWall(m, f.back(0, 0), { u0: -u1, u1: -u0, o: -o1, y0: foot, top: line(-u1, -u0) }, flip(w('back')), 1, seed + 1);
+  laidFlank(m, f, u0, -1, { o0: o1, o1: o0, y0: foot, top: head }, w('left'), seed + 2); laidFlank(m, f, u1, 1, { o0: o1, o1: o0, y0: foot, top: head }, w('right'), seed + 3);
+  parts.forEach(([sides, how], i) => hippedRoof(m, f, { u0, u1, o0, o1, R: [[u0 + inn, mid], [u1 - inn, mid]], top, eave, over, wide: 0.27, gauge: 0.2, fascia, soffit, seed, ...slates, ...how, sides, hips: (side, k) => (side === 'ridge' && i ? null : hips) }));
+  if (m.level < 1) for (const [o, way] of [[o0 + over, 1], [o1 - over, -1]]) eaveBoards(m, f, u0 - over, u1 + over, o, eave - (over * (top - eave)) / (o0 - mid), { look: fascia, spout: null, way });
+}
 
 // A whole block under one ridge: walls by `laidWall`, roof, gables and gutters. spout: null leaves it without gutters. ridge: [o, y]; front, back: where each side ends, { eave: [o, y], ... }; over: how far its slates stand out at each end; barge: { look, high } boards there; slates: settings of `slated`, for a roof seen from near, with `back` for what the far slope has different; lay: or what lays something else there, tiles say: (m, f, { u0, u1, top, foot, seed }); cover: the plain one.
 export function gabledBlock(m, f, { u0, u1, ridge: [om, ym], front, back, foot, walls, over = [0, 0], gaps, barge, fascia, cover, slates, lay, crest, spout = BLACK, seed = 1 }) {
