@@ -23,6 +23,19 @@ SIGNS = {
     "farmer brown": ("FARMER BROWN'S", "arimo", 700, 0.92, 0.07, 0.12, 0.02),  # black on a white board in the gable of a bulb shop (P1565), as is the next
     "bulb shop": ("BULB SHOP", "arimo", 700, 0.92, 0.07, 0.12, 0.02),
     "periglis cottage": ("PERIGLIS COTTAGE", "tinos", 700, 1.15, 0.12, 0.1, 0.01),  # small dark capitals on the blue board under its window (P51)
+    "chirgwin": ("R.CHIRGWIN & SON", "marcellus", 400, 1.0, 0.03, 0.12, 0.022),  # the leaning green and cream board over the shop on Hugh Street (P311), as are the next six
+    "chirgwin provision": ("PROVISION", "marcellus", 400, 1.0, 0.06, 0, 0.012),
+    "chirgwin merchants": ("MERCHANTS", "marcellus", 400, 1.0, 0.03, 0, 0.012),
+    "chirgwin agents": ("AGENTS", "marcellus", 400, 1.0, 0.06, 0, 0.012),
+    "chirgwin for": ("FOR", "marcellus", 400, 1.1, 0.12, 0, 0.012),
+    "chirgwin gilbey": ("W & A.GILBEY", "marcellus", 400, 1.0, 0.03, 0, 0.012),
+    "island style": ("island style", "architects-daughter", 400, 1.1, 0.04, 0.05, 0.01),  # on its blinds
+    "mumford m": ("M", "cabin", 700, 0.95, 0, 0, 0.012),  # big white letters stood round the corner of the newsagent, each on its own (P189), as are the next five
+    "mumford u": ("U", "cabin", 700, 0.95, 0, 0, 0.012),
+    "mumford f": ("F", "cabin", 700, 0.95, 0, 0, 0.012),
+    "mumford o": ("O", "cabin", 700, 0.95, 0, 0, 0.012),
+    "mumford r": ("R", "cabin", 700, 0.95, 0, 0, 0.012),
+    "mumford d": ("D", "cabin", 700, 0.95, 0, 0, 0.012),
     "town hall vr": ("VR", "tinos", 700, 0.92, 0.1, 0, 0),  # cut in the stone shield on the Town Hall's gable (P465), as is the next
     "town hall 1887": ("1887", "gelasio", 700, 0.95, 0.06, 0, 0),
     "galley the galley": ("THE GALLEY", "tinos", 400, 1.0, 0.04, 0.1, 0.012),  # white on the red fascia of the fish and chip shop (P220), as are the next three on its hanging board
