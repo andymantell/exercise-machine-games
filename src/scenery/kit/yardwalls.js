@@ -1,15 +1,15 @@
 // Walls, boulders and fences of gardens and yards, along a line of places.
 import { leafy } from '../../app/air.js';
 import { boulderWall } from '../drywall.js';
-import { fitted, noise, oldwall, sheet, LICHENS, hewn } from '../hewn.js';
+import { LICHENS, fitted, noise, oldwall, sheet, hewn } from '../hewn.js';
 import { ashlar, block, boulder, chance, timber } from '../kit.js';
 import { oval, sward } from '../thicket.js';
 import { Frame, lin, LOOK } from '../parts.js';
-import { BANK } from '../wallbank.js';
 import { granite, oldBoards, POINTING as JOINTS } from '../recipes.js';
 import { LAYER } from '../textures.js';
-import { between, gloss, of, outward as side, stretch, tint, xz, lineAt } from './basics.js';
-import { uprightBoards as boards, GREY_LOOSE, GREY_RUBBLE, OLD_RUBBLE, post, laidWall } from './walls.js';
+import { between, gloss, lineAt, of, outward as side, stretch, tint, xz } from './basics.js';
+import { uprightBoards as boards, GREY_LOOSE, GREY_RUBBLE, laidWall, OLD_RUBBLE, post } from './walls.js';
+import { BANK } from '../wallbank.js';
 
 const CUT = [0x918c80, 0x868175, 0x9a9588, 0x8a8578].map((c) => of('concrete', c));
 // A mortared wall along [u, o] points, a row of rough stones laid along its top. foot, top: [height, height] at its ends; capLong: the shortest and longest of the top stones, which stand out by `lip`.
@@ -564,4 +564,35 @@ export function wallGrowth(m, line, { thick = 130, looks = [0x66782c, 0x55702a, 
     if (patch > 0.1) { const h = 0.08 + 0.13 * q(4), w = 0.009 + 0.006 * q(5); m.mesh.blade([at(-w, 0, 0), at(w, 0, 0), at(0, h, h * 0.5)], [-d * 0.3, 1, c * 0.3], color, [g * 0.6, g * 0.6, g * 1.2]); }
     else { const h = 0.05 + 0.035 * q(4), w = 0.02 + 0.016 * q(5), r = 0.02 + 0.05 * q(9); m.mesh.blade([at(0, r, 0), at(w, r + h * 0.25, h * 0.45), at(0, r + h * 0.35, h), at(-w, r + h * 0.25, h * 0.45)], [d * 0.3, 1, -c * 0.3], color, [g * 0.6, g * 0.95, g * 1.15, g * 0.95]); }
   } }
+}
+
+const FLAGSTONE = of('slate', 0x9aa19f), GRATE = of('render', 0x3b3a38);
+// The stone wall that holds up a terrace, along places [u, o, foot] from left to right as one stands before it, with flat slates along its top that stand out a little and meet in a mitre at each bend (Abalone, P1215).
+// worn: the stones, as `laidWall` takes them; cope: the slates; wide: how far back they reach; vents: [stretch, along, y] of small gratings low in it.
+export function terraceWall(m, f, line, top, { worn, cope = FLAGSTONE, wide = 0.34, lip = 0.05, thick = 0.05, vents = [], seed = 1 }) {
+  const S = line.slice(1).map((b, i) => stretch(f, line[i], b)), near = m.level > 2, n = S.map((_, i) => { const [a, b] = [line[i], line[i + 1]], l = S[i][1]; return [(a[1] - b[1]) / l, (b[0] - a[0]) / l]; }), off = (i, d) => { const p = n[Math.max(0, i - 1)], q = n[Math.min(n.length - 1, i)], x = p[0] + q[0], z = p[1] + q[1], k = (2 * d) / (x * x + z * z); return [line[i][0] + x * k, line[i][1] + z * k]; };
+  S.forEach(([g, L], i) => {
+    const y0 = Math.min(line[i][2], line[i + 1][2]) - 0.25, w = { u0: 0, u1: L, y0, top: [[0, top - thick], [L, top - thick]] }; laidWall(m, g, w, { worn }, 1, seed + i * 5);
+    const P = [off(i, lip), off(i + 1, lip), off(i + 1, -wide), off(i, -wide)], flat = (q, y) => q.map(([u, o]) => [u, o, y]); if (near) { const c = Math.max(1, Math.round(L / 0.9)), at = (s, t) => [0, 1].map((k) => (P[0][k] + (P[1][k] - P[0][k]) * s) * (1 - t) + (P[3][k] + (P[2][k] - P[3][k]) * s) * t), e = 0.006 / L; for (let j = 0; j < c; j++) { const v = 0.9 + 0.16 * chance(seed + j * 3.3 + i), q = [at(j / c + e, 0), at((j + 1) / c - e, 0), at((j + 1) / c - e, 1), at(j / c + e, 1)]; m.flat(f, flat(q, top), [0, 0, 1], { ...cope, color: cope.color.map((x) => x * v) }); } m.flat(f, flat(P, top - 0.01), [0, 0, 1], GRATE); } else m.flat(f, flat(P, top), [0, 0, 1], cope);
+    m.flat(f, [...flat([P[0], P[1]], top - thick), ...flat([P[1], P[0]], top)], [...n[i], 0], cope); m.flat(f, [...flat([P[3], P[2]], top - thick), ...flat([P[2], P[3]], top)], [-n[i][0], -n[i][1], 0], cope); m.flat(f, flat([off(i, 0), off(i + 1, 0), P[1], P[0]], top - thick), [0, 0, -1], cope);
+  });
+  if (near) for (const [i, u, y] of vents) { const g = S[i][0]; m.box(g, u - 0.12, u + 0.12, -0.02, 0.03, y, y + 0.2, GRATE, { under: true }); for (let k = 0; k < 6; k++) m.box(g, u - 0.1, u + 0.1, 0.03, 0.04, y + 0.012 + k * 0.031, y + 0.026 + k * 0.031, of('render', 0x6a6862), { under: true }); }
+}
+
+const SLAB_TONES = [0xb3a184, 0xa99a82, 0xb8a587, 0xa79880].map((h) => of('concrete', h)), BED_EARTH = of('concrete', 0x5d5038);
+// A thick stone wall that runs out from a house at u0 to u1 and steps down as it goes: steps, each [o, o, top], from the house outward (between Lobster and Oyster, P1271; at Nautilus's corner, P1340). slab: the first step that carries a great flat stone, none if left out; worn: its stones, as `laidWall` takes them; bed: the height of the earth in it, where it is a planter.
+export function steppedWall(m, f, { u0, u1, foot, steps, slab = Infinity, worn, bed, seed = 1 }) {
+  const a = steps[0][0], b = steps[steps.length - 1][1], lay = (g, p, q, top, s) => laidWall(m, g, { u0: p, u1: q, y0: foot, top }, { worn }, 1, s), E = f.at(0, b, 0), last = steps[steps.length - 1][2];
+  for (const [u, way] of [[u0, -1], [u1, 1]]) { const { g, s } = side(f, u, way), line = steps.flatMap(([p, q, y]) => [[s * (p + 0.001), y], [s * q, y]]).sort((p, q) => p[0] - q[0]); lay(g, Math.min(s * a, s * b), Math.max(s * a, s * b), line, seed + way); } lay(new Frame(E[0], E[2], ...f.t), u0, u1, [[u0, last], [u1, last]], seed + 7);
+  steps.forEach(([p, q, y], i) => {
+    if (bed) m.box(f, u0 + 0.14, u1 - 0.14, p, q - 0.14, bed - 0.3, bed, BED_EARTH, { back: true }); else m.box(f, u0 + 0.01, u1 - 0.01, p, q - 0.01, y - 0.6, y - 0.004, worn.far, { back: true });
+    if (bed) for (const r of [[u0, u0 + 0.16, p, q], [u1 - 0.16, u1, p, q], [u0, u1, q - 0.16, q]]) m.box(f, ...r, bed - 0.2, y - 0.002, worn.far, { back: true });
+    if (i >= slab - 1 && m.level > 1) block(m, f, u0 - 0.05, u1 + 0.06, i ? p - 0.12 : (p + 2 * q) / 3, q + 0.13, y, y + 0.14, SLAB_TONES[i % 4], { back: true, c: m.level > 2 ? 0.045 : 0.03 });
+  });
+}
+
+const ARMOUR = [0xb4aea3, 0xa39d92, 0xc2bcb1, 0x989083, 0xafa798].map((h) => of('concrete', h));
+// Pale quarried blocks tipped along a shore to keep the sea off a bank (Nautilus, P1340, P1264). places: [u, o, ground, size] of each; they lie every way, half sunk among each other.
+export function rockArmour(m, f, places, seed = 1) {
+  if (m.level < 2) return; places.forEach(([u, o, y, s], i) => { const c = (k) => chance(seed + i * 5.3 + k * 2.9), p = f.at(u, o, 0), a = c(1) * 6.2832; looseStone(m, new Frame(p[0], p[2], Math.cos(a), Math.sin(a)), y - 0.22 * s, { l: s * (1 + 0.5 * c(2)), w: s * (0.75 + 0.3 * c(3)), h: s * (0.4 + 0.25 * c(4)), lean: 0.9 * (c(5) - 0.5) }, ARMOUR[Math.floor(c(6) * 5)], seed + i); });
 }

@@ -1,8 +1,8 @@
 // What is built on to a house: porches, hoods, balconies, garden rooms, flat-roofed rooms, and sheds.
 import { fitted, oldwall, blunt, hewn } from '../hewn.js';
-import { block, chance, glazing, gutter, HALL, PAINTS, ridge, rolltiles, shiplap, timber } from '../kit.js';
+import { block, chance, gutter, HALL, PAINTS, ridge, rolltiles, shiplap, timber, glazing } from '../kit.js';
 import { Frame, lin, LOOK } from '../parts.js';
-import { granite, lichen, POINTING, slated, pantiles } from '../recipes.js';
+import { granite, POINTING, pantiles, lichen, slated } from '../recipes.js';
 import { LAYER } from '../textures.js';
 import { gloss, of, outward as side, between, hexes as tones, xz } from './basics.js';
 import { tubChair } from './furniture.js';
@@ -330,4 +330,16 @@ export function pedimentCase(m, f, { u0, u1, y0, head, wide = 0.28, frieze = 0.4
     m.flat(f, [P[0], P[1], [mid, -0.01, top], [E, -0.01, foot - 0.02]], [s * k, 0, 1], look); m.flat(f, [lo[0], lo[1], P[1], P[0]], [0, 1, 0], look); m.flat(f, [lo[0], lo[1], [mid, face, lo[1][2]], [lo[0][0], face, lo[0][2]]], [-s * k, 0, -1], look); void run;
     if (fine) { const q = (u, o, y) => [u - s * 0.05, o, y - 0.05]; m.flat(f, [q(lo[0][0], lip - 0.07, lo[0][2] + 0.05), [mid, lip - 0.07, lo[1][2] - 0.045], [mid, lip - 0.07, lo[1][2]], [lo[0][0], lip - 0.07, lo[0][2]]], [0, 1, 0], look); } }
   if (panel) panel(m, f, face);
+}
+
+const SHEET_EDGE = { ...gloss(0xa9b8ba, 'varnish') };
+// A rail of weathered timber round a terrace or a deck: square posts along a line of [u, o] places at height y, a flat board on their heads, and between them sheets of glass, of which only the edges can be drawn, or level boards (Abalone, P1215, P1214; Nautilus).
+// bays: for each stretch of the line what fills each of its bays, g for glass, b for boards, a dot for nothing: 'ggb'; post: how thick; hex: [posts, boards].
+export function glassRail(m, f, line, y, { high = 1.1, bays = [], post: w = 0.11, hex: [POST, LEVEL] = [0x8a8378, 0x7d766c] } = {}) {
+  const near = m.level > 2, h = w / 2; for (let i = 1; i < line.length; i++) {
+    const [a, b] = [line[i - 1], line[i]], A = f.at(...a, 0), B = f.at(...b, 0), g = new Frame(A[0], A[2], B[0] - A[0], B[2] - A[2]), L = Math.hypot(b[0] - a[0], b[1] - a[1]), fill = bays[i - 1] ?? 'g'.repeat(Math.max(1, Math.round(L / 1.15))), n = fill.length;
+    if (m.level < 1) { m.box(g, -h, L + h, -h, h, y - 0.02, y + high, timber(g, LEVEL, 'u', i), { back: true }); continue; } m.box(g, -h, L + h, -h - 0.02, h + 0.02, y + high - (m.level > 1 ? 0.05 : 0.12), y + high, timber(g, POST, 'u', i), { under: true, back: true });
+    for (let k = i > 1 ? 1 : 0; k <= n; k++) { const c = (L * k) / n; m.box(g, c - h, c + h, -h, h, y - 0.02, y + high - 0.05, timber(g, POST, 'y', i * 3 + k), { back: true }); }
+    [...fill].forEach((c, k) => { const p = (L * k) / n + h, q = (L * (k + 1)) / n - h; if (c === 'b') { const rows = near ? 6 : 1, d = (high - 0.11) / rows; for (let r = 0; r < rows; r++) { const t = timber(g, LEVEL, 'u', r + k * 7 + i), s = 0.86 + 0.28 * chance(r * 3.1 + k * 7.7 + i); m.box(g, p, q, -0.014, 0.014, y + 0.03 + r * d, y + 0.03 + (r + 1) * d - (near ? 0.008 : 0), { ...t, color: t.color.map((v) => v * s) }, { under: true, back: true }); } } else if (c === 'g' && near) { for (const v of [y + 0.05, y + high - 0.14]) m.box(g, p + 0.02, q - 0.02, -0.005, 0.005, v, v + 0.01, SHEET_EDGE, { back: true, under: true }); for (const u of [p + 0.02, q - 0.03]) m.box(g, u, u + 0.01, -0.005, 0.005, y + 0.05, y + high - 0.13, SHEET_EDGE, { back: true }); } });
+  }
 }
