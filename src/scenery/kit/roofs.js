@@ -1,9 +1,9 @@
 // Roofs: slopes of slates and tiles with their undersides, edges, hips and boards.
-import { block, chance, gutter, rolltiles, ridge, PAINTS, corrugated, shiplap, ashlar, glazing } from '../kit.js';
+import { block, chance, gutter, rolltiles, ridge, PAINTS, shiplap, corrugated, ashlar, glazing } from '../kit.js';
 import { lin, Frame } from '../parts.js';
 import { lichen, slated } from '../recipes.js';
 import { LAYER } from '../textures.js';
-import { gloss, of, edged, outward, paint, xz, between, mix, tint } from './basics.js';
+import { gloss, of, edged, paint, xz, between, outward, mix, tint } from './basics.js';
 
 const BLACK = gloss(0x24262a, 'black');
 const GLAZED = { ...gloss(0x9fb0b4, 'varnish') };
@@ -637,4 +637,25 @@ export function catslideDormer(m, f, { u0, u1, o, roof, eave, head: [oh, yh], ho
   for (const [u, s] of [[u0, -1], [u1, 1]]) { m.flat(f, [[u, o, foot], [u, o, y(o) - 0.06], [u, oh, yh - 0.06]], [s, 0, 0], cheeks); m.flat(f, [[u + s * 0.1, e, eave - 0.14], [u + s * 0.1, e, eave + 0.02], [u + s * 0.1, oh, yh + 0.02], [u + s * 0.1, oh, yh - 0.14]], [s, 0, 0], look); }
   const a = u0 - 0.1, b = u1 + 0.1; m.flat(f, [[a, e, eave], [b, e, eave], [b, oh, yh], [a, oh, yh]], [0, k, 1], cover); m.flat(f, [[a, e, eave - 0.1], [b, e, eave - 0.1], [b, o, y(o) - 0.1], [a, o, y(o) - 0.1]], [0, 0, -1], look); m.box(f, a, b, e - 0.03, e, eave - 0.15, eave + 0.01, look, { under: true });
   if (m.level > 2) slated(m, f, { left: () => a, right: () => b, top: [oh, yh + 0.03], foot: [e + 0.02, eave + 0.03], ...slates, seed });
+}
+
+const SKIRT_LEAD = gloss(0xd3d6d6, 'grey', 150), SKIRT_FASCIA = of('boards', 0x8f8a82), SKIRT_HIPS = [0x716a63, 0x7b736a, 0x69635d, 0x807870];
+// A low hipped roof that runs round all four sides of a taller middle part and dies against its walls (the Island Hall, St Martin's, P1660). u0, u1, o0, o1: the outer walls, o0 the front; head: { u0, u1, o0, o1, y }, where it meets the middle part;
+// eave: how high its lower edge lies, `over` out from the walls; lead: the strip along its head, or null; fascia: the board under the gutter, `deep`; hips: the colours of the tiles along its four hips; kind: settings of `slated`.
+export function skirtRoof(m, f, { u0, u1, o0, o1, head: h, eave, over = 0.25, kind = {}, lead = SKIRT_LEAD, fascia = SKIRT_FASCIA, deep = 0.24, spout = BLACK, hips = SKIRT_HIPS, wide = 0.3, gauge = 0.21, seed = 1 }) {
+  const F = four(f, u0, u1, o0, o1), S = { front: ([u, o]) => [u, o - o0], right: ([u, o]) => [-o, u - u1], back: ([u, o]) => [-u, o1 - o], left: ([u, o]) => [o, u0 - u] }, C = [[h.u0, h.o0], [h.u1, h.o0], [h.u1, h.o1], [h.u0, h.o1]];
+  ['front', 'right', 'back', 'left'].forEach((name, i) => {
+    const [g, a, b] = F[name], [p, q] = [C[i], C[(i + 1) % 4]].map(S[name]).sort((s, t) => s[0] - t[0]), d = p[1], run = Math.hypot(over - d, h.y - eave), side = (from, to) => (v) => from + ((to - from) * v) / run, n = [0, (h.y - eave) / run, (over - d) / run];
+    slated(m, g, { left: side(p[0], a - over), right: side(q[0], b + over), top: [d, h.y], foot: [over, eave], wide, gauge, thick: 0.01, ...kind, seed: seed + i * 7 });
+    m.flat(g, [[a - over, over, eave - 0.03], [b + over, over, eave - 0.03], [b, -0.02, eave - 0.03], [a, -0.02, eave - 0.03]], [0, 0, -1], SOFFIT); m.flat(g, [[a - over, over, eave - deep], [b + over, over, eave - deep], [b + over, over, eave + 0.02], [a - over, over, eave + 0.02]], [0, 1, 0], fascia);
+    if (m.level > 0.5) m.box(g, a - over, b + over, over, over + 0.1, eave - 0.1, eave + 0.015, spout, { under: true });
+    if (lead && m.level > 1) { const up = (k, e) => [d + (over - d) * k + n[1] * e, h.y - (h.y - eave) * k + n[2] * e], k = 0.07 / run, [x, y] = up(k, 0.045), [v, w] = up(0, 0.05); m.flat(g, [[p[0], x, y], [q[0], x, y], [q[0], v + 0.004, w], [p[0], v + 0.004, w]], n, lead); m.flat(g, [[p[0] - 0.03, d + 0.035, w - 0.01], [q[0] + 0.03, d + 0.035, w - 0.01], [q[0] + 0.03, d + 0.035, w + 0.05], [p[0] - 0.03, d + 0.035, w + 0.05]], [0, 1, 0], lead); }
+    capTiles(m, f, [[u0 - over, o0 + over], [u1 + over, o0 + over], [u1 + over, o1 - over], [u0 - over, o1 - over]][i].concat(eave + 0.03), [...C[i], h.y + 0.04], { r: 0.085, long: 0.42, tones: hips, much: 0, seed: seed + i });
+  });
+}
+
+const VENT_BLACK = of('concrete', 0x2c2e31);
+// Small raised vents that sit over a ridge in a row, seen against the sky as so many low blocks (the Island Hall, P1660). at: where each stands along u; o, y: the ridge; fall: how steep the slopes are; wide, half, high: of each.
+export function ridgeVents(m, f, at, o, y, { fall = 0.42, wide = 0.42, half = 0.2, high = 0.11, look = VENT_BLACK } = {}) {
+  if (m.level < 2) return; for (const u of at) { const a = u - wide / 2, b = u + wide / 2, e = y - half * fall; for (const s of [1, -1]) { m.flat(f, [[a, o, y + high], [b, o, y + high], [b, o + s * half, e + high], [a, o + s * half, e + high]], [0, s * fall, 1], look); m.flat(f, [[a, o + s * half, e - 0.02], [b, o + s * half, e - 0.02], [b, o + s * half, e + high], [a, o + s * half, e + high]], [0, s, 0], look); } for (const [q, s] of [[a, -1], [b, 1]]) m.flat(f, [[q, o - half, e - 0.02], [q, o + half, e - 0.02], [q, o + half, e + high], [q, o, y + high], [q, o - half, e + high]], [s, 0, 0], look); }
 }

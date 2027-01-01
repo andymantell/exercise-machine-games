@@ -649,3 +649,16 @@ export function bareBracket(m, f, u, o, y, { out = 0.3, look = IRON_SLACKWIRE } 
   if (m.level < 2) return; const b = (p, q, r = 0.008) => m.mesh.bar(f.at(u, o + p[0], y + p[1]), f.at(u, o + q[0], y + q[1]), r, look, 4), ring = (c, h, r, a0, a1) => { const n = m.level > 2 ? 8 : 4, P = (i) => { const a = a0 + ((a1 - a0) * i) / n; return [c + r * Math.cos(a), h + r * Math.sin(a)]; }; for (let i = 1; i <= n; i++) b(P(i - 1), P(i), 0.006); };
   b([0.01, -0.28], [0.01, 0.04], 0.011); b([0.01, 0], [out, 0]); ring(out, 0.03, 0.03, -1.57, 2.2); ring(0.1, -0.1, 0.09, -2.4, 2.4); ring(out * 0.62, -0.06, 0.055, 0.6, 5.2); b([0.01, -0.26], [out * 0.7, -0.01], 0.006);
 }
+
+const GLOBE_WHITE = gloss(0xe9e9e4);
+// A white glass globe on a short arm by a door (the Island Hall, P1660): its middle at u, y, r its radius, standing out from the wall at o.
+export function globeLamp(m, f, u, o, y, { r = 0.14, look = GLOBE_WHITE, arm = gloss(0xc9cac6) } = {}) {
+  if (m.level < 1) return; const out = o + r + 0.05, n = m.level > 2 ? 10 : 4, [x, , z] = f.at(u, out, 0); m.mesh.lathe({ x, z, sides: m.level > 2 ? 18 : 7, rings: Array.from({ length: n + 1 }, (_, i) => { const a = -1.5708 + (3.1416 * i) / n; return [Math.max(0.004, r * Math.cos(a)), y + r * Math.sin(a)]; }), ...look }); if (m.level > 1) m.box(f, u - 0.05, u + 0.05, o, out - r * 0.8, y - 0.06, y + 0.06, arm, { under: true });
+}
+
+const EU_BLUE = of('render', 0x1b2860), EU_GOLD = of('render', 0xe6c93f);
+// The flag of Europe as it is printed on a board: twelve gold stars in a ring on blue, from u0 to u1 and y0 to y1 on a face at o. Plain blue from further off.
+export function europeanFlag(m, f, u0, u1, y0, y1, o, { blue = EU_BLUE, gold = EU_GOLD } = {}) {
+  if (m.level < 2) return; m.flat(f, [[u0, o, y0], [u1, o, y0], [u1, o, y1], [u0, o, y1]], [0, 1, 0], blue); if (m.level < 3) return; const c = (u0 + u1) / 2, h = y1 - y0, mid = (y0 + y1) / 2;
+  for (let i = 0; i < 12; i++) { const a = (i * Math.PI) / 6, x = c + Math.cos(a) * h / 3, y = mid + (Math.sin(a) * h) / 3, P = (k, r) => [x + r * h * Math.sin((k * Math.PI) / 5), o + 0.003, y + r * h * Math.cos((k * Math.PI) / 5)]; for (let k = 0; k < 5; k++) m.flat(f, [[x, o + 0.003, y], P(2 * k - 1, 0.018), P(2 * k, 0.045), P(2 * k + 1, 0.018)], [0, 1, 0], gold); }
+}
