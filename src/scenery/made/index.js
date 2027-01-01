@@ -301,6 +301,7 @@ import { HALANGY_POINT } from './halangypoint.js';
 import { SPANISH_LEDGE } from './spanishledge.js';
 import { TOWN_HALL } from './townhall.js';
 import { FOREDECK } from './foredeck.js';
+import { SILVER_STREET_TOP } from './silverstreettop.js';
 import { GALLEY } from './galley.js';
 import { COUNCIL_OFFICES } from './counciloffices.js';
 import { COASTGUARDS } from './coastguards.js';
@@ -539,6 +540,7 @@ export const MADE = {
   ...SPANISH_LEDGE,
   ...TOWN_HALL,
   ...FOREDECK,
+  ...SILVER_STREET_TOP,
   ...GALLEY,
   ...COUNCIL_OFFICES,
   ...BELL_ROCK,
