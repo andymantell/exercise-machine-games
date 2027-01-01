@@ -398,6 +398,7 @@ import { TERRACE_AND_GABLE } from './terraceandgable.js';
 import { GARRISON_GREY } from './garrisongrey.js';
 import { GARRISON_PINK } from './garrisonpink.js';
 import { GARRISON_WHITE } from './garrisonwhite.js';
+import { CREAM_GREY_GABLES } from './creamgreygables.js';
 import { OLD_TOWN_RED_ROW } from './oldtownredrow.js';
 
 // A line each, so that two branches adding a place do not clash (.gitattributes).
@@ -763,6 +764,7 @@ export const MADE = {
   ...GARRISON_GREY,
   ...GARRISON_PINK,
   ...GARRISON_WHITE,
+  ...CREAM_GREY_GABLES,
   ...OLD_TOWN_RED_ROW,
   ...WATCH_HOUSE,
   ...LIGHTHOUSE_COTTAGE,
