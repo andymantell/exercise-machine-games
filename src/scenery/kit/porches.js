@@ -806,6 +806,22 @@ export function consoledDoorway(m, f, { u0, u1, y0, hood, deep = 0.38, post = 0.
   }
 }
 
+const TARRED_WOOD = of('boards', 0x3b352e);
+// A small boarded roadside shelter with a flat roof, its open face along u from 0 to `wide` and looking along +o, `deep` behind it (Old Town Road, P1696): a dark frame of posts and rails, old green boards along its top, below them a window without glass with notices pinned up inside it, pale
+// sheets beside and under that, and level brown boards at the right. foot: the ground; head: [front, back], the heights of its roof. Its other three sides are plain dark boards.
+export function boardedShelter(m, f, { wide = 2.15, deep = 2.1, foot, head: [front, back], post: POST = TARRED_WOOD, green = 0x4c4a2a, pale = [0xa39c8a, 0x8f8a7c], brown = [0x6e4f3c, 0x7a5a45, 0x634736], seed = 1 } = {}) {
+  const both = { under: true, back: true }, e = 0.2, at = (o) => front + ((back - front) * -o) / deep, fine = m.level > 1, [a, b] = [foot + 0.98, foot + 1.66], mid = wide * 0.47, lid = (d, h) => [[-e, d], [wide + e, d], [wide + e, -deep - e], [-e, -deep - e]].map(([u, o]) => [u, o, at(Math.min(0, o)) + h]);
+  m.flat(f, lid(e, 0.02), [0, 0, 1], of('concrete', 0x6b675e)); m.flat(f, lid(e, -0.1), [0, 0, -1], POST); m.box(f, -e, wide + e, e - 0.03, e, front - 0.13, front + 0.03, POST, both); m.box(f, -e, wide + e, -deep - e, -deep - e + 0.03, back - 0.13, back + 0.03, POST, both); for (const u of [-e, wide + e]) { const q = Math.sign(u); m.flat(f, [[u, e, front - 0.13], [u, -deep - e, back - 0.13], [u, -deep - e, back + 0.03], [u, e, front + 0.03]], [q, 0, 0], POST); }
+  const side = of('boards', 0x4b443a); for (const [u, q] of [[0, -1], [wide, 1]]) for (const s of [1, -1]) m.flat(f, [[u - q * (s < 0 ? 0.05 : 0), 0, foot - 0.2], [u - q * (s < 0 ? 0.05 : 0), -deep, foot - 0.2], [u - q * (s < 0 ? 0.05 : 0), -deep, back - 0.08], [u - q * (s < 0 ? 0.05 : 0), 0, front - 0.08]], [q * s, 0, 0], side); m.box(f, 0, wide, -deep, -deep + 0.05, foot - 0.2, back - 0.08, side, both);
+  m.box(f, 0.03, wide - 0.03, -0.04, 0, b, front - 0.1, of('boards', green), both); m.box(f, mid, wide - 0.03, -0.04, 0, a, b, of('render', pale[0]), both); m.box(f, 0.03, mid, -0.04, 0, foot + 0.1, a, of('render', pale[1]), both); m.box(f, mid, wide - 0.03, -0.04, 0, foot + 0.06, a, of('boards', brown[0]), both); if (!fine) return;
+  for (const u of [0, mid, wide]) m.box(f, u - 0.045, u + 0.045, -0.05, 0.035, foot - 0.1, front - 0.08, POST, both); for (const y of [foot + 0.05, a, b]) m.box(f, 0, wide, -0.045, 0.03, y - 0.04, y + 0.04, POST, both);
+  if (m.level < 3) { m.box(f, 0.4, 0.75, -0.16, -0.15, a + 0.14, a + 0.56, of('render', 0xe8e6de), both); return; }
+  const n = 7, h = (a - foot - 0.13) / n; for (let i = 0; i < n; i++) m.box(f, mid + 0.045, wide - 0.045, 0, 0.014, foot + 0.09 + i * h + 0.006, foot + 0.09 + (i + 1) * h - 0.006, tint(of('boards', brown[i % 3]), seed + i), both); for (let i = 0; i < 4; i++) m.box(f, 0.045, wide - 0.045, 0, 0.01, b + 0.05 + i * 0.16, b + 0.2 + i * 0.16, tint(of('boards', green), seed + i * 3, 0.3), both);
+  // the notices, on a board a little way in
+  m.box(f, 0.34, mid - 0.06, -0.19, -0.17, a + 0.06, b - 0.05, of('boards', 0x54493c), both); for (const [u, y, w, t, c] of [[0.38, 0.14, 0.3, 0.42, 0xeceae2], [0.71, 0.3, 0.18, 0.25, 0xd9d6ca], [0.72, 0.1, 0.16, 0.16, 0xc9d2d6]]) m.box(f, u, u + w, -0.17, -0.165, a + y, a + y + t, of('render', c), both);
+  m.box(f, 0.1, wide - 0.1, -deep + 0.1, -deep + 0.5, foot + 0.42, foot + 0.47, of('boards', 0x6a5a48), both);
+}
+
 const VERANDAH_BEAM = [0x8a7c6c, 0x7f7263, 0x95877a], VERANDAH_BOARDS = [0x7d6650, 0x6d5843, 0x8b735a, 0x5f4d3c, 0x786049];
 // A long flat deck on iron columns before a wall at o, a walk under it and a terrace on top (the quay at Hugh Town, P717, P1137). posts: where its columns stand; floor: what they stand on, one height or a function of u; out: how far the deck comes out; line: how far out the columns; deck: its top; deep: the height of the boarded beam along its edge; brackets: where they hang on the wall.
 export function columnVerandah(m, f, { u0, u1, o = 0, out, line = out - 0.16, posts, floor, deck, deep = 0.46, brackets = [], column = {}, top = of('concrete', 0x8d8a82), seed = 1 }) {
