@@ -43,6 +43,7 @@ import { THE_BANK } from './thebank.js';
 import { karma } from './karma.js';
 import { ST_MARYS } from './stmarys.js';
 import { PAINTED_TERRACE } from './paintedterrace.js';
+import { EVERGREEN } from './evergreen.js';
 import { OLD_TOWN } from './oldtown.js';
 import { CARRON_CHALET } from './carronchalet.js';
 import { GREEN_CHALETS } from './greenchalets.js';
@@ -111,7 +112,7 @@ export const MADE = {
   ...FRAGGLE_ROCK,
   ...SOLEIL_DOR,
   ...SOLEIL_BEACH,
-  ...PAINTED_TERRACE,
+  ...PAINTED_TERRACE, ...EVERGREEN,
   ...CHURCH_STREET,
   ...CLAREMONT,
   ...CLAREMONT_ROW,
