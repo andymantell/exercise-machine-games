@@ -7,6 +7,8 @@ import { TREGARTHENS_COTTAGE } from './tregarthenscottage.js';
 import { TREGARTHENS_HOTEL } from './tregarthenshotel.js';
 import { HARRYS_LOOKOUT } from './harryslookout.js';
 import { GREY_ABOVE, THE_WHITE_HOUSE } from './thewhitehouse.js';
+import { SLATE_GABLE } from './slategable.js';
+import { BANK_HOUSES } from './bankhouses.js';
 import { NEWMAN_HOUSE, NEWMAN_SHED, NEWMAN_YARD } from './newmanhouse.js';
 import { ABALONE } from './abalone.js';
 import { NAUTILUS } from './nautilus.js';
@@ -58,6 +60,7 @@ import { BLOCKHOUSE_COTTAGES } from './blockhousecottages.js';
 import { BEHIND_CHURCH } from './behindchurch.js';
 import { PORTHMELLON_SLOPE } from './porthmellonslope.js';
 import { JACKSONS_HILL } from './jacksonshill.js';
+import { PORTHMELLON_HILL } from './porthmellonhill.js';
 import { BY_HOSPITAL } from './byhospital.js';
 import { MARYS_HOSPITAL } from './maryshospital.js';
 import { ABBEY_FARM } from './abbeyfarm.js';
@@ -349,6 +352,8 @@ import { HILLFOOT } from './hillfootcottage.js';
 import { HIGHER_TRENOWETH } from './highertrenoweth.js';
 import { PORTH_HELLICK_HOUSE } from './porthhellickhouse.js';
 import { BELOW_HIGHER_TOWN } from './belowhighertown.js';
+import { THREE_DORMERS } from './threedormers.js';
+import { HALANGY_MAST } from './halangymast.js';
 export const MADE = {
   233546431: karma,
   ...TOWN_BEACH,
@@ -669,6 +674,8 @@ export const MADE = {
   ...TREGARTHENS_COTTAGE,
   ...TREGARTHENS_HOTEL,
   ...GREY_ABOVE,
+  ...SLATE_GABLE,
+  ...BANK_HOUSES,
   ...ISLAND_OFFICE,
   ...VALHALLA,
   ...ABBEY_COURT,
@@ -679,6 +686,7 @@ export const MADE = {
   ...BEHIND_CHURCH,
   ...PORTHMELLON_SLOPE,
   ...JACKSONS_HILL,
+  ...PORTHMELLON_HILL,
   ...BY_HOSPITAL,
   ...MARYS_HOSPITAL,
   ...AIRPORT,
@@ -689,6 +697,8 @@ export const MADE = {
   ...WHITE_TERRACE_NEW_GRIMSBY, ...STONE_HOUSE_NEW_GRIMSBY, ...NEW_GRIMSBY_SHEDS,
   ...BOAT_SHED_NEW_GRIMSBY,
   ...GLEN_HOUSE, ...COMMUNITY_CENTRE,
+  ...HALANGY_MAST,
+  ...THREE_DORMERS,
   ...DOLPHIN_ROW, ...WHITE_BY_BAY_HOUSE,
   ...AGNES_ISLAND_HALL,
   ...AGNES_SMALLEST_HOUSE,
