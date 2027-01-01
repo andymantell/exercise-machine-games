@@ -13,6 +13,8 @@ import { LOWER_TOWN_FARM } from './lowertownfarm.js';
 import { GARABEARA } from './garabeara.js';
 import { PERIGLIS_COTTAGE } from './perigliscottage.js';
 import { BULBSHOP } from './bulbshop.js';
+import { NETTED_BARN } from './nettedbarn.js';
+import { WESTERLY_HOUSE } from './westerlyhouse.js';
 import { COVEAN_COTTAGE } from './coveancottage.js';
 import { THE_BARN } from './thebarn.js';
 import { THE_LOOKOUT } from './thelookout.js';
@@ -73,6 +75,9 @@ import { SANTAMANA } from './santamana.js';
 import { LOWER_GANILLY } from './lowerganilly.js';
 import { SOLEIL_DOR } from './soleildor.js';
 import { MOONROCK } from './moonrock.js';
+import { BRYHER_COMMUNITY } from './bryhercommunity.js';
+import { BRYHER_HILLSIDE } from './bryherhillside.js';
+import { BRYHER_VERONICA } from './bryherveronica.js';
 import { BRYHER_POST } from './bryherpost.js';
 import { VINE_CAFE } from './vinecafe.js';
 import { VINE_LANE } from './vinelane.js';
@@ -459,6 +464,9 @@ export const MADE = {
   ...BARNS,
   ...LOWER_GANILLY,
   ...MOONROCK,
+  ...BRYHER_COMMUNITY,
+  ...BRYHER_HILLSIDE,
+  ...BRYHER_VERONICA,
   ...BRYHER_POST,
   ...VINE_CAFE,
   ...VINE_LANE,
@@ -526,6 +534,8 @@ export const MADE = {
   ...PORTHLOO_TERRACE,
   ...JULIETS_GARDEN,
   ...LEMON_HALL,
+  ...NETTED_BARN,
+  ...WESTERLY_HOUSE,
   ...HILL_WHITE_HOUSE,
   ...BEACH_ROAD_HOUSE,
   ...BEHIND_STRAND,
