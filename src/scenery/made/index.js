@@ -91,6 +91,7 @@ import { CARNWETHERS } from './carnwethers.js';
 import { CARNWETHERS_GARAGE } from './carnwethersgarage.js';
 import { CARNWETHERS_BARNS } from './carnwethersbarns.js';
 import { BUS_SHELTER_BUNGALOW } from './busshelterbungalow.js';
+import { HARRYS_WALLS_HOUSES } from './harryswallshouses.js';
 import { COUNTRY_HOUSE } from './countryhouse.js';
 import { BARNS } from './barns.js';
 import { AGNES_HIGHER_TOWN } from './agneshighertown.js';
@@ -663,6 +664,7 @@ export const MADE = {
   ...CARNWETHERS_GARAGE,
   ...CARNWETHERS_BARNS,
   ...BUS_SHELTER_BUNGALOW,
+  ...HARRYS_WALLS_HOUSES,
   ...COUNTRY_HOUSE,
   ...BARNS,
   ...LOWER_GANILLY,
