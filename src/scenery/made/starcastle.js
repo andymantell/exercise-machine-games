@@ -1,8 +1,8 @@
 // Star Castle, St Mary's, 1593: a fort on an eight-pointed star, now an hotel. A leaning rampart of big stones, guard rooms in its points, a lawn on top, a ditch, and in the middle the keep under two hipped roofs.
-// Read from P1367 (from the air, east), P473 (north), P326 (north west), P639 (west) and P1572 (south east), solved together with the survey, mostly within 1 to 5 pixels, and P1686 (the guard room in the east point, from the lawn).
+// Read from P1367 (from the air, east), P473 (north), P326 (north west), P639 (west) and P1572 (south east), solved together with the survey, mostly within 1 to 5 pixels, and P1686 (the guard room in the east point, from the lawn) and P1570 (the gate).
 // In a frame of its own with its middle at nothing: u to the east-south-east, v to the south-south-west, heights over mean sea. The star's corners go by number: 0 the east point, then every other one is a point, clockwise.
 // Judged: the rampart between the south east and west points (only its top shows), the keep's west side (windows as on the east), the ditch and its floor, the gate's passage. Left out: the white board by the gate, cars, garden chairs, the plank gate of P1686.
-import { block, chance, brickStack } from '../kit.js';
+import { block, brickStack, carriageLamp, chance } from '../kit.js';
 import { Frame, lin } from '../parts.js';
 import { LAYER } from '../textures.js';
 import { granite, lichen } from '../recipes.js';
@@ -11,6 +11,7 @@ import { between, gloss, hexes, of, tint, xz } from '../kit/basics.js';
 import { cowl, oldStack, plainPot } from '../kit/chimneys.js';
 import { downpipe, flagstaff } from '../kit/fittings.js';
 import { panelSunshade } from '../kit/furniture.js';
+import { lettering } from '../kit/lettering.js';
 import { thinRails, timberSteps } from '../kit/metal.js';
 import { ivyCoat } from '../kit/planting.js';
 import { crest, leadDormer, slateSlope, tentRoof } from '../kit/roofs.js';
@@ -66,7 +67,7 @@ function rampart(m) {
   for (let i = 0; i < 16; i++) {
     const TOP = topOf(i), { f, long, head, foot, from, to, left, right } = side(i), how = i < 2 || i > 14 ? PALE : BROWN, line = [[0, left ? left.eave : TOP]], far = { ...how.look };
     if (left) line.push([from, left.eave], [from + 1e-3, TOP]); if (right) line.push([to, TOP], [to + 1e-3, right.eave]); line.push([long, right ? right.eave : TOP]);
-    const low = batter(head, foot, FOOT, LEDGE), gate = i === 13, door = gate && fine ? [{ u0: 3.45, u1: 4.75, y0: 36.35, y1: 38.45, style: null, sill: false, deep: 0.02 }] : [];
+    const low = batter(head, foot, FOOT, LEDGE), gate = i === 13, door = gate && fine ? [{ u0: 3.38, u1: 4.62, y0: 36.35, y1: 38.45, style: null, sill: false, deep: 0.02 }] : [];
     const slits = []; if (fine) { const n = 4; for (let k = 0; k < n; k++) { const u = (long * (k + 0.75)) / (n + 0.5); if (gate && u < 5.2) continue; slits.push({ u0: u - 0.09, u1: u + 0.09, y0: TOP - 0.84, y1: TOP - 0.56, style: null, sill: false, deep: THICK }); } }
     const stone = (g, w, more) => (near && !HIDDEN.has(i) ? granite(m, g, w, 'coursed', { ...how, ...more, seed: i * 11 + 3 }) : m.wall(g, { ...w, look: far }));
     stone(low, { u0: 0, u1: long, y0: i > 9 && i < 14 ? 33.6 : FOOT, top: [[0, LEDGE], [long, LEDGE]], holes: door }, { low: 34.6 }); stone(f, { u0: 0, u1: long, y0: LEDGE, top: line, holes: slits }, { high: [0.28, 0.44], long: [0.3, 0.8] });
@@ -160,26 +161,32 @@ function keep(m) {
   }
 }
 
-function gate(m) {
-  const { f } = side(13), fine = m.level > 1, a = 3, b = 4.75, out = 0.42, stone = (g, w, seed) => stones(m, g, w, SMALL, seed), box = (...q) => m.box(f, ...q, { under: true, back: true });
-  // the block over the door, stepping out from the rampart, and its roof
-  const front = new Frame(...xz(f, 0, out), ...f.t), eave = 41.2; stone(front, { u0: a, u1: b, y0: 38.95, top: [[a, eave], [b, eave]], holes: fine ? [{ u0: 3.8, u1: 3.96, y0: 40.35, y1: 40.85, style: null, deep: 0.25, sill: false }] : [] }, 5);
-  for (const [u, way] of [[a, -1], [b, 1]]) { const g = f.across(u, 0, way), s = Math.sign((g.at(1, 0, 0)[0] - g.at(0, 0, 0)[0]) * f.n[0] + (g.at(1, 0, 0)[2] - g.at(0, 0, 0)[2]) * f.n[1]), [p, q] = [s * -1.6, s * out].sort((x, y) => x - y); stone(g, { u0: p, u1: q, y0: 38.95, top: [[p, eave], [q, eave]] }, 6 + way); } stone(f.back(0, -1.6), { u0: -b, u1: -a, y0: DECK, top: [[-b, eave], [-a, eave]] }, 9);
-  box(a - 0.08, b + 0.08, -1.66, out + 0.09, eave - 0.12, eave, CAP); tentRoof(m, [[a, -1.6], [a, out], [b, out], [b, -1.6]].map(([u, o]) => xz(f, u, o)), [...xz(f, (a + b) / 2, (out - 1.6) / 2), 42.05], eave, { kind: SMALLSLATES, trough: false, over: 0.16, eave: of('concrete', 0x6d665b), lip: 0.05, hip: RIDGE, thick: 0.05 });
-  if (!fine) { m.box(f, a, b, 0, 0.5, FOOT, 36.3, CAP); m.flat(f, [[3.5, 0.45, 36.35], [4.7, 0.45, 36.35], [4.7, 0.3, 38.4], [3.5, 0.3, 38.4]], [0, 1, 0], DARK); }
+function gate(m) { // read from P1570, close to
+  const { f } = side(13), fine = m.level > 1, mid = 4, half = 0.62, a = mid - 0.86, b = mid + 0.86, wide = 1.08, out = 0.3, eave = 41.05, STONE = of('concrete', 0x958a77), box = (u0, u1, o0, o1, y0, y1, look) => m.box(f, u0, u1, o0, o1, y0, y1, look, { under: true, back: true });
+  // a round of the block's three sides in squared stones: [half its width, how far out, foot, head]
+  const coat = (w, o, y0, y1, holes, seed) => { const g = new Frame(...xz(f, 0, o), ...f.t), how = { ...SMALL, high: [0.24, 0.36], tones: hexes([0x948975, 0x9d927d, 0x8a7f6c, 0xa39781, 0x857a68]), look: of('coursed', 0x928773) }; stones(m, g, { u0: mid - w, u1: mid + w, y0, top: [[mid - w, y1], [mid + w, y1]], holes }, how, seed); for (const [u, way] of [[mid - w, -1], [mid + w, 1]]) { const e = f.across(u, 0, way), [p, q] = way < 0 ? [-1.6, o] : [-o, 1.6]; stones(m, e, { u0: p, u1: q, y0, top: [[p, y1], [q, y1]] }, how, seed + way); } };
+  const slit = fine ? [{ u0: mid - 0.05, u1: mid + 0.05, y0: 39.86, y1: 40.14, style: null, deep: 0.25, sill: false }] : [], niche = fine ? [{ u0: mid - 0.24, u1: mid + 0.24, y0: 40.52, y1: 40.95, style: null, deep: 0.1, sill: false }] : [];
+  coat(b - mid, out, 38.95, 40.3, slit, 5); coat(wide, out + 0.2, 40.42, eave, niche, 9); m.wall(f.back(0, -1.6), { u0: -mid - wide, u1: -mid + wide, y0: DECK, top: [[-mid - wide, eave], [-mid + wide, eave]], look: SMALL.look });
+  box(mid - wide - 0.1, mid + wide + 0.1, -1.7, out + 0.31, eave, eave + 0.14, tint(STONE, 2)); tentRoof(m, [[mid - wide, -1.6], [mid - wide, out + 0.2], [mid + wide, out + 0.2], [mid + wide, -1.6]].map(([u, o]) => xz(f, u, o)), [...xz(f, mid, -0.55), 41.72], eave + 0.15, { kind: SMALLSLATES, trough: false, over: 0.1, eave: of('concrete', 0x6d665b), lip: 0.04, hip: RIDGE, thick: 0.035 });
+  if (!fine) { m.flat(f, [[mid - half, 0.55, 36.35], [mid + half, 0.55, 36.35], [mid + half, 0.4, 38.42], [mid - half, 0.4, 38.42]], [0, 1, 0], DARK); box(mid - wide, mid + wide, 0, out + 0.2, 40.2, 40.42, STONE); }
   if (fine) {
-    for (const [k, y] of [[0.14, 38.78], [0.28, 38.87]]) box(a + 0.28 - k, b - 0.28 + k, -0.05, k + 0.1, y - 0.06, y + 0.09, tint(CAP, k * 9)); box(3.8, 3.96, out - 0.27, out - 0.25, 40.35, 40.85, DARK);
-    // the doorway: squared jambs, a long lintel, a way through the wall to an oak door standing open on the dark
-    for (const [p, q] of [[3.02, 3.45], [4.75, 5.18]]) for (let y = 34.6, i = 0; y < 38.4; i++) { const h = Math.min(38.45 - y, 0.42 + 0.2 * chance(i + p)); box(p, q, -0.2, 0.34 + 0.02 * chance(i * 3 + p), y, y + h - 0.012, tint(of('concrete', 0x93887a), i * 1.3 + p, 0.25)); y += h; }
-    box(2.96, 5.24, -0.2, 0.4, 38.45, 38.74, tint(of('concrete', 0x9a8f80), 2)); for (const [u, n] of [[3.45, 1], [4.75, -1]]) m.flat(f, [[u, 0.3, 36.3], [u, -1.9, 36.3], [u, -1.9, 38.46], [u, 0.3, 38.46]], [n, 0, 0], of('concrete', 0x5d554a)); m.flat(f, [[3.45, 0.3, 38.45], [4.75, 0.3, 38.45], [4.75, -1.9, 38.45], [3.45, -1.9, 38.45]], [0, 0, -1], of('concrete', 0x4a443b)); m.flat(f, [[3.45, 0.5, 36.36], [4.75, 0.5, 36.36], [4.75, -1.9, 36.36], [3.45, -1.9, 36.36]], [0, 0, 1], COBBLES); m.flat(f, [[3.45, -1.9, 36.3], [4.75, -1.9, 36.3], [4.75, -1.9, 38.46], [3.45, -1.9, 38.46]], [0, 1, 0], DARK);
-    const oak = of('boards', 0x4a3c2e); for (const [p, q] of [[3.47, 3.55], [4.65, 4.73]]) m.box(f, p, q, -0.95, -0.3, 36.38, 38.4, oak, { back: true });
-    for (const [p, q] of [[3.25, 3.75], [4, 4.5]]) m.box(f, p, q, out, out + 0.03, 39.35, 39.8, tint(CAP, p), { back: true });
+    for (const [k, y] of [[0, 40.2], [0.07, 40.28], [0.15, 40.36]]) box(a - k, b + k, -0.3, out + 0.05 + k, y, y + 0.09, tint(STONE, y * 3)); // stepping out under the block
+    m.flat(f, [[mid - 0.06, out - 0.24, 39.8], [mid + 0.06, out - 0.24, 39.8], [mid + 0.06, out - 0.24, 40.2], [mid - 0.06, out - 0.24, 40.2]], [0, 1, 0], DARK); m.flat(f, [[mid - 0.25, out + 0.1, 40.5], [mid + 0.25, out + 0.1, 40.5], [mid + 0.25, out + 0.1, 40.96], [mid - 0.25, out + 0.1, 40.96]], [0, 1, 0], tint(STONE, 7)); box(mid - 0.05, mid + 0.05, out - 0.01, out + 0.006, 39.95, 39.98, DARK); box(mid - 0.09, mid + 0.09, out, out + 0.016, 40.03, 40.12, DARK);
+    // the Queen's letters in a moulded frame under a small cornice, and the year in the lintel
+    const CUT = of('concrete', 0xa99d87), SHADE = of('concrete', 0x6b6252), P = [mid - 0.43, mid + 0.43, 39.06, 39.58], o = out + 0.012; box(P[0], P[1], out - 0.05, o, P[2], P[3], tint(STONE, 11)); for (const [e, h] of [[0, 0.05], [0.09, 0.025]]) for (const [u0, u1, y0, y1] of [[P[0] + e, P[1] - e, P[2] + e, P[2] + e + h], [P[0] + e, P[1] - e, P[3] - e - h, P[3] - e], [P[0] + e, P[0] + e + h, P[2] + e, P[3] - e], [P[1] - e - h, P[1] - e, P[2] + e, P[3] - e]]) box(u0, u1, o - 0.01, o + 0.03, y0, y1, CUT);
+    lettering(m, f, 'star castle ER', { mid: mid + 0.012, o: o + 0.004, y: 39.185, high: 0.265, wide: 0.47, look: SHADE }); lettering(m, f, 'star castle ER', { mid, o: o + 0.02, y: 39.195, high: 0.265, wide: 0.47, look: CUT });
+    for (const [k, y] of [[0.03, 39.6], [0.08, 39.65], [0.13, 39.7]]) box(P[0] - k - 0.04, P[1] + k + 0.04, out - 0.05, out + 0.04 + k, y, y + 0.055, tint(STONE, y * 5));
+    for (const [s, e] of [[-half - 0.22, -half], [half, half + 0.22]]) for (let y = 34.6, i = 0; y < 38.44; i++) { const h = Math.min(38.45 - y, i === 2 || i === 0 ? 1.1 : 0.85); box(mid + s, mid + e, -0.2, out, y, y + h - 0.006, tint(STONE, i * 1.3 + s, 0.16)); if (m.level > 2) box(s < 0 ? mid + e - 0.05 : mid + s, s < 0 ? mid + e : mid + s + 0.05, out - 0.02, out + 0.022, y, y + h, tint(STONE, i + s, 0.16)); y += h; }
+    for (const [u0, u1] of [[mid - half - 0.24, mid - half + 0.01], [mid + half - 0.01, mid + half + 0.24]]) box(u0, u1, -0.2, out + 0.16, 34.6, 36.95, tint(STONE, u0)); // the jambs' feet stand out past the wall's slope
+    box(mid - half - 0.22, mid + half + 0.22, -0.2, out, 38.45, 38.82, tint(STONE, 4)); box(mid - half - 0.03, mid + half + 0.03, out - 0.02, out + 0.022, 38.45, 38.5, STONE); lettering(m, f, 'star castle 1593', { mid, o: out + 0.006, y: 38.57, high: 0.17, wide: 0.66, look: SHADE }); for (const [k, y] of [[0.05, 38.82], [0.1, 38.88]]) box(a - k, b + k, -0.1, out + k, y, y + 0.065, tint(STONE, y * 7));
+    const D = [mid - half, mid + half]; for (const [u, n] of [[D[0], 1], [D[1], -1]]) m.flat(f, [[u, out - 0.02, 36.3], [u, -1.9, 36.3], [u, -1.9, 38.46], [u, out - 0.02, 38.46]], [n, 0, 0], of('concrete', 0x5d554a)); m.flat(f, [[D[0], out - 0.02, 38.45], [D[1], out - 0.02, 38.45], [D[1], -1.9, 38.45], [D[0], -1.9, 38.45]], [0, 0, -1], of('concrete', 0x4a443b)); m.flat(f, [[D[0], 0.5, 36.36], [D[1], 0.5, 36.36], [D[1], -1.9, 36.36], [D[0], -1.9, 36.36]], [0, 0, 1], COBBLES); m.flat(f, [[D[0], -1.9, 36.3], [D[1], -1.9, 36.3], [D[1], -1.9, 38.46], [D[0], -1.9, 38.46]], [0, 1, 0], DARK);
   }
-  { // the bell in its arch on the wall's top beside it
-    const c = 0.78, w = 0.78, r = 0.4, y = topOf(13), spring = 41.85, o0 = -1.05, n = fine ? 12 : 4, LOOK = of('concrete', 0x8d8271), arc = (R, i, o) => { const t = (i / n) * Math.PI; return [c - R * Math.cos(t), o, spring + R * Math.sin(t)]; };
-    for (const [p, q] of [[c - w, c - r], [c + r, c + w]]) { if (fine) for (let i = 0; i < 4; i++) m.box(f, p, q, o0, 0, y + ((spring - y) * i) / 4, y + ((spring - y) * (i + 1)) / 4 - 0.008, tint(LOOK, i * 3 + p, 0.3), { back: true }); else m.box(f, p, q, o0, 0, y, spring, LOOK, { back: true }); }
-    for (let i = 0; i < n; i++) { const l = tint(LOOK, i * 2.3, 0.25), mid = ((i + 0.5) / n) * Math.PI, d = [-Math.cos(mid), 0, Math.sin(mid)]; for (const [o, s] of [[0, 1], [o0, -1]]) m.flat(f, [arc(r, i, o), arc(r, i + 1, o), arc(w, i + 1, o), arc(w, i, o)], [0, s, 0], l); m.flat(f, [arc(w, i, 0), arc(w, i + 1, 0), arc(w, i + 1, o0), arc(w, i, o0)], d, l); m.flat(f, [arc(r, i, 0), arc(r, i + 1, 0), arc(r, i + 1, o0), arc(r, i, o0)], d.map((v) => -v), l); }
-    if (fine) { const [x, , z] = f.at(c, -0.5, 0), BRONZE = gloss(0x5b5335, 'grey', 120); m.mesh.lathe({ x, z, sides: 14, rings: [[0.25, 41.35], [0.235, 41.38], [0.19, 41.5], [0.15, 41.7], [0.13, 41.8], [0.05, 41.86]], ...BRONZE }); m.mesh.bar(f.at(c - r, -0.5, 41.9), f.at(c + r, -0.5, 41.9), 0.05, of('boards', 0x4b3f33), 6); }
+  { // the bell in its arch on the wall's top beside it: squared piers with a moulding at their heads, a round arch of cut stones
+    const c = 0.78, w = 0.73, r = 0.35, y = topOf(13), spring = 41.82, o0 = -0.95, n = fine ? 12 : 4, arc = (R, i, o) => { const t = (i / n) * Math.PI; return [c - R * Math.cos(t), o, spring + 0.08 + R * Math.sin(t)]; }, top = 0.62;
+    box(c - w - 0.1, c + w + 0.1, o0 - 0.06, 0.06, y, y + 0.12, tint(STONE, 1));
+    for (const [p, q] of [[c - w, c - r], [c + r, c + w]]) { for (let i = 0; i < (fine ? 3 : 1); i++) { const N = fine ? 3 : 1, h = (spring - y - 0.12) / N; box(p, q, o0, 0, y + 0.12 + h * i, y + 0.12 + h * (i + 1) - (fine ? 0.006 : 0), tint(STONE, i * 3 + p, 0.2)); } box(p - (p < c ? 0.07 : 0.02), q + (p < c ? 0.02 : 0.07), o0 - 0.05, 0.05, spring, spring + 0.08, tint(STONE, p)); }
+    for (let i = 0; i < n; i++) { const l = tint(STONE, i * 2.3, 0.14), at = ((i + 0.5) / n) * Math.PI, d = [-Math.cos(at), 0, Math.sin(at)]; for (const [o, s] of [[0, 1], [o0, -1]]) m.flat(f, [arc(r, i, o), arc(r, i + 1, o), arc(top, i + 1, o), arc(top, i, o)], [0, s, 0], l); m.flat(f, [arc(top, i, 0.03), arc(top, i + 1, 0.03), arc(top, i + 1, o0 - 0.03), arc(top, i, o0 - 0.03)], d, l); m.flat(f, [arc(r, i, 0), arc(r, i + 1, 0), arc(r, i + 1, o0), arc(r, i, o0)], d.map((v) => -v), l); }
+    if (fine) { const [x, , z] = f.at(c, -0.48, 0), IRON = gloss(0x24241f, 'black'), Y = 41.38; m.mesh.lathe({ x, z, sides: m.level > 2 ? 18 : 8, rings: [[0.001, Y + 0.02], [0.17, Y + 0.02], [0.19, Y], [0.19, Y + 0.02], [0.155, Y + 0.07], [0.125, Y + 0.16], [0.11, Y + 0.26], [0.09, Y + 0.31], [0.001, Y + 0.33]], ...IRON }); box(c - r, c + r, -0.53, -0.43, Y + 0.33, Y + 0.45, IRON); m.mesh.bar(f.at(c + 0.22, -0.48, Y + 0.4), f.at(c + 0.3, -0.48, Y + 0.02), 0.014, IRON, 5); m.mesh.bar(f.at(c, -0.48, Y + 0.05), f.at(c, -0.48, Y - 0.05), 0.03, IRON, 6); }
   }
   bridge(m, f);
 }
@@ -188,11 +195,18 @@ function bridge(m, f) { // the way in: cobbles between rough walls, with a retur
   const fine = m.level > 1, L = 7.2, y = 36.3, a = 3.3, b = 4.9, t = 0.45, end = 11.2, low = 33.9, top = 37.05;
   m.flat(f, [[a, 0.4, y], [b, 0.4, y], [b, L, y], [a, L, y]], [0, 0, 1], COBBLES);
   const free = (p, q, ...more) => along(xz(f, ...p), xz(f, ...q), ...more), along = (A, B, foot, head, seed, wide = t) => { for (const [c, d, o] of [[A, B, 0], [B, A, wide]]) { const { f: g, long } = between(c, d); stones(m, g, { u0: 0, u1: long, o, y0: foot, top: [[0, head], [long, head]] }, SMALL, seed + o); } const { f: g, long } = between(A, B); coped(m, g, -0.02, long + 0.02, -wide - 0.03, 0.03, head + 0.1, seed * 3, 0.14); for (const [u, s] of [[0, -1], [long, 1]]) m.flat(g, [[u, 0, foot], [u, -wide, foot], [u, -wide, head], [u, 0, head]], [s, 0, 0], SMALL.look); };
-  free([a, 0.3], [a, L], 33.2, top, 31); free([b + t, 0.3], [b + t, L], 33.2, top, 32); free([b + t, L], [b + 3, L], 33.2, 36.95, 33);
+  free([a, 0.3], [a, L - 0.4], 33.2, top, 31); free([b + t, 0.3], [b + t, L], 33.2, top, 32); free([b + t, L], [b + 3, L], 33.2, 36.95, 33);
   if (m.level > 0.5) { const line = [[-65.2, -664.4], [-67, -667], [-72.2, -670.8], [-77.2, -674.4]]; line.slice(1).forEach((q, i) => along(q, line[i], 32.6, 34.75 - i * 0.12, 34 + i)); along([-61.3, -657.4], [-59.2, -660.9], 32.8, 34.9, 38); } // the bank's wall along the drive (P473, P1367)
-  const N = fine ? 10 : 3; for (let i = 0; i < N; i++) { const q = y - ((y - low) * i) / N, p = L + ((end - L) * i) / N; m.box(f, a - 0.15 - i * 0.04, b + 0.15 + i * 0.04, p, p + (end - L) / N + 0.06, 33, q, tint(CAP, i * 1.9, 0.25)); }
-  const u = a - 0.65, o = 9, r = 0.3; m.box(f, u - r, u + r, o - r, o + r, 33, 35.9, tint(CAP, 4), { back: true });
-  if (m.level > 2) { const IRON = gloss(0x1f2021, 'black'), RED = gloss(0xa62a24), box = (w, y0, y1, look) => m.box(f, u - w, u + w, o - w, o + w, y0, y1, look, { back: true, under: true }); box(0.13, 35.9, 35.98, IRON); box(0.1, 35.98, 36.3, gloss(0xd9d4bf)); for (const p of [-1, 1]) for (const q of [-1, 1]) m.box(f, u + p * 0.11 - 0.015, u + p * 0.11 + 0.015, o + q * 0.11 - 0.015, o + q * 0.11 + 0.015, 35.98, 36.3, RED, { back: true }); box(0.15, 36.3, 36.38, IRON); }
+  // Steps worn round at their edges, each of two or three long stones, the upper two bowed.
+  const N = fine ? 9 : 3, rise = (y - low) / N, tread = (end - L) / N; for (let i = 0; i < N; i++) {
+    const q = y - rise * i, p = L + tread * i, u0 = a - 0.1 - Math.max(0, i - 1) * 0.1, u1 = b + 0.35 + i * 0.1, cuts = m.level > 2 ? [u0, u0 + (u1 - u0) * (0.3 + 0.25 * chance(i * 3.3)), u1] : [u0, u1]; if (m.level < 2) { m.box(f, u0, u1, p, p + tread + 0.06, 33, q, tint(CAP, i * 1.9, 0.25)); continue; }
+    for (let k = 1; k < cuts.length; k++) { const c = cuts[k - 1], d = cuts[k], bow = (u) => (i < 2 ? 0.22 * (1 - (2 * (u - u0) / (u1 - u0) - 1) ** 2) : 0); block(m, f, c + 0.006, d - 0.006, p - 0.1, p + tread + 0.05, q - rise - 0.12, q, tint(of('concrete', 0x948a78), i * 1.9 + k, 0.22), { c: 0.055, way: ([u, o, h]) => [u, o + (o > p + 0.1 ? bow(u) : 0), h - (h > q - 0.1 ? 0.025 * Math.sin(u * 3 + i) ** 2 : 0)] }); }
+  }
+  // The pier at the left wall's end, as high as a door, its lantern on a board of red paint, and a granite trough at its foot.
+  const u0 = a - 1, u1 = a, o0 = L - 0.4, o1 = L + 0.6, c = (u0 + u1) / 2, GRIT = { ...BROWN, tones: hexes([0x9c907b, 0x8f836e, 0xa69a84, 0x938166]), high: [0.5, 0.8], long: [0.8, 1.3], split: 0.15, swell: 0.03, rag: 0.04, look: of('coursed', 0x978b76) }, head = 37.35;
+  for (const [g, w] of [[f, [u0, u1, o1]], [f.back(0, 0), [-u1, -u0, -o0]], [f.across(0, 0, 1), [-o1, -o0, u1]], [f.across(0, 0, -1), [o0, o1, -u0]]]) stones(m, g, { u0: w[0], u1: w[1], o: w[2], y0: 33, top: [[w[0], head], [w[1], head]] }, GRIT, 41 + w[0]); m.box(f, u0 - 0.02, u1 + 0.02, o0, o1 + 0.02, head - 0.02, head + 0.1, tint(CAP, 4), { back: true, under: true });
+  if (fine) { const R = of('concrete', 0x7d5546), ring = (w, h, o, look) => m.flat(f, [[c, h], [c + w, h * 0.5], [c + w * 0.8, -h * 0.8], [c, -h], [c - w * 0.8, -h * 0.8], [c - w, h * 0.5]].map(([u, v]) => [u, o, 36.45 + v]), [0, 1, 0], look); ring(0.13, 0.27, o1 + 0.045, R); carriageLamp(m, f, c, o1 + 0.04, 36.62, 0.14); }
+  if (fine) { const [p, q, r, s, h] = [a - 0.68, a + 0.02, o1 + 0.03, o1 + 0.48, 35.3], G = of('concrete', 0xa39c8c), put = (...v) => m.box(f, ...v, G, { back: true, under: true }); put(p, q, r, s, h - 0.42, h - 0.1); for (const v of [[p, q, r, r + 0.07], [p, q, s - 0.07, s], [p, p + 0.07, r, s], [q - 0.07, q, r, s]]) put(...v, h - 0.12, h); m.box(f, p + 0.06, q - 0.06, r, s - 0.05, 33, h - 0.42, tint(CAP, 8)); }
 }
 
 // The pale rocks set along both sides of the path (P1572), from tools/scenery/own/starcastle.json.

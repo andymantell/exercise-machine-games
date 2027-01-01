@@ -1,6 +1,6 @@
 // Walls of a house: stone, boards, hung slates, piers, and plain ones with their openings; lower blocks and wings.
-import { blunt, hewn } from '../hewn.js';
-import { ashlar, block, boulder, chance, ridge, shiplap, timber } from '../kit.js';
+import { blunt, hewn, fitted, oldwall } from '../hewn.js';
+import { ashlar, block, boulder, chance, corrugated, ridge, shiplap, timber } from '../kit.js';
 import { Frame, lin, LOOK } from '../parts.js';
 import { granite, POINTING, slated } from '../recipes.js';
 import { LAYER } from '../textures.js';
@@ -28,6 +28,7 @@ export const paintedBoards = (m, g, o, u0, u1, y0, y1, look, holes = [], top) =>
 // Rough grey granite for `granite(..., 'coursed', { ...GREY_RUBBLE, seed })`, its `look` for further off.
 export const GREY_RUBBLE = { tones: hexes([0xa1968a, 0x93887b, 0xaca093, 0x857a6d, 0x9b8c78, 0xb3a99b, 0x8d8272]), look: of('rubble', 0x9b8f80), mortar: POINTING.tan, high: [0.14, 0.32], long: [0.18, 0.6], split: 0.45 };
 
+
 // Loose stones of the same granite, for `boulderWall`.
 export const GREY_LOOSE = [0xa1968a, 0x93887b, 0xaca093, 0x857a6d, 0x9b8c78].map((h) => of('concrete', h));
 
@@ -45,9 +46,9 @@ export function uprightBoards(m, f, { u0, u1, o = 0, y0, top, holes = [], tones 
 }
 
 // A rough granite pier: its front, its two sides and loose stones on its head.
-export function granitePier(m, f, u0, u1, o0, o1, y0, y1, seed) {
-  if (m.level < 2) { m.box(f, u0, u1, o0, o1, y0, y1, GREY_RUBBLE.look); return; }
-  const lay = (g, a, b, o, k) => granite(m, g, { u0: a, u1: b, o, y0, top: [[a, y1], [b, y1]] }, 'coursed', { ...GREY_RUBBLE, seed: seed + k }); lay(f, u0, u1, o1, 0);
+export function granitePier(m, f, u0, u1, o0, o1, y0, y1, seed, how = GREY_RUBBLE) {
+  if (m.level < 2) { m.box(f, u0, u1, o0, o1, y0, y1, how.look); return; }
+  const lay = (g, a, b, o, k) => granite(m, g, { u0: a, u1: b, o, y0, top: [[a, y1], [b, y1]] }, 'coursed', { ...how, seed: seed + k }); lay(f, u0, u1, o1, 0);
   for (const [u, way] of [[u0, -1], [u1, 1]]) { const { g, s } = outward(f, u, way); lay(g, Math.min(s * o0, s * o1), Math.max(s * o0, s * o1), 0, way + 3); }
   m.box(f, u0 + 0.03, u1 - 0.03, o0, o1 - 0.03, y1 - 0.12, y1, GREY_LOOSE[1]); if (m.level > 2) for (let i = 0, n = Math.round((o1 - o0) / 0.24); i < n; i++) for (const u of [u0 + 0.1, u1 - 0.1]) { const [x, , z] = f.at(u, o0 + 0.12 + i * 0.24, 0), r = 0.1 + 0.05 * chance(seed + i + u); m.mesh.lathe({ x, z, sides: 7, rings: [[r * 0.8, y1 - 0.03], [r, y1 + r * 0.5], [r * 0.7, y1 + r * 1.05], [0.01, y1 + r * 1.2]], ...GREY_LOOSE[Math.floor(chance(i + u) * 5)] }); }
 }
@@ -253,10 +254,10 @@ export function bigQuoins(m, f, u, o, su, so, y0, y1, tones, seed, big = 1) {
     const p = u - su * e, q = o - so * e; block(m, f, Math.min(p, u + su * a), Math.max(p, u + su * a), Math.min(q, o + so * b), Math.max(q, o + so * b), y + 0.006, y + h - 0.006, look, { c: 0.018, back: true }); y += h; }
 }
 
-// What makes old granite out here look grey: spots of pale lichen and of black on the stones, a few to each (P1081, P143). Close to only. holes: none fall there; black: their share of black ones.
-export function lichenFreckles(m, g, { u0, u1, o = 0, y0, top, holes = [] }, { many = 24, black = 0.35, pale = [0xa9a89f, 0xb7b6ad, 0x9a9a90], dark = [0x3b3a36, 0x45443f], seed = 1 } = {}) {
+// What makes old granite out here look grey: spots of pale lichen and of black on the stones, a few to each (P1081, P143). Close to only. holes: none fall there; black: their share of black ones; big: how large they grow, 1 for a thumb's breadth or two.
+export function lichenFreckles(m, g, { u0, u1, o = 0, y0, top, holes = [] }, { many = 24, black = 0.35, pale = [0xa9a89f, 0xb7b6ad, 0x9a9a90], dark = [0x3b3a36, 0x45443f], big = 1, seed = 1 } = {}) {
   if (m.level < 3) return; const P = pale.map((h) => of('concrete', h)), D = dark.map((h) => of('concrete', h)), hi = Math.max(...top.map((v) => v[1])), roofAt = (u) => { for (let i = 1; i < top.length; i++) if (u <= top[i][0]) { const [a, p] = top[i - 1], [b, q] = top[i]; return p + ((q - p) * (u - a)) / (b - a); } return top.at(-1)[1]; };
-  for (let i = 0, n = Math.round((u1 - u0) * (hi - y0) * many); i < n; i++) { const q = (k) => chance(i * 1.37 + k * 23.1 + seed * 7.7), u = u0 + 0.06 + (u1 - u0 - 0.12) * q(1), y = y0 + (hi - y0) * q(2), r = 0.008 + 0.042 * q(3) ** 4; if (y > roofAt(u) - 0.15 || holes.some((h) => u > h.u0 - 0.06 && u < h.u1 + 0.06 && y > h.y0 - 0.06 && y < h.y1 + 0.06) || Math.sin(u * 2.3 + seed) * Math.sin(y * 2.9 + u) < q(7) * 1.1 - 0.75) continue; const list = q(5) < black ? D : P, k = 5 + Math.floor(q(6) * 3);
+  for (let i = 0, n = Math.round((u1 - u0) * (hi - y0) * many); i < n; i++) { const q = (k) => chance(i * 1.37 + k * 23.1 + seed * 7.7), u = u0 + 0.06 + (u1 - u0 - 0.12) * q(1), y = y0 + (hi - y0) * q(2), r = (0.008 + 0.042 * q(3) ** 4) * big; if (y > roofAt(u) - 0.15 || holes.some((h) => u > h.u0 - 0.06 && u < h.u1 + 0.06 && y > h.y0 - 0.06 && y < h.y1 + 0.06) || Math.sin(u * 2.3 + seed) * Math.sin(y * 2.9 + u) < q(7) * 1.1 - 0.75) continue; const list = q(5) < black ? D : P, k = 5 + Math.floor(q(6) * 3);
     m.flat(g, Array.from({ length: k }, (_, j) => { const a = (j / k) * 6.2832 + q(8), e = r * (0.6 + 0.7 * q(10 + j)); return [u + e * Math.cos(a) * 1.2, o + 0.034, y + e * Math.sin(a)]; }), [0, 1, 0], list[Math.floor(q(9) * list.length)]); }
 }
 
@@ -371,10 +372,10 @@ function mottled(m, g, { u0, u1, o, y0, top }, { look, growth }, seed) {
   const at = (i, j) => [u0 + ((u1 - u0) * i) / n, o, y0 + ((y1 - y0) * j) / k], paint = (i, j) => { const t = Math.max(0, Math.min(1, (soft(i * 0.38, j * 0.38, seed) * 0.7 + soft(i * 0.9, j * 0.9, seed + 3) * 0.45 - 0.5) * 3)), q = G[Math.floor(r(i, j, seed + 5) * G.length)], d = 0.9 + 0.2 * r(i, j, seed + 9); return look.color.map((v, c) => (v + (q[c] - v) * t) * d); };
   for (let i = 0; i < n; i++) for (let j = 0; j < k; j++) { const P = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]], key = new Map(P.map(([a, b]) => [g.at(...at(a, b)).join(), paint(a, b)])); m.flat(g, P.map(([a, b]) => at(a, b)), [0, 1, 0], { ...look, color: (w) => key.get(w.join()) }); }
 }
-// One wall and what is on it. w: { look } for render or boards, or { stone } for granite; holes; blocks: long stones [u0, u1, y0, y1]; lines: level lines in render; drip: a dark line over each opening.
-export function laidWall(m, g, { u0, u1, o = 0, y0, top }, w, s, seed) {
+// One wall and what is on it. w: { look } for render or boards, { stone } for granite, or { boards: { tones, look, wide } } for upright boards laid one by one; holes; blocks: long stones [u0, u1, y0, y1]; lines: level lines in render; drip: a dark line over each opening.
+export function laidWall(m, g, { u0, u1, o = 0, y0, top }, w, s = 1, seed = 1) {
   const fine = m.level > 1, holes = flipped(s, w.holes ?? []), blocks = flipped(s, (w.blocks ?? []).map(([a, b, p, q]) => ({ u0: a, u1: b, y0: p, y1: q }))), wall = { u0, u1, o, y0, top, holes };
-  if (w.growth && m.level > 2) mottled(m, g, wall, w, seed); else if (w.stone && fine) granite(m, g, wall, 'coursed', { ...w.stone, seed, skip: blocks }); else m.wall(g, { ...wall, look: w.stone ? w.stone.look : w.look });
+  if (w.boards) uprightBoards(m, g, { ...wall, ...w.boards, seed }); else if (w.growth && m.level > 2) mottled(m, g, wall, w, seed); else if (w.stone && fine) granite(m, g, wall, 'coursed', { ...w.stone, seed, skip: blocks }); else m.wall(g, { ...wall, look: w.stone ? w.stone.look : w.look });
   if (!fine) return;
   for (const b of blocks) block(m, g, b.u0, b.u1, o - 0.1, o + 0.02, b.y0, b.y1, w.block, { c: 0.02 });
   for (const h of holes) { if (h.ledge) m.box(g, h.u0 - 0.06, h.u1 + 0.06, o - 0.1, o + 0.06, h.y0 - 0.055, h.y0, h.ledge, { under: true }); if (w.drip) m.box(g, h.u0 - 0.12, h.u1 + 0.12, o, o + 0.014, h.y1 + 0.05, h.y1 + 0.075, w.drip, { under: true }); }
@@ -453,4 +454,44 @@ export function battenBoards(m, f, { top, foot, o = 0, look, wide = 0.16, vary =
     if (!i || hi(a) - lo(a) < 0.05) continue; const e = 0.021, t = o + 0.02, y = Math.min(hi(a - e), hi(a + e)), v = { ...look, color: look.color.map((c) => Math.min(255, c * (k + 0.1))) };
     m.flat(f, [[a - e, t, lo(a)], [a + e, t, lo(a)], [a + e, t, y], [a - e, t, y]], [0, 1, 0], v); for (const s of [1, -1]) m.flat(f, [[a + s * e, o, lo(a)], [a + s * e, t, lo(a)], [a + s * e, t, y], [a + s * e, o, y]], [s, 0, 0], v);
   }
+}
+
+// Rough granite under many coats of white, for `wallFace` and its like: every stone still stands out, the joints filled with the same paint (P1254, P1226).
+export const PAINTED_RUBBLE = { tones: hexes([0xecedea, 0xe5e7e4, 0xf1f2ef, 0xe8eae6]), look: of('coursed', 0xe4e5e2), mortar: of('render', 0xe1e3e0), skin: LAYER.render, high: [0.15, 0.36], long: [0.24, 0.85], split: 0.45, joint: 0.004, rag: 0.05, vary: 0.05, swell: 0.026, rough: 0.012 };
+
+// Old rubble with no courses (`oldwall` with `lay: fitted`, or whatever else `how` says) on a wall that may stand at o; how.far: the one look it has from further off than the stones can be told apart.
+export function rubbleFace(m, f, { o = 0, ...wall }, { far, ...how }, seed = 1) {
+  const c = f.at(0, o, 0), g = new Frame(c[0], c[2], ...f.t); if (m.level > 2) oldwall(m, g, wall, { ...how, seed }); else m.wall(g, { ...wall, look: far });
+}
+
+// A very old wall whose big stones are where the photograph has them: stones [u0, u1, y0, y1, colour], each worn and flat faced; between and round them smaller ones, each fitted to the next. more: as for `oldwall` (hewn.js).
+export function tracedWall(m, f, wall, stones, { seed = 1, cell = 0.06, pale = 0.2, ...more } = {}) {
+  oldwall(m, f, wall, { seed, cell, pale, lay: fitted, size: [0.24, 0.15], joint: 0.03, ...more, skip: stones.map(([u0, u1, y0, y1]) => ({ u0: u0 - 0.02, u1: u1 + 0.02, y0: y0 - 0.015, y1: y1 + 0.015 })) }); if (m.level < 2) return;
+  stones.forEach(([u0, u1, y0, y1, hex], i) => hewn(m, f, blunt(u0, u1, y0, y1, seed + i * 3.1), { color: lin(hex) }, { seed: seed + i * 1.7, pale: pale * (0.6 + chance(i * 2.3)), cell, grow: 0.008 }));
+}
+
+// Boards set upright edge to edge with a batten nailed over each joint (P456, P331), cut to the line `top` and round `holes`. wide: from joint to joint; tones: the boards' colours, pale: how much lighter the battens are.
+export function boardAndBatten(m, f, { u0, u1, o = 0, y0, top, holes = [], tones = SILVER, look = BOARDS, wide = 0.25, batten = 0.055, thick = 0.028, pale = 1.06, seed = 1 }) {
+  uprightBoards(m, f, { u0, u1, o, y0, top, holes, tones, look, wide, seed }); if (m.level < 2) return;
+  const n = Math.max(1, Math.round((u1 - u0) / wide)), w = (u1 - u0) / n, roof = lineAt(top), h = batten / 2, P = o + thick + 0.018; // the boards behind are in the battens' shade
+  for (let i = 0; i <= n; i++) {
+    const c = Math.min(u1 - h, Math.max(u0 + h, u0 + i * w)), t = timber(f, tones[Math.floor(chance(seed + i * 2.9) * tones.length)], 'y', i * 0.37 + seed), skin = { ...t, color: t.color.map((v) => Math.min(255, v * pale * (0.92 + 0.16 * chance(seed + i * 7.3)))) }; let from = y0;
+    for (const g of [...holes.filter((q) => q.u0 < c && q.u1 > c).sort((p, q) => p.y0 - q.y0), null]) { const a = g ? g.y0 : roof(c - h), b = g ? g.y0 : roof(c + h); if (Math.min(a, b) > from + 0.03) { m.flat(f, [[c - h, P, from], [c + h, P, from], [c + h, P, b], [c - h, P, a]], [0, 1, 0], skin); for (const [u, s, y] of [[c - h, -1, a], [c + h, 1, b]]) m.flat(f, [[u, o, from], [u, P, from], [u, P, y], [u, o, y]], [s, 0, 0], { ...skin, color: skin.color.map((v) => v * 0.8) }); } from = g ? g.y1 : 0; }
+  }
+}
+
+// A barn or shed of upright boards under one ridge. ridge: [o, y]; front, back: { o: its wall, eave: [o, y] }; cover: { sheet: a look } for corrugated sheets or { slates: a kind, grown } for slates; walls: for front, back, left and right (the sides at u0 and u1) what is
+// other than boards of `tones`: { look } painted or rendered, { tones, look } other boards, holes (places in u, or in o for the sides), open: no wall there, and dark inside. verge, cap: the boards up the gables and along the ridge.
+export function boardedBarn(m, f, { u0, u1, ridge: [om, ym], front, back, foot, cover, walls = {}, tones = SILVER, look = BOARDS, wide = 0.16, verge = look, cap = verge, over = 0.14, inside = of('render', 0x1c1a19), spout, seed = 1 }) {
+  const near = m.level > 2, fine = m.level > 1, drop = (S) => (ym - S.eave[1]) / Math.abs(S.eave[0] - om), y = (o) => ym - 0.09 - drop(o > om ? front : back) * Math.abs(o - om), a = u0 - over, b = u1 + over;
+  const wall = (g, s, place, w, k) => { const W = { ...place, holes: m.level > 0.5 ? flipped(s, w.holes ?? []) : [] }; if (w.open) return; if (w.look && !w.tones) m.wall(g, { ...W, look: w.look }); else uprightBoards(m, g, { ...W, tones: w.tones ?? tones, look: w.look ?? look, wide, seed: seed + k }); };
+  const R = f.back(0, 0), F = walls.front ?? {}, B = walls.back ?? {};
+  wall(f, 1, { u0, u1, o: front.o, y0: foot, top: [[u0, y(front.o)], [u1, y(front.o)]] }, F, 1); wall(R, -1, { u0: -u1, u1: -u0, o: -back.o, y0: foot, top: [[-u1, y(back.o)], [-u0, y(back.o)]] }, B, 2);
+  for (const [u, way, w] of [[u0, -1, walls.left ?? {}], [u1, 1, walls.right ?? {}]]) { const { g, s } = outward(f, u, way), line = [[back.o, y(back.o)], [om, y(om)], [front.o, y(front.o)]].map(([o, v]) => [s * o, v]).sort((p, q) => p[0] - q[0]); wall(g, s, { u0: line[0][0], u1: line[2][0], y0: foot, top: line }, w, 3 + way);
+    const edge = [back.eave, [om, ym], front.eave].map(([o, v]) => [s * o, v + 0.035]).sort((p, q) => p[0] - q[0]), deep = m.level < 1 ? 0.28 : 0.2; for (let i = 1; i < 3; i++) { const [[p, h], [q, k]] = [edge[i - 1], edge[i]]; m.flat(g, [[p, over + 0.01, h], [q, over + 0.01, k], [q, over + 0.01, k - deep], [p, over + 0.01, h - deep]], [0, 1, 0], verge); m.flat(g, [[p, 0, h - deep], [q, 0, k - deep], [q, over + 0.01, k - deep], [p, over + 0.01, h - deep]], [0, 0, -1], verge); } }
+  if (F.open || B.open || walls.left?.open || walls.right?.open) { m.box(f, u0 + 0.12, u1 - 0.12, back.o + 0.1, front.o - 0.1, foot, foot + 0.02, inside, { back: true }); for (const S of [front, back]) m.flat(f, [[u0, om, ym - 0.12], [u1, om, ym - 0.12], [u1, S.o, y(S.o) - 0.03], [u0, S.o, y(S.o) - 0.03]], [0, 0, -1], inside); const dark = { ...inside }; for (const [g, p, q, h] of [[f, u0, u1, back.o + 0.1], [R, -u1, -u0, -front.o + 0.1]]) if (!(g === f ? B.open : F.open)) m.wall(g, { u0: p, u1: q, o: h, y0: foot, top: [[p, y(g === f ? back.o : front.o) - 0.05], [q, y(g === f ? back.o : front.o) - 0.05]], look: dark }); for (const [u, way, w] of [[u0 + 0.12, 1, walls.left], [u1 - 0.12, -1, walls.right]]) if (!w?.open) { const { g, s } = outward(f, u, way), line = [[back.o, y(back.o) - 0.05], [om, y(om) - 0.05], [front.o, y(front.o) - 0.05]].map(([o, v]) => [s * o, v]).sort((p, q) => p[0] - q[0]); m.wall(g, { u0: line[0][0], u1: line[2][0], y0: foot, top: line, look: dark }); } }
+  for (const [S, k] of [[front, 1], [back, 2]]) { const e = S.eave, way = Math.sign(e[0] - om);
+    if (cover.slates) { slatePitch(m, f, { u0: a, u1: b, top: [om, ym], foot: e, kind: cover.slates, ...(cover.grown && { grown: cover.grown }), seed: seed + k, wide: 0.3, gauge: 0.22, fascia: verge, spout: spout ?? verge, trough: Boolean(spout) }); continue; }
+    corrugated(m, f, { u0: a, u1: b, o0: om, y0: ym, o1: e[0], y1: e[1] }, cover.sheet, { pitch: 0.15, deep: 0.028, seed: seed + k, vary: 0.1, ...cover.waves }); m.flat(f, [[a, om, ym - 0.05], [b, om, ym - 0.05], [b, e[0], e[1] - 0.05], [a, e[0], e[1] - 0.05]], [0, 0, -1], verge); m.flat(f, [[a, e[0] - way * 0.02, e[1] - 0.17], [b, e[0] - way * 0.02, e[1] - 0.17], [b, e[0] - way * 0.02, e[1] - 0.01], [a, e[0] - way * 0.02, e[1] - 0.01]], [0, way, 0], verge); }
+  if (fine) for (const S of [front, back]) { const w = near ? 0.17 : 0.2, s = Math.sign(S.eave[0] - om); m.flat(f, [[a, om, ym + 0.075], [b, om, ym + 0.075], [b, om + s * w, ym + 0.065 - w * drop(S)], [a, om + s * w, ym + 0.065 - w * drop(S)]], [0, s * drop(S), 1], cap); }
 }
