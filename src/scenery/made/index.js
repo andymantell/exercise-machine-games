@@ -27,6 +27,8 @@ import { OLDGRIMSBYBOARDED } from './oldgrimsbyboarded.js';
 import { ROUNDISLAND } from './roundisland.js';
 import { VICARAGE } from './vicarage.js';
 import { WESTERLY_HOUSE } from './westerlyhouse.js';
+import { WESTERLY_SHEDS } from './westerlysheds.js';
+import { NORTH_TRACK_SHED } from './northtrackshed.js';
 import { COVEAN_COTTAGE } from './coveancottage.js';
 import { THE_BARN } from './thebarn.js';
 import { THE_LOOKOUT } from './thelookout.js';
@@ -669,6 +671,8 @@ export const MADE = {
   ...LEMON_HALL,
   ...NETTED_BARN,
   ...WESTERLY_HOUSE,
+  ...WESTERLY_SHEDS,
+  ...NORTH_TRACK_SHED,
   ...HILL_WHITE_HOUSE,
   ...BEACH_ROAD_HOUSE,
   ...BEHIND_STRAND,

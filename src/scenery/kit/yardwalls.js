@@ -934,3 +934,14 @@ export function raisedBed(m, f, { edge, inner, foot, kerb = 0, face, wide = 0.34
     const s = side * (wide / 2), [g] = stretch(f, [p[0] + s, p[1]], [q[0] + s, q[1]]), n = Math.max(1, Math.round(long / 0.9)); for (let j = 0; j < n; j++) { const v = p[2] + ((q[2] - p[2]) * (j + 0.5)) / n - kerb; m.box(g, (long * j) / n, (long * (j + 1)) / n - 0.01, -0.14, 0.14, v - 0.3, v + 0.08, stone, { back: true }); }
   }
 }
+
+const WINDNET = of('render', 0x4f86ad);
+// A fence of woven windbreak netting on wooden posts, such as gardens and fowl runs near the shore have (round the pen on Bryher's north track, P94). line: [u, o, ground] at each corner; high: of the netting; gap: from post to post; net: its look, blue if not said.
+// Close to, each stretch hangs a little between its posts and the weave shows in bands; from far off it is one sheet, seen from both sides.
+export function windbreakFence(m, f, line, { high = 1.2, gap = 2.4, net = WINDNET, wood = of('boards', 0x8d8371), seed = 1 } = {}) {
+  const near = m.level > 2, fine = m.level > 1;
+  for (let i = 1; i < line.length; i++) { const [A, B] = [line[i - 1], line[i]], n = fine ? Math.max(1, Math.round(Math.hypot(B[0] - A[0], B[1] - A[1]) / gap)) : 1, out = [A[1] - B[1], B[0] - A[0], 0], l = Math.hypot(...out), P = (t, h) => [0, 1, 2].map((k) => A[k] + (B[k] - A[k]) * t + (k === 2 ? h : 0));
+    for (let k = 0; k < n; k++) { const S = near ? 4 : 1, R = near ? 5 : 1; for (let a = 0; a < S; a++) for (let b = 0; b < R; b++) { const q = (x, h) => P((k + x / S) / n, 0.06 + (high - 0.06) * (h / R) - (near && h === R ? 0.05 * Math.sin((x / S) * Math.PI) : 0)), c = [q(a, b), q(a + 1, b), q(a + 1, b + 1), q(a, b + 1)], look = { ...(near ? tint(net, seed + i * 7 + k * 3.1 + b * 1.7, 0.16) : net), whole: true }; for (const s of [-1, 1]) m.flat(f, c.map(([u, o, y]) => [u + (s * out[0] * 0.006) / l, o + (s * out[1] * 0.006) / l, y]), out.map((v) => v * s), look); } }
+    if (fine) for (let k = i > 1 ? 1 : 0; k <= n; k++) { const p = P(k / n, 0); m.mesh.bar(f.at(p[0], p[1], p[2] - 0.3), f.at(p[0], p[1], p[2] + high + 0.08), 0.04, tint(wood, seed + k * 2.3 + i), near ? 7 : 4); }
+  }
+}
