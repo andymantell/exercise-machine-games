@@ -31,3 +31,18 @@ export function meterBox(m, f, u0, u1, y0, y1, stripe) { if (m.level < 1) return
 
 // Small white lamps on a dark wire, hung in shallow loops from one point [u, o, y] of a frame to another.
 export function fairyLights(m, f, line, seed = 1) { if (m.level < 3) return; const WIRE = gloss(0x202124, 'black'), LAMP = gloss(0xecebe4); const [a, b] = line, l = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), n = Math.round(l / 0.17), at = (i) => { const t = i / n, s = 0.05 * Math.abs(Math.sin(t * l * 1.9 + seed)); return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t - s]; }; for (let i = 0; i < n; i++) { const p = at(i), q = at(i + 1); m.mesh.bar(f.at(...p), f.at(...q), 0.003, WIRE, 3); m.mesh.bar(f.at(...p), f.at(p[0] + 0.01 * (chance(i + seed) - 0.5), p[1] + 0.008, p[2] - 0.032), 0.006, LAMP, 5); } }
+
+const IRON = gloss(0x3a332c, 'black', 190);
+// An old iron wheel leaning on a wall, its foot at u, o: a rim on thin spokes about a hub. lean: how far its foot stands out from under its head.
+export function ironWheel(m, f, u, o, y, r = 0.4, { spokes = 6, lean = 0.12, turn = 0, look = IRON } = {}) {
+  if (m.level < 2) return; const near = m.level > 2, n = near ? 24 : 10, at = (a, k) => { const h = r + Math.sin(a) * k; return f.at(u + Math.cos(a) * k, o - (lean * h) / (2 * r), y + h); }, bar = (p, q, w, s) => m.mesh.bar(p, q, w, look, s);
+  for (let i = 0; i < n; i++) bar(at((i / n) * 6.2832, r), at(((i + 1) / n) * 6.2832, r), 0.011, near ? 5 : 3);
+  for (let i = 0; i < spokes; i++) { const a = turn + (i / spokes) * 6.2832; bar(at(a, 0.03), at(a, r), 0.007, 3); } if (near) bar(f.at(u, o - lean / 2 - 0.04, y + r), f.at(u, o - lean / 2 + 0.05, y + r), 0.035, 8);
+}
+
+const STEEL = gloss(0x8f979e, 'grey', 70), SOOT = gloss(0x2c2e31, 'black');
+// A flue of bright steel through a roof: a cone where it leaves the slates at height y, the pipe, a collar and a dark lid at `top`.
+export function steelFlue(m, f, u, o, y, top, r = 0.085) {
+  if (m.level < 1) return; const [x, , z] = f.at(u, o, 0), sides = m.level > 2 ? 16 : 6, turned = (rings, look) => m.mesh.lathe({ x, z, sides, rings, ...look });
+  turned([[r * 2.1, y - 0.22], [r * 2, y - 0.06], [r * 1.15, y + 0.14], [r, y + 0.16], [r, top - 0.1]], STEEL); if (m.level > 1) turned([[r, top - 0.11], [r * 1.5, top - 0.1], [r * 1.5, top - 0.06], [r * 0.9, top - 0.05], [r * 0.9, top - 0.01], [r * 1.7, top], [0.01, top + 0.03]], SOOT);
+}

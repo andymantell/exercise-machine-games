@@ -243,7 +243,8 @@ const PLANTS = {
   // A hedge of thick shining leaves, yellow-green at the tips (P1406).
   glossleaf(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, fine ? size * 0.78 : Math.max(0.84, size), seed, fine, [0x6c8228, 0x7f9632, 0x566f22].map(flat), 0.72, fine ? 0.3 : 1); if (fine) PLANTS.flecks(m, x, y, z, size, seed, fine, [0x86982c, 0x9dae3a, 0x6a7f26, 0xb0bd4c, 0x52691f, 0x778e2a], 2600, 0.02); },
   // A great tussock of thin leaves, arching over all round (P1374).
-  tussock(m, x, y, z, size, seed, fine) { for (let i = 0, n = fine ? 620 : 26; i < n; i++) { const q = rand(seed + i), a = i * 2.39996 + q, k = i / n, r = 0.24 * size * Math.sqrt(k); strap(m, x + Math.cos(a) * r, y - 0.03, z + Math.sin(a) * r, a, { long: size * (0.8 + 0.5 * q), wide: fine ? 0.014 : 0.08, lean: 0.1 + 0.75 * k + 0.2 * q, droop: 0.28 + 0.3 * rand(seed + i * 7), look: flat([0x4f6a2e, 0x6a8038, 0x3c5424, 0x869048, 0x5a7432][i % 5]), bits: fine ? 5 : 2 }); } },
+  tussock(m, x, y, z, size, seed, fine, tint = [0x4f6a2e, 0x6a8038, 0x3c5424, 0x869048, 0x5a7432]) { for (let i = 0, n = fine ? 620 : 26; i < n; i++) { const q = rand(seed + i), a = i * 2.39996 + q, k = i / n, r = 0.24 * size * Math.sqrt(k); strap(m, x + Math.cos(a) * r, y - 0.03, z + Math.sin(a) * r, a, { long: size * (0.8 + 0.5 * q), wide: fine ? 0.014 : 0.08, lean: 0.1 + 0.75 * k + 0.2 * q, droop: 0.28 + 0.3 * rand(seed + i * 7), look: flat(tint[i % 5]), bits: fine ? 5 : 2 }); } },
+  strawtussock(m, x, y, z, size, seed, fine) { PLANTS.tussock(m, x, y, z, size, seed, fine, [0xa39a5c, 0x8a8f48, 0xb8ab72, 0x6f7d3a, 0xc2b684]); }, // the same in winter, most of it straw (P787)
   // The seaside rose, Rosa rugosa: fresh crinkled leaves, a few magenta flowers standing at the ends of its shoots (P1374).
   rugosa(m, x, y, z, size, seed, fine) {
     PLANTS.bush(m, x, y, z, fine ? size * 0.72 : Math.max(0.84, size * 0.95), seed, fine, [0x3c5a26, 0x48682c, 0x33501f].map(flat), 0.72, fine ? 0.3 : 1); if (!fine) return; PLANTS.flecks(m, x, y, z, size * 0.95, seed, fine, [0x6a8c34, 0x7c9e40, 0x587a2c, 0x8fae4e, 0x4a6a28], 2100, 0.024);
@@ -348,8 +349,8 @@ const PLANTS = {
   blossom(m, x, y, z, size, seed, fine) { PLANTS.cloud(m, x, y, z, size, seed, fine, [0xd9a3a8, 0xc98a90, 0xe3bcb8, 0xa86a62, 0x7f8a4c, 0xcf9a9c]); },
   copperleaf(m, x, y, z, size, seed, fine) { PLANTS.cloud(m, x, y, z, size, seed, fine, [0x8a5a34, 0x9a6a3a, 0x74502e, 0x8f7a3e, 0x6f6a36]); },
   maroonleaf(m, x, y, z, size, seed, fine) { PLANTS.cloud(m, x, y, z, size, seed, fine, [0x5a2028, 0x6b2a30, 0x451a20, 0x7a3c36, 0x4f2a24]); }, // a shrub with dark red leaves (P1160)
-  cloud(m, x, y, z, size, seed, fine, tint) { // leaves and flowers all through a ball `size` across its half, not only on its skin
-    const looks = tint.map(flat), n = Math.round((fine ? 620 : 26) * size * size), w = fine ? 0.045 : 0.2;
+  cloud(m, x, y, z, size, seed, fine, tint, many = 620, leaf = 0.045) { // leaves and flowers all through a ball `size` across its half, not only on its skin
+    const looks = tint.map(flat), n = Math.round((fine ? many : 26) * size * size), w = fine ? leaf : 0.2;
     for (let i = 0; i < n; i++) { const r = size * (0.35 + 0.65 * Math.sqrt(rand(seed + i))), h = 2 * rand(seed + i * 3) - 1, a = i * 2.39996, e = Math.sqrt(1 - h * h), p = [x + Math.cos(a) * e * r, y + size * 0.35 + h * r * 0.7, z + Math.sin(a) * e * r], t = rand(seed + i * 7) * 6.28, s = [Math.cos(t), 0.3 * Math.sin(t * 2), Math.sin(t)], v = [-s[2] * 0.6, 0.7, s[0] * 0.6], q = (g, k) => p.map((c, j) => c + s[j] * g * w + v[j] * k * w); m.blade([q(-1, 0), q(0, -1), q(1, 0), q(0, 1)], unit(Math.cos(a) * e, 0.6 + h * 0.4, Math.sin(a) * e), looks[i % looks.length]); }
   },
   // Hebe or its like: a close round shrub of small grey-green leaves (P1402).
@@ -459,6 +460,13 @@ const PLANTS = {
   greenaeonium(m, x, y, z, size, seed, fine) { PLANTS.cloud(m, x, y + size * 0.05, z, size * 0.55, seed, fine, [0x3f5524, 0x334719, 0x4d6229, 0x5a5a34]); PLANTS.aeonium(m, x, y - size * 0.25, z, size, seed, fine, [0x64802f, 0x55722a, 0x7a9239], 0xa8a647, 3.4); },
   // What hangs on an old wall by its roots, leaf all round and nothing under it (P324).
   hanger(m, x, y, z, size, seed, fine) { PLANTS.cloud(m, x, y, z, size * 0.6, seed, fine, [0x4c6a2c, 0x3d5824, 0x638038, 0x7d8a3c]); PLANTS.cloud(m, x, y - size * 0.3, z, size * 0.42, seed + 2, fine, [0x4c6a2c, 0x34491f, 0x6d7436]); },
+  // Ivy close over old stones, small dark leaves with a few bright ones; set it in the face of a wall (P787).
+  ivy(m, x, y, z, size, seed, fine) { PLANTS.cloud(m, x, y - size * 0.35, z, size, seed, fine, [0x2c4a1c, 0x23401a, 0x38591f, 0x1d3616, 0x5a7c34], 2600, 0.03); },
+  // What creeps down a wall beside it: fresh small leaves (P787).
+  freshivy(m, x, y, z, size, seed, fine) { PLANTS.cloud(m, x, y - size * 0.35, z, size, seed, fine, [0x4f7a26, 0x5f8c30, 0x3f661f, 0x76a040], 2200, 0.03); },
+  // And two more that hang on that wall: a small-leaved creeper gone brown for the winter, and green aeoniums crowded down its face, yellow at the edge (P787).
+  russetivy(m, x, y, z, size, seed, fine) { PLANTS.cloud(m, x, y - size * 0.35, z, size, seed, fine, [0x5f4c34, 0x4d3e2b, 0x71603c, 0x56602f, 0x6a4a36], 3000, 0.022); },
+  aeoniumfall(m, x, y, z, size, seed, fine) { PLANTS.cloud(m, x, y - size * 0.35, z, size, seed, fine, [0x86a136, 0x9ab545, 0x6d8a2c, 0xb2c158, 0x7c9a34], 1300, 0.055); },
   // A low mound of small fresh leaves with a few purple daisies open on it (P1364).
   capedaisies(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size * 0.95, seed, fine, [0x3f5a28, 0x4a662e, 0x365024].map(flat), 0.42, 0.3); if (!fine) return; PLANTS.flecks(m, x, y, z, size, seed, fine, [0x5a7a35, 0x4b6a2c, 0x6b8a40, 0x3f5c26], 1900, 0.025); PLANTS.flecks(m, x, y + 0.02, z, size * 1.02, seed + 3, fine, [0xa8588f, 0x91447d, 0xb870a4], 9, 0.027); },
   golddaisies(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size * 0.95, seed, fine, [0x4a6630, 0x557338, 0x3f5a28].map(flat), 0.42, 0.3); if (!fine) { PLANTS.flecks(m, x, y, z, size, seed, true, [0xe2a41c, 0xeab42c], 26, 0.09); return; } PLANTS.flecks(m, x, y, z, size, seed, fine, [0x5a7a35, 0x4b6a2c, 0x6b8a40, 0x3f5c26], 1300, 0.025); PLANTS.flecks(m, x, y + 0.02, z, size * 1.03, seed + 3, fine, [0xe2a41c, 0xeab42c, 0xd98f14, 0xf0c23a], 520, 0.034); }, // the same under gold daisies (P1295, P1352)

@@ -1,6 +1,7 @@
 // Windows, doors and what goes with them, more than kit.js has: what a wall leaves open (for the `holes` of a wall), sills, and windows with a shape of their own.
-import { chance, PAINTS } from '../kit.js';
-import { Frame } from '../parts.js';
+import { block, chance, PAINTS } from '../kit.js';
+import { Frame, lin } from '../parts.js';
+import { LAYER } from '../textures.js';
 import { gloss, of } from './basics.js';
 
 const OAK = gloss(0x866748, 'brown');
@@ -70,4 +71,13 @@ export function bowWindow(m, f, { a, b, y0, y1, rise = 0.24, hood = 0, light = {
   if (hood) { band(0.05, y1 + 0.03, 0.1, y1 + 0.1, paint); band(0.1, y1 + 0.1, 0.1, y1 + hood, paint); band(0.1, y1 + hood, 0.02, y1 + hood + 0.03, paint); m.flat(f, ring(0.02, y1 + hood + 0.03), [0, 0, 1], paint); return; }
   const p = ring(0.07, y1 + 0.03), top = y1 + 0.2; for (let i = 0; i < N; i++) { const [u] = p[i], [v] = p[i + 1], look = { ...HUNG, color: HUNG.color.map((k) => k * (0.85 + 0.3 * chance(seed + i))) }; m.flat(f, [p[i], p[i + 1], [v, LIP + 0.014, top], [u, LIP + 0.014, top]], [0, 1, 0.8], look); }
   m.flat(f, ring(0.07, y1 + 0.03), [0, 0, -1], paint);
+}
+
+// A long strip of glass under an eave, as on old workshops: panes [u0, u1] of any width between broad painted posts, standing at o, with a thin slab under it.
+export function lightStrip(m, f, o, { u0, u1, y0, y1, panes, look, slab = STONE_SILL, rail = 0.1, seed = 5 }) {
+  const near = m.level > 2, bar = (a, b, p, q, c, d, l) => (near ? block(m, f, a, b, p, q, c, d, l, { c: 0.006, back: true }) : m.box(f, a, b, p, q, c, d, l, { under: true }));
+  if (m.level < 1) { m.flat(f, [[u0, o, y0], [u1, o, y0], [u1, o, y1], [u0, o, y1]], [0, 1, 0], look); return; }
+  const posts = [[u0, panes[0][0]], ...panes.slice(1).map((p, i) => [panes[i][1], p[0]]), [panes.at(-1)[1], u1]];
+  for (const [i, [a, b]] of panes.entries()) m.flat(f, [[a, o - 0.05, y0 + rail], [b, o - 0.05, y0 + rail], [b, o - 0.05, y1 - 0.06], [a, o - 0.05, y1 - 0.06]], [0, 1, 0], { layer: LAYER.render, color: lin(0xffffff), open: 7, seed: seed + i * 7.3, face: [0.6, 1], uv: () => [0.3, 0] });
+  for (const [a, b] of posts) bar(a, b, o - 0.07, o + 0.005, y0, y1, look); bar(u0, u1, o - 0.07, o + 0.012, y0, y0 + rail, look); bar(u0, u1, o - 0.07, o + 0.012, y1 - 0.06, y1, look); if (m.level > 1) bar(u0 - 0.02, u1 + 0.02, o - 0.07, o + 0.07, y0 - 0.045, y0, slab);
 }

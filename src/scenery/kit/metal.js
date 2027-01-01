@@ -21,3 +21,10 @@ export function timberSteps(m, f, [a, b], [o0, y0], [o1, y1], { n = m.level > 1 
     if (m.level < 2) continue; m.mesh.bar(f.at(g, o0, y0 + 0.95), f.at(g, o1, y1 + 0.95), 0.035, rail, 6); for (const k of [0, n / 2, n]) { const [o, y] = at(k); m.box(f, g - 0.045, g + 0.045, o - 0.045, o + 0.045, y - 0.4, y + 1.0, rail, { back: true }); }
   }
 }
+
+// An old iron garden gate, rusty: round bars bent over in hoops above its top rail, from [u, o] to [u, o] of a frame, so that it may stand open. high: to the top of the hoops.
+export function hoopGate(m, f, [a, p], [b, q], y, high = 1.15, look = of('concrete', 0x6b3a22)) {
+  if (m.level < 1) return; const l = Math.hypot(b - a, q - p), near = m.level > 2, n = Math.max(2, Math.round(l / (near ? 0.17 : 0.34))), at = (t, h) => f.at(a + (b - a) * t, p + (q - p) * t, y + h), bar = (v, w, r = 0.01, s = 5) => m.mesh.bar(v, w, r, look, near ? s : 3), neck = high - 0.5 / n * l;
+  for (const h of [0.08, 0.5, neck - 0.1]) bar(at(0, h), at(1, h), 0.016); for (const t of [0, 1]) bar(at(t, -0.05), at(t, neck + 0.05), 0.02);
+  for (let i = 0; i < n; i++) { const c = (i + 0.5) / n, w = 0.32 / n, s = near ? 6 : 2, arc = (k) => at(c - w * Math.cos((k / s) * Math.PI), neck + (high - neck) * Math.sin((k / s) * Math.PI)); bar(at(c - w, 0.08), at(c - w, neck)); bar(at(c + w, 0.08), at(c + w, neck)); for (let k = 0; k < s; k++) bar(arc(k), arc(k + 1)); }
+}
