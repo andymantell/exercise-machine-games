@@ -10,7 +10,7 @@ import { plainPot } from '../kit/chimneys.js';
 import { bentPipe, dishAt, telegraphPole, wallDish, wire } from '../kit/fittings.js';
 import { binStore, boatBench, cushionBox, kettleGrill, steamer, sunshade, teakChair, teakTable } from '../kit/furniture.js';
 import { bigFlags, deck, drainCover, flagPath, flags } from '../kit/ground.js';
-import { flowerSpire, grow, mat, palmTree, plumedPalm } from '../kit/planting.js';
+import { flowerSpire, grow, growShrubs, mat, palmTree, plumedPalm } from '../kit/planting.js';
 import { bargeLine, capTiles, crest, eaveBoards, paleRuns, slateSlope, slateVent, vergeBed } from '../kit/roofs.js';
 import { granitePier, lichenRounds, wallFace, wallFlank, wallRear } from '../kit/walls.js';
 import { boxSash, casement, oakLight } from '../kit/windows.js';
@@ -72,7 +72,7 @@ function meetingHouse(m) {
   wallFace(m, f, { u0: 5.8, u1: 7.0, o: 0.5, y0: 16, top: level(5.8, 7.0, 16.52), stone: BLOCKS, seed: 21 }); for (const [u, way] of [[5.8, -1], [7.0, 1]]) wallFlank(m, f, u, way, { o0: 0, o1: 0.5, y0: 16, top: 16.52, stone: BLOCKS, seed: 22 + way }); block(m, f, 5.72, 7.05, 0, 0.58, 16.52, 16.59, SILL, { c: 0.01 }); block(m, f, 6.3, 6.95, 0.05, 0.5, 16.59, 16.72, of('concrete', 0x8c8071), { c: 0.03 }); m.box(f, 6.62, 6.92, 0.5, 0.515, 16.2, 16.44, of('concrete', 0xb08a63)); for (let i = 0; i < 4; i++) m.box(f, 6.64, 6.9, 0.515, 0.52, 16.225 + i * 0.053, 16.25 + i * 0.053, BLACK);
   lichenRounds(m, f, [[1.9, 18.3, 0.08], [2.6, 17.1, 0.05], [3.1, 18.9, 0.1], [3.9, 18.5, 0.06], [4.3, 17.2, 0.045], [6.2, 18.8, 0.09], [7.3, 18.1, 0.07], [7.9, 17.5, 0.1], [7.6, 18.95, 0.12], [8.3, 18.6, 0.055], [10.4, 18.2, 0.085], [11.2, 17.3, 0.06], [11.9, 18.7, 0.1], [12.4, 17.8, 0.05], [14.6, 17.6, 0.07], [15.4, 17.0, 0.08]]);
   for (const [a, b] of [[-8.1, -7.7], [-8.95, -8.55]]) { const [p, q] = [Math.min(se * a, se * b), Math.max(se * a, se * b)]; block(m, ge, p, q, 16.8, 16.9, 16.15, 16.75, WHITE, { c: 0.015 }); m.box(ge, p + 0.03, q - 0.03, 16.9, 16.906, 16.18, 16.72, of('render', 0xe4e6e5)); }
-  wallDish(m, ge, se * -1.9, 16.82, 17.45, gloss(0x5f6468, 'grey'), 0.36, 0.1, BLACK); m.box(ge, Math.min(se * -5.95, se * -4.75), Math.max(se * -5.95, se * -4.75), 16.62, 17.15, 15.72, 15.85, SILL); m.box(ge, Math.min(se * -5.7, se * -5.0), Math.max(se * -5.7, se * -5.0), 17.15, 17.6, 15.78, 15.8, BLACK);
+  wallDish(m, ge, se * -1.9, 16.82, 17.45, gloss(0x5f6468, 'grey'), 0.36, -1.1, BLACK); m.box(ge, Math.min(se * -5.95, se * -4.75), Math.max(se * -5.95, se * -4.75), 16.62, 17.15, 15.72, 15.85, SILL); m.box(ge, Math.min(se * -5.7, se * -5.0), Math.max(se * -5.7, se * -5.0), 17.15, 17.6, 15.78, 15.8, BLACK);
 }
 
 // The garden room under the west lean-to: oak posts and glass over a low wall, a slate shelf outside it
@@ -134,7 +134,7 @@ function eastGarden(m) {
   built([[24.6, -1.9, 15.5, 16.55], [28, -2.2, 15.5, 16.4], [31.0, -2.5, 15.3, 16.5]], 71); built([[16.8, 0.1, 15.6, 17.55], [18.6, 0.14, 15.6, 17.35], [20.5, 0.14, 15.6, 17.5], [22.4, 0.14, 15.5, 17.3]], 73, { upright: 0.15 });
   granitePier(m, f, 22.2, 22.85, -0.5, 0.18, 15.3, 17.5, 75, FIELD); granitePier(m, f, 24.1, 24.75, -2.3, -1.65, 15.3, 17.4, 77, FIELD); palingGate(m, f, [22.85, -0.25], [24.15, -1.7], 15.82, 1.42, { paint: GREEN, pales: 15, arch: 0, post: 0.07 });
   flags(m, f, [[16.85, -3.5], [22.9, -0.9], [24.0, -2.0], [20.2, -4.9], [18.9, -6.3], [16.85, -6.3]], 15.8, 5); flagPath(m, f, 18.1, 19.0, [[-6.2, 15.79], [-9.2, 15.63], [-13.2, 15.4]], 7);
-  if (m.level > 1) { teakTable(m, f, 24.6, -8.3, 1.75, 1.0, 15.48); for (const [u, o, t] of [[24.15, -7.35, 3.14], [25.05, -7.35, 3.14], [24.15, -9.25, 0], [25.05, -9.25, 0], [23.3, -8.3, -1.57], [25.95, -8.3, 1.57]]) teakChair(m, f, u, o, 15.46, t, 0x837b6f); steamer(m, f, 21.3, -7.9, 15.5, 1.15, false, FELT); steamer(m, f, 21.0, -9.0, 15.5, 1.1, false, FELT); kettleGrill(m, f, 21.1, -12.0, 15.38); cushionBox(m, f, 18.95, 20.15, -12.3, -11.6, 15.4); }
+  if (m.level > 1) { teakTable(m, f, 24.6, -8.3, 1.75, 1.0, 15.48); for (const [u, o, t] of [[24.15, -7.35, 3.14], [25.05, -7.35, 3.14], [24.15, -9.25, 0], [25.05, -9.25, 0], [23.3, -8.3, -1.57], [25.95, -8.3, 1.57]]) teakChair(m, f, u, o, 15.46, t, 0x837b6f); steamer(m, f, 21.3, -7.9, 15.5, 1.15, false, FELT); steamer(m, f, 21.0, -9.0, 15.5, 1.1, false, FELT); kettleGrill(m, f, 21.1, -12.0, 15.38); cushionBox(m, f, 18.95, 20.15, -12.3, -11.6, 15.4, { look: of('boards', 0x6b5543), lid: of('render', 0xb9bdbb) }); }
   sunshade(m, f, 24.6, -8.3, 15.48, { top: 2.5, r: 1.75, turn: 0.15, canvas: of('render', 0xe6ddc4) });
   palm(m, f, [18.6, -4.3, 15.6], [18.35, -4.5, 18.3], [[17.7, -4.6, 19.95, 1.3], [18.2, -4.2, 20.0, 1.15], [17.1, -5.3, 19.3, 1.1], [17.6, -5.1, 18.9, 0.95]]); palm(m, f, [17.75, -2.3, 15.7], [17.8, -2.4, 18.0], [[17.85, -2.5, 19.8, 1.25], [17.3, -1.9, 18.75, 1.2], [18.2, -2.0, 18.95, 1.1], [17.3, -2.8, 19.1, 1.0]]); palm(m, f, [18.7, -3.5, 15.6], [18.65, -3.8, 17.3], [[18.62, -4.0, 18.5, 1.2]]);
   plumedPalm(m, f, 29.1, -4.1, 15.5, [[-0.5, 0.45, 18.55, 1.35], [0.15, 0.55, 18.9, 1.35], [0.5, -0.1, 18.4, 1.3], [-0.2, -0.3, 18.9, 1.25]], [[0.1, 0.3, 19.1, 0.45], [0.45, 0.2, 18.7, 0.45]], 0.5, { thick: 0.14 }); plumedPalm(m, f, 30.4, -6.3, 15.4, [[-0.1, 0.2, 19.1, 1.3], [0.4, -0.2, 18.7, 1.3], [-0.45, -0.1, 18.5, 1.3]], [[0.1, 0.2, 19.3, 0.45], [-0.4, 0.1, 18.8, 0.45]], 0.55, { thick: 0.14 }); palm(m, f, [21.4, -1.0, 15.6], [21.5, -0.95, 17.1], [[21.8, -0.8, 18.4, 1.1], [21.2, -1.1, 18.0, 1.1], [21.5, -0.6, 17.7, 1.0]]);
@@ -153,7 +153,7 @@ function westGarden(m) {
   // the gate at the corner of the house, the stack of stones it hangs from, and the path of buff slabs to the lane
   palingGate(m, f, [0.86, 1.28], [1.0, 0.1], 16.28, 1.5, { paint: GREEN, pales: 9, arch: 0.16 }); const heap = [[-3.2, 2.0, 15.9, 17.2], [-1.4, 1.75, 15.9, 17.5], [0.7, 1.6, 15.9, 17.55]]; dryWall(m, f, heap, 1, 81, 0.42, LOOSE); dryWall(m, f, heap, -1, 83, 0.42, LOOSE);
   const path = (a, b, half, seed, y) => { const A = f.at(...a, 0), B2 = f.at(...b, 0), g = new Frame(A[0], A[2], B2[0] - A[0], B2[2] - A[2]), l = Math.hypot(B2[0] - A[0], B2[2] - A[2]); bigFlags(m, g, 0, l, -half, half, y, BUFFS, { size: 0.55, deep: 0.5, seed }); };
-  path([0.7, 0.7], [5.6, 1.75], 0.55, 3, 16.41); path([5.1, 1.6], [8.7, 3.8], 0.6, 5, 16.37); bigFlags(m, f, 6.9, 9.25, 0.06, 3.5, 16.385, BUFFS, { size: 0.45, deep: 0.47, seed: 7 });
+  path([0.7, 0.7], [5.6, 1.75], 0.55, 3, 16.39); path([5.1, 1.6], [8.7, 3.8], 0.6, 5, 16.345); bigFlags(m, f, 6.9, 9.25, 0.06, 3.5, 16.35, BUFFS, { size: 0.45, deep: 0.47, seed: 7 });
   // the grassy mound between the path and the lane, and the bench on its far end
   const rise = (u, o) => 16.18 + 0.62 * Math.max(0, 1 - ((u + 0.6) / 6.6) ** 2) * Math.max(0, 1 - ((o - 4.3) / 2.6) ** 2); mat(m, f, [-6.6, 5.8], (u) => 1.75 + Math.max(0, u - 2) * 0.16, (u) => 6.9 - Math.max(0, u) * 0.38, rise, { rough: 0.07, thick: 420, tall: 0.01, long: 0.09, leaf: 0.3, leaves: [0x5d7a35, 0x6b8840, 0x4f6c2c, 0x7c8f4a], under: [0x56702f, 0x5f7a36, 0x6a8340], blades: [0x9aa05c, 0x87964c] });
   boatBench(m, f, -2.1, 7.0, 16.28, 0.72);
@@ -162,7 +162,7 @@ function westGarden(m) {
   if (m.level > 1) { teakTable(m, f, -1.9, -13.4, 1.3, 0.9, 15.45); for (const [u, o, t] of [[-3.0, -13.4, -1.57], [-0.8, -13.4, 1.57], [-1.9, -12.75, 3.14]]) teakChair(m, f, u, o, 15.45, t, 0x8d8375); }
   plumedPalm(m, f, -5.9, -4.9, 15.9, [[-0.4, 0.2, 19.5, 2.0], [0.5, 0.35, 19.1, 2.0], [0.1, -0.5, 19.8, 2.0], [-0.8, -0.4, 18.6, 1.8], [0.7, -0.5, 18.5, 1.8], [-0.1, 0.7, 18.3, 1.8]], [[-0.1, 0, 19.9, 0.5], [0.8, 0.2, 18.7, 0.5], [-0.9, 0.1, 18.6, 0.5]], 0.45, { thick: 0.16 });
   plumedPalm(m, f, -7.3, 9.6, 15.9, [[0, 0, 18.6, 1.6], [0.9, 0.5, 17.7, 1.4], [-0.5, 0.9, 17.6, 1.4]], [[0.1, 0.1, 19.0, 0.5], [1.0, 0.7, 18.1, 0.5]], 0.5, { thick: 0.13 }); palm(m, f, [-9.1, -3.5, 15.8], [-9.0, -3.5, 18.3], [[-9.4, -3.3, 19.7, 1.5], [-8.6, -3.8, 19.9, 1.5], [-9.0, -3.0, 19.2, 1.4], [-9.3, -4.1, 19.1, 1.4]]);
-  grow(m, 'doctors');
+  grow(m, 'doctors'); growShrubs(m, 'doctorsshrubs');
 }
 function nursesGarden(m) {
   const f = N; wall(m, f, [[-34.7, -7.1, 13.6, 15.4], [-22.3, -4.75, 14.6, 16.2], [-12.5, -2.9, 15.1, 16.6], [-6.4, -0.95, 15.3, 16.6], [-2.1, -0.5, 15.4, 16.7]], 91, { thick: 0.45, how: GREY });

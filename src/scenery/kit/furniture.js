@@ -235,8 +235,8 @@ export function castTableSet(m, f, u, o, y) {
 
 const CHEST = of('render', 0x8a979b);
 const LID = of('render', 0xa9b4b6);
-// A box for cushions.
-export const cushionBox = (m, f, u0, u1, o0, o1, y) => { if (m.level < 2) return; m.box(f, u0, u1, o0, o1, y, y + 0.58, CHEST, { back: true }); m.box(f, u0 - 0.03, u1 + 0.03, o0 - 0.03, o1 + 0.03, y + 0.58, y + 0.64, LID, { back: true, under: true }); };
+// A box for cushions; look: its sides, lid: its lid, if not the usual.
+export const cushionBox = (m, f, u0, u1, o0, o1, y, { look = CHEST, lid = LID } = {}) => { if (m.level < 2) return; m.box(f, u0, u1, o0, o1, y, y + 0.58, look, { back: true }); m.box(f, u0 - 0.03, u1 + 0.03, o0 - 0.03, o1 + 0.03, y + 0.58, y + 0.64, lid, { back: true, under: true }); };
 
 const PI = Math.PI;
 // A table for so many a side, a chair at each end, with a parasol shut over it.

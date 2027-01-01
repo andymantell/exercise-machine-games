@@ -170,7 +170,7 @@ What stands in a garden or on a terrace: chairs, tables, parasols, barbecues, po
 - `openAirer(f, u, o, y, top, r = 1.25)`: A clothes airer that turns on its post, open.
 - `loweredAirer([x, y, z], turn)`: A rotary airer, its arms half let down (P1505 has one by each chalet, blue-green).
 - `castTableSet(f, u, o, y)`: A round table of cast metal with six chairs, and a parasol through it (P1421).
-- `cushionBox(f, u0, u1, o0, o1, y)`: A box for cushions.
+- `cushionBox(f, u0, u1, o0, o1, y, { look = CHEST, lid = LID } = {})`: A box for cushions; look: its sides, lid: its lid, if not the usual.
 - `diningSet(f, u, o, y, { l = 1.9, w = 0.95, side = 2, ends = 2, shade = 2.4, turn = false } = {})`: A table for so many a side, a chair at each end, with a parasol shut over it.
 - `wickerChair(f, u, o, y, a)`: A wicker armchair, dark brown, looking `a` round from +o.
 - `weatheredChair(f, y)`: A weathered teak chair with arms, standing at the middle of its own frame f (`turnedAt`) and looking to +o.
