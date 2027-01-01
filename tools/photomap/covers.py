@@ -47,10 +47,11 @@ def points(things, dtm, dsm):
     rings = [(k, np.reshape(r, (-1, 2)) / 10) for k, t in enumerate(things) for r in t["r"]]
     boxes = np.array([[*r.min(0), *r.max(0)] for _, r in rings])
     out = []
+    deck = np.array([things[k].get("k") == "quay" for k, _ in rings])
     for n, (k, ring) in enumerate(rings):
         nxt = np.roll(ring, -1, 0)
         way = np.sign(np.sum(ring[:, 0] * nxt[:, 1] - nxt[:, 0] * ring[:, 1]))
-        near = [m for m in np.flatnonzero((boxes[:, 0] < boxes[n, 2] + 2) & (boxes[:, 2] > boxes[n, 0] - 2) & (boxes[:, 1] < boxes[n, 3] + 2) & (boxes[:, 3] > boxes[n, 1] - 2)) if m != n]
+        near = [m for m in np.flatnonzero((boxes[:, 0] < boxes[n, 2] + 2) & (boxes[:, 2] > boxes[n, 0] - 2) & (boxes[:, 1] < boxes[n, 3] + 2) & (boxes[:, 3] > boxes[n, 1] - 2) & ~deck) if m != n]     # what stands on a quay is not joined to it
         for a, b in zip(ring, nxt):
             long = math.dist(a, b)
             if long < 0.6:
@@ -84,6 +85,12 @@ def project(v, w, h, x, y, z):
         f, face, tip, stretch = r["focal"], math.radians(r["face"]), math.radians(r["tip"]), r["stretch"]
         turn = (np.arctan2(dx, -dz) - face + math.pi) % (2 * math.pi) - math.pi
         return w / 2 + f * turn, h / 2 - f * stretch * (np.arctan2(dy, np.hypot(dx, dz)) - tip), f / away
+    if "camera" in v:                   # solved by step 3: turned by yaw, pitch and roll, and its middle need not be the photo's
+        c = v["camera"]
+        side, ahead = dx * math.cos(c["yaw"]) + dz * math.sin(c["yaw"]), dx * math.sin(c["yaw"]) - dz * math.cos(c["yaw"])
+        deep, up = ahead * math.cos(c["pitch"]) + dy * math.sin(c["pitch"]), dy * math.cos(c["pitch"]) - ahead * math.sin(c["pitch"])
+        good = np.where(deep > 0.5, deep, np.nan)
+        return c["cx"] + c["F"] * (side * math.cos(c["roll"]) + up * math.sin(c["roll"])) / good, c["cy"] - c["F"] * (up * math.cos(c["roll"]) - side * math.sin(c["roll"])) / good, c["F"] / good
     to = np.subtract(e[3:], e[:3])
     face, tip, roll = math.atan2(to[0], -to[2]), math.atan2(to[1], math.hypot(to[0], to[2])), math.radians(v.get("tilt", 0))
     f = h / 2 / math.tan(math.radians(v["angle"] / 2))
@@ -109,14 +116,16 @@ def clear(eye, x, y, z, dsm, low):
     return ok
 
 
-def shown(v, w, h, spots, dsm, sides, low):
-    """{ building: [N, E, S, W, roof] } in tenths of a pixel to the metre."""
+def shown(v, w, h, spots, dsm, sides, low, part=1 / 3):
+    """{ building: [N, E, S, W, roof] } in tenths of a pixel to the metre. part: how much of a side must show for it to count, of the third at least
+    that must be inside the picture."""
     eye, (k, side, long, x, y, z, fx, fz) = np.array(v["eye"][:3]), spots.T
     px, py, fine = project(v, w, h, x, y, z)
     d = np.stack([eye[0] - x, eye[1] - y, eye[2] - z], 1)
     d /= np.linalg.norm(d, axis=1)[:, None]
     slant = np.where(side < 4, d[:, 0] * fx + d[:, 2] * fz, d[:, 1] + 0.35)     # a pitched roof shows from low down too
     ok = (px > 0) & (px < w) & (py > 0) & (py < h) & (slant > 0.17) & (fine * slant > 0.6)
+    framed = ok.copy()
     ok[ok] = clear(eye, x[ok], y[ok], z[ok], dsm, low)
     fine = fine * np.minimum(slant, 1) * ok
     out = {}
@@ -125,8 +134,8 @@ def shown(v, w, h, spots, dsm, sides, low):
         for s in range(5):
             on = (k == b) & (side == s)
             most = long[on & ok].sum()
-            # a side counts if a third of it shows; what does is as clear as its middle point
-            row.append(int(round(10 * float(np.median(fine[on & ok])))) if most and most > sides[b][s] / 3 else 0)
+            # what shows of a side is as clear as its middle point
+            row.append(int(round(10 * float(np.median(fine[on & ok])))) if most and most > sides[b][s] * part and long[on & framed].sum() > sides[b][s] / 3 else 0)
         if max(row) >= 10 * FAIR / 2:
             out[b] = row
     return out

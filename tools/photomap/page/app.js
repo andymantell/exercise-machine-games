@@ -14,6 +14,9 @@ import { createComments } from './comments.js';
 import { gather, reach, sidesOf, tally, words } from './covers.js';
 import { readPlace } from './places.js';
 import { createReviews } from './reviews.js';
+import { because, better, GRADES, gradeOf as graded, listOf } from './grades.js';
+import built from './built.json';
+import guesses from '../guesses.json';
 import { NUMBERS, PHOTOS, whole } from './whole.js';
 {
 const $ = (id) => document.getElementById(id);
@@ -22,7 +25,7 @@ const canvas = document.querySelector('canvas'), g = canvas.getContext('2d'), st
 const BIG = 0.05, SMALL = 0.3;  // how far in the map must be, in pixels a metre, for the landmarks and the other places to show
 const SEEN = 4;                 // per cent of the compass a building must be seen from to count as seen from the water
 const OLD = 1995;               // up to this year a photo counts as an old one
-const POOR = 45, FAIR = 20;     // a building's fault (build_map.py) from which it is graded so
+const HOW = { built, made: new Set(__MADE__), guesses: new Set(guesses) }; // __MADE__: the buildings made by hand as this page was built (vite.config.js)
 const photos = new Map(), links = new Map(), covers = new Map(), things = new Map();
 let covered = new Map();        // by building, the photos that show it, the clearest first
 let map = null, db = null, assets = null, ready = false;
@@ -42,12 +45,15 @@ const showing = (id) => [...new Set([...(covered.get(id) || []).map((c) => c.pho
 const yearOf = (p) => +(/\b(1[89]|20)\d\d\b/.exec(p?.year || p?.taken || '') || [0])[0]; // Andy's, or else the file's
 const num = (p) => (p?.no ? `P${p.no}` : ''); // what a photo is called in the chat: given once, and it never changes
 const list = () => [...photos.entries()].sort((a, b) => b[1].at - a[1].at);
-const gradeOf = (t) => (t.q === undefined || t.k === 'spot' ? null : t.q >= POOR ? 'poor' : t.q >= FAIR ? 'fair' : 'good');
-const badge = (t) => { const g = gradeOf(t); return g ? make('span', { className: `grade ${g}`, textContent: g[0].toUpperCase() + g.slice(1) }) : ''; };
-// What is good and bad about a building in the game, the worst first.
+const gradeOf = (t) => graded(t, covered.get(t.i), HOW), gradeName = (g) => GRADES.find((o) => o.key === g).name; // how it was made (grades.js)
+const badge = (t) => { const g = gradeOf(t); return g ? make('span', { className: `grade ${g}`, textContent: gradeName(g) }) : ''; };
+const numOf = (id) => num(photos.get(id)), waits = (t) => !!better(t, gradeOf(t), covered.get(t.i), HOW, numOf); // a close photo has come that it was not made from
+const rests = (t) => because(t, gradeOf(t), covered.get(t.i), HOW, numOf, [...links.values()].filter((l) => l.thing === t.i && photos.has(l.photo)).map((l) => l.photo));
+// What is good and bad about a building in the game, the worst first. One made by hand has only what its grade rests on: what is known of the rest (`h`) is about the plain block that stood there before.
 function why(t) {
-  if (!t.h) return gradeOf(t) ? [t.k === 'quay' ? 'Traced off the laser survey.' : 'Made by hand from photographs and the laser survey.'] : ['The game leaves this one out.'];
-  const [wall, cover, roof] = t.h, seen = t.v ? `${t.v[1]} m away in ${map.views[t.v[0]].startsWith('Aerial') ? 'an' : 'the 360 at'} ${map.views[t.v[0]].replace('Aerial', 'aerial')}` : '', out = [];
+  const g = gradeOf(t); if (!g) return [t.k === 'quay' ? 'Traced off the laser survey.' : 'The game leaves this one out.'];
+  if (g !== 'plain' || !t.h) return [rests(t)];
+  const [wall, cover, roof] = t.h, seen = t.v ? `${t.v[1]} m away in ${map.views[t.v[0]].startsWith('Aerial') ? 'an' : 'the 360 at'} ${map.views[t.v[0]].replace('Aerial', 'aerial')}` : '', out = [rests(t)];
   if (roof === -2) out.push('The 2023 laser survey found nothing standing here. Is it gone, or newer than that?');
   else if (roof > 0.6) out.push(`Its roof is about ${roof} m off the laser survey.`);
   if (!wall && !cover) out.push('Walls and roof covering are guesses.');
@@ -119,7 +125,7 @@ const hang3 = () => { if (!world || checks.on) return; world.photos(taken().map(
 // ---- the map
 const css = (name) => { const p = make('i'); p.style.color = `var(--${name})`; document.body.append(p); const c = getComputedStyle(p).color; p.remove(); return c; };
 let paint = {}, shapes = null, groups = {};
-const repaint = () => { for (const n of ['deep', 'shoal', 'dry', 'land', 'road', 'edge', 'ink', 'soft', 'miss', 'have', 'part', 'other', 'hid']) paint[n] = css(n); draw(); };
+const repaint = () => { for (const n of ['deep', 'shoal', 'dry', 'land', 'road', 'edge', 'ink', 'soft', 'miss', 'have', 'part', 'other', 'hid', 'plain', 'guess', 'far', 'near']) paint[n] = css(n); draw(); };
 const ring = (path, r, s) => { for (let i = 0; i < r.length; i += 2) path[i ? 'lineTo' : 'moveTo'](r[i] / s, r[i + 1] / s); path.closePath(); };
 // have: a wall clear enough for its windows. part: only its colours, its shape or its roof. other: read off a 360. miss: nothing. hid: nothing, and no boat sees it.
 const STATES = ['hid', 'other', 'miss', 'part', 'have'];
@@ -151,6 +157,8 @@ function sortThings() {
   for (const p of map.places) p.had = [...links.values()].some((l) => l.thing === p.i && photos.has(l.photo)) || covered.has(p.i);
   groups.paths = {};
   for (const s of STATES) { const p = groups.paths[s] = new Path2D(); for (const t of groups[s]) for (const r of t.r) ring(p, r, 10); }
+  groups.grades = Object.fromEntries(['hid', ...GRADES.map((g) => g.key)].map((k) => [k, []])); for (const t of map.things) groups.grades[gradeOf(t) ?? 'hid'].push(t); // the same buildings by how they were made
+  groups.gradePaths = Object.fromEntries(Object.entries(groups.grades).map(([k, own]) => { const p = new Path2D(); for (const t of own) for (const r of t.r) ring(p, r, 10); return [k, p]; }));
   groups.bare = new Path2D(); for (const s of ['have', 'part']) for (const t of groups[s]) if (covered.has(t.i)) bareWalls(t, groups.bare);
 }
 const sx = (x) => (x - view.x) * view.k + canvas.clientWidth / 2, sy = (z) => (z - view.z) * view.k + canvas.clientHeight / 2;
@@ -193,12 +201,12 @@ function paintMap() {
   if (k > 0.25) { g.lineWidth = Math.max(1.6, 1 / k); g.stroke(shapes.paths); }
   g.lineWidth = Math.max(4.5, 1.5 / k); g.stroke(shapes.roads);
   if (k > 0.35) {
-    for (const s of STATES) { g.fillStyle = paint[s]; g.fill(groups.paths[s]); }
-    if (k > 1) { g.lineWidth = 0.8 / k; g.strokeStyle = paint.ink; for (const s of STATES) g.stroke(groups.paths[s]); g.lineWidth = 3.5 / k; g.strokeStyle = paint.miss; g.stroke(groups.bare); }
+    const paths = pinned ? groups.gradePaths : groups.paths; for (const s in paths) { g.fillStyle = paint[s]; g.fill(paths[s]); }
+    if (k > 1) { g.lineWidth = 0.8 / k; g.strokeStyle = paint.ink; for (const s in paths) g.stroke(paths[s]); } if (k > 1 && !pinned) { g.lineWidth = 3.5 / k; g.strokeStyle = paint.miss; g.stroke(groups.bare); }
   } else {
     g.setTransform(d, 0, 0, d, 0, 0);
     const r = Math.max(2.2, 9 * k);
-    for (const s of STATES) { g.fillStyle = paint[s]; for (const t of groups[s]) g.fillRect(sx(t.c[0]) - r / 2, sy(t.c[1]) - r / 2, r, r); }
+    for (const s of pinned ? Object.keys(groups.grades) : STATES) { g.fillStyle = paint[s]; for (const t of pinned ? groups.grades[s] : groups[s]) g.fillRect(sx(t.c[0]) - r / 2, sy(t.c[1]) - r / 2, r, r); }
   }
   const lit = [...new Set([sel, hover, active && links.get(active)?.thing].filter(Boolean))];
   world();
@@ -319,7 +327,7 @@ function choose(id) {
   card(); hint(); pins(); draw(); named();
 }
 function card() {
-  const box = $('card'), t = sel && thing(sel); box.hidden = !t; $('key').hidden = patched || !!t || shown || !!cur && innerWidth < 761; $('key2').hidden = !patched || !!t || shown || !!cur && innerWidth < 761; $('ground').hidden = !seen || shown; if (!t) return;
+  const box = $('card'), t = sel && thing(sel); box.hidden = !t; $('key').hidden = patched || pinned || !!t || shown || !!cur && innerWidth < 761; $('key2').hidden = !patched || !!t || shown || !!cur && innerWidth < 761; $('key3').hidden = !pinned || patched && !shown || !!t || !!laid || !!cur && innerWidth < 761; $('ground').hidden = !seen || shown; if (!t) return;
   const on = showing(t.i), a = map.areas[t.a];
   const state = !t.r && t.k !== 'spot' ? (on.length ? `A ${t.k}, in ${on.length} of your photos` : `A ${t.k}, no photo yet`) : on.length ? '' : t.d ? 'Its walls are read off a picture already. Yours would still help' : t.k === 'spot' ? '' : t.s >= SEEN ? 'No photo yet' : "No photo yet, but it can't be seen from the water";
   box.replaceChildren(make('b', { textContent: called(t) }), make('small', { textContent: [a?.name, state].filter(Boolean).join('. ') }),
@@ -328,7 +336,7 @@ function card() {
     if (t.r) box.append(make('ul', { className: 'why' }, ...words(t, covered.get(t.i), (id) => num(photos.get(id))).map((x) => make('li', { textContent: x }))), make('ul', { className: 'why' }, make('li', {}, badge(t)), ...why(t).map((x) => make('li', { textContent: x }))));
     const mine = talk.on(t.i);
     box.append(make('div', { className: 'row' }, ...mine.map((c) => make('button', { textContent: `${{ look: 'Claude has answered', waiting: 'Waiting for Claude', done: 'Done' }[talk.stateOf(c)]}: ${c.text.length > 40 ? `${c.text.slice(0, 38).trim()}…` : c.text}`, onclick: () => talk.show(c.id) })),
-      make('button', { textContent: mine.length ? 'Another comment' : 'Comment', onclick: () => talk.write(about(t)) }), ...(shown || (t.r && !gradeOf(t)) ? [] : [make('button', { textContent: 'See it in 3D', onclick: () => three(true, t) })])));
+      make('button', { textContent: mine.length ? 'Another comment' : 'Comment', onclick: () => talk.write(about(t)) }), ...(shown || (t.r && t.q === undefined) ? [] : [make('button', { textContent: 'See it in 3D', onclick: () => three(true, t) })])));
   }
   if (on.length) box.append(make('div', { className: 'thumbs' }, ...on.slice(0, 12).map((id) => make('button', { ariaLabel: `Open ${num(photos.get(id)) || 'this photo'}`, title: num(photos.get(id)), onclick: () => open(id) }, make('img', { src: blob(photos.get(id).thumb), alt: '' })))));
 }
@@ -395,7 +403,7 @@ function compass(way) {
   $('c-dial').style.transform = `rotate(${-(d ?? 0)}deg)`; $('c-way').hidden = d === null;
   if (d !== null) $('c-way').textContent = `${['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round(d / 45) % 8]} ${d}°`;
 }
-const pins3 = () => world?.show([...(pinned ? map.things.filter((t) => t.h).map((t) => [t.i, gradeOf(t)]) : []), ...new Set(talk.open.map((c) => c.thing).filter(Boolean))].map((x) => (Array.isArray(x) ? x : [x, 'wrong'])));
+const pins3 = () => world?.show([...(pinned ? map.things.map((t) => [t.i, gradeOf(t)]).filter((e) => e[1]) : []), ...new Set(talk.open.map((c) => c.thing).filter(Boolean))].map((x) => (Array.isArray(x) ? x : [x, 'wrong'])));
 // Back from the 3D view, the map shows where the camera stood and what it looked at (Andy, 2026-12-30). It doesn't count as moving the map, so going back to 3D gives the same view.
 function framed() {
   const [x, , z, tx, , tz] = world.where(), far = Math.hypot(tx - x, tz - z), ahead = Math.min(1, 300 / (far || 1)), ex = x + (tx - x) * ahead, ez = z + (tz - z) * ahead;
@@ -459,7 +467,7 @@ $('fix').onsubmit = async (e) => {
 };
 const offer = () => { $('lined').hidden = !photos.get(cur)?.view || laid === cur; }; // the way back to the lined-up view, whichever way it was left
 function lay(id) {
-  if (fixed) pinTo(null); const was = laid; laid = id && shown && world && photos.has(id) ? id : null; offer(); rings(); $('lay').hidden = $('over').hidden = !laid; $('match').hidden = !!laid || !cur || !shown || !world; $('boxed').hidden = $('pins3').hidden = !!laid || !shown || !world;
+  if (fixed) pinTo(null); const was = laid; laid = id && shown && world && photos.has(id) ? id : null; offer(); rings(); $('lay').hidden = $('over').hidden = !laid; $('match').hidden = !!laid || !cur || !shown || !world; $('boxed').hidden = !!laid || !shown || !world; $('pins3').hidden = !!laid;
   world?.hang(hung && !laid); world?.careful(!!laid);
   if (!laid) { if (was && passing) world.wrap(null); else if (was) { world.wrap(null); world.asAt(null); world.inYear(); world.lens(); card(); } return; }
   const p = photos.get(id); choose(null); $('over').hidden = !!p.view?.round; world.wrap(p.view?.round ? blob(p.asset) : null, p); $('over').src = blob(p.asset); $('edge').style.transform = $('over').style.transform = p.view?.tilt ? `rotate(${-p.view.tilt}deg)` : ''; $('l-lens').value = 98 - angleIn(p); cover(); if (!p.view) setLens();
@@ -515,7 +523,9 @@ $('unline').onclick = () => {
 // One press says that Claude's rough line-up has the right place and direction. In a list, the next photo comes up by itself.
 $('right').onclick = () => { const p = photos.get(cur), yes = p.checked !== 'yes'; if (!ready) return toast('Not connected yet, so nothing can be saved.'); save('checked', yes ? 'yes' : ''); save('checkedBy', ''); if (yes && walking) turn(1); toast(yes ? `${num(p)} looks right. Claude fits it exactly from here.` : `${num(p)} is back with the ones to look at.`); };
 $('three').onclick = () => three(!shown);
-$('pins3').onclick = () => { pinned = !pinned; $('pins3').classList.toggle('on', pinned); $('pins3').setAttribute('aria-pressed', pinned); $('pins3').textContent = pinned ? 'Hide the grades' : 'Show the grades'; pins3(); if (pinned) toast('Pink is poor, amber is fair, green is good. Red has a comment.'); };
+// Buildings coloured by how they were made, on the map and, as pins over them, in the 3D view
+function grades(on) { pinned = on; for (const b of [$('pins3'), $('w-map')]) b.setAttribute('aria-pressed', on); $('pins3').classList.toggle('on', on); $('pins3').textContent = on ? 'Hide the grades' : 'Show the grades'; $('w-map').textContent = on ? 'Stop colouring the map by grade' : 'Colour the map by grade'; if (on && patched && !shown) patches(false); pins3(); card(); draw(); if (on && shown) toast('Each pin has the colour of its grade. Red has a comment.'); }
+$('pins3').onclick = $('w-map').onclick = () => grades(!pinned);
 
 $('beaches').onclick = () => { beachy = !beachy; $('beaches').classList.toggle('on', beachy); $('beaches').setAttribute('aria-pressed', beachy); world?.names(beachy); draw(); };
 $('photos3').onclick = () => { hung = !hung; $('photos3').classList.toggle('on', hung); $('photos3').setAttribute('aria-pressed', hung); hang3(); draw(); const all = list().filter(([, p]) => listed(p)).length, n = all - taken().length; if (hung && n) toast(`${n} of your ${all} photos are not lined up yet, so they have no place.`); };
@@ -733,15 +743,22 @@ work.addEventListener('pointerleave', () => { tip = null; if (sel || wait) draw(
 let many = 10;
 // Most have no name, so say what they are by.
 const by = (t) => { if (t.n) return t.n; let near = null, least = 80; for (const o of map.things) if (o.n && !/substation/i.test(o.n)) { const d = Math.hypot(o.c[0] - t.c[0], o.c[1] - t.c[1]); if (d < least) { least = d; near = o; } } return near ? `${called(t)} by ${near.n}` : called(t); };
+let grading = ''; // the grade listed in Worst buildings, or '' for where a new photo would help
 function worst() {
-  const busy = new Set(talk.open.map((c) => c.thing)), item = (t, text) => make('button', { className: 'it', onclick: () => { choose(t.i); flyTo([t], 45); } }, make('b', { textContent: by(t) }), badge(t), make('small', { textContent: `${map.areas[t.a]?.name || ''}. ${text}` }));
+  const item = (t) => make('button', { className: 'it', onclick: () => { choose(t.i); flyTo([t], 45); } }, make('b', { textContent: by(t) }), badge(t), make('small', { textContent: `${map.areas[t.a]?.name || ''}. ${why(t).slice(0, t.h?.[2] === -2 ? 2 : 1).join(' ')}` }));
   talk.list();
-  const had = linked(), list = map.things.filter((t) => t.h && t.q >= FAIR && !had.has(t.i) && !busy.has(t.i)).sort((a, b) => b.o - a.o);
-  $('worst').replaceChildren(...list.slice(0, many).map((t) => make('li', {}, item(t, why(t).slice(0, 2).join(' '))))); $('more').hidden = many >= list.length;
+  const count = {}; let close = 0; for (const t of map.things) { const g = gradeOf(t); if (g) count[g] = (count[g] || 0) + 1; if (waits(t)) close++; }
+  $('w-grades').replaceChildren(...GRADES.map((g) => make('button', { ariaPressed: grading === g.key, onclick: () => { grading = grading === g.key ? '' : g.key; many = 10; worst(); } }, make('i', { className: `grade ${g.key}` }), make('b', { textContent: g.name }), make('em', { textContent: (count[g.key] || 0).toLocaleString() }), make('small', { textContent: g.say }))));
+  const rows = listOf(map.things, gradeOf, waits, grading), name = grading && gradeName(grading);
+  $('w-what').textContent = `${name || 'Where a new photo would help'}: ${rows.length.toLocaleString()}`;
+  $('w-how').textContent = name ? 'Those you see most of in a race come first.' : `Plain blocks first, then best guesses, then distant photos. In each, those you see most of in a race come first.${close ? ` ${close} are left out, as a close photo of each is here already and waits for Claude.` : ''}`;
+  $('w-all').hidden = !grading;
+  $('worst').replaceChildren(...rows.slice(0, many).map((t) => make('li', {}, item(t)))); $('more').hidden = many >= rows.length;
 }
+$('w-all').onclick = () => { grading = ''; many = 10; worst(); };
 // How well photographs cover the ground itself (coverage.py), as it stood when that was last run.
 let seen = null, patched = false;
-function patches(on) { patched = on; $('ground').classList.toggle('on', on); $('ground').setAttribute('aria-pressed', on); $('ground').textContent = on ? 'Hide photo cover' : 'Show photo cover'; card(); draw(); }
+function patches(on) { if (on && pinned && !shown) grades(false); patched = on; $('ground').classList.toggle('on', on); $('ground').setAttribute('aria-pressed', on); $('ground').textContent = on ? 'Hide photo cover' : 'Show photo cover'; card(); draw(); }
 $('ground').onclick = () => patches(!patched);
 async function loadSeen() {
   const r = await fetch('seen.json'); if (!r.ok) return;

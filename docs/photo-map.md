@@ -1,7 +1,7 @@
 # The photo map
 
 A private page where Andy adds photographs, clicks a building on a map of Scilly and draws an arrow to where it is in the
-photo. It shows what no photo covers yet, area by area, lists the buildings worst first, has the islands in 3D as the game has them,
+photo. It shows what no photo covers yet, area by area, grades every building by how it was made, has the islands in 3D as the game has them,
 and keeps comments about either as conversations with Claude.
 
 **The page:** <https://claude.ai/artifact/WpFY2NtJfVubnHzvBeuANj> (only Andy can open it). Its files are in `tools/photomap/page/`,
@@ -55,7 +55,7 @@ Seven collections in the page's own store, read with the artifact tools (`db_lis
 `links.json` has the same by photo: `{ photo: { asset, w, h, year, things: { thing: [x, y] } } }`.
 
 **The front pane has four tabs** (Andy, 2026-12-29: too many headings for one scroll): Photos, Review (places to review and Andy's comments, with how many wait for Andy),
-Missing photos (by area, and the ground) and Worst buildings. The one last used comes up again. Something new goes in the tab it belongs to, or a tab of its own.
+Missing photos (by area, and the ground) and Worst buildings ("How it grades", below). The one last used comes up again. Something new goes in the tab it belongs to, or a tab of its own.
 
 **Over 1,000 of anything.** One read of the store holds 1,000 documents. The page reads photos and covers in parts by `no`, and links by `photo` (`page/whole.js`), so **every
 document must have that field**: one without it is not on the page. A part that fills up is cut in two by the page itself (since 2026-12-31, when one part of the links had filled and 563 were
@@ -144,6 +144,7 @@ it done. A comment in the game's private copy is kept there and does not show he
 ```
 bash tools/scenery/fetch.sh WORK && python3 tools/scenery/extract.py WORK
 python3 tools/photomap/build_map.py WORK DSM.tif tools/photomap/page/map.json      # also needs contourpy and node; then covers.py, for the sides of buildings
+python3 tools/photomap/built.py PHOTOS.json DTM.tif DSM.tif CAMERAS NOTES          # how good the photos behind each model are: "How it grades", below. Every time, before the build
 npx vite build --config tools/photomap/vite.config.js
 ```
 
@@ -238,12 +239,28 @@ pictures and show in a colour of their own. The areas and their edges are ours, 
 
 ## How it grades
 
-Every building has a fault, 0 to 100, added up from what the game has wrong or has guessed: walls and roof covering (little for one read close
-to, more from far off, most for a guess), and how far the game's roof is from the laser survey. The points are in `build_map.py`. They are **ours, made up
-to put the list in order**. 45 and over is poor, 20 and over fair, the rest good. No ordinary building is better than 10, because its windows and doors are invented.
+**The Worst buildings tab says how good each building is, and where a new photo would help** (Andy, 2027-01-01: "make sure it's clear what it actually is showing me"). Every building has one of
+four grades, in `page/grades.js` with the words the page uses for them:
 
-The list is ordered by the fault times how large the building looks from the nearest race course, cut down if little of the water has a view of it. As of
-2026-12-27: 1,814 poor, 314 fair, 296 good.
+| Grade | What it means |
+|---|---|
+| Plain block | not modelled: the game makes a plain building on the map's outline |
+| Best guess | modelled from kit pieces with no photo to go by. None yet. Put the id of each one made in `guesses.json`, by hand, and take it out when it is made again from a photo |
+| Distant photo | modelled, but its best photo is from far off or from the air, or shows little but the roof: shape and colours are right, doors and windows partly judged |
+| Close photo | modelled from a photo clear enough for doors and windows: its clearest wall has 15 pixels to the metre or more |
+
+15 was set by looking at photos from 5 to 25 pixels to the metre; nearly all those from the air have under 10. It is ours, and it is about the photo: it does not say that a model is a good likeness.
+
+- **The list** has every building but the close ones, plain blocks first, then best guesses, then distant ones. Within a grade, those that look largest from the nearest race course come
+  first. Pressing a grade lists that one alone. A building whose close photo is in the map already, waiting for Claude to model from it, is left out, and the page says how many.
+- **On the map**, "How good each building is" colours the buildings by the same grades, with a key of its own; in the 3D view it colours the pins. The other colours ("Which buildings are in a photo") are about photos, not models.
+- **`page/built.json`** holds, for each modelled building, `[tenths of a pixel to the metre on its clearest wall, the photo's number, 1 if from the air, 1 if little but the roof shows]`, or `[0]` if no photo could be
+  measured. `built.py` writes it: it takes the P-numbers named in the building's own file (and on its line in NOTES, the notes of finished houses, outside the repo), and measures its walls in those photos as `covers.py` does, with the camera
+  solved for that house (CAMERAS, a folder of `P123*.json`) where there is one. So **name the photos a house was made from in its file**. A house whose photos can't be measured is measured in any lined-up photo that shows it. It prints
+  what it could not measure.
+
+A building's fault, 0 to 100, is added up from what the game has wrong or has guessed: walls and roof covering (little for one read close
+to, more from far off, most for a guess), and how far the game's roof is from the laser survey. The points are in `build_map.py`. They are **ours, made up**. It ordered the list until 2027; `build_map.py` still keeps it with each building.
 
 **Links.** `#P208` after the page's address opens that photo; `#w232699768` or `#quay-new-grimsby-quay` finds that building or place. The address follows what is open. Opened again, the page goes back to the 3D view as it was left (kept in the browser), so a photo with no place yet opens over the last view.
 
