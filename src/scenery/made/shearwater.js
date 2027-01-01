@@ -8,12 +8,11 @@ import { ashlar, block, brickStack, chance, gutter, hippedDormer, pipe, ridge } 
 import { Frame, lin } from '../parts.js';
 import { granite, lichen } from '../recipes.js';
 import { BLACK, CEMENT, FOOT, PAVE, WHITE, behind } from './parade.js';
-import { boxSash as sash, sills } from '../kit/windows.js';
+import { boxSash as sash, casedTriple, sills } from '../kit/windows.js';
 import { built as made, gloss, of } from '../kit/basics.js';
 import { chimneyPot as pot, shaft } from '../kit/chimneys.js';
 import { hippedSlope as side } from '../kit/roofs.js';
-import { kerbRailings as rails } from '../kit/metal.js';
-import { lattice } from '../kit/yardwalls.js';
+import { GREY_PANELS, copedBank, ironGate, lattice, panelFence } from '../kit/yardwalls.js';
 
 const F = new Frame(391.84, -510.53, -0.9992, 0.0389), B = F.back(0, 0), WALL = 9.12, FALL = 0.64, MID = -3.5, slope = (o) => 9.21 - FALL * o, RIDGE = slope(MID), REAR = -7.0, LOW = RIDGE + (REAR - MID) * 0.6, down = (o) => RIDGE + (o - MID) * 0.6, roofed = (o) => (o < MID ? 99 : slope(o));
 const RED = gloss(0x7d1c1e, 'red'), DEEP = gloss(0x86191d, 'red'), GREEN = gloss(0x8fa79a, 'grey'), GREY = gloss(0x7b8388, 'grey'), TEAL = gloss(0x2f8a90, 'blue'), CREAMPOT = of('concrete', 0xc9b48c), DASH = of('render', 0x968d80), INSIDE = of('render', 0x9b9d99), BACK = of('squared', 0x8f8574), WASH = of('render', 0xe6e2d8), HUNG = of('slate', 0x9a968c), SLATE = of('slate', 0x5f5c56), OLD = of('concrete', 0x8c8372);
@@ -28,12 +27,7 @@ const three = (u0, u1, y0, y1, more) => sash(u0, u1, y0, y1, 3, more), HOUSES = 
 const cornice = (m, u0, u1, y, out) => { if (m.level < 1) { m.box(F, u0, u1, 0, out, y, y + 0.12, RED, { under: true }); return; } block(m, F, u0 + 0.04, u1 - 0.04, 0, out - 0.05, y - 0.04, y + 0.03, RED, { c: 0.01 }); block(m, F, u0, u1, 0, out, y + 0.03, y + 0.12, RED, { c: 0.018 }); };
 
 // Shearwater's two windows below: a wide sash between two narrow ones in a white case under a red cornice.
-function triple(m, u0, u1) {
-  const O = 0.1, y0 = 4.95, y1 = 6.6, a = u0 + 0.15, b = u1 - 0.15, s = 0.24, g = { frame: 0.03, deep: 0.03 }, holes = [sash(a, a + s, 5.12, 6.42, 1, { ...g, style: { grid: [1, 4] } }), three(a + s + 0.1, b - s - 0.1, 5.12, 6.42, { frame: 0.05, deep: 0.03 }), sash(b - s, b, 5.12, 6.42, 1, { ...g, style: { grid: [1, 4] } })];
-  if (m.level < 1) { m.box(F, u0, u1, 0, O, y0, y1, WHITE, { under: true }); m.window(F, O + 0.01, { ...holes[1] }); } else { m.wall(F, { u0, u1, o: O, y0, top: [[u0, y1], [u1, y1]], look: WHITE, holes }); for (const [u, n] of [[u0, -1], [u1, 1]]) m.flat(F, [[u, 0, y0], [u, O, y0], [u, O, y1], [u, 0, y1]], [n, 0, 0], WHITE); m.flat(F, [[u0, 0, y0], [u1, 0, y0], [u1, O, y0], [u0, O, y0]], [0, 0, -1], WHITE); }
-  if (m.level > 1) { for (const u of [u0, u1 - 0.13]) block(m, F, u, u + 0.13, O, O + 0.03, y0 + 0.05, y1, WHITE, { c: 0.008 }); block(m, F, u0 - 0.03, u1 + 0.03, 0, O + 0.07, y0 - 0.02, y0 + 0.05, WHITE, { c: 0.008 }); }
-  cornice(m, u0 - 0.13, u1 + 0.13, y1 + 0.02, 0.24);
-}
+const triple = (m, u0, u1) => { casedTriple(m, F, u0, u1, { look: WHITE }); cornice(m, u0 - 0.13, u1 + 0.13, 6.62, 0.24); };
 
 // A porch of lattice before a door: [u0, u1] its front, D deep; the head is kind 'sun' (fans of thin bars) or 'arch' (a round-headed opening).
 function porch(m, u0, u1, D, y0, y1, kind) {
@@ -67,7 +61,7 @@ function narrow(m) { // 992433965
   const cement = of('concrete', 0x89837b); shaft(m, F, 5.42, 6.02, -5.1, -3.4, 10.4, 12.5, cement); for (let i = 0; i < 4; i++) pot(m, F, 5.72, -4.75 + i * 0.38, 12.5, i > 2 ? 0.5 : 0.38, CREAMPOT, 0.115);
   shaft(m, F, 0.05, 0.7, -4.7, -3.4, 10.6, 12.4, cement); pot(m, F, 0.38, -3.9, 12.4, 0.36, CREAMPOT, 0.12);
   // the path to its door between flags, the grey gate with its arched top, a low granite wall
-  ground(m, 0, 5.8, h.yard); bank(m, 0, 4.62, 4.75, 4.35, WARM); if (m.level > 1) gate(m, 4.68, 5.6, 4.42, 5.42, GREY, true);
+  ground(m, 0, 5.8, h.yard); bank(m, 0, 4.62, 4.75, 4.35, WARM); panelFence(m, F, [[0.02, 3.24], [4.57, 3.24]], 4.72, { high: 0.64, tones: GREY_PANELS }); if (m.level > 1) gate(m, 4.68, 5.6, 4.42, 5.42, GREY, true);
   if (near) { m.box(F, 4.62, 4.68, 3.22, 3.28, 4.3, 5.5, GREY, { back: true }); m.box(F, 5.6, 5.65, 3.22, 3.28, 4.3, 5.5, GREY, { back: true }); }
   m.mesh.bar(F.at(3.6, 1.8, 4.2), F.at(3.6, 1.8, 7.4), 0.07, of('rubble', 0x8c7d68), near ? 8 : fine ? 5 : 3);
   plant(m.mesh, OWN.gardens.narrow, m.level);
@@ -118,15 +112,6 @@ function ground(m, a, b, y) {
   m.flat(F, [[a, 0, y], [b, 0, y], [b, 3.3, y - 0.05], [a, 3.3, y - 0.05]], [0, 0, 1], of('concrete', 0x5b5142)); const path = { 0: [4.68, 5.6], 5.8: [10.6, 11.55], 14.6: [17.95, 19.2] }[a]; if (path) m.flat(F, [[path[0], 0.3, y + 0.015], [path[1], 0.3, y + 0.015], [path[1], 3.4, y - 0.04], [path[0], 3.4, y - 0.04]], [0, 0, 1], of('concrete', 0x8a857b));
   const n = m.level > 1 ? Math.round((b - a) / 0.95) : 2, o1 = 5.3; for (let i = 0; i < n; i++) { const p = a + ((b - a) * i) / n, q = a + ((b - a) * (i + 1)) / n, s = street(p), t = street(q), k = KERBS[(i * 5) % 3]; m.flat(F, [[p, 3.3, s], [q, 3.3, t], [q, o1, t - 0.06], [p, o1, s - 0.06]], [0, 0, 1], PAVE); if (m.level < 1) continue; m.flat(F, [[p + 0.005, o1, s - 0.055], [q - 0.005, o1, t - 0.055], [q - 0.005, o1 + 0.15, t - 0.06], [p + 0.005, o1 + 0.15, s - 0.06]], [0, 0, 1], k); m.flat(F, [[p, o1 + 0.15, s - 0.06], [q, o1 + 0.15, t - 0.06], [q, o1 + 0.15, t - 0.45], [p, o1 + 0.15, s - 0.45]], [0, 1, 0], k); }
 }
-// A length of the street wall: cement or granite under a worn coping, and railings on it.
-function bank(m, a, b, top, foot, tones, iron, rail = 5.3) {
-  const near = m.level > 2, look = of('concrete', 0x7f786b), body = { u0: a, u1: b, o: 3.36, y0: foot - 0.5, top: [[a, top - 0.08], [b, top - 0.08]] }; if (tones && near) granite(m, F, body, 'coursed', { tones, high: [0.18, 0.26], seed: 3 }); else m.wall(F, { ...body, look: tones ? of('coursed', 0x8f8474) : look }); m.flat(F, [[a, 3.1, foot - 0.4], [b, 3.1, foot - 0.4], [b, 3.1, top - 0.05], [a, 3.1, top - 0.05]], [0, -1, 0], look); for (const [u, s] of [[a, -1], [b, 1]]) m.flat(F, [[u, 3.1, foot - 0.5], [u, 3.36, foot - 0.5], [u, 3.36, top - 0.05], [u, 3.1, top - 0.05]], [s, 0, 0], look);
-  const n = near ? Math.max(1, Math.round((b - a) / 1.1)) : 1; for (let i = 0; i < n; i++) { const p = a + ((b - a) * i) / n, q = a + ((b - a) * (i + 1)) / n, t = 0.94 + 0.12 * chance(i * 3.3 + a), c = of('concrete', 0x8f897c); c.color = c.color.map((v) => v * t); if (near) block(m, F, p + 0.003, q - 0.003, 3.07, 3.4, top - 0.085, top + 0.004 * chance(i), c, { c: 0.018, back: true }); else m.box(F, p, q, 3.07, 3.4, top - 0.085, top, c, { back: true, under: true }); }
-  if (iron) rails(m, F, a + 0.05, b - 0.05, 3.25, top, rail, iron);
-}
-function gate(m, a, b, y0, y1, look, arch) {
-  if (m.level < 2) return; const near = m.level > 2, bar = (p, q, r = 0.009) => m.mesh.bar(F.at(p[0], 3.25, p[1]), F.at(q[0], 3.25, q[1]), r, look, near ? 6 : 3), c = (a + b) / 2, top = (u) => y1 + (arch ? 0.14 * (1 - ((u - c) / ((b - a) / 2)) ** 2) : 0), n = near ? 8 : 5;
-  for (const y of [y0 + 0.05, y0 + 0.32, ...(arch ? [y1 - 0.02] : [y1])]) m.box(F, a, b, 3.238, 3.262, y - 0.013, y + 0.013, look, { under: true, back: true }); for (let i = 0; i <= n; i++) { const u = a + ((b - a) * i) / n; bar([u, y0], [u, top(u) + (arch ? 0 : 0.1)], i % n ? 0.009 : 0.016); if (arch && i) bar([a + ((b - a) * (i - 1)) / n, top(a + ((b - a) * (i - 1)) / n)], [u, top(u)], 0.012); }
-}
+const bank = (m, a, b, top, foot, tones, iron, rail = 5.3) => copedBank(m, F, a, b, { top, foot, o: [3.1, 3.36], tones, iron, rail }), gate = (m, a, b, y0, y1, look, arch) => ironGate(m, F, a, b, { y0, y1, look, arch });
 
 export const SHEARWATER = { 992433965: made(narrow), 992433966: made(shearwater), 992433967: made(corner) };
