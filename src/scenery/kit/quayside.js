@@ -1,5 +1,6 @@
 // What lies and stands on a working quay or in a farmyard: pallets, lobster pots, tanks.
 import LETTERS from '../made/letters.gen.js';
+import { sheet as skin } from '../hewn.js';
 import { chance, timber, block } from '../kit.js';
 import { gigLines, stations } from '../../boats/gigs/lines.js';
 import { gloss, of, turnedAt, tint } from './basics.js';
@@ -192,6 +193,17 @@ export function plasticBarrier(m, f, u, o, y, { turn = 0, wide = 1.9, high = 1.0
 export function sheetedHeap(m, f, u, o, y, { l = 1.6, w = 1.1, high = 0.8, turn = 0, look = of('render', 0x26282b), seed = 1 } = {}) {
   if (m.level < 1) return; const g = turnedAt(f, u, o, turn), N = m.level > 2 ? 14 : 6, M = m.level > 2 ? 9 : 4, at = (i, j) => { const p = (i / N) * 2 - 1, q = (j / M) * 2 - 1, r = Math.min(1, Math.max(Math.abs(p), Math.abs(q))), k = (1 - r ** 3) * (0.72 + 0.28 * Math.sin(p * 2.6 + seed) * Math.cos(q * 2.1 + seed * 1.7)) + 0.07 * (chance(seed + i * 3.1 + j * 7.7) - 0.5) * (r < 1 ? 1 : 0); return [(p * l) / 2, (q * w) / 2, y - 0.04 + high * Math.max(0, k)]; };
   for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { const q = [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)], tone = { ...look, color: look.color.map((v) => v * (0.85 + 0.35 * chance(seed + i * 5.3 + j * 2.9))) }, out = [(i + 0.5) / N - 0.5, (j + 0.5) / M - 0.5, 0.8]; m.flat(g, [q[0], q[1], q[2]], out, tone); m.flat(g, [q[0], q[2], q[3]], out, tone); }
+}
+
+const WOVEN = of('render', 0xe4e7ea);
+// A builder's bulk bag of white woven plastic standing full on the ground (P88, in a row by a hedge): about a metre each way, its sides bellied out, its mouth slumped in, a loop at each corner. u, o: its middle; y: the ground; fill: what shows in its mouth; slump: how far its mouth has sunk.
+export function bulkBag(m, f, u, o, y, { size = 0.95, high = 0.95, turn = 0, look = WOVEN, fill = look, slump = 0.14, seed = 1 } = {}) {
+  const g = turnedAt(f, u, o, turn), h = size / 2; if (m.level < 2) { m.box(g, -h, h, -h, h, y, y + high, look, { back: true }); return; }
+  const near = m.level > 2, N = near ? 6 : 3, M = near ? 7 : 3, S = N * 4, r = (k, t) => { const q = Math.floor(k / N) % 4, v = ((k % N) / N) * 2 - 1, belly = 0.07 * Math.sin(Math.min(1, t * 1.15) * 3.1416) * (1 - v * v) + 0.02 * (chance(seed + k * 3.7 + t * 11) - 0.5), a = h * (0.97 - 0.05 * t) + belly, b = v * h * (0.96 - 0.05 * t); return [[b, a], [a, -b], [-b, -a], [-a, b]][q]; };
+  const lip = (k) => high * (1 - slump * (0.35 + 0.65 * Math.sin((((k % N) / N) * 3.1416))) * (0.6 + 0.8 * chance(seed + Math.floor(k / N)))), P = (i, j) => { const k = ((j % S) + S) % S, [a, b] = r(k, i / M); return [a, b, y + (lip(k) * i) / M]; }, tone = (i, j) => look.color.map((v) => v * (0.9 + 0.13 * chance(seed + (i * 7 + (j % S)) * 1.9)));
+  skin(m, g, M, S, P, tone, { round: true, from: [0, 0, y + high / 2], layer: look.layer }); skin(m, g, 2, S, (i, j) => { const [a, b, c] = P(M, j), t = i / 2; return [a * (1 - 0.55 * t), b * (1 - 0.55 * t), c - slump * high * t * 1.1]; }, () => fill.color.map((v) => v * 0.8), { round: true, out: [0, 0, 1], layer: fill.layer });
+  m.flat(g, Array.from({ length: S }, (_, j) => { const [a, b, c] = P(M, j); return [a * 0.47, b * 0.47, c - slump * high * 1.05]; }), [0, 0, 1], { ...fill, color: fill.color.map((v) => v * 0.72) });
+  if (near) for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const e = h * 0.88, c = y + high * 0.94, q = [[a * e, b * (e - 0.16), c - 0.03], [a * e * 0.97, b * (e - 0.1), c + 0.13], [a * (e - 0.08), b * e * 0.97, c + 0.15], [a * (e - 0.16), b * e, c - 0.03]]; for (let i = 1; i < 4; i++) m.mesh.bar(g.at(...q[i - 1]), g.at(...q[i]), 0.016, of('render', 0xd5dade), 4); }
 }
 
 const IRON = [0x2f2a28, 0x392c23, 0x46332a, 0x2e2d2e], ROUGH = (hex) => gloss(hex, 'grey', 215), RUST_HUB = ROUGH(0x3b302a), WORN_BLUE = ROUGH(0x3c5762), LINE = of('render', 0x7fa9a6);
