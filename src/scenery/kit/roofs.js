@@ -560,3 +560,11 @@ export function raisedLights(m, f, { at, top: [o0, y0], foot: [o1, y1], up = 0.1
 }
 // The round cap of a drain's vent low on a slope of tiles, the slope's height there y (Old Town, P1073).
 export const roofCap = (m, f, u, o, y, look = gloss(0xc9cac6)) => { if (m.level < 2) return; const [x, , z] = f.at(u, o, 0); m.mesh.lathe({ x, z, sides: m.level > 2 ? 12 : 6, rings: [[0.07, y - 0.1], [0.065, y + 0.14], [0.13, y + 0.15], [0.14, y + 0.2], [0.1, y + 0.25], [0.001, y + 0.27]], ...look }); };
+
+const PALE_FELT = of('concrete', 0xb9bbb8), METAL_EDGE = gloss(0x70767b, 'grey');
+// A flat roof of pale felt from (u0, o0) to (u1, o1), its top at y, with a thin metal edge standing a little proud of the walls (Godolphin House, P43). sides: [front, back, left, right], those that have the edge; high: of the edge.
+export function edgedFelt(m, f, { u0, u1, o0, o1, y, look = PALE_FELT, edge = METAL_EDGE, high = 0.11, over = 0.04, sides = [true, true, true, true] }) {
+  m.flat(f, [[u0, o0, y - 0.03], [u1, o0, y - 0.03], [u1, o1, y - 0.03], [u0, o1, y - 0.03]], [0, 0, 1], look);
+  const strip = [[u0 - over, u1 + over, o1 - 0.08, o1 + over], [u0 - over, u1 + over, o0 - over, o0 + 0.08], [u0 - over, u0 + 0.08, o0 + 0.08, o1 - 0.08], [u1 - 0.08, u1 + over, o0 + 0.08, o1 - 0.08]];
+  if (m.level > 0.5) strip.forEach((s, i) => sides[i] && m.box(f, ...s, y - high, y, edge, { back: true, under: true }));
+}
