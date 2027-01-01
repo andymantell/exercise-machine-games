@@ -171,9 +171,9 @@ export function settPath(m, f, line, { size = [0.21, 0.125], seed = 1, looks = S
 
 const PAVIOURS = [0x77716d, 0x6f6965, 0x7f7a75, 0x67615e, 0x7c7065, 0x726f6e, 0x827b74, 0x6d645c].map((c) => of('concrete', c));
 // Small paving blocks laid in stretcher bond straight onto a deck or a road that is there already, its own colour showing in the joints (St Mary's Quay, P109, P228). tris: the surface as flat triangles of [x, y, z] in the world; f: u across the way, along each course, o along it;
-// within: [u0, u1, o0, o1], the stretch to be laid; size: [long, wide] of a block; lift: how far above the deck. Close to only: from further off the deck's colour does it.
-export function paviours(m, f, tris, { within: [A, B, C, D], size: [L, W] = [0.23, 0.115], gap = 0.012, lift = 0.012, looks = PAVIOURS, seed = 1 } = {}) {
-  if (m.level < 3) return;
+// within: [u0, u1, o0, o1], the stretch to be laid; size: [long, wide] of a block; lift: how far above the deck; uneven: how unlike each other in length, 0 to 1. Close to only: from further off the deck's colour does it.
+export function paviours(m, f, tris, { within: [A, B, C, D], size: [L, W] = [0.23, 0.115], gap = 0.012, lift = 0.012, looks = PAVIOURS, uneven = 0, seed = 1 } = {}) {
+  if (m.level < 3) return; const end = (j, k) => k * L + (uneven ? uneven * L * (chance(seed + j * 5.3 + k * 2.9) - 0.5) : 0);
   const flat = tris.map((t) => t.map(([x, y, z]) => [(x - f.x) * f.t[0] + (z - f.z) * f.t[1], (x - f.x) * f.n[0] + (z - f.z) * f.n[1], y]));
   for (const t of flat) {
     const [a, b, c] = t, turn = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]), ring = turn > 0 ? [a, b, c] : [a, c, b], side = (i, u, o) => { const p = ring[i], q = ring[(i + 1) % 3]; return (q[0] - p[0]) * (o - p[1]) - (q[1] - p[1]) * (u - p[0]); }, d = Math.abs(turn), y = (u, o) => (ring[2][2] * side(0, u, o) + ring[0][2] * side(1, u, o) + ring[1][2] * side(2, u, o)) / d + lift;
@@ -181,8 +181,8 @@ export function paviours(m, f, tris, { within: [A, B, C, D], size: [L, W] = [0.2
     for (let j = Math.floor(o0 / W); j * W < o1; j++) {
       const P = Math.max(j * W + gap / 2, C), Q = Math.min((j + 1) * W - gap / 2, D), xs = [P, Q].flatMap((o) => ring.flatMap((p, i) => { const q = ring[(i + 1) % 3]; return p[1] > o !== q[1] > o ? [p[0] + ((q[0] - p[0]) * (o - p[1])) / (q[1] - p[1])] : []; })).concat(ring.filter((p) => p[1] > P && p[1] < Q).map((p) => p[0])); if (xs.length < 2 || Q <= P) continue;
       const u0 = Math.max(A, Math.min(...xs)), u1 = Math.min(B, Math.max(...xs)), shift = (j % 2 ? 0.5 : 0) * L;
-      for (let k = Math.floor((u0 - shift) / L); k * L + shift < u1; k++) {
-        let p = [[Math.max(A, k * L + shift + gap / 2), P], [Math.min(B, (k + 1) * L + shift - gap / 2), P], [Math.min(B, (k + 1) * L + shift - gap / 2), Q], [Math.max(A, k * L + shift + gap / 2), Q]]; if (p[1][0] <= p[0][0]) continue;
+      for (let k = Math.floor((u0 - shift) / L) - (uneven ? 1 : 0); k * L + shift < u1 + (uneven ? L : 0); k++) {
+        const a0 = Math.max(A, end(j, k) + shift + gap / 2), b0 = Math.min(B, end(j, k + 1) + shift - gap / 2); let p = [[a0, P], [b0, P], [b0, Q], [a0, Q]]; if (p[1][0] <= p[0][0]) continue;
         if (p.some(([u, o]) => side(0, u, o) < 0 || side(1, u, o) < 0 || side(2, u, o) < 0)) for (let i = 0; i < 3 && p.length > 2; i++) p = p.flatMap((v, n) => { const w = p[(n + 1) % p.length], s = side(i, ...v), r = side(i, ...w), out = s >= 0 ? [v] : []; if (s >= 0 !== r >= 0) out.push([v[0] + ((w[0] - v[0]) * s) / (s - r), v[1] + ((w[1] - v[1]) * s) / (s - r)]); return out; });
         if (p.length < 3) continue; const look = looks[Math.floor(chance(seed + j * 7.31 + k * 3.17) * looks.length)], tone = 0.92 + 0.16 * chance(seed + j * 2.7 + k * 9.1); m.flat(f, p.map(([u, o]) => [u, o, y(u, o)]), [0, 0, 1], { ...look, color: look.color.map((v) => v * tone) });
       }
@@ -392,4 +392,20 @@ const STEPPING = [0xb8afa4, 0xaea59a, 0xc2b9ad, 0xa69d93].map((h) => of('concret
 // Sawn slabs let into a lawn one stride apart, a path to step along (Racket Town, P1281). spots: [u, o, turn], the middle of each and which way its length lies; y: the lawn, a number or (u, o) => height; long, wide: of a slab; proud: how far it stands out of the grass.
 export function steppingSlabs(m, f, spots, y, { long = 1, wide = 0.38, proud = 0.03, tones = STEPPING } = {}) {
   const Y = typeof y === 'function' ? y : () => y; if (m.level < 1) return; for (const [i, [u, o, turn]] of spots.entries()) { const c = Math.cos(turn), s = Math.sin(turn), h = Y(u, o) + proud, look = tones[i % tones.length], P = (a, b, v) => [u + a * c - b * s, o + a * s + b * c, v], e = m.level > 2 ? 0.008 : 0, q = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [(a * long) / 2, (b * wide) / 2]); m.flat(f, q.map(([a, b]) => P(a - Math.sign(a) * e, b - Math.sign(b) * e, h)), [0, 0, 1], look); q.forEach((a, j) => { const b = q[(j + 1) % 4], n = [a[0] + b[0], a[1] + b[1]]; m.flat(f, [P(...a, h - 0.14), P(...b, h - 0.14), P(...b, h - e), P(...a, h - e)], [n[0] * c - n[1] * s, n[0] * s + n[1] * c, 0], look); }); }
+}
+
+const RAW_EARTH = [0x987250, 0x866244, 0xa6815d, 0x7a583e];
+// The raw earth where the sea has bitten into turf at the head of a beach, crumbling and uneven, a dark lip of roots along its top (Carn Adnis, P568). top, foot: as many [u, o, y] places each, along the turf's edge and along the beach below it.
+export function earthEdge(m, f, top, foot, { tones = RAW_EARTH, lip = of('render', 0x4c4a26), seed = 1 } = {}) {
+  const looks = tones.map(lin), along = m.level > 2 ? 0.3 : m.level > 1 ? 0.9 : 1.4, up = m.level > 2 ? 7 : m.level > 1 ? 3 : 1, wave = (s, t, k) => Math.sin(s * 2.3 + k) * 0.5 + Math.sin(s * 5.1 + t * 4 + k * 2.1) * 0.3 + (chance(Math.round(s / along) * 3.7 + Math.round(t * up) * 11.3 + k) - 0.5) * 0.9, rows = []; let gone = 0;
+  for (let i = 1; i < top.length; i++) { const [a, b, c, e] = [top[i - 1], top[i], foot[i - 1], foot[i]], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(l / along)); for (let j = i > 1 ? 1 : 0; j <= n; j++) { const t = j / n, mix = (p, q) => p.map((v, k) => v + (q[k] - v) * t), s = gone + l * t, [A, B] = [mix(a, b), mix(c, e)]; rows.push(Array.from({ length: up + 1 }, (_, k) => { const h = k / up, steep = h ** 0.6, w = k && m.level > 1 ? 0.13 * wave(s, h, seed) * (k < up ? 1 : 0.4) : 0; return [A[0] + (B[0] - A[0]) * h, A[1] + (B[1] - A[1]) * h + w, A[2] + (B[2] - A[2]) * steep + w * 0.5 + (k === up ? -0.1 : 0.04), s]; })); } gone += l; }
+  const tone = (s, h) => { const t = (0.5 + 0.5 * Math.sin(s * 0.8 + h * 3) * Math.sin(s * 2.1 - h * 2)) * (looks.length - 1), i = Math.min(looks.length - 2, Math.floor(t)); return looks[i].map((v, k) => (v + (looks[i + 1][k] - v) * (t - i)) * (0.82 + 0.3 * chance(Math.round(s * 7) + Math.round(h * 9) * 3.3))); };
+  for (let i = 1; i < rows.length; i++) for (let k = 0; k < up; k++) { const q = [rows[i - 1][k], rows[i][k], rows[i][k + 1], rows[i - 1][k + 1]]; m.flat(f, q.map((p) => p.slice(0, 3)), [0, 0.5, 1], { ...of('concrete', 0xffffff), color: tone(q[0][3], k / up) }); }
+  if (m.level > 1) for (let i = 1; i < rows.length; i++) { const [p, q] = [rows[i - 1][0], rows[i][0]], h = (j) => 0.05 + 0.06 * chance(j * 1.9 + seed); m.flat(f, [[p[0], p[1] + 0.05, p[2] - h(i - 1)], [q[0], q[1] + 0.05, q[2] - h(i)], [q[0], q[1] - 0.12, q[2] + 0.05], [p[0], p[1] - 0.12, p[2] + 0.05]], [0, 0.6, 1], lip); }
+}
+
+// The body of an outcrop behind its slabs, dark where it shows in the cracks between them (the crag above Chafford, P1629): the survey's surface inside `ring` [x, z], `down` below it, rough and broken. land: (x, z) => its height; the slabs themselves are `torSlab`s set into it.
+export function rockBody(m, ring, land, { down = 0.3, tones = [0x5f5850, 0x6d655b, 0x524c45], seed = 1 } = {}) {
+  const f = new Frame(0, 0, 1, 0), looks = tones.map((h) => of('concrete', h)), xs = ring.map((p) => p[0]), zs = ring.map((p) => p[1]), [A, B, C, D] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)], s = m.level > 2 ? 0.35 : m.level > 1 ? 0.7 : 1.5, at = (i, j) => { const x = A + i * s, z = C + j * s, w = (k) => s * 0.5 * (chance(i * 3.1 + j * 7.7 + k + seed) - 0.5); return [x + w(1), z + w(2), land(x, z) - down + w(3) * 0.8]; };
+  for (let i = 0; A + i * s < B; i++) for (let j = 0; C + j * s < D; j++) { if (!inside(ring, A + (i + 0.5) * s, C + (j + 0.5) * s)) continue; const q = [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)], look = looks[Math.floor(chance(i * 1.9 + j * 5.3 + seed) * looks.length)]; for (const [a, b, c] of [[0, 1, 2], [0, 2, 3]]) { const [p, r, t] = [q[a], q[b], q[c]], v = r.map((e, k) => e - p[k]), w = t.map((e, k) => e - p[k]), n = [v[1] * w[2] - v[2] * w[1], v[2] * w[0] - v[0] * w[2], v[0] * w[1] - v[1] * w[0]], up = n[2] < 0 ? -1 : 1; m.flat(f, [p, r, t], n.map((e) => e * up), look); } }
 }

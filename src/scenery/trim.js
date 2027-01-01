@@ -19,8 +19,8 @@ function runs(L, shows) {
   return out;
 }
 
-// b is a building as unpack() gives it, within(x, z) says whether a place is inside its outline, pick is 0..1 and its own.
-export function trim(mesh, b, within, pick, { tiles = TILES[Math.floor(pick * TILES.length)], board = pick * 7 % 1 < 0.65 ? LOOK.white : LOOK.lead, gutter = pick * 13 % 1 < 0.5 ? LOOK.black : LOOK.lead, slate = null } = {}, level = 2) {
+// b is a building as unpack() gives it, within(x, z) says whether a place is inside its outline, pick is 0..1 and its own; pipes: false where its rain pipes are made with the house.
+export function trim(mesh, b, within, pick, { tiles = TILES[Math.floor(pick * TILES.length)], board = pick * 7 % 1 < 0.65 ? LOOK.white : LOOK.lead, gutter = pick * 13 % 1 < 0.5 ? LOOK.black : LOOK.lead, slate = null, pipes = true } = {}, level = 2) {
   const m = new Maker(mesh, level), fine = level > 2, over = (x, z, y, own) => b.blocks.some((o) => o !== own && roofAt(o, x, z, 0) > y);
   for (const k of b.blocks) {
     if (k.roof === 0) continue;
@@ -31,9 +31,9 @@ export function trim(mesh, b, within, pick, { tiles = TILES[Math.floor(pick * TI
       for (const [u0, u1] of seen) {
         if (u1 - u0 < 0.9) continue;
         m.box(f, u0, u1, half - 0.02, half + OVER - 0.015, low - 0.15, low - 0.012, board, { under: true });
-        if (fine) { hang(m, f, u0, u1, half + OVER - 0.015, low - 0.03, gutter); if (slate) slateEdge(m, f, u0, u1, half + OVER - 0.02, low + 0.004, slope, slate); if (u1 - u0 > 3) pipe(m, f, u1 - 0.25, half, b.foot + 0.1, low - 0.07, gutter, half + OVER + 0.04); continue; }
+        if (fine) { hang(m, f, u0, u1, half + OVER - 0.015, low - 0.03, gutter); if (slate) slateEdge(m, f, u0, u1, half + OVER - 0.02, low + 0.004, slope, slate); if (pipes && u1 - u0 > 3) pipe(m, f, u1 - 0.25, half, b.foot + 0.1, low - 0.07, gutter, half + OVER + 0.04); continue; }
         m.box(f, u0, u1, half + OVER - 0.015, half + OVER + 0.09, low - 0.1, low - 0.005, gutter, { under: true });
-        if (u1 - u0 > 3) m.mesh.bar(f.at(u1 - 0.25, half + 0.07, b.base), f.at(u1 - 0.25, half + 0.07, low - 0.1), 0.038, gutter, 5);
+        if (pipes && u1 - u0 > 3) m.mesh.bar(f.at(u1 - 0.25, half + 0.07, b.base), f.at(u1 - 0.25, half + 0.07, low - 0.1), 0.038, gutter, 5);
       }
     };
     for (const way of k.roof === 3 ? [1] : [1, -1]) eave(new Frame(k.x - c * L * way, k.z - s * L * way, c * way, s * way), 2 * L, hw);

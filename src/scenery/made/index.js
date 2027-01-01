@@ -302,6 +302,7 @@ import { HALANGY_POINT } from './halangypoint.js';
 import { SPANISH_LEDGE } from './spanishledge.js';
 import { TOWN_HALL } from './townhall.js';
 import { FOREDECK } from './foredeck.js';
+import { SILVER_STREET_TOP } from './silverstreettop.js';
 import { GALLEY } from './galley.js';
 import { COUNCIL_OFFICES } from './counciloffices.js';
 import { COASTGUARDS } from './coastguards.js';
@@ -317,6 +318,7 @@ import { MIDDLE_TOWN } from './middletown.js';
 import { MIDDLE_TOWN_HUTS } from './middletownhuts.js';
 import { SHOP_COTTAGE } from './shopcottage.js';
 import { SANDY_LANE_CHALET } from './sandylanechalet.js';
+import { HILL_ALONE } from './hillalone.js';
 import { MIDDLE_TOWN_SLATES } from './middletownslates.js';
 import { MIDDLETOWN_HOUSE } from './middletownhouse.js';
 import { MIDDLETOWN_SHEDS } from './middletownsheds.js';
@@ -390,11 +392,14 @@ import { PENNLYON_EAST } from './pennlyoneast.js';
 import { BEACH_WHITE_HOUSE } from './beachwhitehouse.js';
 import { PORTHCRESSA_BLUE } from './porthcressablue.js';
 import { GARRISON_PAIRS } from './garrisonpairs.js';
+import { WHITE_HIPPED_PAIRS } from './whitehippedpairs.js';
 import { GARRISON_TERRACE } from './garrisonterrace.js';
 import { SOLAR_HOUSE } from './solarhouse.js';
+import { TERRACE_AND_GABLE } from './terraceandgable.js';
 import { GARRISON_GREY } from './garrisongrey.js';
 import { GARRISON_PINK } from './garrisonpink.js';
 import { GARRISON_WHITE } from './garrisonwhite.js';
+import { CREAM_GREY_GABLES } from './creamgreygables.js';
 import { OLD_TOWN_RED_ROW } from './oldtownredrow.js';
 
 // A line each, so that two branches adding a place do not clash (.gitattributes).
@@ -427,6 +432,7 @@ import { PORTHLOO_BOATYARD } from './porthlooboatyard.js';
 import { PORTHLOO_BOAT_SHED } from './porthlooboatshed.js';
 import { PORTHLOO_SHEDS } from './porthloosheds.js';
 import { PORTHLOO_STUDIOS } from './porthloostudios.js';
+import { WHITE_BY_CAMBERDOWN } from './whitebycamberdown.js';
 import { CAMBERDOWN } from './camberdown.js';
 import { AIRPORT } from './airport.js';
 import { AIRPORTFIRE } from './airportfire.js';
@@ -444,6 +450,7 @@ import { LITTLE_ARTHUR } from './littlearthur.js';
 import { THREE_DORMERS } from './threedormers.js';
 import { TWO_DORMERS } from './twodormers.js';
 import { HALANGY_MAST } from './halangymast.js';
+import { GARRISON_BARN_HOUSE } from './garrisonbarnhouse.js';
 import { TREWINCE } from './trewince.js';
 import { TREWINCE_LOWER } from './trewincelower.js';
 export const MADE = {
@@ -534,6 +541,7 @@ export const MADE = {
   ...SPANISH_LEDGE,
   ...TOWN_HALL,
   ...FOREDECK,
+  ...SILVER_STREET_TOP,
   ...GALLEY,
   ...COUNCIL_OFFICES,
   ...BELL_ROCK,
@@ -560,6 +568,7 @@ export const MADE = {
   ...MIDDLE_TOWN_HUTS,
   ...SHOP_COTTAGE,
   ...SANDY_LANE_CHALET,
+  ...HILL_ALONE,
   ...MIDDLE_TOWN_SLATES,
   ...MIDDLETOWN_SHEDS,
   ...TURF_HOUSE,
@@ -749,11 +758,14 @@ export const MADE = {
   ...BEACH_WHITE_HOUSE,
   ...PORTHCRESSA_BLUE,
   ...GARRISON_PAIRS,
+  ...WHITE_HIPPED_PAIRS,
   ...GARRISON_TERRACE,
   ...SOLAR_HOUSE,
+  ...TERRACE_AND_GABLE,
   ...GARRISON_GREY,
   ...GARRISON_PINK,
   ...GARRISON_WHITE,
+  ...CREAM_GREY_GABLES,
   ...OLD_TOWN_RED_ROW,
   ...WATCH_HOUSE,
   ...LIGHTHOUSE_COTTAGE,
@@ -784,6 +796,7 @@ export const MADE = {
   ...PORTHLOO_SHEDS,
   ...PORTHLOO_STUDIOS,
   ...CAMBERDOWN,
+  ...WHITE_BY_CAMBERDOWN,
   ...HIGHER_TRENOWETH,
   ...PORTH_HELLICK_HOUSE,
   ...HUGH_HOUSE,
@@ -877,6 +890,7 @@ export const MADE = {
   ...BELOW_HIGHER_TOWN,
   ...RED_DORMER_HOUSE,
   ...VINEYARD_BARNS,
+  ...GARRISON_BARN_HOUSE,
   ...LITTLE_ARTHUR,
   ...CHURCH_STREET_STORES,
   ...TREWINCE,

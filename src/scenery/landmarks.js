@@ -28,6 +28,7 @@ import { woolpackGun } from './made/woolpackgun.js';
 import { woolpackBattery } from './made/woolpackbattery.js';
 import { mountingBlockGarrison, garrisonCypress } from './made/mountingblock.js';
 import { RUNWAY_MARKINGS } from './made/runways.js';
+import { QUAY_SEA_WALL } from './made/quayseawall.js';
 import { buzzaTowerNear } from './made/buzzatower.js';
 import { cromwellsCastleNear } from './made/cromwellscastle.js';
 import { buzzaChamber, buzzaHill, farChamber } from './made/buzzahill.js';
@@ -45,6 +46,8 @@ import { porthmellonBank } from './made/porthmellonbank.js';
 import { busShelterRoad } from './made/busshelterroad.js';
 import { porthlooJunction } from './made/porthloojunction.js';
 import { HALANGY_HEATH, halangyHeath } from './made/halangypoint.js';
+import { CHAFFORD_HILL, chaffordHill } from './made/chaffordhill.js';
+import { CARN_ADNIS, carnAdnis } from './made/carnadnis.js';
 
 const paint = (hex, layer = LAYER.render) => ({ layer, color: lin(hex) });
 const WHITE = paint(0xf4f2ec), BLACK = paint(0x1c1d1f), GLASS = paint(0x8fa3ad, LAYER.glasshouse), DARK = paint(0x14171a), LEAD = paint(0x6d7072), STEEL = paint(0x8b9093);
@@ -315,6 +318,7 @@ export const LANDMARKS = [
   { name: "Wall below St Martin's Church", from: 0, at: [2816, -5650], make: (m) => stMartinsRoad(m, 0.5, null, Maker), near: stMartinsRoad },
   { name: "Cromwell's Castle", from: 1652, at: [-1820, -5968], make: cromwellsCastle, near: cromwellsCastleNear },
   ...RUNWAY_MARKINGS.map(([name, at, near]) => ({ name, from: 1939, at, make: (m) => near(m, 0.5, null, Maker), near })), // St Mary's Airport
+  ...QUAY_SEA_WALL.map(([name, at, near]) => ({ name, from: 0, at, make: (m, year) => near(m, 0.5, null, Maker, year), near })),
   { name: 'Garrison Tower', from: 0, at: [-197, -334], make: (m) => garrisonTowerNear(m, 0, null, Maker), near: garrisonTowerNear },
   { name: 'Mounting block on the Garrison road', from: 0, at: [74, -569], make: (m) => mountingBlockGarrison(m, 0.5, null, Maker), near: mountingBlockGarrison },
   { name: 'Great cypress on the Garrison road', from: 0, at: [70, -555], make: (m) => garrisonCypress(m, 0.5, null, Maker), near: garrisonCypress },
@@ -349,6 +353,8 @@ export const LANDMARKS = [
   { name: 'Road by the boarded shelter, Old Town', from: 0, at: [905, -292], make: (m) => busShelterRoad(m, 0.5, null, Maker), near: busShelterRoad },
   { name: 'Lane junction, Porth Loo Lane', from: 0, at: [903, -1522], make: (m) => porthlooJunction(m, 0.5, null, Maker), near: porthlooJunction },
   { name: 'Halangy Down transmitter', from: 1969, at: [1156, -2479], make: (m) => halangyMast(m, 0), near: halangyMast },
+  { name: 'Cove before Carn Adnis', from: 0, at: CARN_ADNIS, make: (m) => carnAdnis(m, 0.5, null, Maker), near: carnAdnis },
+  { name: 'Crags behind Chafford, Bryher', from: 0, at: CHAFFORD_HILL, make: (m) => chaffordHill(m, 0.5, null, Maker), near: chaffordHill },
   { name: 'Heath above Halangy Point', from: 0, at: HALANGY_HEATH, make: (m) => halangyHeath(m, 0.5, null, Maker), near: halangyHeath },
   { name: 'Power station chimney', from: 1973, at: [702, -415], make: powerStationChimney },
   { name: 'Telegraph masts', from: 1970, at: [1280, -2050], make: telegraphMasts },

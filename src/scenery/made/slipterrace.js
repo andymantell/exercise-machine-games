@@ -2,7 +2,7 @@
 // long timber clubhouse behind Colossus. All stand in flyingboat.js's frame F, on places solved with slipcottages.js's: photos and laser survey together.
 // Read from P1210 (from the air, the terraces' backs and the clubhouse's roof), P1563 (from the air, the fronts of all), P1331 (Endeavour's back). Heights are metres over mean sea.
 // The four fronts of the terraces and all before them are in slipfronts.js.
-// Judged: the clubhouse's walls and all its windows (the photos show its roof, and a boarded gable in shadow), the terraces' ends but for one window, Endeavour's south side but for the little roof there, all rooms.
+// Judged: the terraces' ends but for one window, Endeavour's south side but for the little roof there, all rooms.
 import { plant } from '../garden.js';
 import { Frame } from '../parts.js';
 import { frameOf } from './slipcottages.js';
@@ -13,6 +13,7 @@ import { stainedStack } from '../kit/chimneys.js';
 import { gabledWing as wing, tonedBoards as boarded } from '../kit/walls.js';
 import { lichenSlate as slates, leanRoof as lean, roofVents as vents } from '../kit/roofs.js';
 import { thinRails as rails } from '../kit/metal.js';
+import { flagpole, stayedFlue } from '../kit/fittings.js';
 // Moved to the kit on 2027-01-01; still to be had here for work begun before that. Take them from the kit.
 export { gabledWing as wing } from '../kit/walls.js';
 export { thinRails as rails } from '../kit/metal.js';
@@ -99,22 +100,37 @@ function endeavour(m) {
   if (near) { const at = (s, d) => { const [x, , z] = f.at(s, -d, 0); return [x, z]; }; plant(m.mesh, [['armchair', ...at(-6.1, 1.6), 8.32, 0.95, 0.4]], m.level, true); }
 }
 
-// The clubhouse: one long roof of slate from the slip's yard towards the road, its north side falling lower than its south, then a second, lower roof behind it. Two windows and a steel flue in the north slope.
-const C_ = { at: [-4.447, -23.245], th: -0.005 };
+// The clubhouse: one long roof of slate from the slip's yard towards the road, then a second, lower roof behind it. Two windows in the north slope, and a steel flue by its eave.
+// Measured again on 2027-01-01 (P1310, P1260 and P1210 with the survey): the high roof runs from -0.35 to 13.8 back, its north eave draws away from the ridge as it goes (4.75 m out at the front, 5.65 behind), and the flue stands by that eave.
+// P1310 shows the north side: cedar boards under a broad soffit, gutter, pipes, the flue and its stays. P1260 shows the south: upright boards gone grey-brown, three tall blue openings and a white flagpole. In P1310 the near end of the north eave shows some 0.4 m lower than the survey has it: the survey, which P1260 bears out, was followed. Judged: the front but for its boards, what the dark slot in the north wall is, the lower part's walls.
+const C_ = { at: [-4.447, -23.245], th: -0.005 }, SEABLUE = gloss(0x1f5f9e, 'blue'), SOFFIT = of('boards', 0x8d7058), FRESH = 0x775d4b, FADED = 0x5f554f, VERGE = of('render', 0x756d6e), PANEL = of('render', 0xa28c7c);
 function clubhouse(m) {
-  const f = frameOf(C_), fine = m.level > 1, FOOT = 4.7, R = 13.24, k = 0.687, L = 15.17, n = 5.45, s = 4.3, y = (v) => R - k * v, FR = 0.9, BR = L - 0.3, R2 = 11.5, k2 = 0.68, end = 23.4, y2 = (v) => R2 - k2 * v, wood = WEATHERED;
-  const tall = (a, b, p, q) => ({ u0: a, u1: b, y0: p, y1: q, style: 'one', make: 'casement', paint: BLUE, frame: 0.07, deep: 0.05, sill: false, ajar: false }), N = f.across(-n, 0, -1), S = f.across(s, 0, 1), front = new Frame(f.at(0, -FR, 0)[0], f.at(0, -FR, 0)[2], ...f.t), back = f.back(0, -BR), last = f.back(0, -end);
-  boarded(m, front, { u0: -n, u1: s, y0: FOOT, top: [[-n, y(n) - 0.12], [0, R - 0.12], [s, y(s) - 0.12]], hex: wood, seed: 61, holes: [{ u0: -1.6, u1: 1.6, y0: 5.4, y1: 7.6, style: 'door', leaf: 'glazed', leaves: 4, paint: BLUE, frame: BLUE, sill: false, deep: 0.05, step: false }, tall(-1.6, -0.55, 8.6, 10.6), tall(-0.55, 0.5, 8.6, 10.6), tall(0.5, 1.55, 8.6, 10.6)] });
-  boarded(m, N, { u0: -BR, u1: -FR, y0: FOOT, top: y(n) - 0.12, hex: wood, seed: 63, holes: [tall(-13.2, -12.2, 6.3, 7.6), tall(-4.4, -3.4, 6.3, 7.6)] }); boarded(m, S, { u0: FR, u1: BR, y0: FOOT, top: y(s) - 0.12, hex: wood, seed: 65, holes: [tall(3.2, 4.2, 6.3, 7.6), tall(6.2, 7.2, 6.3, 7.6), tall(9.2, 10.2, 6.3, 7.6), tall(12.2, 13.2, 6.3, 7.6)] });
-  boarded(m, back, { u0: -s, u1: n, y0: 7.5, top: [[-s, y(s) - 0.12], [0, R - 0.12], [n, y(n) - 0.12]], hex: wood, seed: 67 });
-  m.roof(f.across(0, 0, 1), { u0: 0, u1: L, ridge: R, front: [s, y(s)], back: [-n, y(n)], cover: OLD, eaves: 0.24, tiles: TERRACOTTA, spout: BLACK });
-  const n2 = 4.5, s2 = 4.2; boarded(m, last, { u0: -s2, u1: n2, y0: FOOT, top: [[-s2, y2(s2) - 0.1], [0, R2 - 0.1], [n2, y2(n2) - 0.1]], hex: wood, seed: 69, holes: [tall(-1.4, -0.4, 6.2, 7.6), tall(0.8, 1.8, 6.2, 7.6)] }); boarded(m, f.across(-n2, 0, -1), { u0: -end, u1: -BR, y0: FOOT, top: y2(n2) - 0.1, hex: wood, seed: 71 }); boarded(m, f.across(s2, 0, 1), { u0: BR, u1: end, y0: FOOT, top: y2(s2) - 0.1, hex: wood, seed: 73, holes: [tall(17.6, 18.6, 6.0, 7.4), tall(20.4, 21.4, 6.0, 7.4)] });
-  m.roof(f.across(0, 0, 1), { u0: BR, u1: end + 0.25, ridge: R2, front: [s2, y2(s2)], back: [-n2, y2(n2)], cover: OLD, eaves: 0.24, tiles: TERRACOTTA, spout: BLACK });
-  if (m.level > 0) for (const [g, r, a, b, kk, o] of [[f, R, n, s, k, 0], [f.back(0, -L), R, s, n, k, 0], [f.back(0, -end - 0.25), R2, s2, n2, k2, 0]]) for (const [q, w] of [[-1, a], [1, b]]) { const e = w + 0.24, h = (v) => r - kk * v + 0.04; m.flat(g, [[0, o + 0.03, h(0)], [q * e, o + 0.03, h(e)], [q * e, o + 0.03, h(e) - 0.34], [0, o + 0.03, h(0) - 0.34]], [0, 1, 0], GREYED); m.flat(g, [[0, o, h(0) - 0.2], [q * e, o, h(e) - 0.2], [q * e, o - 0.92, h(e) - 0.2], [0, o - 0.92, h(0) - 0.2]], [-q, 0, -1], GREYED); }
+  const f = frameOf(C_), fine = m.level > 1, FOOT = 4.7, R = 13.05, k = 0.69, M = -0.1, D0 = -0.35, D1 = 13.8, FR = 0.25, BR = 13.55, y = (v) => R - k * Math.abs(v - M), R2 = 11.62, k2 = 0.7, M2 = -0.28, end = 23.1, y2 = (v) => R2 - k2 * Math.abs(v - M2);
+  const E0 = -4.75, E1 = -5.65, S0 = 5.12, n0 = -4.09, n1 = -4.76, s0 = 4.84, s1 = 4.58, edge = (d) => E0 + ((E1 - E0) * (d - D0)) / (D1 - D0), G = f.across(0, 0, 1);
+  const between = (a, b) => { const A = f.at(...a, 0), B = f.at(...b, 0); return [new Frame(A[0], A[2], B[0] - A[0], B[2] - A[2]), Math.hypot(B[0] - A[0], B[2] - A[2])]; }; // a wall from one [u, o] to another, seen from its right
+  const [N, nl] = between([n1, -BR], [n0, -FR]), [S, sl] = between([s0, -FR], [s1, -BR]), front = new Frame(f.at(0, -FR, 0)[0], f.at(0, -FR, 0)[2], ...f.t), back = f.back(0, -BR), last = f.back(0, -end), nd = (d) => BR - d, sd = (d) => d - FR;
+  const bay = (d0, d1, y0, lights, more) => [{ u0: sd(d0), u1: sd(d1), y0, y1: 7.98, style: 'door', leaf: 'glazed', leaves: lights, paint: SEABLUE, frame: SEABLUE, sill: false, deep: 0.08, step: false, ...more }, { u0: sd(d0), u1: sd(d1), y0: 8.0, y1: 9.08, style: { split: lights > 1 ? [0.5] : [], curtains: false }, make: 'casement', paint: SEABLUE, frame: 0.09, deep: 0.08, sill: false, ajar: false }]; // a tall opening: glazed doors, and lights of the same width over them
+  boarded(m, front, { u0: n0, u1: s0, y0: FOOT, top: [[n0, y(n0) - 0.12], [M, R - 0.12], [s0, y(s0) - 0.12]], hex: FRESH, seed: 61, holes: [{ u0: -1.6, u1: 1.6, y0: 5.4, y1: 7.6, style: 'door', leaf: 'glazed', leaves: 4, paint: SEABLUE, frame: SEABLUE, sill: false, deep: 0.05, step: false }] });
+  m.box(f, n0 - 0.03, -2.95, -FR, -FR + 0.03, FOOT, 9.5, PANEL, { under: true }); m.flat(front, [[n0 - 0.03, 0.03, 9.5], [-2.95, 0.03, 9.5], [-2.95, 0.03, y(-2.95) - 0.14], [n0 - 0.03, 0.03, y(n0) - 0.14]], [0, 1, 0], PANEL); // the smooth panel at its north corner
+  boarded(m, N, { u0: 0, u1: nl, y0: FOOT, top: [[0, y(n1) - 0.13], [nl, y(n0) - 0.13]], hex: FRESH, seed: 63, wide: 0.19, vary: 0.34, holes: [{ u0: nd(5.4), u1: nd(4.6), y0: 6.0, y1: 9.1, style: { split: [], curtains: false }, make: 'casement', paint: gloss(0x3a3029, 'brown'), frame: 0.08, deep: 0.18, sill: false, ajar: false }] });
+  boarded(m, S, { u0: 0, u1: sl, y0: FOOT, top: [[0, y(s0) - 0.13], [sl, y(s1) - 0.13]], hex: FADED, seed: 65, holes: [...bay(1.65, 3.45, 5.75, 2), ...bay(5.98, 7.3, 5.75, 1), ...bay(9.68, 11.45, 5.75, 2)] });
+  boarded(m, back, { u0: -s1, u1: -n1, y0: 7.2, top: [[-s1, y(s1) - 0.12], [-M, R - 0.12], [-n1, y(n1) - 0.12]], hex: FADED, seed: 67 });
+  // the high roof: its south slope, and the north one drawn in squares to its slanting eave
+  m.roof(G, { u0: D0, u1: D1, mid: M, ridge: R, front: [S0 - 0.24, y(S0 - 0.24)], cover: OLD, eaves: 0.24, tiles: TERRACOTTA, spout: BLACK });
+  { const T = m.level > 2 ? 0.05 : 0.09, a = fine ? 20 : 1, b = fine ? 11 : 1, P = (i, j) => { const d = D0 + ((D1 - D0) * i) / a, u = M + ((edge(d) - M) * j) / b; return [u, -d, y(u) + T]; }, look = fine ? { ...OLD, color: OLD.stain } : { ...OLD, whole: true }; for (let i = 0; i < a; i++) for (let j = 0; j < b; j++) m.flat(f, [P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1)], [-k, 0, 1], look); }
+  const under = (u) => y(u) - 0.16, [V, vl] = between([E1, -D1], [E0, -D0]); m.flat(f, [[E0, -D0, under(E0)], [E1, -D1, under(E1)], [n1, -D1, under(n1)], [n0, -D0, under(n0)]], [0, 0, -1], SOFFIT); m.flat(V, [[0, 0, y(E1) - 0.2], [vl, 0, y(E0) - 0.2], [vl, 0, y(E0) + 0.06], [0, 0, y(E1) + 0.06]], [0, 1, 0], SOFFIT); m.flat(f, [[s0, -D0, under(s0)], [s1, -D1, under(s1)], [S0, -D1, under(S0)], [S0, -D0, under(S0)]], [0, 0, -1], SOFFIT);
+  if (fine) { const P = (t, o, h) => V.at(vl * t, o, y(E1 + (E0 - E1) * t) + h), line = (o, h, r, look, n) => m.mesh.bar(P(0, o, h), P(1, o, h), r, look, n); line(0.06, -0.05, 0.06, BLACK, m.level > 2 ? 8 : 5); if (m.level > 2) for (let i = 1; i < 16; i++) { const t = i / 16; m.mesh.bar(P(t, 0.06, -0.05).map((v, n) => v - (n === 1 ? 0 : 0.045 * [V.t[0], 0, V.t[1]][n])), P(t, 0.06, -0.05).map((v, n) => v + (n === 1 ? 0 : 0.045 * [V.t[0], 0, V.t[1]][n])), 0.07, BLACK, 8); } }
+  // the lower part behind
+  const n2 = -5.05, s2 = 4.45; boarded(m, last, { u0: -s2, u1: -n2, y0: FOOT, top: [[-s2, y2(s2) - 0.1], [-M2, R2 - 0.1], [-n2, y2(n2) - 0.1]], hex: FADED, seed: 69, holes: [] }); boarded(m, f.across(n2, 0, -1), { u0: -end, u1: -BR, y0: FOOT, top: y2(n2) - 0.1, hex: FADED, seed: 71 }); boarded(m, f.across(s2, 0, 1), { u0: BR, u1: end, y0: FOOT, top: y2(s2) - 0.1, hex: FADED, seed: 73 });
+  m.roof(G, { u0: D1 - 0.25, u1: end + 0.25, mid: M2, ridge: R2, front: [s2, y2(s2)], back: [n2, y2(n2)], cover: OLD, eaves: 0.4, tiles: TERRACOTTA, spout: BLACK }); const low = n2 - 0.4; m.flat(f, [[low, -D1 + 0.24, y2(low) + 0.07], [E1, -D1 + 0.24, y2(E1) + 0.07], [n2, -D1 + 0.24, y2(n2) + 0.07], [n2, -D1 + 0.24, y2(n2) - 0.3], [low, -D1 + 0.24, y2(low) - 0.3]], [0, 1, 0], GREYED);
+  if (m.level > 0) for (const [g, r, mid, a, b, kk] of [[f.at(0, -D0, 0), R, M, E0, S0, k], [f.at(0, -D1, 0), R, -M, -S0, -E1, k], [f.at(0, -end - 0.25, 0), R2, -M2, -s2 - 0.4, -n2 + 0.4, k2]].map(([p, ...q], i) => [i ? new Frame(p[0], p[2], -f.t[0], -f.t[1]) : new Frame(p[0], p[2], ...f.t), ...q])) for (const w of [a, b]) { const h = (v) => r - kk * Math.abs(v - mid) + 0.04, q = Math.sign(w - mid); m.flat(g, [[mid, 0.03, h(mid)], [w, 0.03, h(w)], [w, 0.03, h(w) - 0.32], [mid, 0.03, h(mid) - 0.32]], [0, 1, 0], VERGE); m.flat(g, [[mid, 0, h(mid) - 0.2], [w, 0, h(w) - 0.2], [w, -0.62, h(w) - 0.2], [mid, -0.62, h(mid) - 0.2]], [-q, 0, -1], SOFFIT); }
+  const top = y(-4.5); stayedFlue(m, f, -4.5, -7.7, top, 13.33, { rings: [11.05, 11.4, 12.15], stays: [[-5.58, -6.95, y(edge(6.95)) - 0.22], [-5.62, -8.45, y(edge(8.45)) - 0.22]], back: 0.95 });
+  flagpole(m, f, 6.3, -1.9, 5.2, 13.2, { r: 0.07 });
   if (!fine) return;
-  const G = f.across(0, 0, 1); for (const d of [11.72, 7.38]) m.skylight(G, { u0: d - 0.5, u1: d + 0.5, mid: 0, ridge: R, o: -n, y: y(n), from: 0.78 / n, to: 1.78 / n });
-  { const [x, , z] = f.at(-2.75, -6.3, 0), h = y(2.75); m.mesh.lathe({ x, z, sides: m.level > 2 ? 14 : 6, rings: [[0.24, h - 0.15], [0.13, h + 0.16], [0.1, h + 0.2], [0.1, h + 1.75], [0.16, h + 1.78], [0.16, h + 1.88], [0.02, h + 1.93]], ...gloss(0xb9b7ae) }); } // the steel flue
-  vents(m, f.across(0, 0, 1), [[9.2, 0.95], [4.2, 0.95]].map(([d, v]) => [d, v]), { mid: 0, R, k }); m.pipe(N, -14.2, 0, 5.3, 9.2, BLACK);
+  for (const d of [10.9, 6.95]) m.skylight(G, { u0: d - 0.43, u1: d + 0.43, mid: M, ridge: R, o: edge(d), y: y(edge(d)), from: 0.13, to: 0.33 });
+  vents(m, G, [[9.0, 0.95], [4.2, 0.95]], { mid: M, R, k });
+  // the pipes from the north gutter's two ends back under the soffit to the wall
+  for (const [d, g, foot] of [[0.05, 1.05, 5.4], [13.4, 12.9, 7.9]]) { const w = (v, o) => { const p = N.at(nd(v), o, 0); return [p[0], 0, p[2]]; }, e = f.at(edge(d) - 0.05, -d, 0), h = y(edge(d)) - 0.1, c = w(g, 0.07), P = (q, v) => [q[0], v, q[2]]; m.mesh.bar(P(e, h), P(e, h - 0.16), 0.04, BLACK, 7); m.mesh.bar(P(e, h - 0.15), P(c, h - 0.42), 0.04, BLACK, 7); m.mesh.bar(P(c, h - 0.41), P(c, foot), 0.04, BLACK, 7); }
 }
 
 export const SLIP_TERRACE = { 494113254: by((m) => { terrace(m, B, 0); yardBehind(m, B, 'slipcream', [[-36.2, -24.6], [-22.8, -28.2], [-24.5, -33.2], [-28.4, -34.9], [-31.2, -34.0], [-36.4, -30.4], [-39.9, -29.4], [-42.8, -26.2], [-41.4, -24.4]], [[0, 13.2, 0, 8], [3.3, 10.1, 8, 14.6]]); }), 494113256: by((m) => terrace(m, B, 1)), 494113258: by((m) => terrace(m, A, 0)), 494113260: by((m) => { terrace(m, A, 1); yardBehind(m, A, 'slipyellow', [[-22.8, -28.2], [-12.4, -31.8], [-13.4, -36.0], [-17.8, -42.4], [-20.8, -42.0], [-27.2, -39.6], [-28.4, -34.9], [-24.5, -33.2]], [[0, 13.6, 0, 8.5], [3.4, 7.0, 8.5, 15.4], [10.3, 13.8, 8.5, 15.3]]); }), 232633139: by(endeavour), 232632902: by(clubhouse) };

@@ -891,3 +891,16 @@ export function postedPorch(m, f, { u, half, out, back = 1.5, peak, tip, beam: [
   for (const s of [-1, 1]) m.box(f, Math.min(u + s * half, u + s * (half - w)), Math.max(u + s * half, u + s * (half - w)), out - w, out, floor, b0, { ...boards, whole: true }, { back: true });
   m.box(f, u - half - 0.1, u + half + 0.1, 0, out + 0.15, foot, floor, step, { back: true });
 }
+
+// A bank's porch: round columns on square granite blocks before flat ones on the wall, under a moulded head with a flat top (Lloyds at the bend of Hugh Street, P117, P191). posts: where its columns stand, `out` from the wall; steps: [from, to, how far past the outer columns each way, how far past them in front]; floor, base, head: where the blocks, the columns and the moulding begin; band: the moulding from its foot up, [how high, how far past the columns' middles, its look].
+export function columnPorch(m, f, { posts, out, steps, floor, base, head, band, look, stone, foot = stone }) {
+  const a = Math.min(...posts), b = Math.max(...posts), fine = m.level > 1;
+  for (const [y0, y1, wide, deep] of steps) m.box(f, a - wide, b + wide, 0, out + deep, y0, y1, stone);
+  for (const u of posts) {
+    const [x, , z] = f.at(u, out, 0); m.box(f, u - 0.24, u + 0.24, out - 0.24, out + 0.24, floor, base, stone);
+    m.mesh.lathe({ x, z, sides: m.level > 2 ? 28 : fine ? 12 : 6, rings: [[0.235, base], [0.235, base + 0.07], [0.205, base + 0.1], [0.215, base + 0.14], [0.172, base + 0.19], [0.168, base + 1.2], [0.143, head - 0.14], [0.165, head - 0.12], [0.165, head - 0.09], [0.225, head - 0.06], [0.225, head]], ...look });
+    m.box(f, u - 0.19, u + 0.19, 0, 0.15, floor, base, foot); m.box(f, u - 0.17, u + 0.17, 0, 0.13, base, head - 0.12, look); m.box(f, u - 0.21, u + 0.21, 0, 0.17, base, base + 0.16, look); m.box(f, u - 0.2, u + 0.2, 0, 0.17, head - 0.12, head, look, { under: true });
+    if (fine) for (const y of [base + 0.6, head - 0.3]) m.box(f, u - 0.185, u + 0.185, 0, 0.145, y, y + 0.035, look, { under: true });
+  }
+  let y = head; for (const [high, past, paint] of band) { m.box(f, a - past, b + past, 0, out + past, y, y + high, paint, { under: true }); y += high; }
+}

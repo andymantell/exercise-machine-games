@@ -55,15 +55,19 @@ def strip(line, step=4, reach=6, drop=0.45, tip=None):
 # What stands where. walls: granite or concrete. Years are given where a source gives them (docs/scenery.md).
 # St Mary's Quay, [x, z, height]: near runs from the old quay's slanted end (traced on the survey again for P1161) round to the long arm, then the arm's head before and since 2015, and far back along the land side.
 # deck: brown and grey paving blocks (P109, P228); close to, they are laid one by one by made/quaypaving.js.
+# far: where the sea wall stands on it (made/quayseawall.js) the heights are the road's beside the wall, not the wall's top; drawn: the edges whose walls are made there.
 # walk: places inside it with heights of their own, or the deck before the Harbourside stands 0.2 m too high.
 near = [(239.1, -730.9, 3.65), (239.1, -732.5, 3.65), (236.6, -734.1, 3.65), (234.2, -735.9, 3.65), (231.0, -737.8, 3.65), (227.0, -739.0, 3.62), (221.0, -739.9, 3.6), (211.0, -740.6, 3.58), (196.0, -741.7, 3.57), (194.2, -743.2, 3.58), (193.8, -760.0, 3.69), (196.0, -795.0, 3.64), (200.2, -822.0, 3.59), (208.7, -848.0, 3.64), (224.6, -897.0, 3.82), (225.6, -902.9, 4.11), (228.6, -904.2, 4.08)]
 old_head = [(272.4, -962.4, 4.19), (262.0, -971.5, 3.74)]
-new_head = [(287.4, -982.5, 3.62), (276.5, -991.5, 3.86), (275.5, -989.0, 3.83)]
-far = [(242.5, -941.0, 4.23), (220.0, -928.5, 4.5), (195.0, -914.0, 4.5), (187.0, -908.5, 4.37), (168.0, -899.0, 4.5), (161.0, -890.0, 4.5), (160.5, -873.0, 4.31), (178.5, -865.5, 4.5), (192.5, -829.0, 4.5), (189.5, -812.0, 4.5), (187.2, -790.0, 4.34), (185.5, -746.0, 4.22), (178.0, -741.0, 3.67), (160.0, -729.0, 4.5), (136.5, -708.8, 3.73), (139.0, -707.0, 3.73), (163.0, -726.5, 3.72), (175.0, -734.0, 4.05), (183.0, -736.5, 3.67), (193.0, -735.5, 3.58), (205.0, -735.1, 3.57), (217.0, -734.5, 3.57), (223.0, -733.1, 3.57), (229.0, -730.2, 3.57), (233.6, -727.8, 3.58), (235.8, -726.9, 3.58), (237.3, -727.8, 3.6), (238.6, -729.1, 3.62)]
+new_head = [(287.4, -982.5, 3.62), (286.17, -983.52, 3.65), (285.43, -982.63, 3.65), (281.11, -986.2, 3.74), (281.85, -987.08, 3.74), (276.5, -991.5, 3.86), (275.5, -989.0, 3.83)] # let in for the steps down its end (P1118)
+far = [(242.5, -941.0, 4.23), (221.1, -926.6, 4.25), (196.2, -912.1, 4.3), (187.3, -908.1, 4.3), (168.0, -899.0, 4.5), (161.0, -890.0, 4.5), (160.5, -873.0, 4.31), (178.5, -865.5, 4.05), (192.5, -829.0, 3.7), (189.5, -812.0, 3.68), (187.2, -790.0, 3.68), (185.5, -746.0, 3.66), (178.0, -741.0, 3.64), (160.0, -729.0, 3.64), (136.5, -708.8, 3.73), (139.0, -707.0, 3.73), (163.0, -726.5, 3.72), (175.0, -734.0, 4.05), (183.0, -736.5, 3.67), (193.0, -735.5, 3.58), (205.0, -735.1, 3.57), (217.0, -734.5, 3.57), (223.0, -733.1, 3.57), (229.0, -730.2, 3.57), (233.6, -727.8, 3.58), (235.8, -726.9, 3.58), (237.3, -727.8, 3.6), (238.6, -729.1, 3.62)]
 walk = [[201.9, -854.0, 3.72], [205.4, -864.4, 3.81], [209.2, -875.8, 3.91], [213.1, -887.2, 4.01], [216.9, -898.5, 4.11], [219.4, -906.1, 4.18], [204.6, -853.1, 3.67], [208.1, -863.5, 3.76], [212.0, -874.9, 3.86], [215.8, -886.2, 3.96], [219.6, -897.6, 4.06], [222.2, -905.2, 4.13]]
+def st_marys(head, piles, drawn, **more):
+    ring, a = near + head + far, len(near) + len(head) # a: where far begins, by the landward end of the quay's head
+    return dict(name="St Mary's Quay", walls="granite", paint=0x68625e, parapet=[a + 6], batter=[a + 6], rail=[10, 11, 12, *range(a + 19, len(ring))], piles=piles, upright=[0, 1, 2, 3, 4, 5, 6, 7], drawn=[*drawn, *range(a - 1, a + 3), *range(a + 7, a + 14)], inner=walk, ring=[(x, z) for x, z, _ in ring], deck=[y for _, _, y in ring], **more)
 QUAYS = [
-    dict(name="St Mary's Quay", to=2015, walls="granite", deck=0x68625e, parapet=[19, 20, 25, 26, 27, 28, 29, 30, 31], batter=[18, 19, 20, 25, 26, 27, 28, 29], rail=[10, 11, 12, 38, 39, 40, 41, 42, 43, 44, 45, 46], piles=[16, 17], upright=[0, 1, 2, 3, 4, 5, 6, 7], inner=walk, ring=[(x, z) for x, z, _ in near + old_head + far], deck=[y for _, _, y in near + old_head + far]),
-    dict(name="St Mary's Quay", since=2015, walls="granite", deck=0x68625e, parapet=[20, 21, 26, 27, 28, 29, 30, 31, 32], batter=[19, 20, 21, 26, 27, 28, 29, 30], rail=[10, 11, 12, 17, 18, 39, 40, 41, 42, 43, 44, 45, 46, 47], piles=[16, 17, 18], upright=[0, 1, 2, 3, 4, 5, 6, 7], inner=walk, ring=[(x, z) for x, z, _ in near + new_head + far], deck=[y for _, _, y in near + new_head + far]),
+    st_marys(old_head, [16, 17], [], to=2015),
+    st_marys(new_head, [16], range(17, 23), since=2015),
     dict(name="Higher Town Quay", walls="concrete", ring=[(3041, -5138.5), (3084.5, -5152), (3088, -5146), (3080, -5141.5), (3062, -5128), (3049, -5124.5), (3036, -5126.5)],
          parapet=[1], piles=[2, 3]),
     # Straight-edged and ribbed, as two photographs show it (P859, P863); its line, slope and length are the laser survey's, and its width between that and the photographs'.
@@ -112,6 +116,7 @@ for q in QUAYS:
         if q.pop("flat", False):
             h[:] = np.median(h)
     h = np.array(q.pop("deck") if isinstance(q.get("deck"), list) else h, float)  # heights given by hand, where a deck runs on from another
+    if "paint" in q: q["deck"] = q.pop("paint")
     poly = Polygon(ring)
     assert poly.is_valid, q["name"]
     q["ring"] = [[round(float(x), 1), round(float(z), 1), round(float(y), 2)] for (x, z), y in zip(ring, h)]
