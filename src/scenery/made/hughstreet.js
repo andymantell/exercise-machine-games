@@ -8,52 +8,24 @@ import { LAYER } from '../textures.js';
 import gardens from './gardens.gen.js';
 import { put } from './westfront.js';
 import { between as side, paint } from '../kit/basics.js';
-import { downpipe as drain } from '../kit/fittings.js';
+import { downpipe as drain, hangingBasket as basket, hangingSign as hung, windowTrough as trough } from '../kit/fittings.js';
 import { lettering } from '../kit/lettering.js';
+import { blackBand as banded } from '../kit/windows.js';
+import { pitchedRoof as pitched } from '../kit/roofs.js';
 
 const STONE = paint(0xaa9d8b, LAYER.squared), DARKSTONE = paint(0x6f665c, LAYER.squared), STACK = paint(0x97938a), SLATES = paint(0x7d7a70, LAYER.slate), HUNG = paint(0x6d6f70, LAYER.slate), OLD = paint(0x6a655c, LAYER.slate), BROWN = paint(0x5c5148, LAYER.slate);
-const BLACK = paint(0x17181a), IRON = paint(0x25272a), SILVER = paint(0xb9bbb8), BOARD = paint(0x1b1a1c), POT = paint(0xa55a3a), LEAD = paint(0x55585a), RIDGE = paint(0x7f7768), SHADE = paint(0x9fb0bb), BLUE = paint(0x7d9db4), PANEL = paint(0x2f6fa8, LAYER.boards), WOOD = paint(0x7d705e, LAYER.boards), CARD = paint(0xb08d66);
+const BLACK = paint(0x17181a), IRON = paint(0x25272a), SILVER = paint(0xb9bbb8), BOARD = paint(0x1b1a1c), LEAD = paint(0x55585a), SHADE = paint(0x9fb0bb), BLUE = paint(0x7d9db4), PANEL = paint(0x2f6fa8, LAYER.boards), WOOD = paint(0x7d705e, LAYER.boards), CARD = paint(0xb08d66);
 const HOTEL = [0xa69a87, 0x9a8c78, 0xb0a593, 0x94897a, 0xa8957c, 0x9f9486].map(lin), INNS = [0x937d6b, 0x9f8a77, 0x86796c, 0x9b8d7e, 0x8d7161, 0x958779].map(lin), MORTAR = paint(0x857b6d, LAYER.concrete), COURSE = paint(0x9c907e, LAYER.concrete);
 const KERB = [0xa79c8c, 0xb1a696, 0x9b9183, 0xaca08c].map((c) => paint(c, LAYER.concrete)), PAVING = paint(0xa79b8b, LAYER.concrete), TAR = paint(0x77746f, LAYER.concrete), YELLOW = paint(0xd9a93a);
 const SASH = { split: [0.5], vent: [0.5, 0.5] }, THREE = { split: [1 / 3, 2 / 3], vent: [0.7, 0.7, 0.7] }, SMALL = { split: [], vent: [0.5], grid: [4, 4] };
 const win = (u0, u1, y0, y1, style = SASH) => ({ u0, u1, y0, y1, style, sill: false, deep: 0.16 });
-const mix = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
 
-// The black band painted on the stone round an opening, with a black sill.
-function banded(m, f, holes, o = 0, w = 0.11) {
-  if (m.level < 2) return;
-  for (const { u0, u1, y0, y1 } of holes) for (const [a, b, c, d, e] of [[u0 - w, u0, y0, y1, 0.015], [u1, u1 + w, y0, y1, 0.015], [u0 - w, u1 + w, y1, y1 + w, 0.015], [u0 - w, u1 + w, y0 - w, y0, 0.07]]) m.box(f, a, b, o - 0.01, o + e, c, d, BLACK, { under: true });
-}
 
 const granite = (m, f, wall, more) => ashlar(m, f, wall, { tones: HOTEL, look: STONE, mortar: MORTAR, ...more });
 
-// A pitched roof over a plan of four corners that need not be square: the eave from a to b on one side, d to c on the other. At each end the gable is cut off
-// at `clip` by a hip that starts `back` metres along the ridge.
-function pitched(m, [a, b, c, d], { eave, ridge, clip = [ridge, ridge], back = 1.5, cover, over = 0.16 }) {
-  const f = new Frame(0, 0, 1, 0), P = (p, y) => [p[0], p[1], y + 0.09], tops = [mix(a, d, 0.5), mix(b, c, 0.5)], long = Math.hypot(tops[1][0] - tops[0][0], tops[1][1] - tops[0][1]);
-  const wide = Math.hypot(d[0] - a[0], d[1] - a[1]) / 2, out = over / wide, fall = (ridge - eave) * out, cut = clip.map((y) => (y - eave) / (ridge - eave)), peak = [0, 1].map((i) => mix(tops[i], tops[1 - i], cut[i] < 1 ? back / long : -0.1 / long));
-  for (const [p, q] of [[a, b], [d, c]]) {
-    const edge = [p, q].map((v, i) => mix(v, tops[i], -out)), high = [p, q].map((v, i) => mix(v, tops[i], cut[i]));
-    m.flat(f, [P(edge[0], eave - fall), P(edge[1], eave - fall), P(high[1], clip[1]), P(peak[1], ridge), P(peak[0], ridge), P(high[0], clip[0])], [0, 0, 1], cover);
-  }
-  [[a, d], [b, c]].forEach(([p, q], i) => { if (cut[i] < 1) m.flat(f, [P(mix(p, tops[i], cut[i]), clip[i]), P(mix(q, tops[i], cut[i]), clip[i]), P(peak[i], ridge)], [0, 0, 1], cover); });
-  if (m.level > 1) m.mesh.bar([peak[0][0], ridge + 0.1, peak[0][1]], [peak[1][0], ridge + 0.1, peak[1][1]], 0.1, RIDGE, 6);
-}
 const gutter = (m, f, u0, u1, o, y, look = BLACK) => m.box(f, u0, u1, o + 0.08, o + 0.22, y - 0.1, y + 0.02, look, { under: true, back: true });
 
-// A sign hung out from the wall on an iron bracket, its two faces along the street.
-function hung(m, f, u, o0, o1, y0, y1, bands) {
-  m.box(f, u - 0.04, u + 0.04, o0, o1, y0, y1, BLACK, { under: true, back: true });
-  if (m.level > 1) { let y = y0 + 0.07; const high = y1 - y0 - 0.14; for (const [share, look] of bands) { m.box(f, u - 0.05, u + 0.05, o0 + 0.07, o1 - 0.07, y, y + high * share, look); y += high * share; } }
-  m.mesh.bar(f.at(u, 0, y1 + 0.08), f.at(u, o1, y1 + 0.08), 0.02, IRON, 5); m.mesh.bar(f.at(u, 0, y1 + 0.5), f.at(u, o1 * 0.75, y1 + 0.08), 0.015, IRON, 4);
-}
 const flowers = (m, f, u, o, y, size, kind = 'mesem') => { const [x, , z] = f.at(u, o, 0); plant(m.mesh, [[kind, x, z, y, size, 0]], m.level); };
-function basket(m, f, u, y) { // hanging from an iron arm
-  if (m.level < 2) return;
-  m.mesh.bar(f.at(u, 0, y + 0.55), f.at(u, 0.6, y + 0.55), 0.018, IRON, 4); m.mesh.bar(f.at(u, 0, y + 0.1), f.at(u, 0.5, y + 0.53), 0.014, IRON, 4); m.mesh.bar(f.at(u, 0.55, y + 0.05), f.at(u, 0.55, y + 0.55), 0.008, IRON, 3);
-  flowers(m, f, u, 0.5, y - 0.12, 0.75); flowers(m, f, u + 0.08, 0.56, y - 0.3, 0.55, 'bush');
-}
-const trough = (m, f, u0, u1, y, kind) => { m.box(f, u0, u1, 0.02, 0.24, y, y + 0.17, POT, { under: true }); if (m.level > 1) for (let u = u0 + 0.15; u < u1; u += 0.3) flowers(m, f, u, 0.13, y + 0.12, 0.34, kind); };
 
 const NORTH = [184.75, -630.3], SOUTH = [188.1, -621.1], EAST = [191.3, -634.2], BACK = [194.6, -623.4]; // the wing along the street
 const CORNER = [187.7, -637.0], BAR = [183.9, -633.4], GABLE = [192.2, -640.0]; // the wing before it, and the bar between the two

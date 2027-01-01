@@ -1,5 +1,11 @@
 // Railings and steps.
-import { of } from './basics.js';
+import { PAINTS, block, pipe, chance, timber } from '../kit.js';
+import { gloss, of, paint, stretch } from './basics.js';
+import { lin } from '../parts.js';
+import { LAYER } from '../textures.js';
+import { GREY_LOOSE as LOOSE } from './walls.js';
+
+const BLACK_FLUE = gloss(0x1e2023, 'black');
 
 // Plain iron railings on a kerb: round bars through a flat rail, each with a small pointed head (P1389). At the middle level fewer bars and two rails.
 export function kerbRailings(m, f, u0, u1, o, foot, rail, look) {
@@ -20,6 +26,68 @@ export function timberSteps(m, f, [a, b], [o0, y0], [o1, y1], { n = m.level > 1 
     m.flat(f, [[g - 0.03, o0, y0 + 0.24], [g + 0.03, o0, y0 + 0.24], [g + 0.03, o1, y1 + 0.24], [g - 0.03, o1, y1 + 0.24]], [0, 0.4, 1], rail);
     if (m.level < 2) continue; m.mesh.bar(f.at(g, o0, y0 + 0.95), f.at(g, o1, y1 + 0.95), 0.035, rail, 6); for (const k of [0, n / 2, n]) { const [o, y] = at(k); m.box(f, g - 0.045, g + 0.045, o - 0.045, o + 0.045, y - 0.4, y + 1.0, rail, { back: true }); }
   }
+}
+
+// A round stove flue out of a flat roof at [u, o], from y0 to y1, a collar at its foot and its head.
+export const stoveFlue = (m, f, u, o, y0, y1, look = BLACK_FLUE, r = 0.1) => { const [x, , z] = f.at(u, o, 0); m.mesh.lathe({ x, z, sides: m.level > 2 ? 16 : 8, rings: [[r * 1.6, y0], [r * 1.3, y0 + 0.11], [r, y0 + 0.13], [r, y1 - 0.12], [r * 1.15, y1 - 0.11], [r * 1.15, y1 - 0.02], [0.001, y1]], ...look }); };
+// A rain hopper under a flat roof's edge, its box u0..u1 from y1 down 0.17, and its pipe down the wall to y0.
+export function hopperPipe(m, f, { u, y0, y1, look = BLACK_FLUE, wide = 0.22 }) { if (m.level < 1) return; block(m, f, u - wide / 2, u + wide / 2, 0, 0.17, y1 - 0.17, y1, look, { c: 0.02 }); if (m.level > 1) block(m, f, u - wide / 3, u + wide / 3, 0, 0.13, y1 - 0.26, y1 - 0.16, look, { c: 0.03 }); pipe(m, f, u, 0.02, y0, y1 - 0.15, look); }
+
+const BLACK = gloss(0x1c1d1f, 'black');
+// Black iron railings along [u, o, foot] points in f: round-headed posts, two rails close together at the top, thin bars.
+export function ironRailings(m, f, line, high = 1.05) {
+  if (m.level < 1) return; for (let i = 1; i < line.length; i++) {
+    const [a, p, y] = line[i - 1], [b, q, z] = line[i], l = Math.hypot(b - a, q - p), at = (t, h) => f.at(a + (b - a) * t, p + (q - p) * t, y + (z - y) * t + h), bar = (s, t, r, n = 6) => m.mesh.bar(s, t, r, BLACK, m.level > 2 ? n : 4), n = Math.max(1, Math.round(l / (m.level > 1 ? 0.115 : 0.4)));
+    bar(at(0, high), at(1, high), 0.024, 10); bar(at(0, high - 0.13), at(1, high - 0.13), 0.012); bar(at(0, 0.09), at(1, 0.09), 0.016); for (let k = 1; k < n; k++) bar(at(k / n, 0.09), at(k / n, high - 0.13), 0.0085, 5);
+    for (const t of i === 1 ? [0, 1] : [1]) { bar(at(t, -0.06), at(t, high + 0.03), 0.034, 10); if (m.level > 2) { const [x, h, w] = at(t, high + 0.03); m.mesh.lathe({ x, z: w, sides: 10, rings: [[0.034, h - 0.02], [0.048, h + 0.015], [0.034, h + 0.05], [0.001, h + 0.06]], ...BLACK }); } }
+  }
+}
+
+const IRON = paint(0x1b1c1f);
+// Iron posts and two bars along [u, o] places at height y, as along the quays.
+export function quayRail(m, f, line, y, high = 1.05) { // iron posts and two bars, as along the whole quay
+  for (let i = 1; i < line.length; i++) {
+    const [a, p] = line[i - 1], [b, q] = line[i], L = Math.hypot(b - a, q - p), n = m.level > 1 ? Math.max(1, Math.round(L / 1.75)) : 1, P = (k, h) => f.at(a + (b - a) * k, p + (q - p) * k, y + h);
+    if (m.level > 1) for (let k = 0; k <= n; k++) m.mesh.bar(P(k / n, -0.1), P(k / n, high), 0.035, IRON, 5);
+    for (const h of [high * 0.5, high]) m.mesh.bar(P(0, h), P(1, h), 0.03, IRON, m.level > 1 ? 5 : 3);
+  }
+}
+
+const IRON_ROUNDBARS = gloss(0x1a1b1d, 'black');
+// Plain round bars under a rail: line [u, o, foot, top]; each: between bars.
+export function roundBars(m, f, line, { gap = 0.45, r = 0.009, rail = 0.014, spears = false, low: foot = 0 }) {
+  if (m.level < 2) return; for (let i = 1; i < line.length; i++) { const a = line[i - 1], b = line[i], n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / gap)), P = (t, y) => f.at(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, y), F = (t) => a[2] + (b[2] - a[2]) * t, T = (t) => a[3] + (b[3] - a[3]) * t, near = m.level > 2; m.mesh.bar(P(0, T(0)), P(1, T(1)), rail, IRON_ROUNDBARS, near ? 6 : 4); if (foot) m.mesh.bar(P(0, F(0) + foot), P(1, F(1) + foot), rail, IRON_ROUNDBARS, near ? 6 : 4);
+    for (let k = i > 1 ? 1 : 0; k <= n; k += near ? 1 : 2) { const t = k / n, y = T(t) + (spears ? 0.1 : 0); m.mesh.bar(P(t, F(t)), P(t, y), r, IRON_ROUNDBARS, near ? 6 : 3); if (spears && near) { const [x, , z] = P(t, 0); m.mesh.lathe({ x, z, sides: 5, rings: [[0.01, y - 0.05], [0.026, y - 0.02], [0.012, y + 0.01], [0.024, y + 0.05], [0.001, y + 0.13]], ...IRON_ROUNDBARS }); } } }
+}
+
+const STEEL = gloss(0xb9bab4, 'grey', 130);
+const levels = (m) => ({ some: m.level > 0.5, fine: m.level > 1, near: m.level > 2 });
+// A rail of thin upright bars along [u, o] places, or [u, o, y] where the ground falls.
+export function uprightBars(m, f, line, y, { high = 1.0, gap = 0.115, look = STEEL }) {
+  const { some, fine, near } = levels(m), bar = (g, p, q, r, n) => m.mesh.bar(g.at(...p), g.at(...q), r, look, n); if (!some) return;
+  for (let i = 1; i < line.length; i++) {
+    const [g, l] = stretch(f, line[i - 1], line[i]), y0 = line[i - 1][2] ?? y, y1 = line[i][2] ?? y, at = (u) => y0 + ((y1 - y0) * u) / l; bar(g, [0, 0, y0 + high], [l, 0, y1 + high], 0.022, near ? 7 : 4); bar(g, [0, 0, y0 + 0.08], [l, 0, y1 + 0.08], 0.014, 4); if (fine) bar(g, [0, 0, y0 + high - 0.1], [l, 0, y1 + high - 0.1], 0.012, 4);
+    const posts = Math.max(1, Math.round(l / 1.8)); for (let k = 0; k <= posts; k++) { const u = (l * k) / posts; bar(g, [u, 0, at(u)], [u, 0, at(u) + high], 0.021, near ? 6 : 4); }
+    if (fine) for (let k = 1, n = Math.round(l / (near ? gap : gap * 2)); k < n; k++) { const u = (l * k) / n; bar(g, [u, 0, at(u) + 0.08], [u, 0, at(u) + high - 0.1], near ? 0.0075 : 0.011, near ? 4 : 3); }
+  }
+}
+
+// n steps of rough stone between u = a and b, from (o, y) down and outward: rise and going of each.
+export function looseSteps(m, f, a, b, o, y, n, rise, going) { for (let i = 0; i < n; i++) m.box(f, a, b, o + i * going, o + (i + 1) * going, y - (i + 1) * rise - 0.3, y - i * rise, LOOSE[i % 5]); }
+
+const STONE = { layer: LAYER.squared, color: lin(0xc4b7a3) };
+// n steps against a wall at o, from y0 up to y1, the widest at the foot.
+export const stoneSteps = (m, f, u0, u1, o, y0, y1, n, look = STONE) => { for (let i = 0; i < n; i++) m.box(f, u0, u1, o, o + ((n - i) * 0.3), y0, y0 + ((y1 - y0) * (i + 1)) / n - 0.001 * i, look); };
+
+// Steps of old sleepers from (o1, y1) at the top down to (o0, y0), between u0 and u1.
+export function sleeperSteps(m, f, u0, u1, o1, y1, o0, y0) { const n = Math.round((y1 - y0) / 0.165); for (let i = 0; i < n; i++) { const o = o1 + ((o0 - o1) * i) / n, y = y1 - ((y1 - y0) * i) / n; m.box(f, u0 + 0.03 * chance(i), u1 - 0.03 * chance(i + 7), Math.min(o, o + (o0 - o1) / n), Math.max(o, o + (o0 - o1) / n) + 0.02, y - 0.75, y, { ...timber(f, [0x94805f, 0x857252, 0xa08d6b][i % 3], 'u', i) }); } }
+
+// A rail of tube in clamps along a line of [u, o, y] from post to post: two rails, feet bolted down. high: of the top rail
+export function tubeRail(m, f, posts, { high = 1.05, r = 0.026, mid = 0.52, look = PAINTS.black } = {}) {
+  if (m.level < 1) { for (let i = 0; i < posts.length - 1; i += 3) { const a = posts[i], b = posts[Math.min(posts.length - 1, i + 3)], P = ([u, o, y], h) => [u, o, y + h]; for (const s of [1, -1]) for (const h of [high, high * mid]) m.flat(f, [P(a, h - 0.15), P(b, h - 0.15), P(b, h + 0.15), P(a, h + 0.15)], [(a[1] - b[1]) * s, (b[0] - a[0]) * s, 0], { ...look, color: look.color.map((v) => v * 0.45 + 0.17) }); } return; } // from afar two bands, as pale as thin rails look against what is behind them
+  const near = m.level > 2, n = near ? 9 : 4, R = m.level < 2 ? 0.072 : r, P = ([u, o, y], h) => f.at(u, o, y + h);
+  posts.forEach((p, i) => { m.mesh.bar(P(p, -0.1), P(p, high), R, look, n); if (near) { m.mesh.bar(P(p, 0), P(p, 0.09), r * 1.5, look, 9); for (const h of [high, high * mid]) m.mesh.bar(P(p, h - 0.045), P(p, h + 0.04), r * 1.4, look, 9); }
+    if (i) for (const h of [high, high * mid]) { m.mesh.bar(P(posts[i - 1], h), P(p, h), R, look, n); if (near) for (const [a, b] of [[posts[i - 1], p], [p, posts[i - 1]]]) { const k = 0.06 / Math.hypot(a[0] - b[0], a[1] - b[1]), q = a.map((v, j) => v + (b[j] - v) * k); m.mesh.bar(P(a, h), P(q, h), r * 1.35, look, 9); } } });
 }
 
 // An old iron garden gate, rusty: round bars bent over in hoops above its top rail, from [u, o] to [u, o] of a frame, so that it may stand open. high: to the top of the hoops.

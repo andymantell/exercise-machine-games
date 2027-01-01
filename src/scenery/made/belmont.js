@@ -10,6 +10,7 @@ import { LAYER } from '../textures.js';
 import { Frame, lin } from '../parts.js';
 import { gloss, of } from '../kit/basics.js';
 import { lettering } from '../kit/lettering.js';
+import { eggLump as lump } from '../kit/furniture.js';
 
 const F = new Frame(804.816, -362.129, -0.558723, -0.829354), L = 10.55, G = 25.86, BAND = 26.3, WALL = 32.02, EAVE = 32.1, TOP = 34.95, MID = -3.92, BACK = -7.85;
 const WHITE = gloss(0xf1f1f0, 'white', 225), RAISED = gloss(0xf6f6f5, 'white', 225), OCHRE = gloss(0xbf9f63, 'white', 215), PAINT = gloss(0xf4f4f2), GOLD = gloss(0xc9a24a, 'varnish', 90), SIGN = gloss(0x4f5a4c, 'green', 60), STONE = of('concrete', 0x9b958b), STACK = of('concrete', 0x787062), CLAY = of('concrete', 0xa3543a), GREY = of('concrete', 0x64666a), HIP = of('slate', 0x4a4b4d), BLACK = gloss(0x17181a, 'black'), LEAD = of('concrete', 0x9a9da0);
@@ -80,11 +81,6 @@ function bay(m, a) {
     cornice: [[0, 29.14], [0.03, 29.15], [0.03, 29.2], [0.06, 29.22], [0.07, 29.27], [0.07, 29.31], [0.11, 29.34], [0.14, 29.39], [0.14, 29.46], [0.16, 29.47], [0.16, top], [0.12, top + 0.01]] });
 }
 
-// An egg-shaped lump, for the frog and the pebbles: its middle, its half sizes along the wall, out and up, `lean` how far it tips up towards +u.
-function lump(m, f, [u, o, y], [a, b, c], look, { lean = 0, n = 10 } = {}) {
-  const k = Math.max(3, n >> 1), cs = Math.cos(lean), sn = Math.sin(lean), P = (i, j) => { const t = (j / k - 0.5) * Math.PI, w = (i / n) * 6.2832, x = a * Math.cos(t) * Math.cos(w), z = c * Math.sin(t); return [u + x * cs - z * sn, o + b * Math.cos(t) * Math.sin(w), y + x * sn + z * cs]; };
-  for (let j = 0; j < k; j++) for (let i = 0; i < n; i++) { const q = [P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1)], mid = [0, 1, 2].map((s) => (q[0][s] + q[1][s] + q[2][s] + q[3][s]) / 4), pts = j === 0 ? [q[0], q[2], q[3]] : j === k - 1 ? [q[0], q[1], q[2]] : q; m.flat(f, pts, [mid[0] - u, mid[1] - o, mid[2] - y], look); }
-}
 
 function garden(m) {
   const f = F, some = m.level > 0.5, fine = m.level > 1, near = m.level > 2, y = (o) => G + 0.01 - Math.max(0, o - 0.3) * 0.045, at = (kind, u, o, h, size, a = 0) => { const [x, , z] = f.at(u, o, 0); return [kind, x, z, h, size, a, 0]; };

@@ -12,7 +12,7 @@ import { gloss, of } from '../kit/basics.js';
 
 const F = new Frame(1425.6, -274.4, 0.70711, -0.70711), L = 9.57, G = 4.7, FOOT = 4.3, MID = -2.49, TOP = 10.31, EAVE = 8.65, FALL = (TOP - EAVE) / -MID, FLAT = 9.88, LOW = 7.3;
 const STONES = [0x847d75, 0x958e84, 0x746e68, 0x9b8f80, 0x7f746b, 0x8c867e, 0x6b665f, 0x988674, 0x8a7a70].map(lin), POINTING = of('concrete', 0x82786a), GRANITE = of('rubble', 0x93887a), PALER = [0xa49a89, 0xb0a593, 0x978e80, 0xa89a84, 0x9c9488].map(lin);
-const SLATE = of('slate', 0x757576), OLD = of('slate', 0x8b8272), UPVC = gloss(0xf3f5f6), LEAD = of('concrete', 0x66707c), SILL = of('concrete', 0x5d6268), RENDER = of('render', 0xd8d2c4), FELT = of('concrete', 0x7b7d7e), STACK = of('concrete', 0xb3a898), CEMENT = of('concrete', 0x77797a), POT = of('concrete', 0xd0bf9d), LOG = of('boards', 0x4a3018), DARK = gloss(0x3f2a22, 'brown', 200), DISH = gloss(0x66788c, 'grey');
+const SLATE = of('slate', 0x757576), OLD = of('slate', 0x8b8272), UPVC = gloss(0xf3f5f6), LEAD = of('concrete', 0x66707c), SILL = of('concrete', 0x5d6268), RENDER = of('render', 0xd8d2c4), FELT = of('concrete', 0x7b7d7e), STACK = of('concrete', 0xb3a898), POT = of('concrete', 0xd0bf9d), LOG = of('boards', 0x4a3018), DARK = gloss(0x3f2a22, 'brown', 200), DISH = gloss(0x66788c, 'grey');
 const BLOCKS = [0x8f857c, 0x9a8f85, 0x857a70, 0x968a80, 0x8a8078].map((c) => of('concrete', c)), BED = of('concrete', 0x4b4034), JOINT = of('concrete', 0x5d554d);
 const win = (u0, u1, y0, y1, more) => ({ u0, u1, y0, y1, style: { split: [], vent: [0.665], grid: [3, 2], head: [3, 1] }, make: 'casement', paint: UPVC, frame: 0.07, deep: 0.09, ajar: false, sill: false, ...more });
 const FRONT = [win(2.3, 3.13, 7.27, 8.44), win(2.3, 3.14, 5.13, 6.34), win(6.85, 7.65, 7.27, 8.4), win(6.86, 7.66, 5.13, 6.49)];
@@ -26,8 +26,6 @@ function house(m) {
     for (const [a, b, y, z, k] of [[2.2, 3.3, 6.35, 6.72, 3], [0.22, 0.6, 8.14, 8.36, 5], [0.68, 0.98, 8.13, 8.29, 7]]) faced(m, f, a, b, 0.012, y, z, 0.035, k, of('concrete', k === 3 ? 0x9a8f7e : 0x4f4a45));
     for (let i = 0, y = FOOT; y < 8.05; i++) { const h = 0.24 + 0.14 * chance(i * 3.1), w = 0.1 + 0.12 * chance(i * 7.7); block(m, f, -w, 0.02, -0.24, 0.012 * chance(i), y, Math.min(8.13, y + h) - 0.012, { layer: LAYER.concrete, color: STONES[(i * 5) % 9] }, { c: 0.03 }); y += h; }
   }
-  // the white house next door: its gable of bare grey cement above these slates, and the broad stack on it
-  { const top = (o) => (o > -2.95 ? 10.42 + (-0.25 - o) * 0.86 : 12.74 + (o + 2.95) * 0.98); m.flat(f, [[0.006, -0.25, 8.6], [0.006, -5.6, 8.6], [0.006, -5.6, top(-5.6)], [0.006, -2.95, top(-2.95)], [0.006, -0.25, top(-0.25)]], [1, 0, 0], { ...CEMENT, whole: true }); if (some) m.box(f, -0.62, 0.02, -3.08, -1.4, 11.2, 13.45, CEMENT, { back: true }); if (some) m.box(f, -0.68, 0.08, -3.14, -1.34, 13.45, 13.57, CEMENT, { back: true, under: true }); }
   // the gable, and the slates running down behind over the low room
   const R = f.across(L, 0, 1), Rx = (o) => { const p = f.at(L, o, 0); return (p[0] - R.x) * R.t[0] + (p[2] - R.z) * R.t[1]; }, slope = (o) => TOP - Math.abs(o - MID) * FALL, B1 = -5.2, gable = [[Rx(0), slope(0)], [Rx(MID), TOP], [Rx(B1), slope(B1)]].sort((a, b) => a[0] - b[0]);
   m.wall(R, { u0: gable[0][0], u1: gable[2][0], y0: FOOT, top: gable, look: GRANITE });

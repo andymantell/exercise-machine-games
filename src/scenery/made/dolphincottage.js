@@ -10,9 +10,9 @@ import { aroundDolphin } from './dolphintowngarden.js';
 import { gloss, hexes, of } from '../kit/basics.js';
 import { meterBox as meter, nameplate } from '../kit/fittings.js';
 import { paintedGap as gap, paintedSash as light, twinDoor as doorway } from '../kit/windows.js';
-import { plainPot as pot } from '../kit/chimneys.js';
 import { slatePitch as slope } from '../kit/roofs.js';
 import { wallFace as face, wallFlank as flank, wallRear as rear } from '../kit/walls.js';
+import { steppedStack as stack } from '../kit/chimneys.js';
 
 export const D = new Frame(-823.12, -5385.18, -0.3499, 0.9368);
 const BLUE = gloss(0x7fa6c4, 'blue'), PALE = gloss(0x9bbccb), SMOOTH = { ...PAINTED, high: [0.2, 0.42], long: [0.3, 1.0], swell: 0.01, rough: 0.006, rag: 0.06, split: 0.35 }, MORTAR = of('concrete', 0xc9c5b8), CEMENT = of('concrete', 0x8a857b), BAND = of('concrete', 0x8d8474), STEEL = of('render', 0xa6acae);
@@ -23,9 +23,6 @@ const L = 9.24, RIDGE = [-2.49, 11.93], FRONT = [0.13, 10.19], MID = [-4.98, 10.
 const line = (a, b, o) => a[1] + ((b[1] - a[1]) * (o - a[0])) / (b[0] - a[0]) - 0.05;
 const GABLE = [[BACK, line(LOW, EAVE, BACK)], [-4.9, line(LOW, EAVE, -4.9)], [-4.89, line(RIDGE, MID, -4.89)], [RIDGE[0], RIDGE[1] - 0.05], [0, line(RIDGE, FRONT, 0)]];
 
-// A stack of old stone: [y0, y1, how much it stands out] a stage.
-function stack(m, f, u0, u1, o0, o1, stages, look, pots) { if (m.level < 1) { const e = Math.max(...stages.map((s) => s[2])) / 2; m.box(f, u0 - e, u1 + e, o0 - e, o1 + e, stages[0][0], stages.at(-1)[1], look, { back: true }); return; }
-  for (const [y0, y1, e, l = look] of stages) if (m.level > 2) block(m, f, u0 - e, u1 + e, o0 - e, o1 + e, y0, y1, l, { back: true, c: 0.035 }); else m.box(f, u0 - e, u1 + e, o0 - e, o1 + e, y0, y1, l, { back: true }); for (const [u, o, y, high, c] of pots) pot(m, f, u, o, y, { high, look: of('render', c) }); }
 function wing(m) {
   const f = D, [x, , z] = f.at(WR, 0, 0), g = new Frame(x, z, -f.n[0], -f.n[1]), half = L + 0.1 - WR, lid = (u) => WY - ((WY - WV) * Math.abs(u - WR)) / 0.77 - 0.05, door = { u0: -8.5, u1: -7.77, y0: 6.45, y1: 8.0, style: 'door', leaf: 'half', panes: [2, 2], paint: WHITE, frame: WHITE, sill: false, deep: 0.1, step: false, plain: true };
   flank(m, f, W0, -1, { o0: WE, o1: BACK, y0: 5.9, top: lid(W0), holes: [door], stone: RUBBLE, seed: 61 }); flank(m, f, L, 1, { o0: WE, o1: BACK, y0: 5.9, top: lid(L), stone: RUBBLE, seed: 63 }); rear(m, f, { u0: W0, u1: L, o: WE, y0: 5.9, top: [[W0, lid(W0)], [WR, lid(WR)], [L, lid(L)]], stone: RUBBLE, seed: 65 });

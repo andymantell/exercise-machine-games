@@ -1,6 +1,10 @@
 // Chimneys: shafts, pots and cowls.
+import { stump } from '../hewn.js';
 import { block, chance } from '../kit.js';
-import { gloss, of } from './basics.js';
+import { gloss, hexes, of, outward as side, xz } from './basics.js';
+import { lin } from '../looks.js';
+import { granite } from '../recipes.js';
+import { laidWall, OLD_RUBBLE as OLD } from './walls.js';
 
 // A clay pot, a little wider at its foot and head, `high` tall.
 export const chimneyPot = (m, f, u, o, y, high, look, r = 0.12) => { const [x, , z] = f.at(u, o, 0); if (m.level > 1) m.mesh.lathe({ x, z, sides: m.level > 2 ? 14 : 7, rings: [[r * 1.12, y - 0.02], [r * 1.05, y + 0.05], [r * 0.9, y + high * 0.82], [r * 1.12, y + high * 0.86], [r * 1.12, y + high], [r * 0.75, y + high], [r * 0.7, y + high - 0.12], [0.001, y + high - 0.12]], ...look }); else if (m.level > 0.5) m.box(f, u - r, u + r, o - r, o + r, y, y + high, look, { back: true }); };
@@ -40,4 +44,113 @@ export const taperPot = (m, f, u, o, y, h, r, look) => { const [x, , z] = f.at(u
 export function cementStack(m, f, u0, u1, o0, o1, { foot, band, top, look, inn = 0.14, rise = 0.1 }) {
   const B = (g, y0, y1, l = look, way) => block(m, f, u0 - g, u1 + g, o0 - g, o1 + g, y0, y1, l, { c: 0.02, back: true, ...(way && { way }) }); B(0, foot, band); if (m.level > 1) B(0.045, band, band + 0.05); B(0, band + 0.05, top);
   const cu = (u0 + u1) / 2, co = (o0 + o1) / 2; B(0, top, top + rise, look, ([u, o, y]) => { const t = 1 - (inn * 2 * (y - top)) / rise / 0.6; return [cu + (u - cu) * t, co + (o - co) * Math.min(1, t + 0.15), y]; });
+}
+
+const WEATHERED = hexes([0x8a8068, 0x7c7462, 0x968b74, 0x716a5d]);
+const WEATHERED_FAR = of('concrete', 0x857c68);
+// An old stone stack worn to a rounded block, lichen on it; courses: heights of its joints over y0. Two, one on the other, make a stack that steps in.
+export const oldStack = (m, f, [u0, u1, o0, o1, y0, y1], { far = WEATHERED_FAR, ...more } = {}) => (m.level > 1 ? stump(m, f, { u0, u1, o0, o1, y0, y1 }, { tones: WEATHERED, moss: 0.15, pale: 0.5, ragged: 0.02, ...more }) : m.box(f, u0, u1, o0, o1, y0, y1, far, { back: true }));
+
+// A pot or cowl of any outline, turned: rings are [[how wide from its middle, height], ...] from the foot up.
+export const turnedPot = (m, f, u, o, rings, look) => { if (m.level < 0.5) return; const [x, , z] = f.at(u, o, 0); m.mesh.lathe({ x, z, sides: m.level > 2 ? 18 : 8, rings, ...look }); };
+
+// A stack that is one block, with nothing standing out round its top: its middle at u, o, w by l.
+export const blockStack = (m, f, u, o, w, l, y0, y1, look) => (m.level > 2 ? block(m, f, u - w / 2, u + w / 2, o - l / 2, o + l / 2, y0, y1, look, { back: true, c: 0.03 }) : m.box(f, u - w / 2, u + w / 2, o - l / 2, o + l / 2, y0, y1, look, { back: true }));
+
+const WALL = of('render', 0xf1eee6);
+const BAND = of('render', 0xfaf8f3);
+const BLACK = gloss(0x1c1d1f, 'black');
+// A rendered stack: straight, then a band standing out, from which the cap leans in to its flat top; a black steel cowl of three rings.
+export function cowledStack(m, f, u0, u1, o0, o1, foot, neck, top) {
+  m.box(f, u0, u1, o0, o1, foot, neck + 0.06, WALL, { back: true }); const e = 0.07, t = -0.03, ring = (g, y) => [[u0 - g, o0 - g, y], [u1 + g, o0 - g, y], [u1 + g, o1 + g, y], [u0 - g, o1 + g, y]], rings = [ring(0, neck - 0.03), ring(e, neck), ring(e, neck + 0.07), ring(t, top)], N = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+  for (let k = 1; k < 4; k++) for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; m.flat(f, [rings[k - 1][i], rings[k - 1][j], rings[k][j], rings[k][i]], [...N[i], [-1, 0, 0.35][k - 1]], BAND); } m.flat(f, rings[3], [0, 0, 1], BAND); if (m.level < 1) return;
+  const [x, z] = xz(f, (u0 + u1) / 2, (o0 + o1) / 2), n = m.level > 2 ? 18 : 8, r = 0.1; m.mesh.lathe({ x, z, sides: n, rings: [[r, top - 0.02], [r, top + 0.1], [r + 0.03, top + 0.1], [r + 0.03, top + 0.13], [r * 0.8, top + 0.14], [r * 0.8, top + 0.19], [r + 0.04, top + 0.2], [r + 0.04, top + 0.225], [r * 0.8, top + 0.24], [r * 0.8, top + 0.28], [r + 0.045, top + 0.29], [r + 0.02, top + 0.32], [0.001, top + 0.33]], ...BLACK });
+}
+
+// A stack of old stone: [y0, y1, how much it stands out] a stage.
+export function steppedStack(m, f, u0, u1, o0, o1, stages, look, pots) { if (m.level < 1) { const e = Math.max(...stages.map((s) => s[2])) / 2; m.box(f, u0 - e, u1 + e, o0 - e, o1 + e, stages[0][0], stages.at(-1)[1], look, { back: true }); return; }
+  for (const [y0, y1, e, l = look] of stages) if (m.level > 2) block(m, f, u0 - e, u1 + e, o0 - e, o1 + e, y0, y1, l, { back: true, c: 0.035 }); else m.box(f, u0 - e, u1 + e, o0 - e, o1 + e, y0, y1, l, { back: true }); for (const [u, o, y, high, c] of pots) plainPot(m, f, u, o, y, { high, look: of('render', c) }); }
+
+const BUFF = of('render', 0xb3a38a);
+const CAP = of('concrete', 0x8b8273);
+const POT_SQUARESTACK = gloss(0xa8553a);
+const LEAD = of('concrete', 0x7f848a);
+// A rendered square stack, its middle at u, o: a slab for its cap, lead round its foot, one red pot (pot 0: none).
+export function squareStack(m, f, u, o, l, y0, y1, w = 0.62, look = BUFF, pot = 1) { // rendered, square, a slab for its cap, one red pot
+  m.box(f, u - l / 2, u + l / 2, o - w / 2, o + w / 2, y0, y1, look, { back: true }); if (m.level < 1) return; const b = (g, a, c, k) => m.box(f, u - l / 2 - g, u + l / 2 + g, o - w / 2 - g, o + w / 2 + g, a, c, k, { under: true, back: true });
+  b(0.08, y1, y1 + 0.09, CAP); if (m.level > 1) { b(0.03, y0 + 0.28, y0 + 0.34, LEAD); if (pot) { const [x, , z] = f.at(u, o, 0); m.mesh.lathe({ x, z, sides: m.level > 2 ? 14 : 6, rings: [[0.13, y1 + 0.08], [0.12, y1 + 0.27], [0.145, y1 + 0.29], [0.14, y1 + 0.36], [0.1, y1 + 0.36], [0.095, y1 + 0.2], [0.001, y1 + 0.2]], ...POT_SQUARESTACK }); } }
+}
+
+const LEAD_SLABSTACK = of('concrete', 0x868d93);
+const FLUE = of('render', 0xe6e7e5);
+const CLAY = of('render', 0xa4543c);
+// A rendered stack with a flat slab for its cap, lead round its foot and one red pot, whose top is at `tip`.
+export function slabStack(m, f, { u0, u1, o0, o1, foot, cap, tip, look = FLUE, over = 0.13 }) {
+  if (m.level < 0.6) { const e = over / 2; m.box(f, u0 - e, u1 + e, o0 - e, o1 + e, foot, cap + 0.12, look, { back: true }); return; } // from afar its slab is too thin to be drawn
+  m.box(f, u0, u1, o0, o1, foot, cap, look, { back: true }); m.box(f, u0 - over, u1 + over, o0 - over, o1 + over, cap, cap + 0.12, look, { back: true, under: true }); if (m.level > 1) m.box(f, u0 - 0.02, u1 + 0.02, o0 - 0.03, o1 + 0.03, foot, foot + 0.72, LEAD_SLABSTACK, { back: true });
+  const [x, , z] = f.at((u0 + u1) / 2, (o0 + o1) / 2, 0), y = cap + 0.12; m.mesh.lathe({ x, z, sides: m.level > 2 ? 16 : 6, rings: [[0.13, y - 0.02], [0.125, tip - 0.1], [0.15, tip - 0.09], [0.15, tip], [0.09, tip], [0.085, tip - 0.1], [0.01, tip - 0.1]], ...CLAY });
+}
+
+const POT_OCTAGONSHAFT = of('concrete', 0x7a6650);
+const STONE = [0x7f745c, 0x8a7e66, 0x756b57, 0x867a5f];
+// An eight-sided shaft with a moulded foot and head, and a short pot.
+export function octagonShaft(m, f, u, o, r, y0, y1, pot, seed) {
+  const look = of('concrete', STONE[seed % 4]), h = m.level > 1; octagon(m, f, u, o, h ? [[r * 1.32, y0], [r * 1.32, y0 + 0.13], [r, y0 + 0.24], [r * 0.95, y1 - 0.42], [r * 1.14, y1 - 0.36], [r * 1.14, y1 - 0.28], [r, y1 - 0.24], [r * 1.02, y1 - 0.17], [r * 1.3, y1 - 0.07], [r * 1.3, y1]] : [[r * 1.1, y0], [r * 0.97, y1 - 0.3], [r * 1.25, y1 - 0.2], [r * 1.25, y1]], look, seed);
+  if (pot && m.level > 0.5) { const [x, , z] = f.at(u, o, 0); m.mesh.lathe({ x, z, sides: m.level > 2 ? 14 : 7, rings: [[r * 0.62, y1 - 0.02], [r * 0.5, y1 + 0.12], [r * 0.46, y1 + pot - 0.08], [r * 0.58, y1 + pot - 0.05], [r * 0.58, y1 + pot]], ...POT_OCTAGONSHAFT }); }
+}
+
+// A stack from u0 to u1 and o0 to o1. w: a wall as above; slab: { look, high, hip: how far its top draws in }; pots: [u, o, kind] each, `red` a plain clay pot, `ringed` a tall one with collars, `short` a stub.
+const POTS = { red: [[0.13, 0], [0.115, 0.3], [0.14, 0.32], [0.14, 0.38], [0.1, 0.39], [0.02, 0.36]], short: [[0.11, 0], [0.1, 0.12], [0.02, 0.12]], ringed: [[0.13, 0], [0.12, 0.22], [0.15, 0.23], [0.15, 0.28], [0.12, 0.29], [0.12, 0.35], [0.15, 0.36], [0.15, 0.41], [0.12, 0.42], [0.12, 0.48], [0.15, 0.49], [0.15, 0.55], [0.07, 0.6], [0.01, 0.6]] };
+// A stack whose four sides are made by `laidWall` (w), under a slab of `look`; hip: how far the slab leans in to its top; pots: [u, o, kind].
+export function laidStack(m, f, { u0, u1, o0, o1, y0, y1 }, w, { look, high = 0.06, hip = 0, over = 0.08 }, pots, clay, seed = 1) {
+  const P = [[u0, u1, f, 1, o1], [u0, u1, f.back(0, 0), -1, -o0]], top = (a, b) => [[a, y1], [b, y1]]; for (const [a, b, g, s, o] of P) laidWall(m, g, { u0: Math.min(s * a, s * b), u1: Math.max(s * a, s * b), o, y0, top: top(Math.min(s * a, s * b), Math.max(s * a, s * b)) }, w, s, seed + s);
+  for (const [u, way] of [[u0, -1], [u1, 1]]) { const { g, s } = side(f, u, way), a = Math.min(s * o0, s * o1), b = Math.max(s * o0, s * o1); laidWall(m, g, { u0: a, u1: b, y0, top: top(a, b) }, w, s, seed + 5 + way); }
+  if (m.level < 0.6) return; const Q = (d, y) => [[u0 - d, o1 + d, y], [u1 + d, o1 + d, y], [u1 + d, o0 - d, y], [u0 - d, o0 - d, y]], y2 = y1 + (hip ? 0.08 : high); m.box(f, u0 - over, u1 + over, o0 - over, o1 + over, y1, y2, look, { under: true, back: true });
+  if (hip) { const A = Q(over, y2), B = Q(-hip, y1 + high); for (let i = 0; i < 4; i++) m.flat(f, [A[i], A[(i + 1) % 4], B[(i + 1) % 4], B[i]], [[0, 1, 1], [1, 0, 1], [0, -1, 1], [-1, 0, 1]][i], look); m.flat(f, B, [0, 0, 1], look); }
+  if (m.level > 1) for (const [u, o, kind] of pots) { const [x, , z] = f.at(u, o, 0); m.mesh.lathe({ x, z, sides: m.level > 2 ? 14 : 6, rings: POTS[kind].map(([r, h]) => [r, y1 + high + h - 0.01]), ...clay }); }
+}
+
+const REDPOT = of('concrete', 0x7b3a2e);
+const CEMENT = of('concrete', 0x8b867b);
+const hexesOf = (...l) => l.map(lin);
+const ANCIENT = { ...OLD, tones: hexesOf(0x8b8276, 0x7e766b, 0x9a9287, 0x84766a, 0x91877a, 0x767067, 0x9d9486, 0x866f63), size: [0.34, 0.18], big: 0.06, mortar: of('concrete', 0x857b69), look: of('coursed', 0x91856f), high: [0.13, 0.34], long: [0.18, 0.7], joint: 0.008, rag: 0.045, split: 0.3, swell: 0.014, vary: 0.22 };
+const CAPS = [0x8a8270, 0x7c7564, 0x978f7c].map((c) => of('concrete', c));
+const box = (m, f, a, b, p, q, y, z, look, c = 0.008) => block(m, f, a, b, p, q, y, z, look, { back: true, c });
+// A stack of the house's own stone: coursed on its four sides, a band standing out, a head of cement drawn in, and its pots.
+export function coursedStack(m, f, u0, u1, o0, o1, y0, y1, pots, { how = ANCIENT, band = y1 - 0.45, seed = 1, high = 0.45, cowl = false } = {}) {
+  if (m.level < 1) { m.box(f, u0, u1, o0, o1, y0, y1, how.look, { back: true }); return; }
+  const h = { ...how, high: [0.15, 0.26], long: [0.18, 0.42] }, top = y1 - 0.14; if (m.level > 1) {
+    granite(m, f, { u0, u1, o: o1, y0, top: [[u0, top], [u1, top]] }, 'coursed', { ...h, seed }); granite(m, f.back(0, 0), { u0: -u1, u1: -u0, o: -o0, y0, top: [[-u1, top], [-u0, top]] }, 'coursed', { ...h, seed: seed + 1 });
+    granite(m, f.across(u0, 0, -1), { u0: o0, u1: o1, y0, top: [[o0, top], [o1, top]] }, 'coursed', { ...h, seed: seed + 2 }); granite(m, f.across(u1, 0, 1), { u0: -o1, u1: -o0, y0, top: [[-o1, top], [-o0, top]] }, 'coursed', { ...h, seed: seed + 3 });
+  } else m.box(f, u0, u1, o0, o1, y0, top, how.look, { back: true });
+  if (band) box(m, f, u0 - 0.06, u1 + 0.06, o0 - 0.06, o1 + 0.06, band - 0.05, band + 0.05, CAPS[1], 0.02);
+  box(m, f, u0 - 0.04, u1 + 0.04, o0 - 0.04, o1 + 0.04, top - 0.04, top + 0.06, CAPS[0], 0.02); if (m.level > 1) block(m, f, u0 + 0.02, u1 - 0.02, o0 + 0.02, o1 - 0.02, top + 0.04, y1, CEMENT, { back: true, c: 0.05 }); else m.box(f, u0 + 0.05, u1 - 0.05, o0 + 0.05, o1 - 0.05, top + 0.04, y1, CEMENT);
+  for (const [u, o, k = high] of pots) { chimneyPot(m, f, u, o, y1, k, REDPOT, 0.13); if (cowl && m.level > 1) { const [x, , z] = f.at(u, o, 0); m.mesh.lathe({ x, z, sides: 10, rings: [[0.13, y1 + k], [0.17, y1 + k + 0.03], [0.02, y1 + k + 0.12], [0.001, y1 + k + 0.12]], ...REDPOT }); } }
+}
+
+const CLAY_RIDGESTACK = of('render', 0xb98f66);
+const CAP_RIDGESTACK = of('slate', 0x5c6163);
+// A stack on a ridge from u0 to u1, S its { o, y }: a slate cap and one ringed pot.
+export function ridgeStack(m, f, S, u0, u1, look, pot = CLAY_RIDGESTACK) {
+  const top = S.y + 0.96, near = m.level > 2; m.box(f, u0, u1, S.o - 0.38, S.o + 0.38, S.y - 0.6, top, look, { back: true }); if (m.level < 0.6) return;
+  m.box(f, u0 - 0.08, u1 + 0.08, S.o - 0.46, S.o + 0.46, top, top + 0.06, CAP_RIDGESTACK, { back: true, under: true }); const [x, , z] = f.at((u0 + u1) / 2, S.o, 0), r = [0.06, 0.31, 0.32, 0.36, 0.37, 0.43, 0.44, 0.48, 0.49, 0.55, 0.56, 0.61, 0.71, 0.72].map((v) => top + v), w = [0.12, 0.11, 0.13, 0.13, 0.11, 0.11, 0.13, 0.13, 0.11, 0.11, 0.14, 0.14, 0.08, 0.01];
+  m.mesh.lathe({ x, z, sides: near ? 14 : 6, rings: near ? r.map((y, i) => [w[i], y]) : [[0.12, top + 0.06], [0.12, top + 0.66], [0.01, top + 0.71]], ...pot });
+}
+
+// A round upright pipe from y0 to y1, r its radius, with a small hood if `cap`.
+export const pipeStem = (m, f, u, o, y0, y1, r, look, cap) => { if (m.level < 1) return; const [x, , z] = f.at(u, o, 0), n = m.level > 2 ? 12 : 6; m.mesh.lathe({ x, z, sides: n, rings: [[r, y0], [r, y1], ...(cap ? [[r * 0.6, y1 + 0.02], [r * 0.6, y1 + 0.07], [r * 1.7, y1 + 0.08], [0.02, y1 + 0.16]] : [[0.01, y1]])], ...look }); };
+
+const STEEL = gloss(0x9a9da0, 'grey');
+// A short clay pot with a steel cowl on it: a pipe across, an upright open drum at each end, in the shape of an H (P1190). y: the top of the stack; the drums stand `wide` apart along u.
+export function drumCowl(m, f, u, o, y, pot, { look = STEEL, wide = 0.5 } = {}) {
+  const near = m.level > 2, n = near ? 18 : 8, h = y + 0.55, turn = (U, rings, l) => { const [x, , z] = f.at(U, o, 0); m.mesh.lathe({ x, z, sides: n, rings, ...l }); }, bar = (a, b, p, q) => m.mesh.bar(f.at(a, o, p), f.at(b, o, q), 0.085, look, near ? 14 : 7);
+  turn(u, [[0.13, y], [0.12, y + 0.34], [0.14, y + 0.36], [0.14, y + 0.42], [0.1, y + 0.42]], pot); bar(u, u, y + 0.38, h); bar(u - wide / 2, u + wide / 2, h, h); for (const s of [-1, 1]) turn(u + (s * wide) / 2, [[0.075, h - 0.22], [0.1, h - 0.22], [0.1, h + 0.24], [0.075, h + 0.24], [0.07, h - 0.2]], look);
+}
+
+const WORN = of('concrete', 0x8f897d), SKIRT = of('concrete', 0x77746c), RED = of('concrete', 0x8a4835);
+// A stone stack rendered over long ago: one course standing out near its top, mortar drawn in round the pots, a skirt where it leaves the slates at height `skirt`. pots: [[u, o, high], ...]; slump: how far the mortar draws in, more for one rounded off.
+export function wornStack(m, f, [u0, u1, o0, o1, foot, top], { look = WORN, skirt, pots = [], clay = RED, slump = 0.01, r = 0.105 }) {
+  const B = (g, y0, y1, l, c) => block(m, f, u0 - g, u1 + g, o0 - g, o1 + g, y0, y1, l, { c, back: true });
+  if (m.level < 2) m.box(f, u0, u1, o0, o1, foot, top, look, { back: true }); else { B(0, foot, top - 0.16, look, 0.03); B(0.045, top - 0.17, top - 0.09, look, 0.015); B(-slump, top - 0.09, top + slump, look, 0.045); if (skirt) B(0.035, skirt - 0.16, skirt + 0.16, SKIRT, 0.02); }
+  for (const [u, o, high] of pots) chimneyPot(m, f, u, o, top, high, clay, r);
 }

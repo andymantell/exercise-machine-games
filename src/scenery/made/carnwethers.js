@@ -13,6 +13,7 @@ import { bargeBoard as barge, flatSlope as slope, tileSlope as tiles } from '../
 import { casement as light, sillsAt as sills } from '../kit/windows.js';
 import { gloss, of } from '../kit/basics.js';
 import { lettering } from '../kit/lettering.js';
+import { flowerPlumes as spray } from '../kit/planting.js';
 // Moved to the kit on 2027-01-01; still to be had here for work begun before that. Take them from the kit.
 export { tileSlope as tiles } from '../kit/roofs.js';
 
@@ -169,12 +170,6 @@ function poolhouse(mesh, level, b, Maker) {
 
 // The thicket of old cabbage palms beside the pool, more plume than leaf in June: [u, o, how high its heads stand, how wide]
 const THICKET = [[-22.6, -9.2, 39.2, 1.9], [-24.4, -11.0, 39.9, 2.1], [-26.3, -12.3, 39.4, 2.1], [-28.4, -11.2, 38.6, 2.0], [-25.2, -8.4, 39.6, 2.2], [-27.4, -8.6, 39.0, 2.0], [-23.4, -6.6, 38.3, 1.8], [-29.8, -13.6, 38.4, 2.1], [-31.9, -15.6, 37.9, 2.0], [-30.4, -9.6, 37.6, 1.8], [-26.2, -6.0, 37.8, 1.8]];
-const BUFF = [0xc3b184, 0xb19c6c, 0xcfc096, 0x9f8a5e, 0xd6c9a4].map((h) => of('concrete', h)), rnd = (n) => { const v = Math.sin(n * 91.7) * 43758.5453; return v - Math.floor(v); };
-// Their flowers: loose plumes of thin sprigs standing out of a head, each plume an arching stalk with the sprigs all round it.
-function spray(m, [x, y, z], r, plumes, sprigs, seed) {
-  for (let p = 0; p < plumes; p++) { const a = seed + p * 6.2832 / plumes + rnd(seed + p), c = Math.cos(a), s = Math.sin(a), L = r * (1.15 + 0.3 * rnd(seed + p * 3)), at = (t) => [x + c * L * t, y + L * (0.75 * t - 0.45 * t * t) + 0.1, z + s * L * t];
-    for (let i = 0; i < sprigs; i++) { const t = 0.3 + 0.7 * rnd(seed * 1.3 + i * 2.1 + p), q = at(t), b = i * 2.4, k = r * (0.34 - 0.12 * t) * (0.6 + 0.6 * rnd(i + seed)), d = [Math.cos(b) * 0.8 + c * 0.4, 0.75 * Math.sin(b * 1.7) + 0.1, Math.sin(b) * 0.8 + s * 0.4], w = sprigs > 40 ? 0.035 : 0.055; m.mesh.blade([[q[0] - s * w, q[1], q[2] + c * w], [q[0] + s * w, q[1], q[2] - c * w], [q[0] + d[0] * k, q[1] + d[1] * k, q[2] + d[2] * k]], [d[0] * 0.5, 0.8, d[2] * 0.5], BUFF[(i + p) % 5], [0.75, 0.75, 1]); } }
-}
 function palms(m, fine, near) {
   const rows = []; THICKET.forEach(([u, o, y, s], i) => { const a = i * 2.4; m.mesh.bar(F.at(u + 0.5 * Math.cos(a), o + 0.5 * Math.sin(a), 32.4), F.at(u, o, y - s * 0.3), m.level > 0.5 ? 0.16 : 0.2, BARK, near ? 8 : m.level > 0.5 ? 4 : 3);
     const heads = [[0, 0, 0.35], [0.75, 0.2, 0], [-0.6, 0.6, -0.1], [-0.3, -0.75, -0.05]].map(([p, q, h]) => [u + p * s * 0.55, o + q * s * 0.55, y + h * s * 0.6, s * 0.62]);

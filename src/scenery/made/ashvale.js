@@ -7,6 +7,7 @@ import { PAINTS, block, boulder, brickStack, carriageLamp, chance, gutter, packe
 import { LAYER } from '../textures.js';
 import { COVERS, Frame, Maker, lin } from '../parts.js';
 import { of } from '../kit/basics.js';
+import { boardShutter as shutter, slabAndLintel as dress } from '../kit/windows.js';
 
 const F = new Frame(1594.8, -6161.8, 16, -0.1);
 const SAND = lin(0x967f5a), PALE = lin(0xb4b0a5), POINT = of('concrete', 0x7b6b52);
@@ -14,21 +15,12 @@ const GABLE = { tones: [0x979081, 0xaaa395, 0x898174, 0xa3967c, 0x7f7668, 0xb5ae
 const NORTH = { ...GABLE, tones: [0x7b7672, 0x86817c, 0x6f6a66, 0x8b8274, 0x7f7975, 0x928b80].map(lin), look: of('rubble', 0x9d9281), mortar: of('concrete', 0x988a72), size: [0.46, 0.33], big: 0.1, joint: 0.02, round: 0.45, stain: { color: lin(0x957a52), much: 0.3 }, lichen: { color: lin(0xb9b8b0), much: 0.06 } };
 const HOUSE = { ...GABLE, tones: [0x8f8373, 0x857b6c, 0x9a8c74, 0x8c867c, 0x7a7061, 0xa19679].map(lin), look: of('rubble', 0xb09c7c), size: [0.42, 0.21], big: 0.05, grain: 0.07, joint: 0.014, swell: 0.035, round: 0.5, stain: { color: lin(0x957a52), much: 0.42 }, lichen: null };
 const ROCK = { tones: [0x777268, 0x858073, 0x6b665c, 0x918a7b, 0x73695a].map(lin), lichen: { color: PALE, much: 0.14 } };
-const SLATE = { layer: LAYER.slate, color: lin(0x6b6a62) }, TILE = [0x8a5e4d, 0x7d5243, 0x966e5a, 0x866152, 0x9b836b].map(lin), WHITE = PAINTS.white, BLACK = PAINTS.black, OAK = { ...PAINTS.varnish, color: lin(0xb4763a) }, SILL = of('concrete', 0x5e615f), LINTEL = of('concrete', 0x9f937d), MORTAR = of('concrete', 0xaba392), BROWN = { ...PAINTS.brown, color: lin(0x4a3228) }, IRON = { ...PAINTS.grey, color: lin(0x7d8285) };
+const SLATE = { layer: LAYER.slate, color: lin(0x6b6a62) }, TILE = [0x8a5e4d, 0x7d5243, 0x966e5a, 0x866152, 0x9b836b].map(lin), WHITE = PAINTS.white, BLACK = PAINTS.black, OAK = { ...PAINTS.varnish, color: lin(0xb4763a) }, SILL = of('concrete', 0x5e615f), LINTEL = of('concrete', 0x9f937d), MORTAR = of('concrete', 0xaba392), BROWN = { ...PAINTS.brown, color: lin(0x4a3228) };
 const U = { w: 0.43, a: 9.53, b: 16.75, m: 13.16 }, O = { n: -0.16, s: 5.07, r: 2.39, gn: -0.27, gs: 12.12 }, Y = { r: 11.64, n: 9.95, s: 9.8, t: 13.19, e: 10.77 }, FOOT = 5.9, K = 0.667, KT = (Y.r - Y.n) / (O.r - O.n), KS = (Y.r - Y.s) / (O.s - O.r);
 const over = (h, more = 0) => ({ u0: h.u0 - 0.24, u1: h.u1 + 0.22, y0: h.y1, y1: h.y1 + 0.27 + more });
 const stone = (m, f, wall, how, seed) => { if (m.level < 3) m.wall(f, { ...wall, look: how.look }); else packed(m, f, wall, { ...how, seed }); };
 const sash = (u0, u1, y0, y1, more = {}) => ({ u0, u1, y0, y1, style: { split: [], vent: [0.5], grid: [2, 1], net: true }, make: 'sash', paint: WHITE, frame: 0.085, deep: 0.1, sill: false, ...more });
-const dress = (m, f, o, h, lintel = true) => { if (m.level < 2) return; block(m, f, h.u0 - 0.07, h.u1 + 0.07, o - 0.05, o + 0.09, h.y0 - 0.06, h.y0, SILL); if (lintel) block(m, f, h.u0 - 0.24, h.u1 + 0.22, o - 0.1, o + 0.028, h.y1, h.y1 + 0.27, LINTEL, { c: 0.02 }); };
 
-// A board shutter swung back against the wall: from its hinge at u, `way` along it; two ledges, a brace falling from the hinge's foot.
-function shutter(m, f, o, u, way, y0, y1, w, turn) {
-  const c = Math.cos(turn), s = Math.sin(turn), sw = ([p, q, y]) => [u + way * p * c - way * q * s * 0, o + p * s + q, y], wood = (i) => timber(f, [0x9a8b7c, 0xa49687, 0x90816f, 0xab9c88][i % 4], 'y', i * 0.31 + u), n = 4;
-  for (let i = 0; i < n; i++) block(m, f, (w * i) / n + 0.003, (w * (i + 1)) / n - 0.003, 0, 0.024, y0 + 0.012 * chance(i + u), y1, wood(i), { way: sw, back: true });
-  const flat = timber(f, 0xa39382, 'u', u), H = y1 - y0; for (const [a, b] of [[0.13, 0.29], [0.74, 0.92]]) block(m, f, 0.01, w - 0.01, 0.024, 0.05, y0 + H * a, y0 + H * b, flat, { way: sw });
-  block(m, f, 0, 0.15, 0.024, 0.048, y0 + H * 0.29, y0 + H * 0.74, timber(f, 0xaa9982, 'y', 3), { way: ([p, q, y]) => { const t = (y - y0 - H * 0.29) / (H * 0.45); return sw([0.03 + p + (w - 0.21) * t, q, y]); } });
-  if (m.level > 2) for (const t of [0.2, 0.83]) { block(m, f, -0.03, 0.1, 0.05, 0.062, y0 + H * t - 0.02, y0 + H * t + 0.02, IRON, { way: sw }); for (let i = 0; i < 6; i++) block(m, f, 0.06 + ((w - 0.12) * i) / 5 - 0.005, 0.06 + ((w - 0.12) * i) / 5 + 0.005, 0.05, 0.054, y0 + H * t + (i % 2 ? 0.045 : -0.05), y0 + H * t + (i % 2 ? 0.055 : -0.04), BLACK, { way: sw }); }
-}
 
 function workshop(m) {
   const f = F, some = m.level > 0.5, fine = m.level > 1, near = m.level > 2, w = f.across(U.w, 0, -1), n = f.back(0, 0);
