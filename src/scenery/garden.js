@@ -25,6 +25,7 @@ function strap(m, x, y, z, a, { long, wide, lean, droop, look, tip = 1, bits = 3
 
 // The dark inside of a cushion plant, for a coat of `flecks`.
 const cushion = (m, x, y, z, size, fine, hex, low = 0.86) => m.lathe({ x, z, sides: fine ? 14 : 6, rings: [[size * 0.4, y - 0.15], ...[0, 0.3, 0.6, 0.9, 1.2, 1.56].map((a) => [size * 0.66 * Math.cos(a), y - 0.11 + size * low * 0.84 * Math.sin(a)])], ...flat(hex) });
+const headBall = (m, x, y, z, size, fine) => { const r = (fine ? 0.42 : 0.72) * size; m.lathe({ x, z, sides: fine ? 12 : 6, rings: [-1.57, -0.8, 0, 0.8, 1.57].map((t) => [r * Math.cos(t), y + 0.2 * size + r * Math.sin(t)]), ...flat(fine ? 0x3a4530 : 0x76856a) }); }; // the inside of a shrub's head up in the air, closed underneath
 const LONGGRASS = [0x5f7f34, 0x6f8f3c, 0x547030, 0x94945a].map(flat);
 const STRAWMARRAM = [0x9f854f, 0x8b7443, 0xb0975f, 0x7c7442].map(flat);
 const MARRAM = [0x8a8a5c, 0x6f7a48, 0xa59a6c, 0x7d7f52].map(flat);
@@ -372,6 +373,11 @@ const PLANTS = {
   // Fine-leaved cushions of old sea gardens: an olive one with yellow in it that creeps over walls, and a small dense shrub gone bronze (P1226, P1232, P1327).
   olivemat(m, x, y, z, size, seed, fine) { cushion(m, x, y, z, size, fine, 0x454d26, 0.66); if (fine) PLANTS.flecks(m, x, y, z, size * 0.95, seed, fine, [0x5f6a2e, 0x737a36, 0x4d5826, 0x8c8a3c, 0x68603a, 0x566230], size < 0.6 ? 16000 : 7000, 0.014, 0.66); },
   bronzehebe(m, x, y, z, size, seed, fine) { cushion(m, x, y, z, size, fine, 0x33321d); if (fine) PLANTS.flecks(m, x, y, z, size, seed, fine, [0x54502e, 0x47492a, 0x65573a, 0x3d4324, 0x6b6038, 0x4f5a30], size < 0.6 ? 14000 : 8500, 0.015); },
+  // A heath-like shrub thick with small violet flowers over dark leaves, and the same gone over, bronze green with a few flowers left on its crown (P1698).
+  violetheath(m, x, y, z, size, seed, fine) { PLANTS.bronzehebe(m, x, y, z, size, seed, fine); if (fine) PLANTS.flecks(m, x, y + 0.015, z, size * 1.02, seed + 5, fine, [0x9a3fae, 0xb052c0, 0x83309a, 0xc06acb], 1500, 0.02); },
+  fadedheath(m, x, y, z, size, seed, fine) { PLANTS.bronzehebe(m, x, y, z, size, seed, fine); if (fine) { const a = seed * 2.4; for (const [d, h, k] of [[0.3, 0.16, 0.62], [0.42, 0.02, 0.45]]) PLANTS.flecks(m, x + Math.cos(a + k * 5) * size * d, y + size * h, z + Math.sin(a + k * 5) * size * d, size * (0.62 + d * 0.2), seed + k * 10, fine, [0xa858b4, 0xb878c0, 0x93489f], 260, 0.018); } },
+  // One head of a tall daisy tree (olearia), its leathery leaves grey-green over and nearly white under, light coming through it: several of different sizes make the tree (P1656).
+  olearhead(m, x, y, z, size, seed, fine) { headBall(m, x, y, z, size, fine); PLANTS.cloud(m, x, y, z, size, seed, fine, [0x5d6b47, 0x6c7a55, 0x4c593a, 0x7d8a66, 0x56633f, 0x98a286], 1900, 0.044); },
   // Low carpets for banks and wall tops: a silver-leaved one, and a stonecrop gone gold and orange (P166).
   silvermat(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size, seed, fine, [0x6d7259, 0x80866c, 0x575d45].map(flat), 0.24, 0.12); if (fine) PLANTS.flecks(m, x, y, z, size * 0.95, seed, fine, [0x80836f, 0x969884, 0x676b56, 0x575c44, 0x757a5e], 1200, 0.031, 0.3); },
   goldmat(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size, seed, fine, [0x7a6c3a, 0x6a6238, 0x5c5a34].map(flat), 0.4, 0.08); if (fine) PLANTS.flecks(m, x, y, z, size * 0.95, seed, fine, [0x8f7648, 0x77683c, 0x9c8154, 0x67623a, 0x855e40, 0x676f42], 1900, 0.023, 0.5); },
@@ -932,6 +938,7 @@ const PATCH = 2, TALL = 1.6; // m
 function lumps(mesh, rows) {
   const patches = new Map();
   rows.forEach((row, k) => {
+    if (row[0] === 'olearhead') { headBall(mesh, row[1], row[3] + (row[6] ?? 0), row[2], row[4], false); return; } // a head up in the air is a ball already, and a lump made of it comes out too small to hide what is behind
     const one = new Mesh(0.1); plant(one, [row], 1); // poles and stems are too thin to count
     const p = one.position, t = [], ground = row[3]; let high = 0;
     for (let i = 0; i < one.index.length; i += 3) {

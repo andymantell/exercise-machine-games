@@ -207,6 +207,9 @@ import { BEACH_CAFE } from './ruinbeachcafe.js';
 import { RAVENS_COTTAGE } from './ravenscottage.js';
 import { LEMON_HALL } from './lemonhall.js';
 import { MASONIC_HALL } from './masonichall.js';
+import { PORTHLOO_SHEDS } from './porthloosheds.js';
+import { PORTHLOO_STUDIOS } from './porthloostudios.js';
+import { CAMBERDOWN } from './camberdown.js';
 export const MADE = {
   233546431: karma,
   ...TOWN_BEACH,
@@ -407,6 +410,9 @@ export const MADE = {
   ...CARRON_ROW,
   ...TOWN_PLACE,
   ...HIGHER_TOWN_LONG,
+  ...PORTHLOO_SHEDS,
+  ...PORTHLOO_STUDIOS,
+  ...CAMBERDOWN,
   ...HUGH_HOUSE,
   ...VERONICA_LODGE,
   ...OLD_LANE,
