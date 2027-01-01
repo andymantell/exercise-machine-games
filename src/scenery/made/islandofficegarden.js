@@ -18,13 +18,13 @@ const LANE = [[-6.28, 21.03], [-5.09, 18.63], [-3.59, 16.46], [-2.62, 14.58], ..
 const R = (l) => l.map((h) => of('render', h));
 // The low shrubs, each sort's leaves and flowers: [u, o, r, height] of every one of them follow in the gardens below.
 const SORTS = {
-  gold: { looks: R([0x66703e, 0x565f34, 0x76803f]), flowers: 0.75, flower: R([0xdf9c0a, 0xeaae12, 0xd08c06, 0xf0bb20]), many: 1700, size: 0.05, petal: 0.06, afar: R([0xb58f22]), inside: of('render', 0x80741f) },
-  blue: { looks: R([0x4c5444, 0x5a6350, 0x414a3a]), flowers: 0.5, flower: R([0x6c6ea6, 0x7d80b6, 0x595c92]), many: 2400, size: 0.055, petal: 0.046, afar: R([0x55586a]), inside: of('render', 0x454a4a) },
-  heath: { looks: R([0x56583e, 0x64634b, 0x494d34, 0x6d6752]), flowers: 0.22, flower: R([0x94858d, 0xa2929a, 0x80727c]), many: 2400, size: 0.055, petal: 0.04, afar: R([0x57553f]), inside: of('render', 0x474936) },
-  rust: { looks: R([0x56362a, 0x643f2f, 0x482e24, 0x6d4833, 0x5b452e]), many: 2400, size: 0.055, afar: R([0x50362a]), inside: of('render', 0x452d23) },
-  magenta: { looks: R([0x4a5a34, 0x3e4d2c]), flowers: 0.65, flower: R([0x8a2a5c, 0x9c356c, 0x76224e]), many: 2000, size: 0.05, petal: 0.052, afar: R([0x6a3a4e]), inside: of('render', 0x55303f) },
-  green: { looks: R([0x587a34, 0x4a6a2c, 0x66883e]), many: 1800, size: 0.065, afar: R([0x50702f]), inside: of('render', 0x3f5524) },
-  lime: { looks: R([0x8a8c2c, 0x77802a, 0xa39a34, 0x5f6d25, 0xc2a83a]), many: 2000, size: 0.056, core: 0.9, inside: of('render', 0x676a26), afar: R([0x8b8a30]) },
+  gold: { looks: R([0x66703e, 0x565f34, 0x76803f]), flowers: 0.75, flower: R([0xdf9c0a, 0xeaae12, 0xd08c06, 0xf0bb20]), many: 1000, size: 0.05, petal: 0.06, afar: R([0xb58f22]), inside: of('render', 0x80741f) },
+  blue: { looks: R([0x4c5444, 0x5a6350, 0x414a3a]), flowers: 0.5, flower: R([0x6c6ea6, 0x7d80b6, 0x595c92]), many: 1300, size: 0.055, petal: 0.046, afar: R([0x55586a]), inside: of('render', 0x454a4a) },
+  heath: { looks: R([0x56583e, 0x64634b, 0x494d34, 0x6d6752]), flowers: 0.22, flower: R([0x94858d, 0xa2929a, 0x80727c]), many: 1300, size: 0.055, petal: 0.04, afar: R([0x57553f]), inside: of('render', 0x474936) },
+  rust: { looks: R([0x56362a, 0x643f2f, 0x482e24, 0x6d4833, 0x5b452e]), many: 1300, size: 0.055, afar: R([0x50362a]), inside: of('render', 0x452d23) },
+  magenta: { looks: R([0x4a5a34, 0x3e4d2c]), flowers: 0.65, flower: R([0x8a2a5c, 0x9c356c, 0x76224e]), many: 1150, size: 0.05, petal: 0.052, afar: R([0x6a3a4e]), inside: of('render', 0x55303f) },
+  green: { looks: R([0x587a34, 0x4a6a2c, 0x66883e]), many: 1000, size: 0.065, afar: R([0x50702f]), inside: of('render', 0x3f5524) },
+  lime: { looks: R([0x8a8c2c, 0x77802a, 0xa39a34, 0x5f6d25, 0xc2a83a]), many: 1150, size: 0.056, core: 0.9, inside: of('render', 0x676a26), afar: R([0x8b8a30]) },
 };
 const mounds = (m, f, sort, list, seed = 1) => list.forEach(([u, o, r, h, y = LAND(u, o)], i) => leafMound(m, [...xz(f, u, o), y - 0.08], r, h, { ...SORTS[sort], seed: seed + i }));
 const drift = (m, f, list, pink) => list.forEach(([u, o, size, lift = 0], i) => osteospermums(m, f, u, o, LAND(u, o) + lift, size, i + 3, pink, 3));
