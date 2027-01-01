@@ -1,18 +1,25 @@
 // Buildings made by hand from photographs, by OpenStreetMap id: (mesh, level) => adds it. They stand in for what buildings.json gives by rule, except far off.
+import { BAY_VIEW } from './bayview.js';
 import { ABBEY_FARM } from './abbeyfarm.js';
 import { ABBEY_ROW } from './abbeyrow.js';
 import { AGNES_HIGHER_TOWN } from './agneshighertown.js';
+import { AGNES_LOWER_TOWN } from './agneslowertown.js';
 import { GARRISON_GATE } from './garrisongate.js';
 import { GATEHOUSE_COTTAGE } from './gatehousecottage.js';
 import { GARRISON_HOUSES } from './garrisonhouses.js';
 import { POLREATH } from './polreath.js';
+import { ISLAND_BAKERY } from './islandbakery.js';
 import { PARADE } from './parade.js';
 import { ALDERSYDE } from './aldersyde.js';
 import { STRAND_ROW } from './strandrow.js';
 import { RIVIERA_HOUSE } from './riviera.js';
 import { SHEARWATER } from './shearwater.js';
+import { MINCARLO } from './mincarlo.js';
+import { CARN_THOMAS } from './carnthomas.js';
 import { HELL_BAY } from './hellbay.js';
 import { FRAGGLE_ROCK } from './fragglerock.js';
+import { PORTHMELLON_LANE } from './porthmellonlane.js';
+import { LOWER_GANILLY } from './lowerganilly.js';
 import { SOLEIL_DOR } from './soleildor.js';
 import { SOLEIL_BEACH } from './soleilbeach.js';
 import { ALTAMIRA } from './altamira.js';
@@ -32,15 +39,20 @@ import { SMUGGLERS_RIDE } from './smugglersride.js';
 import { HARBOURSIDE } from './harbourside.js';
 import { HIGHER_TOWN } from './highertown.js';
 import { HUGH_STREET } from './hughstreet.js';
+import { THE_BANK } from './thebank.js';
 import { karma } from './karma.js';
 import { ST_MARYS } from './stmarys.js';
 import { PAINTED_TERRACE } from './paintedterrace.js';
+import { EVERGREEN } from './evergreen.js';
 import { OLD_TOWN } from './oldtown.js';
 import { CARRON_CHALET } from './carronchalet.js';
 import { GREEN_CHALETS } from './greenchalets.js';
 import { CHY_CARN } from './chycarn.js';
 import { CHURCH_STREET } from './churchstreet.js';
 import { CLAREMONT } from './claremont.js';
+import { CLAREMONT_ROW } from './claremontrow.js';
+import { SAMPHIRE } from './samphire.js';
+import { MONAVEEN } from './monaveen.js';
 import { CLARENCE } from './clarence.js';
 import { PEACEHAVEN } from './peacehaven.js';
 import { PENNLYON } from './pennlyon.js';
@@ -61,6 +73,8 @@ import { THE_FORGE } from './theforge.js';
 import { TOWN_BEACH } from './townbeach.js';
 import { MIDDLE } from './middle.js';
 import { MIDDLE_TOWN } from './middletown.js';
+import { MIDDLETOWN_HOUSE } from './middletownhouse.js';
+import { MIDDLETOWN_SHEDS } from './middletownsheds.js';
 import { NEW_GRIMSBY } from './newgrimsby.js';
 import { RED_ROOFS } from './redroofs.js';
 import { SEA_GARDEN } from './seagarden.js';
@@ -68,7 +82,11 @@ import { SEA_GARDEN_SLATE } from './seagardenslate.js';
 import { LIFEBOAT_STATION } from './lifeboatstation.js';
 import { SPRINGFIELD } from './springfield.js';
 import { METHODIST_CHURCH } from './methodistchurch.js'; // nor has w72499133
+import { AGNES_LIGHT } from './agneslight.js'; // w347556590 has no row either: landmarks.js draws it
+import { KEEPERS_HOUSE } from './keepershouse.js';
+import { LIGHT_GATE } from './lightgate.js';
 import { ST_AGNES_CHURCH } from './stagneschurch.js'; // w234155614 has no row in buildings.json: landmarks.js draws it
+import { ALL_SAINTS } from './allsaints.js'; // w232404446 has no row in buildings.json either
 import { DAYMARK } from './daymark.js'; // w391275278, the same
 import { PAR_BEACH } from './parbeach.js';
 import { GRENOFEN } from './grenofen.js';
@@ -97,9 +115,12 @@ export const MADE = {
   ...FRAGGLE_ROCK,
   ...SOLEIL_DOR,
   ...SOLEIL_BEACH,
-  ...PAINTED_TERRACE,
+  ...PAINTED_TERRACE, ...EVERGREEN,
   ...CHURCH_STREET,
   ...CLAREMONT,
+  ...CLAREMONT_ROW,
+  ...SAMPHIRE,
+  ...MONAVEEN,
   ...CLARENCE,
   ...CARRON_CHALET,
   ...GREEN_CHALETS,
@@ -123,6 +144,8 @@ export const MADE = {
   ...COASTGUARDS,
   ...GRANITE_ROW,
   ...MIDDLE_TOWN,
+  ...MIDDLETOWN_HOUSE,
+  ...MIDDLETOWN_SHEDS,
   ...ASHVALE,
   ...SILVER_STREET,
   ...GRENOFEN,
@@ -136,18 +159,30 @@ export const MADE = {
   ...ST_AGNES_CHURCH,
   ...METHODIST_CHURCH,
   ...SPRINGFIELD,
+  ...ALL_SAINTS,
+  ...AGNES_LIGHT,
+  ...KEEPERS_HOUSE,
+  ...LIGHT_GATE,
   ...DAYMARK,
   ...LIFEBOAT_STATION,
   ...AGNES_HIGHER_TOWN,
+  ...AGNES_LOWER_TOWN,
   ...GARRISON_GATE,
   ...GATEHOUSE_COTTAGE,
   ...GARRISON_HOUSES,
   ...POLREATH,
+  ...ISLAND_BAKERY,
   ...PARADE,
   ...RIVIERA_HOUSE,
   ...SHEARWATER,
+  ...THE_BANK,
+  ...BAY_VIEW,
+  ...MINCARLO,
+  ...CARN_THOMAS,
   ...STRAND_ROW,
   ...ALDERSYDE,
   ...ABBEY_FARM,
   ...ABBEY_ROW,
+  ...LOWER_GANILLY,
+  ...PORTHMELLON_LANE,
 };
