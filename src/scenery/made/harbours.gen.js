@@ -292,6 +292,7 @@ export default {
     'pegasus mary': [361.8, -924.9],
     'lightning tean': [1305.8, -6032.5],
     'enterprise tean to 2007': [1317.9, -6068.6],
+    'green-ketch mary': [429.5, -875],
     'firethorn grimsby': [-1613.1, -5298.7],
     'sea-king mary to 1997': [517.6, -940.6],
     'southern-queen mary': [503.8, -967.6],

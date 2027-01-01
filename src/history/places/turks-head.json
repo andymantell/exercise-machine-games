@@ -1,0 +1,147 @@
+{
+  "id": "turks-head",
+  "name": "The Turk's Head",
+  "island": "St Agnes",
+  "about": "A coastguard station before it was a pub",
+  "building": "w234967160",
+  "at": [-1644, 1533],
+  "up": 9,
+  "view": [-1619, 26, 1492, 2.583, -0.205],
+  "sections": [
+    {
+      "title": "Watching for smugglers",
+      "parts": [
+        {
+          "says": "In 1822 there was a watch-house on this side of Porth Conger. It belonged to the Preventive service, whose job was to stop smuggling.",
+          "from": [
+            {
+              "source": "woodley-1822",
+              "where": "page 332"
+            },
+            {
+              "source": "framework-2019",
+              "where": "page 223"
+            }
+          ]
+        },
+        {
+          "says": "The pub was first a coastguard house. Maps of 1889 and 1908 show it as part of a station, with a slip, a quay and two smaller buildings.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 223"
+            }
+          ]
+        },
+        {
+          "says": "Those two were gig sheds, for the Obadiah and Mary and for the Gypsy.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 223"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Porth Conger",
+      "parts": [
+        {
+          "says": "In 1652 there were small houses here where conger eel and ling were dried.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 69, citing Pounds 1984"
+            }
+          ]
+        },
+        {
+          "says": "There was no quay. Trinity House once offered £100 towards one, but that would not have paid for the work.",
+          "from": [
+            {
+              "source": "woodley-1822",
+              "where": "page 332"
+            }
+          ]
+        },
+        {
+          "says": "In 1822 visitors had to climb over slippery rocks to get ashore.",
+          "from": [
+            {
+              "source": "woodley-1822",
+              "where": "page 332",
+              "quote": "in the best manner they can"
+            }
+          ]
+        },
+        {
+          "says": "A spring in the cliff on the west side was the only running stream on the island.",
+          "from": [
+            {
+              "source": "woodley-1822",
+              "where": "page 332"
+            },
+            {
+              "source": "troutbeck-1796",
+              "where": "page 154"
+            }
+          ]
+        },
+        {
+          "says": "In flower time people brought carts and barrows down the hill in a long line, to load boxes of flowers for St Mary's.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "page 162"
+            }
+          ]
+        },
+        {
+          "says": "In 2007 two pots from the Early Bronze Age were found near here, one inside the other, when the quay was being repaired.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 27"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "to": "old-man-of-gugh",
+      "says": "Across the sand bar.",
+      "from": [
+        {
+          "source": "woodley-1822",
+          "where": "pages 331 and 332"
+        }
+      ]
+    },
+    {
+      "to": "story-living-by-the-sea",
+      "says": "What the coastguards were looking for.",
+      "from": [
+        {
+          "source": "framework-2019",
+          "where": "page 223"
+        }
+      ]
+    },
+    {
+      "to": "st-agnes-lighthouse",
+      "says": "The lighthouse on the hill behind.",
+      "from": [
+        {
+          "source": "troutbeck-1796",
+          "where": "page 154"
+        }
+      ]
+    }
+  ],
+  "missing": [
+    "when it became a pub"
+  ]
+}

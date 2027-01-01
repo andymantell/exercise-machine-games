@@ -1,0 +1,181 @@
+{
+  "id": "periglis-lifeboat",
+  "name": "The St Agnes lifeboat station",
+  "island": "St Agnes",
+  "about": "Thirty years, 34 launches and 206 lives",
+  "building": "w234155724",
+  "at": [-2262, 1684],
+  "up": 9,
+  "view": [-2316, 23, 1653, -2.094, -0.222],
+  "sections": [
+    {
+      "title": "Thirty years",
+      "parts": [
+        {
+          "says": "The station opened on 28 August 1890 with a boat called James and Caroline. She had sails and ten oars.",
+          "from": [
+            {
+              "source": "wiki-agnes-lifeboat"
+            }
+          ]
+        },
+        {
+          "says": "The house is very plain and made of concrete. Most lifeboat houses of that time were stone.",
+          "from": [
+            {
+              "source": "wiki-agnes-lifeboat"
+            },
+            {
+              "source": "conservation-2024",
+              "where": "page 119"
+            }
+          ]
+        },
+        {
+          "says": "A new slip was built in 1904, with rails and a trolley for the boat. From the back of the house to its foot it was 1,068 feet.",
+          "from": [
+            {
+              "source": "wiki-agnes-lifeboat"
+            }
+          ]
+        },
+        {
+          "says": "The men of St Agnes told Mothersole that it was the longest slip in the world.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "page 161"
+            }
+          ]
+        },
+        {
+          "says": "The station closed in 1920. There were fewer men to crew the boat, and St Mary's had a motor lifeboat by then.",
+          "from": [
+            {
+              "source": "wiki-agnes-lifeboat"
+            }
+          ]
+        },
+        {
+          "says": "In that time the lifeboat had gone out 34 times and saved 206 lives.",
+          "from": [
+            {
+              "source": "wiki-agnes-lifeboat",
+              "where": "citing Morris 1987"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Rescues",
+      "parts": [
+        {
+          "says": "In 1901 she towed in a ship's boat from the Falkland, which had struck the Bishop Rock. There were 27 people in it, and one was the captain's baby.",
+          "from": [
+            {
+              "source": "wiki-agnes-lifeboat"
+            }
+          ]
+        },
+        {
+          "says": "In the First World War she brought in sailors whose ships had been sunk by submarines. On 22 February 1917 she saved 47 people from eight ships.",
+          "from": [
+            {
+              "source": "wiki-agnes-lifeboat"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The Thomas W. Lawson",
+      "parts": [
+        {
+          "says": "On 13 December 1907 the seven-masted schooner Thomas W. Lawson anchored near here in a storm, with a cargo of paraffin oil. Her captain would not leave her. William Thomas Hicks of the St Agnes lifeboat went on board as pilot.",
+          "from": [
+            {
+              "source": "wiki-agnes-lifeboat"
+            }
+          ]
+        },
+        {
+          "says": "The ship broke loose in the night and turned over. Hicks was lost with most of the crew.",
+          "from": [
+            {
+              "source": "wiki-agnes-lifeboat"
+            }
+          ]
+        },
+        {
+          "says": "Next day eight men rowed out in a gig, the Slippen, and found two men alive on a rock. Frederick Hicks, whose father was the missing pilot, swam to it with a line to save the captain, who was hurt.",
+          "from": [
+            {
+              "source": "wiki-agnes-lifeboat"
+            }
+          ]
+        },
+        {
+          "says": "The Slippen was kept beside this house, but her shed has gone.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 119"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "to": "st-agnes-church",
+      "says": "The lifeboat's service boards hang there.",
+      "from": [
+        {
+          "source": "wiki-agnes-lifeboat"
+        }
+      ]
+    },
+    {
+      "to": "porth-cressa-lifeboat",
+      "says": "The first St Mary's lifeboat house.",
+      "from": [
+        {
+          "source": "framework-2019",
+          "where": "page 217"
+        }
+      ]
+    },
+    {
+      "to": "bishop-rock",
+      "says": "The rock that the Falkland hit.",
+      "from": [
+        {
+          "source": "wiki-agnes-lifeboat"
+        }
+      ]
+    },
+    {
+      "to": "sussex-gig-shed",
+      "says": "Gigs, which went to wrecks before lifeboats did.",
+      "from": [
+        {
+          "source": "framework-2019",
+          "where": "page 218"
+        }
+      ]
+    },
+    {
+      "to": "story-wrecks-and-lights",
+      "says": "The story of the wrecks.",
+      "from": [
+        {
+          "source": "framework-2019",
+          "where": "page 217"
+        }
+      ]
+    }
+  ],
+  "missing": []
+}

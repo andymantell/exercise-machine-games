@@ -50,7 +50,7 @@ A chapter is the same with no `island`, `at`, `up` or `view`: it has no sign, an
 
 `explore.html?story=the-forge` opens one directly, and so does `?story=story-civil-war`.
 
-Places that are no landmark in the game were found on the map of 1906. The ground holds nothing to see yet at Tresco Priory, Harry's Walls, Ennor Castle and the tomb on Porth Hellick Down: none is modelled. Nor are the Troy Town maze, St Warna's Well, the tombs at Innisidgen in any detail, the shrine on Nornour or the inside of Piper's Hole.
+Places that are no landmark in the game were found on the map of 1906. The ground holds nothing to see yet at Tresco Priory, Harry's Walls, Ennor Castle and the tomb on Porth Hellick Down: none is modelled. Nor are the Old Man of Gugh, the Giant's Punchbowl and the Long Rock, the ruins on Rosevear, the Post Office's stonework, the Troy Town maze, St Warna's Well, the tombs at Innisidgen in any detail, the shrine on Nornour or the inside of Piper's Hole.
 
 ## Sources that can be read
 
@@ -64,9 +64,11 @@ Places that are no landmark in the game were found on the map of 1906. The groun
 
 None is researched yet. What is said here is only why it looks promising, from the two reports and the books above.
 
-- **Bryher's other gig sheds**, above all the Czar's.
-- **The Town Hall and the Post Office, Hugh Town**: 1889 and 1897, by the estate's own architect.
-- **The Old Man of Gugh**: a standing stone that pilots steered by.
-- **The chapel of 1874 on St Agnes**, now part of the Island Hall, and **the Methodist church in Church Street**, 1900.
-- **Shipman Head, Bryher**: the other cliff castle.
-- **The lifeboat houses** at Porth Cressa, Carn Thomas and Periglis.
+- **Bryher's other gig sheds**, above all the Czar's: the sources read so far say only that it stands.
+- **The ropewalk at Porthloo**, 1840: a line or two in the conservation report. Which wall it is has to be found first.
+- **Old Town's quays**, and the salting trough called the Cat's Coffin.
+- **Signal Rock, Higher Town**, once News Rock, and the watch-house on Turfy Hill: St Martin's lookouts (conservation report, page 70).
+- **The schools**: Carn Thomas, 1854, and the one on Tresco that had been a chapel.
+- **Porth Killier**, St Agnes: a Bronze Age house and its rubbish heap in the cliff.
+
+These are short. Much more would need new sources, such as the books the two reports cite.

@@ -1,0 +1,175 @@
+{
+  "id": "knackyboy",
+  "name": "Knackyboy Cairn",
+  "island": "St Martin's",
+  "about": "A family vault with a hundred burials",
+  "at": [2355, -5805],
+  "up": 7,
+  "view": [2311, 53, -5710, -0.436, -0.313],
+  "sections": [
+    {
+      "title": "The dig",
+      "parts": [
+        {
+          "says": "This is a grave from the Bronze Age, with a stone chamber. A huge natural boulder makes its back wall and part of one side.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 89"
+            }
+          ]
+        },
+        {
+          "says": "It was dug in 1948 by B. H. St John O'Neil, the chief inspector of ancient monuments, with the Reverend H. A. Lewis and people of the island.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 24"
+            }
+          ]
+        },
+        {
+          "says": "They found over four hundredweight of broken pots. In places the burials lay three or four deep.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 24"
+            }
+          ]
+        },
+        {
+          "says": "Perhaps a hundred people had been buried here. It was likened to a family vault.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 24"
+            }
+          ]
+        },
+        {
+          "differ": "How many glass beads were there?",
+          "versions": [
+            {
+              "says": "Seven, with a star-shaped bead of faience, which is made of fine quartz instead of clay.",
+              "from": [
+                {
+                  "source": "conservation-2024",
+                  "where": "page 24"
+                },
+                {
+                  "source": "conservation-2024",
+                  "where": "page 137"
+                }
+              ]
+            },
+            {
+              "says": "Nine, with the star-shaped one.",
+              "from": [
+                {
+                  "source": "framework-2019",
+                  "where": "page 79"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "says": "The pots were decorated with over twenty patterns. Some look like chains or crochet, made by pressing cord into the clay.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 24"
+            }
+          ]
+        },
+        {
+          "says": "Under the cairn was a flint axe or adze, older than the grave.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 24"
+            },
+            {
+              "source": "framework-2019",
+              "where": "page 82"
+            }
+          ]
+        },
+        {
+          "differ": "How old are the burials?",
+          "versions": [
+            {
+              "says": "From about 1700 BC, over more than five hundred years. That was the view at the time.",
+              "from": [
+                {
+                  "source": "conservation-2024",
+                  "where": "page 24"
+                }
+              ]
+            },
+            {
+              "says": "From the middle centuries of the thousand years before 1000 BC. Ten radiocarbon dates from burnt bone agree on that.",
+              "from": [
+                {
+                  "source": "framework-2019",
+                  "where": "page 82, citing Sawyer 2015"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "says": "Lewis made an album of photographs of the finds for the islanders.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 24"
+            }
+          ]
+        },
+        {
+          "says": "Scrub covers the cairn now.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 24"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "to": "porth-hellick",
+      "says": "A grave of the same kind that you can go into.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 24"
+        }
+      ]
+    },
+    {
+      "to": "bants-carn",
+      "says": "Another, with pots like these.",
+      "from": [
+        {
+          "source": "framework-2019",
+          "where": "page 82"
+        }
+      ]
+    },
+    {
+      "to": "story-first-islanders",
+      "says": "The people who built it.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 24"
+        }
+      ]
+    }
+  ],
+  "missing": []
+}

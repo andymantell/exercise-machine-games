@@ -223,11 +223,33 @@
           ]
         },
         {
-          "says": "Crews from the islands have long gone out to save lives, in gigs and then also in lifeboats. The first lifeboat came to St Mary's in 1840.",
+          "says": "Crews from the islands have long gone out to save lives, in gigs and then also in lifeboats.",
           "from": [
             {
               "source": "framework-2019",
               "where": "pages 217 and 218"
+            }
+          ]
+        },
+        {
+          "differ": "When did the first lifeboat come?",
+          "versions": [
+            {
+              "says": "In 1837.",
+              "from": [
+                {
+                  "source": "wiki-marys-lifeboat"
+                }
+              ]
+            },
+            {
+              "says": "In 1840.",
+              "from": [
+                {
+                  "source": "framework-2019",
+                  "where": "page 217"
+                }
+              ]
             }
           ]
         }
@@ -330,6 +352,25 @@
         {
           "source": "framework-2019",
           "where": "page 216"
+        }
+      ]
+    },
+    {
+      "to": "periglis-lifeboat",
+      "says": "The St Agnes lifeboat and the Thomas W. Lawson.",
+      "from": [
+        {
+          "source": "wiki-agnes-lifeboat"
+        }
+      ]
+    },
+    {
+      "to": "porth-cressa-lifeboat",
+      "says": "The lifeboat house of 1874.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 119"
         }
       ]
     }

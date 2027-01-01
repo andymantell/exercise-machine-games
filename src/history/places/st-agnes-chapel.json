@@ -1,0 +1,103 @@
+{
+  "id": "st-agnes-chapel",
+  "name": "The chapel on St Agnes",
+  "island": "St Agnes",
+  "about": "Half of the Island Hall",
+  "building": "w234156063",
+  "at": [-2156, 1600],
+  "up": 8,
+  "view": [-2167, 12, 1641, -0.262, -0.095],
+  "sections": [
+    {
+      "title": "Chapel and hall",
+      "parts": [
+        {
+          "says": "The Bible Christians had a small chapel here. It had been a school room before that.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 114, citing Easton 2010"
+            }
+          ]
+        },
+        {
+          "says": "This one took its place in 1874.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 114, citing Easton 2010"
+            }
+          ]
+        },
+        {
+          "says": "It is now part of the island's hall.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 114"
+            }
+          ]
+        },
+        {
+          "says": "A trial hole dug just north of the hall found white clay under the ground. Pits at Higher Town may have been dug for potters' clay in ancient times.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 12, citing Taylor and Johns 2014"
+            },
+            {
+              "source": "conservation-2024",
+              "where": "page 28, citing Johns 2011"
+            }
+          ]
+        },
+        {
+          "says": "St Agnes also had a reading room, where people could meet.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 190"
+            },
+            {
+              "source": "framework-2019",
+              "where": "page 229"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "to": "st-martins-chapel",
+      "says": "The Bible Christians' chapel on St Martin's.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 114"
+        }
+      ]
+    },
+    {
+      "to": "st-marys-methodist",
+      "says": "Their chapels on St Mary's.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 95"
+        }
+      ]
+    },
+    {
+      "to": "st-agnes-church",
+      "says": "The parish church, by the shore.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 81"
+        }
+      ]
+    }
+  ],
+  "missing": []
+}

@@ -224,6 +224,26 @@
           "where": "page 41"
         }
       ]
+    },
+    {
+      "to": "customs-slip",
+      "says": "The custom houses.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 55"
+        }
+      ]
+    },
+    {
+      "to": "turks-head",
+      "says": "A coastguard station, now a pub.",
+      "from": [
+        {
+          "source": "framework-2019",
+          "where": "page 223"
+        }
+      ]
     }
   ],
   "missing": []

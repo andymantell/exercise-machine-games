@@ -1,0 +1,216 @@
+{
+  "id": "town-hall",
+  "name": "The Town Hall",
+  "island": "St Mary's",
+  "about": "Market, theatre, court and council",
+  "building": "w232699700",
+  "at": [326, -520],
+  "up": 15,
+  "view": [372, 13, -526, 1.71, -0.065],
+  "sections": [
+    {
+      "title": "Building it",
+      "parts": [
+        {
+          "says": "Algernon Dorrien-Smith, who held the islands, had it built as a market hall with public rooms.",
+          "from": [
+            {
+              "source": "wiki-town-hall"
+            }
+          ]
+        },
+        {
+          "says": "Several houses were cleared to make room for it.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 94"
+            }
+          ]
+        },
+        {
+          "differ": "When was it built?",
+          "versions": [
+            {
+              "says": "1887. That is the date on the stone at the top, under the letters VR for Queen Victoria.",
+              "from": [
+                {
+                  "source": "flickr-20975324095"
+                }
+              ]
+            },
+            {
+              "says": "1889. That is the year it was finished.",
+              "from": [
+                {
+                  "source": "conservation-2024",
+                  "where": "page 94"
+                },
+                {
+                  "source": "framework-2019",
+                  "where": "page 203, citing Madden 1996"
+                },
+                {
+                  "source": "wiki-town-hall"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "differ": "Who designed it?",
+          "versions": [
+            {
+              "says": "An architect called J. Goodfellow.",
+              "from": [
+                {
+                  "source": "wiki-town-hall"
+                }
+              ]
+            },
+            {
+              "says": "The public buildings of this time are put down to Dorrien-Smith himself, who was an amateur architect.",
+              "from": [
+                {
+                  "source": "conservation-2024",
+                  "where": "page 114"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "In use",
+      "parts": [
+        {
+          "says": "Films were first shown on St Mary's in this hall, in 1898.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 229"
+            }
+          ]
+        },
+        {
+          "says": "In 1910 the islands' only butcher's shop was on the ground floor. Mothersole heard fishermen from Lowestoft amazed to find no other.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "page 84"
+            }
+          ]
+        },
+        {
+          "says": "That April the liner Minnehaha ran onto the rocks near Bryher. The hall became a dormitory for some of the men who came over to save her cargo.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "page 102"
+            }
+          ]
+        },
+        {
+          "says": "Magistrates met here to hear minor cases.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 228"
+            }
+          ]
+        },
+        {
+          "says": "The council had its offices here from 1891. It moved its meetings to the old Wesleyan chapel in 2002.",
+          "from": [
+            {
+              "source": "wiki-town-hall"
+            }
+          ]
+        },
+        {
+          "says": "The stage was judged unsafe in 2017. In 2024 a lottery grant of £4.6 million was given to repair the hall, as a cultural centre and a home for the museum.",
+          "from": [
+            {
+              "source": "wiki-town-hall"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The Park",
+      "parts": [
+        {
+          "says": "The open ground in front was the Parade, where the sea fencibles mustered in the wars with Napoleon. In 1822 it was called the Green as well, but there was no sign of a plant on it.",
+          "from": [
+            {
+              "source": "woodley-1822",
+              "where": "page 170"
+            },
+            {
+              "source": "wiki-town-hall"
+            }
+          ]
+        },
+        {
+          "says": "It was fenced as a public park at about the time the hall was built.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 203"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "to": "garrison-lane-chapel",
+      "says": "Where the council meets now.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 114"
+        },
+        {
+          "source": "wiki-town-hall"
+        }
+      ]
+    },
+    {
+      "to": "post-office",
+      "says": "Built a few years later.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 94"
+        }
+      ]
+    },
+    {
+      "to": "nornour",
+      "says": "The finds from there helped bring about the first museum.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 20"
+        }
+      ]
+    },
+    {
+      "to": "story-ships-and-flowers",
+      "says": "The years when the hall was built.",
+      "from": [
+        {
+          "source": "framework-2019",
+          "where": "page 203"
+        }
+      ]
+    }
+  ],
+  "missing": [
+    "which houses were cleared, and who lived in them"
+  ]
+}

@@ -33,7 +33,7 @@ async function start() {
   const around = new Around({ fly, weathers,
     home: () => location.assign('./'),
     harbour: { year: ctx.raceYear, lifeboats: ctx.lifeboats, ship, change: (p, what) => { ctx.raceYear = p.year; ctx.lifeboats = p.lifeboats; if (what === 'ship') { which = p.ship; if (berthed) send(); } } },
-    world: { sea, heightAt: (x, z) => world.geography.heightAt(x, z),
+    world: { sea, fly, aircraft: world.aircraft, heightAt: (x, z) => world.geography.heightAt(x, z),
       ships: (on) => { if (on !== berthed) { berthed = on; send(); } },
       find: (id) => raceDay(seaOf(id), { year: TODAY, water: false }),
     },

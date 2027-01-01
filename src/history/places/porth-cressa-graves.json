@@ -1,0 +1,152 @@
+{
+  "id": "porth-cressa-graves",
+  "name": "The graves at Porth Cressa",
+  "island": "St Mary's",
+  "about": "An ancient cemetery under the houses",
+  "at": [160, -450],
+  "up": 8,
+  "view": [196, 56, -315, 0.262, -0.33],
+  "sections": [
+    {
+      "title": "Finding them",
+      "parts": [
+        {
+          "says": "When the council began building houses here after the Second World War, rows of graves came to light. They lay end to end in three long lines.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 28, citing the Western Morning News, 1949"
+            }
+          ]
+        },
+        {
+          "says": "Paul Ashbee dug ten graves lined with stone slabs, and one without, in 1949 and 1950.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 126"
+            }
+          ]
+        },
+        {
+          "says": "Five more were found close by in 1960.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 140"
+            },
+            {
+              "source": "conservation-2024",
+              "where": "page 28"
+            }
+          ]
+        },
+        {
+          "says": "The dead lay curled up on their sides. Seven of Ashbee's ten had brooches in them, which may have held a cloak or a shroud.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 28"
+            },
+            {
+              "source": "framework-2019",
+              "where": "page 127"
+            },
+            {
+              "source": "framework-2019",
+              "where": "page 140"
+            }
+          ]
+        },
+        {
+          "says": "Graves like these are now called the Porthcressa type. About 36 have been found in Scilly, at thirteen places.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "pages 126 and 127"
+            }
+          ]
+        },
+        {
+          "says": "Nothing shows above ground now.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 105"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Whose graves were they?",
+      "parts": [
+        {
+          "differ": "Who brought this way of burying people?",
+          "versions": [
+            {
+              "says": "Refugees from Cornwall, after the Romans came. That was Ashbee's view.",
+              "from": [
+                {
+                  "source": "framework-2019",
+                  "where": "page 128"
+                }
+              ]
+            },
+            {
+              "says": "It was here before the Romans. A grave on Bryher was made in the Iron Age.",
+              "from": [
+                {
+                  "source": "framework-2019",
+                  "where": "page 128"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "says": "Below the houses there were also heaps of shells and fish bones from the early Middle Ages.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 37, citing Ashbee 1974"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "to": "sword-and-mirror",
+      "says": "The richest grave of this kind.",
+      "from": [
+        {
+          "source": "framework-2019",
+          "where": "page 127"
+        }
+      ]
+    },
+    {
+      "to": "nornour",
+      "says": "Where over 300 brooches were found.",
+      "from": [
+        {
+          "source": "framework-2019",
+          "where": "page 140"
+        }
+      ]
+    },
+    {
+      "to": "story-first-islanders",
+      "says": "The time these people lived in.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 28"
+        }
+      ]
+    }
+  ],
+  "missing": []
+}

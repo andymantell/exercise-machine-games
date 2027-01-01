@@ -121,6 +121,16 @@
           "where": "page 22"
         }
       ]
+    },
+    {
+      "to": "long-rock",
+      "says": "Another standing stone.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 22"
+        }
+      ]
     }
   ],
   "missing": []
