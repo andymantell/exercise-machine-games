@@ -32,6 +32,8 @@ import { THE_BARN } from './thebarn.js';
 import { THE_LOOKOUT } from './thelookout.js';
 import { LONGSTONE_TERRACE } from './longstoneterrace.js';
 import { FARMER_BROWNS } from './farmerbrowns.js';
+import { LONGSTONE } from './longstone.js';
+import { SUNNYSIDE_SHEDS } from './sunnysideshed.js';
 import { AGNES_STORES } from './agnesstores.js';
 import { BESIDE_BAY_TREE } from './besidebaytree.js';
 import { OLD_TOWN_CAFE } from './oldtowncafe.js';
@@ -582,6 +584,8 @@ export const MADE = {
   ...THE_LOOKOUT,
   ...LONGSTONE_TERRACE,
   ...FARMER_BROWNS,
+  ...SUNNYSIDE_SHEDS,
+  ...LONGSTONE,
   ...CARNWETHERS,
   ...COUNTRY_HOUSE,
   ...BARNS,

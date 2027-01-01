@@ -735,3 +735,12 @@ export function seedThrift(m, [x, z, y], r, h, { heads = SEEDED, leaf = SEEDED_L
     else m.mesh.blade([0, 1, 2].map((j) => { const a = j * -2.0944 + s; return [p[0] + Math.cos(a) * k, p[1] - (Math.cos(a) * c + Math.sin(a) * e) * k * t * 0.9, p[2] + Math.sin(a) * k]; }), [c * t * 0.8, 1, e * t * 0.8], heads[i % heads.length]);
   }
 }
+
+// A climber grown over a roof (the old Heritage Centre at Longstone, P1659): a lumpy coat of leaves on one slope and a low mane along the ridge. f: the house's front; u0, u1: how far it may reach; top, foot: [o, y] of the ridge and of the eave; spread: (u, t) => how thick it grows at u, t of the way down from the ridge, nothing at 0, a full coat from 1; mane: how high it stands over the ridge; looks: its leaves, as looks; the rest as `ivyCoat` has it.
+export function roofIvy(m, f, { u0, u1, top: [oa, ya], foot: [ob, yb], spread, deep = 0.2, mane = 0.3, leaves = 190, size = 0.125, looks = ROOF_IVY, seed = 1 }) {
+  const L = Math.hypot(ob - oa, yb - ya), e = [(oa - ob) / L, (ya - yb) / L], n = [-e[1] * Math.sign(oa - ob), Math.abs(e[0])], g = { t: f.t, n: f.n, at: (u, o, v) => f.at(u, ob + e[0] * v + n[0] * o, yb + e[1] * v + n[1] * o) };
+  ivyCoat(m, g, { u0, u1, y0: 0, y1: L, spread: (u, v) => spread(u, 1 - v / L), deep, leaves, size, looks, seed, shade: m.level > 2 ? null : looks[0] });
+  if (!mane || m.level < 1) return; const step = m.level > 2 ? 0.75 : 1.5;
+  for (let u = u0, i = 0; u < u1; u += step, i++) { const k = Math.min(1, spread(u, 0.02)); if (k < 0.3) continue; const [x, , z] = f.at(u, oa, 0), j = chance(seed + i * 3.7); leafMound(m, [x, z, ya - 0.12], 0.42 + 0.3 * j, mane * (0.6 + 0.9 * j) * k + 0.12, { looks, afar: looks, many: 900, size: 0.085, loose: 1.6, inside: looks[0], seed: seed * 7 + i }); }
+}
+const ROOF_IVY = [0x5d7430, 0x6f8638, 0x4d6428, 0x86984a, 0x798c3e].map((h) => of('render', h));
