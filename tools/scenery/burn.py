@@ -15,6 +15,7 @@ from scipy import ndimage
 from cover_grid import CELL, CLASSES, X0, Z0
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+EDGE = 12  # cells
 
 
 def burn(cover, ground, areas):
@@ -23,15 +24,22 @@ def burn(cover, ground, areas):
     srgb = np.asarray(Image.open(ground).convert("RGB")).astype("f4") / 255
     albedo = np.where(srgb < 0.04045, srgb / 12.92, ((srgb + 0.055) / 1.055) ** 2.4)
     k = cover.shape[0] // albedo.shape[0]
+    rows, cols = cover.shape
     for a in areas:
-        flat = Image.new("L", cover.shape[::-1])
-        ImageDraw.Draw(flat).polygon([((x - X0) / CELL - 0.5, (z - Z0) / CELL - 0.5) for x, z in a["ring"]], fill=1)
-        m = np.array(flat) > 0
-        cover[m & ((cover != CLASSES.index("rock")) | (a.get("over_rock", a["kind"] in ("shingle", "paved", "sand", "wood"))))] = CLASSES.index(a["kind"])
+        # Only the piece of the maps round this ring is gone over: each was the whole of them once, and with 200 rings that took 80 seconds of every merge. EDGE is past the blur's reach.
+        at = [((x - X0) / CELL - 0.5, (z - Z0) / CELL - 0.5) for x, z in a["ring"]]
+        x0, z0 = (max(0, int(min(p[q] for p in at)) - EDGE) // k * k for q in (0, 1))
+        x1, z1 = (min(size, -((-int(max(p[q] for p in at)) - EDGE) // k) * k) for q, size in ((0, cols), (1, rows)))
+        if x1 <= x0 or z1 <= z0:
+            print("0 cells of", a["kind"], "-", a.get("from", "")); continue
+        flat = Image.new("L", (x1 - x0, z1 - z0))
+        ImageDraw.Draw(flat).polygon([(x - x0, z - z0) for x, z in at], fill=1)
+        m, here = np.array(flat) > 0, cover[z0:z1, x0:x1]
+        here[m & ((here != CLASSES.index("rock")) | (a.get("over_rock", a["kind"] in ("shingle", "paved", "sand", "wood"))))] = CLASSES.index(a["kind"])
         if "colour" in a:
-            n = albedo.shape[0]
-            soft = (ndimage.gaussian_filter(m.astype("f4"), 0.8) * 0.8).reshape(n, k, n, k).mean((1, 3))[..., None]
-            albedo = albedo * (1 - soft) + np.array(a["colour"], "f4") * soft
+            soft = (ndimage.gaussian_filter(m.astype("f4"), 0.8) * 0.8).reshape((z1 - z0) // k, k, (x1 - x0) // k, k).mean((1, 3))[..., None]
+            part = albedo[z0 // k:z1 // k, x0 // k:x1 // k]
+            part[:] = part * (1 - soft) + np.array(a["colour"], "f4") * soft
         print(int(m.sum()), "cells of", a["kind"], "-", a.get("from", ""))
     return cover, albedo
 
