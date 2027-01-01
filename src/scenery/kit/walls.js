@@ -185,3 +185,20 @@ export function gabledWing(m, f, { a, w, R, E, d0, d1, from, walls: [gable, side
   m.wall(L, { u0: -d1, u1: -from, y0: foot, top: [[-d1, y(w[0])], [-from, y(w[0])]], look: side, holes: mirrored(left) }); m.wall(Q, { u0: from, u1: d1, y0: foot, top: [[from, y(w[1])], [d1, y(w[1])]], look: side, holes: right });
   m.roof(S, { u0: d0, u1: d1 + 0.07, ridge: R, front: [w[1], y(w[1])], back: [-w[0], y(w[0])], cover, eaves: trim, tiles, spout });
 }
+
+const LIME_FLAKES = [0xbab4a6, 0xc6c0b3, 0xaca594].map((c) => of('render', c));
+// The last of an old limewash on a stone wall, in flakes that hang together in patches, from u0 to u1 and y0 to y1 on a wall at o. many: how many flakes.
+export function limeFlakes(m, g, { u0, u1, o = 0, y0, y1, many = 300, patches = 7, seed = 1 }) {
+  if (m.level < 3) return;
+  for (let i = 0; i < many; i++) {
+    const q = (k) => chance(seed + i * 4.7 + k * 13.1), c = Math.floor(q(9) * patches), w = (u1 - u0) / patches, u = u0 + (c + 0.5 + 0.9 * (q(1) + q(2) - 1)) * w, y = y0 + (y1 - y0) * (0.6 * ((c * 0.37 + seed) % 1) + 0.45 * q(3)), r = 0.03 + 0.1 * q(4) ** 1.5; if (u < u0 + r || u > u1 - r || y > y1 - r) continue;
+    m.flat(g, Array.from({ length: 7 }, (_, k) => { const t = (k / 7) * 6.283, e = r * (0.6 + 0.6 * q(20 + k)); return [u + Math.cos(t) * e, o + 0.03 + i * 2e-5, y + Math.sin(t) * e * 1.35]; }), [0, 1, 0], LIME_FLAKES[i % 3]);
+  }
+}
+
+const STREAKS = [0x88898a, 0x88898a, 0x989a9b].map((c) => of('render', c));
+// Weather run down a smooth cement gable, from under its roof: top is a line of [u, y], foot how low the longest may reach. tones: some darker than the wall, some paler.
+export function streaks(m, g, { top, foot, o = 0, many = 46, tones = STREAKS, seed = 1 }) {
+  if (m.level < 3) return; const u0 = top[0][0] + 0.1, u1 = top.at(-1)[0] - 0.1, line = lineAt(top);
+  for (let i = 0; i < many; i++) { const q = (k) => chance(seed + i * k), u = u0 + (u1 - u0) * q(3.7), t = line(u) - 0.1 - 0.3 * q(5.1), b = Math.max(foot, t - (0.3 + 1.1 * q(7.3)) * 0.9), w = 0.012 + 0.05 * q(1.9), e = o + 0.003 + i * 2e-5; if (t > b) m.flat(g, [[u - w, e, t], [u + w, e, t], [u + w * 0.3, e, b], [u - w * 0.4, e, b]], [0, 1, 0], tones[i % tones.length]); }
+}

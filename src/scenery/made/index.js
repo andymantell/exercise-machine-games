@@ -12,6 +12,7 @@ import { COUNTRY_HOUSE } from './countryhouse.js';
 import { BARNS } from './barns.js';
 import { AGNES_HIGHER_TOWN } from './agneshighertown.js';
 import { AGNES_LOWER_TOWN } from './agneslowertown.js';
+import { AGNES_MIDDLE_TOWN } from './agnesmiddletown.js';
 import { GARRISON_GATE } from './garrisongate.js';
 import { GATEHOUSE_COTTAGE } from './gatehousecottage.js';
 import { GARRISON_HOUSES } from './garrisonhouses.js';
@@ -27,10 +28,15 @@ import { CARN_THOMAS } from './carnthomas.js';
 import { HELL_BAY } from './hellbay.js';
 import { FRAGGLE_ROCK } from './fragglerock.js';
 import { PORTHMELLON_LANE } from './porthmellonlane.js';
+import { LEUMEAH } from './leumeah.js';
+import { SANTAMANA } from './santamana.js';
 import { LOWER_GANILLY } from './lowerganilly.js';
 import { SOLEIL_DOR } from './soleildor.js';
 import { SOLEIL_BEACH } from './soleilbeach.js';
 import { ALTAMIRA } from './altamira.js';
+import { CARNTOP } from './carntop.js';
+import { JASMINE } from './jasmine.js';
+import { NORTHWETHEL } from './northwethel.js';
 import { NEAP_TIDE } from './neaptide.js';
 import { PROSPECT } from './prospect.js';
 import { BAY_TREE } from './baytree.js';
@@ -62,6 +68,8 @@ import { CLAREMONT } from './claremont.js';
 import { CLAREMONT_ROW } from './claremontrow.js';
 import { SAMPHIRE } from './samphire.js';
 import { MONAVEEN } from './monaveen.js';
+import { MERRICKTOWN } from './merricktown.js';
+import { ROSEVEAN } from './rosevean.js';
 import { PORTHCRESSA_ROW } from './porthcressarow.js';
 import { CLARENCE } from './clarence.js';
 import { PEACEHAVEN } from './peacehaven.js';
@@ -88,6 +96,8 @@ import { MIDDLE } from './middle.js';
 import { MIDDLE_TOWN } from './middletown.js';
 import { MIDDLETOWN_HOUSE } from './middletownhouse.js';
 import { MIDDLETOWN_SHEDS } from './middletownsheds.js';
+import { SEVEN_STONES } from './sevenstones.js';
+import { TURF_HOUSE } from './turfhouse.js';
 import { NEW_GRIMSBY } from './newgrimsby.js';
 import { RED_ROOFS } from './redroofs.js';
 import { GARAGE, SEABREEZE } from './seabreeze.js';
@@ -105,6 +115,7 @@ import { AGNES_LIGHT } from './agneslight.js'; // w347556590 has no row either: 
 import { KEEPERS_HOUSE } from './keepershouse.js';
 import { LIGHT_GATE } from './lightgate.js';
 import { ST_AGNES_CHURCH } from './stagneschurch.js'; // w234155614 has no row in buildings.json: landmarks.js draws it
+import { ST_MARTINS_CHURCH } from './stmartinschurch.js'; // w233563478, the same
 import { ALL_SAINTS } from './allsaints.js'; // w232404446 has no row in buildings.json either
 import { DAYMARK } from './daymark.js'; // w391275278, the same
 import { PAR_BEACH } from './parbeach.js';
@@ -146,6 +157,8 @@ export const MADE = {
   ...CLAREMONT_ROW,
   ...SAMPHIRE,
   ...MONAVEEN,
+  ...MERRICKTOWN,
+  ...ROSEVEAN,
   ...PORTHCRESSA_ROW,
   ...CLARENCE,
   ...CARRON_CHALET,
@@ -160,6 +173,9 @@ export const MADE = {
   ...BELMONT,
   ...AVOCA,
   ...ALTAMIRA,
+  ...CARNTOP,
+  ...JASMINE,
+  ...NORTHWETHEL,
   ...NEAP_TIDE,
   ...PROSPECT,
   ...BAY_TREE,
@@ -172,6 +188,8 @@ export const MADE = {
   ...MIDDLE_TOWN,
   ...MIDDLETOWN_HOUSE,
   ...MIDDLETOWN_SHEDS,
+  ...TURF_HOUSE,
+  ...SEVEN_STONES,
   ...ASHVALE,
   ...SILVER_STREET,
   ...GRENOFEN,
@@ -191,6 +209,7 @@ export const MADE = {
   ...CORAL_PEARL,
   ...PEBBLE_ROW,
   ...ST_AGNES_CHURCH,
+  ...ST_MARTINS_CHURCH,
   ...AGNES_STORES,
   ...AGNES_NEW_HOUSES,
   ...METHODIST_CHURCH,
@@ -203,6 +222,7 @@ export const MADE = {
   ...LIFEBOAT_STATION,
   ...AGNES_HIGHER_TOWN,
   ...AGNES_LOWER_TOWN,
+  ...AGNES_MIDDLE_TOWN,
   ...GARRISON_GATE,
   ...GATEHOUSE_COTTAGE,
   ...GARRISON_HOUSES,
@@ -228,5 +248,7 @@ export const MADE = {
   ...COUNTRY_HOUSE,
   ...BARNS,
   ...LOWER_GANILLY,
+  ...LEUMEAH,
+  ...SANTAMANA,
   ...PORTHMELLON_LANE,
 };
