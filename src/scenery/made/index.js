@@ -407,6 +407,8 @@ import { PORTHLOO_STUDIOS } from './porthloostudios.js';
 import { CAMBERDOWN } from './camberdown.js';
 import { AIRPORT } from './airport.js';
 import { AIRPORTFIRE } from './airportfire.js';
+import { AIRPORTBUNGALOWS } from './airportbungalows.js';
+import { NORTHSHOREWHITEHOUSE } from './northshorewhitehouse.js';
 import { HILLFOOT } from './hillfootcottage.js';
 import { HIGHER_TRENOWETH } from './highertrenoweth.js';
 import { PORTH_HELLICK_HOUSE } from './porthhellickhouse.js';
@@ -799,6 +801,8 @@ export const MADE = {
   ...MARYS_HOSPITAL,
   ...AIRPORT,
   ...AIRPORTFIRE,
+  ...AIRPORTBUNGALOWS,
+  ...NORTHSHOREWHITEHOUSE,
   ...HILLFOOT,
   ...MUSEUM,
   ...SEASPRAY_TRESCO,
