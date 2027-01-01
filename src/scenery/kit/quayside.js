@@ -1,6 +1,6 @@
 // What lies and stands on a working quay or in a farmyard: pallets, lobster pots, tanks.
 import LETTERS from '../made/letters.gen.js';
-import { chance, timber } from '../kit.js';
+import { chance, timber, block } from '../kit.js';
 import { tyre } from './furniture.js';
 import { gigLines, stations } from '../../boats/gigs/lines.js';
 import { gloss, of, turnedAt, tint } from './basics.js';
@@ -36,6 +36,13 @@ export function creels(m, f, u, o, y, { n = [4, 2, 3], wide = 0.5, long = 0.68, 
 export function steelTank(m, f, u0, u1, o0, o1, y0, y1, look = of('render', 0xa3adb2)) {
   if (m.level < 1) return; const w = 0.02, inn = { back: true }; for (const r of [[u0, u1, o0, o0 + w], [u0, u1, o1 - w, o1], [u0, u0 + w, o0, o1], [u1 - w, u1, o0, o1]]) m.box(f, ...r, y0, y1, look, inn);
   for (const r of [[u0 - 0.02, u1 + 0.02, o0 - 0.03, o0 + 0.03], [u0 - 0.02, u1 + 0.02, o1 - 0.03, o1 + 0.03], [u0 - 0.03, u0 + 0.03, o0, o1], [u1 - 0.03, u1 + 0.03, o0, o1]]) m.box(f, ...r, y1 - 0.03, y1 + 0.01, look, { back: true, under: true }); m.box(f, u0, u1, o0, o1, y0, y0 + (y1 - y0) * 0.35, of('concrete', 0x59625c));
+}
+
+const CAST_TANK = [0x8f8a80, 0xa19a8c, 0x7f7a72];
+// An old tank cast in concrete standing open on the ground, its walls thick and weathered, dark inside (beside the sheds at Halangy Point, P1703): from u0 to u1, o0 to o1, y0 to its rim at y1; wall: how thick.
+export function castTank(m, f, u0, u1, o0, o1, y0, y1, { wall = 0.12, tones = CAST_TANK, seed = 1 } = {}) {
+  if (m.level < 1) { m.box(f, u0, u1, o0, o1, y0, y1, of('concrete', tones[0]), { back: true }); return; }
+  [[u0, u1, o1 - wall, o1], [u0, u1, o0, o0 + wall], [u0, u0 + wall, o0 + wall, o1 - wall], [u1 - wall, u1, o0 + wall, o1 - wall]].forEach((r, i) => block(m, f, ...r, y0, y1 - 0.03 * ((i + seed) % 2), of('concrete', tones[(i + seed) % tones.length]), { c: 0.02, back: true })); m.flat(f, [[u0, o0, y0 + (y1 - y0) * 0.45], [u1, o0, y0 + (y1 - y0) * 0.45], [u1, o1, y0 + (y1 - y0) * 0.45], [u0, o1, y0 + (y1 - y0) * 0.45]], [0, 0, 1], of('concrete', 0x34332e));
 }
 
 const INWALE = of('boards', 0xb08d5e), INSIDE = of('boards', 0xc9b48c), CHOCK = of('boards', 0x6b5a48), TYRE = of('render', 0x26262a);

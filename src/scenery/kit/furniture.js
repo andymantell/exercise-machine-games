@@ -333,6 +333,17 @@ export function picnicTable(m, f, u, o, y, look = SEAT) { // look: its boards, i
   for (const s of [-0.6, 0.6]) for (const w of [-1, 1]) m.mesh.bar(f.at(u + s, o + w * 0.75, y), f.at(u + s, o + w * 0.15, y + 0.7), 0.035, look, 4);
 }
 
+const SILVERED = [0xa9a499, 0x9a958a, 0xb5b0a5, 0x8d887e, 0xa19b8f];
+// A picnic table of heavy boards gone silver in the weather (below the Turk's Head, P1095): a top of five planks with gaps between them, a bench of two along each side, all on two frames of crossed legs with a brace from each to the top.
+// u, o: its middle, y: the ground; turn: as in `turnedAt`; long: of its top; tones: the boards' colours.
+export function boardPicnic(m, f, u, o, y, { turn = 0, long = 1.8, tones = SILVERED, seed = 1 } = {}) {
+  if (m.level < 2) return; const near = m.level > 2, g = turnedAt(f, u, o, turn), h = long / 2, c = (i) => chance(seed * 7.1 + i * 3.3), wood = (i) => (near ? timber(g, tones[Math.floor(c(i) * tones.length)], 'u', seed + i * 0.37) : of('boards', tones[i % tones.length])), box = edged(0.007);
+  const planks = (o0, o1, n, y0, y1, k) => { const w = (o1 - o0) / n; if (!near) return m.box(g, -h, h, o0, o1, y0, y1, wood(k), { under: true, back: true }); for (let i = 0; i < n; i++) box(m, g, -h + 0.02 * c(i + k), h - 0.02 * c(i + k + 5), o0 + i * w + 0.005, o0 + (i + 1) * w - 0.005, y0, y1 - 0.004 * c(i + k + 9), wood(i + k)); };
+  planks(-0.37, 0.37, 5, y + 0.71, y + 0.755, 1); for (const s of [-1, 1]) planks(s > 0 ? 0.58 : -0.86, s > 0 ? 0.86 : -0.58, 2, y + 0.42, y + 0.46, 11 + s * 3);
+  for (const e of [-1, 1]) { const u0 = e * (h - 0.28), LEG = of('boards', tones[1]), a = u0 - 0.024, b = u0 + 0.024; for (const s of [-1, 1]) { const P = [[s * 0.77, y - 0.03], [s * 0.67, y - 0.03], [s * 0.2, y + 0.71], [s * 0.3, y + 0.71]]; for (const [v, w] of [[a, -1], [b, 1]]) m.flat(g, P.map(([p, q]) => [v, p, q]), [w, 0, 0], LEG); for (const [i, j, n] of [[0, 3, s], [1, 2, -s]]) m.flat(g, [[a, ...P[i]], [b, ...P[i]], [b, ...P[j]], [a, ...P[j]]], [0, n, 0.3], LEG); }
+    box(m, g, b, b + 0.045, -0.84, 0.84, y + 0.325, y + 0.42, LEG); box(m, g, b, b + 0.045, -0.35, 0.35, y + 0.62, y + 0.71, LEG); if (near) m.mesh.bar(g.at(u0, 0, y + 0.4), g.at(u0 - e * 0.5, 0, y + 0.7), 0.03, LEG, 4); }
+}
+
 // A square picnic table for eight: a planked top on sloping struts and a bench along each side on its own posts, the whole 2 r across (P182). Close to only.
 export function squarePicnic(m, f, u, o, y, { r = 1.02, hex = 0x8a6a48 } = {}) {
   if (m.level < 2) return; const near = m.level > 2, t = r * 0.56, n = near ? 6 : 1;

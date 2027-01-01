@@ -266,6 +266,38 @@ export function seaCobbles(m, f, ring, floor, { many = 4, size = [0.16, 0.5], to
   for (let i = 0; i < n; i++) { const q = (k) => chance(i * 1.37 + k * 11.3 + seed), u = U + W * q(1), o = O + H * q(2); if (!inside(ring, u, o) || q(3) > thin(u, o)) continue; const l = (size[0] + (size[1] - size[0]) * q(4) ** 2.2) * (m.level > 2 ? 1 : 1.5), h = l * (0.45 + 0.25 * q(5)); boulder(m, f, u, o, floor(u, o) + h * 0.22, [l, l * (0.65 + 0.3 * q(6)), h], q(7) * 3.14, seed + i * 1.9, { tones, sides: [8, 5], square: 0.15 + 0.3 * q(8), rough: 0.05 }); }
 }
 
+// The slide of a swimming pool (P93): a trough of blue plastic down `line`, [u, o, y] places from its head to the water, `wide` across with a lip up each side, on a ladder with rails at its head.
+export function poolSlide(m, f, line, { wide = 0.5, lip = 0.16, look = gloss(0x35b5c9, 'blue'), steel = gloss(0xb9bdbf, 'grey') } = {}) {
+  if (m.level < 1) return; const n = line.length, way = (i) => { const a = line[Math.max(0, i - 1)], b = line[Math.min(n - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]; }, at = (i, s, up = 0) => { const [u, o, y] = line[i], w = way(i); return [u + (w[0] * s * wide) / 2, o + (w[1] * s * wide) / 2, y + up]; };
+  for (let i = 1; i < n; i++) { m.flat(f, [at(i - 1, -1), at(i, -1), at(i, 1), at(i - 1, 1)], [0, 0, 1], look); for (const s of [-1, 1]) for (const t of [-1, 1]) { const w = way(i); m.flat(f, [at(i - 1, s), at(i, s), at(i, s, lip), at(i - 1, s, lip)], [w[0] * s * t, w[1] * s * t, 0], look); } }
+  const a = line[0], w = way(0), b = line[1], l = Math.hypot(a[0] - b[0], a[1] - b[1]), back = [(a[0] - b[0]) / l, (a[1] - b[1]) / l], y0 = line[n - 1][2]; for (const s of [-1, 1]) { const p = at(0, s), q = [p[0] + back[0] * 0.7, p[1] + back[1] * 0.7]; m.mesh.bar(f.at(...q, y0), f.at(p[0], p[1], a[2] + 0.55), 0.022, steel, 6); m.mesh.bar(f.at(p[0], p[1], y0), f.at(p[0], p[1], a[2] + 0.55), 0.022, steel, 6); }
+  if (m.level > 1) for (let y = y0 + 0.3; y < a[2]; y += 0.3) { const t = 0.7 * (1 - (y - y0) / (a[2] + 0.55 - y0)), c = [a[0] + back[0] * t, a[1] + back[1] * t]; m.mesh.bar(f.at(c[0] - (w[0] * wide) / 2, c[1] - (w[1] * wide) / 2, y), f.at(c[0] + (w[0] * wide) / 2, c[1] + (w[1] * wide) / 2, y), 0.018, steel, 5); }
+}
+
+const grainAt = (x, y, z, n) => { const c = [x, y, z].map(Math.floor), t = [x - c[0], y - c[1], z - c[2]].map((v) => v * v * (3 - 2 * v)); let sum = 0; for (let k = 0; k < 8; k++) { const b = [k & 1, (k >> 1) & 1, k >> 2]; sum += chance((c[0] + b[0]) * 12.9 + (c[1] + b[1]) * 78.2 + (c[2] + b[2]) * 37.7 + n * 4.1) * b.reduce((w, v, d) => w * (v ? t[d] : 1 - t[d]), 1); } return sum; };
+// One great granite boulder as they lie about on the downs, seen from close by (P375, P1306): its points are spread evenly all over it, so its grain, its pits and the round white lichen on it are nowhere drawn out, as they are on a big `boulder`. u, o, y: its middle; [l, w, h]: how long, wide and high; turn: about the upright; tilt: its left end down by this angle; square: 0 an egg, 1 a block; cut: flat faces knocked off; rough: how uneven; tones: hexes of its stone; lichen: how much of it is white, 0 to 1; moss: how much of its top is brown with moss; fine: metres between its points close to.
+export function greatBoulder(m, f, u, o, y, [l, w, h], { turn = 0, tilt = 0, square = 0.5, cut = 5, rough = 0.06, tones = [0x8a8882, 0x76746e, 0x9b9992], lichen = 0.3, moss = 0, fine = 0.05, seed = 1 } = {}) {
+  const near = m.level > 2, n = near ? Math.round(Math.max(7, Math.min(60, Math.max(l, w, h) / fine / 1.3))) : m.level > 1 ? 4 : m.level < 1 ? 1 : 2, p = 2 + square * 5, size = Math.min(l, w, h), look = tones.map(lin), pale = lin(0xbcbab0), brown = lin(0x5f5a3c), P = [], K = [], UV = [], tri = [], at = new Map(), cs = Math.cos(turn), sn = Math.sin(turn), ct = Math.cos(tilt), st = Math.sin(tilt);
+  const flats = Array.from({ length: cut }, (_, i) => { const a = i * 2.39996 + seed * 3.1, b = 1.3 * chance(seed * 2.3 + i * 4.7) - 0.35, r = Math.hypot(1, b); return [Math.cos(a) / r, b / r, Math.sin(a) / r, 0.72 + 0.22 * chance(seed + i * 6.1)]; });
+  const put = (d) => {
+    const key = d.map((v) => Math.round(v * 1e4)).join(), had = at.get(key); if (had !== undefined) return had;
+    const r = d.reduce((t, v) => t + Math.abs(v) ** p, 0) ** (-1 / p); let s = d.map((v) => v * r);
+    for (const F of flats) { const e = s[0] * F[0] + s[1] * F[1] + s[2] * F[2] - F[3]; if (e > 0) s = s.map((v, k) => v - e * F[k] * 0.9); }
+    const q = [(s[0] * l) / 2, (s[1] * h) / 2, (s[2] * w) / 2], g = (k, a, b = k) => grainAt(q[0] * k, q[1] * b, q[2] * k, seed + a) - 0.5, e = 1 + (size * rough * (2.4 * g(1.6 / size, 1) + (near ? 1.1 * g(4.2 / size, 2) + 0.35 * g(11, 3) : 0))) / Math.hypot(...q);
+    const [a, b, c] = q.map((v) => v * e), x = a * ct - b * st, up = a * st + b * ct; P.push(f.at(u + cs * x - sn * c, o + sn * x + cs * c, y + up));
+    const t = Math.min(look.length - 1.001, Math.max(0, grainAt(a * 2.1, b * 2.1, c * 2.1, seed + 7) * look.length - 0.3)), i = Math.floor(t), spot = grainAt(a * 7, b * 7, c * 7, seed + 4), close = Math.min(34, Math.max(15, 0.5 / fine)), dots = grainAt(a * close, b * close, c * close, seed + 5), dark = 0.72 + 0.28 * Math.min(1, s[1] * 0.7 + 1.1), v = (0.84 + 0.32 * grainAt(a * close * 0.6, b * close * 0.7, c * close * 0.6, seed + 6)) * dark * (dots < 0.24 ? 0.66 : 1), white = near && (spot + 0.3 * (dots - 0.5) > 0.9 - lichen * 0.4 || dots > 0.94 - lichen * 0.3) ? 0.5 : 0, green = s[1] > 0.3 && grainAt(a * 3, b * 3, c * 3, seed + 8) < moss ? 0.6 : 0;
+    K.push(look[i].map((z, k) => { const base = (z + (look[i + 1][k] - z) * (t - i)) * v, l1 = base + (pale[k] * dark - base) * white; return l1 + (brown[k] - l1) * green; })); UV.push([(Math.abs(d[0]) > 0.7 ? c : a) * 0.9 + seed, (Math.abs(d[1]) > 0.7 ? c : b) * 0.9]);
+    at.set(key, P.length - 1); return P.length - 1;
+  };
+  for (const [A, B, C] of [[0, 1, 2], [1, 2, 0], [2, 0, 1]]) for (const way of [-1, 1]) {
+    const point = (i, j) => { const d = [0, 0, 0]; d[A] = Math.tan(((i / n) * 2 - 1) * 0.785398); d[B] = Math.tan(((j / n) * 2 - 1) * 0.785398); d[C] = way; const r = Math.hypot(...d); return put(d.map((v) => v / r)); };
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const a = point(i, j), b = point(i + 1, j), c = point(i + 1, j + 1), d = point(i, j + 1); if (way > 0) tri.push(a, c, b, a, d, c); else tri.push(a, b, c, a, c, d); }
+  }
+  const N = P.map(() => [0, 0, 0]); for (let i = 0; i < tri.length; i += 3) { const [a, b, c] = [0, 1, 2].map((k) => P[tri[i + k]]), v = b.map((x, k) => x - a[k]), z = c.map((x, k) => x - a[k]), g = [v[1] * z[2] - v[2] * z[1], v[2] * z[0] - v[0] * z[2], v[0] * z[1] - v[1] * z[0]]; for (const k of [0, 1, 2]) for (const d of [0, 1, 2]) N[tri[i + k]][d] += g[d]; }
+  const mid = f.at(u, o, y); let out = 0; P.forEach((q, i) => { out += q.reduce((t, v, k) => t + (v - mid[k]) * N[i][k], 0); }); if (out < 0) { for (let i = 0; i < tri.length; i += 3) [tri[i], tri[i + 1]] = [tri[i + 1], tri[i]]; N.forEach((g) => g.forEach((v, k) => { g[k] = -v; })); }
+  m.mesh.patch(P, N.map((g) => { const r = Math.hypot(...g) || 1; return g.map((v) => v / r); }), K, UV, tri, LAYER.concrete);
+}
+
 const STEPPING = [0xb8afa4, 0xaea59a, 0xc2b9ad, 0xa69d93].map((h) => of('concrete', h));
 // Sawn slabs let into a lawn one stride apart, a path to step along (Racket Town, P1281). spots: [u, o, turn], the middle of each and which way its length lies; y: the lawn, a number or (u, o) => height; long, wide: of a slab; proud: how far it stands out of the grass.
 export function steppingSlabs(m, f, spots, y, { long = 1, wide = 0.38, proud = 0.03, tones = STEPPING } = {}) {
