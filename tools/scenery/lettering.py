@@ -126,6 +126,12 @@ SIGNS = {
     "guest house": ("GUEST HOUSE", "bangers", 400, 1.0, 0.06, 0.1, 0),
     "pelistry": ("Pelistry", "im-fell-english-sc", 400, 0.82, 0.02, 0, 0),  # small capitals of an old roman on a glazed tile (P1374), as is the next
     "pelistry cottage": ("Cottage", "im-fell-english-sc", 400, 0.82, 0.02, 0, 0),
+    "post office stores": ("PoSt office StoreS", "cinzel-decorative", 400, 1.0, 0.1, 0.3, 0.008),  # cut in grey oak over the shop, in the lettering of 1900; its S curls under (P715), as are the next three
+    "stores s": ("S", "cinzel-decorative", 400, 1.0, 0, 0, 0.008),
+    "stores t": ("t", "cinzel-decorative", 400, 1.0, 0, 0, 0.012),
+    "stores agnes": ("agneS", "cinzel-decorative", 400, 1.0, 0.1, 0, 0.008),
+    "post office": ("POST OFFICE", "open-sans-condensed", 700, 1.1, 0.06, 0.1, 0),  # on the hood of a small wall box for letters (P715)
+    "eiir": ("EIIR", "tinos", 700, 1.0, 0.1, 0, 0),
 }
 FINE = 0.012  # how far a curve may stray from its chords, in capitals
 
@@ -141,6 +147,10 @@ def outline(font, glyph):
         elif op == "lineTo":
             rings[-1].append(pts[0])
         elif op == "qCurveTo":  # quadratics with the points between them left out
+            if pts[-1] is None:  # a ring with no point of its own on the curve: it begins half way between its last and first
+                start = ((pts[0][0] + pts[-2][0]) / 2, (pts[0][1] + pts[-2][1]) / 2)
+                rings.append([start])
+                pts = (*pts[:-1], start)
             for i, c in enumerate(pts[:-1]):
                 a, b = rings[-1][-1], pts[-1] if i == len(pts) - 2 else ((c[0] + pts[i + 1][0]) / 2, (c[1] + pts[i + 1][1]) / 2)
                 rings[-1] += [tuple((1 - t) ** 2 * a[k] + 2 * t * (1 - t) * c[k] + t * t * b[k] for k in (0, 1)) for t in (j / 8 for j in range(1, 9))]

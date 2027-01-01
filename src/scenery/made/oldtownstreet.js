@@ -75,7 +75,7 @@ function pole(m, f, u, o, y0, y1) {
 const slack = (m, a, b, drop, r = 0.012) => { if (m.level > 1) { const n = m.level > 2 ? 14 : 7, at = (t) => [0, 1, 2].map((i) => a[i] + (b[i] - a[i]) * t - (i === 1 ? 4 * drop * t * (1 - t) : 0)); for (let i = 0; i < n; i++) m.mesh.bar(at(i / n), at((i + 1) / n), r, IRON, 4); } };
 
 // ---- the pavement along the row: tar from the walls to a kerb of sea-worn stones, each as it came
-const KERB = [[-10.5, -1.5], [-7.8, -0.3], [-4.8, 1.15], [-2.2, 1.85], [-0.6, 1.98], [2.7, 2.1], [8.8, 2.42], [14, 2.3], [18.6, 1.75], [23, 1.05], [27.1, 0.62], [30.2, 0.42], [34, -0.4]], level = (u) => (u < 0 ? 3.83 - u * 0.022 : u < 20 ? 3.83 - 0.003 * u : 3.77 + (u - 20) * 0.004), wallLine = (u) => (u < -3.4 ? -1.35 + (u + 5) * 0.1 : u < 0 ? -0.15 : u < 15.1 ? 0 : (u - 15.06) * -0.11);
+const KERB = [[-10.5, -1.5], [-7.8, -0.3], [-4.8, 1.15], [-2.2, 1.85], [-0.6, 1.98], [2.7, 2.1], [8.8, 2.42], [14, 2.3], [18.6, 1.75], [23, 1.05], [27.1, 0.62], [30.2, 0.42], [34, -0.4]], level = (u) => (u < 0 ? 3.83 - u * 0.03 : u < 20 ? 3.83 - 0.003 * u : 3.77 + (u - 20) * 0.004), wallLine = (u) => (u < -3.4 ? -1.35 + (u + 5) * 0.1 : u < 0 ? -0.15 : u < 15.1 ? 0 : (u - 15.06) * -0.11);
 function pavement(m, a, b) {
   const kerb = (u) => { const i = Math.max(1, KERB.findIndex((p) => p[0] >= u)), [p, q] = KERB[i - 1], [s, t] = KERB[i]; return q + ((t - q) * (u - p)) / (s - p); }, n = m.level > 1 ? Math.ceil((b - a) / 1.2) : 3;
   for (let i = 0; i < n; i++) { const p = a + ((b - a) * i) / n, q = a + ((b - a) * (i + 1)) / n; m.flat(R, [[p, wallLine(p) - 0.1, level(p) + 0.03], [q, wallLine(q) - 0.1, level(q) + 0.03], [q, kerb(q), level(q)], [p, kerb(p), level(p)]], [0, 0, 1], TAR); if (m.level < 2) m.flat(R, [[p, kerb(p) - 0.1, level(p) + 0.03], [q, kerb(q) - 0.1, level(q) + 0.03], [q, kerb(q) + 0.16, level(q) + 0.02], [p, kerb(p) + 0.16, level(p) + 0.02]], [0, 0, 1], CAPS[0]), m.flat(R, [[p, kerb(p) + 0.16, level(p) + 0.02], [q, kerb(q) + 0.16, level(q) + 0.02], [q, kerb(q) + 0.16, level(q) - 0.3], [p, kerb(p) + 0.16, level(p) - 0.3]], [0, 1, 0], CAPS[1]); }
@@ -84,8 +84,8 @@ function pavement(m, a, b) {
 }
 
 // The strip of tar before the tall house's wall, its kerb nearly flush with the road (P238).
-const FAR = [[1389.5, -217.4], [1386.5, -215.8], [1383, -214.1], [1379.6, -212.6], [1375.6, -210.7], [1375.0, -209.9], [1375.5, -208.7]];
-function farKerb(m) { if (m.level < 3) return; FAR.slice(1).forEach((q, i) => { const p = FAR[i], l = Math.hypot(q[0] - p[0], q[1] - p[1]), g = new Frame(p[0], p[1], q[0] - p[0], q[1] - p[1]); for (let u = 0, j = 0; u < l - 0.05; j++) { const k = i * 13 + j * 3.1, w = Math.min(l - u, 0.28 + 0.24 * chance(k)); boulder(m, g, u + w / 2, 0, 4.03 + 0.012 * i, [w * 1.02, 0.2, 0.13], 0, k, { tones: tones(0x7f766a, 0x746b60, 0x8a806f), sides: [9, 5], square: 0.6, rough: 0.05 }); u += w; } }); }
+const FAR = [[1389.5, -217.4, 3.985], [1386.5, -215.8, 4.021], [1383, -214.1, 4.066], [1379.6, -212.6, 4.124], [1375.6, -210.7, 4.135], [1375.0, -209.9, 4.143], [1375.5, -208.7, 4.186]]; // and how high the road is there
+function farKerb(m) { if (m.level < 3) return; FAR.slice(1).forEach((q, i) => { const p = FAR[i], l = Math.hypot(q[0] - p[0], q[1] - p[1]), g = new Frame(p[0], p[1], q[0] - p[0], q[1] - p[1]); for (let u = 0, j = 0; u < l - 0.05; j++) { const k = i * 13 + j * 3.1, w = Math.min(l - u, 0.28 + 0.24 * chance(k)); boulder(m, g, u + w / 2, 0, p[2] + ((q[2] - p[2]) * (u + w / 2)) / l + 0.02, [w * 1.02, 0.2, 0.13], 0, k, { tones: tones(0x7f766a, 0x746b60, 0x8a806f), sides: [9, 5], square: 0.6, rough: 0.05 }); u += w; } }); }
 
 // ---- the two cottages in the row
 const RL = 15.06, RM = -2.28, RR = 10.04, RF = [0, 7.95], RB = [-5, 7.58];
