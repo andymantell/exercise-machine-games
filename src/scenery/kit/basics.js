@@ -50,3 +50,6 @@ export const sheet = (m, look) => (g, w) => m.wall(g, { ...w, look });
 export const built = (...draw) => (mesh, level, b, Make = Maker) => { const m = new Make(mesh, level); for (const d of draw) d(m); };
 // The same drawing set `by` metres higher: for a house whose roofs and ground were measured from two different levels.
 export const raised = (by, ...draw) => (m) => { const p = m.mesh.position, from = p.length; for (const d of draw) d(m); for (let i = from + 1; i < p.length; i += 3) p[i] += by; };
+
+// Heights between measured ones: grid[i][j] stands at u0 + i * step, o0 + j * step. Gives (u, o) => y, for paths and gardens that are the model's own over the game's ground.
+export const surveyed = (grid, u0, o0, step = 2) => (u, o) => { const n = grid.length - 1, k = grid[0].length - 1, a = Math.max(0, Math.min(n - 1e-3, (u - u0) / step)), b = Math.max(0, Math.min(k - 1e-3, (o - o0) / step)), i = Math.floor(a), j = Math.floor(b), s = a - i, t = b - j; return (grid[i][j] * (1 - t) + grid[i][j + 1] * t) * (1 - s) + (grid[i + 1][j] * (1 - t) + grid[i + 1][j + 1] * t) * s; };

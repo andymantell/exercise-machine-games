@@ -26,6 +26,7 @@ function strap(m, x, y, z, a, { long, wide, lean, droop, look, tip = 1, bits = 3
 // The dark inside of a cushion plant, for a coat of `flecks`.
 const cushion = (m, x, y, z, size, fine, hex, low = 0.86) => m.lathe({ x, z, sides: fine ? 14 : 6, rings: [[size * 0.4, y - 0.15], ...[0, 0.3, 0.6, 0.9, 1.2, 1.56].map((a) => [size * 0.66 * Math.cos(a), y - 0.11 + size * low * 0.84 * Math.sin(a)])], ...flat(hex) });
 const LONGGRASS = [0x5f7f34, 0x6f8f3c, 0x547030, 0x94945a].map(flat);
+const STRAWMARRAM = [0x9f854f, 0x8b7443, 0xb0975f, 0x7c7442].map(flat);
 const MARRAM = [0x8a8a5c, 0x6f7a48, 0xa59a6c, 0x7d7f52].map(flat);
 const PLANTS = {
   greenflax(m, x, y, z, size, seed, fine) { PLANTS.flax(m, x, y, z, size, seed, fine, [0x6f7440, 0x5f6b38, 0x7d7a48, 0x4f5f34]); }, // the plain green kind, old leaves going straw (P1210)
@@ -238,6 +239,7 @@ const PLANTS = {
   gorse(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size * 0.85, seed, fine, [0x35431f, 0x425226, 0x2b3718].map(flat)); if (fine) PLANTS.flecks(m, x, y, z, size, seed, fine, [0x4a5f2a, 0x5a7032, 0x38491f, 0x6a5a30], Math.round(1500 * size), 0.026); PLANTS.flecks(m, x, y + size * 0.1, z, size * 0.98, seed + 3, fine, [0xd8940f, 0xe2a41c, 0xc27f12], Math.round((fine ? 420 : 14) * size), fine ? 0.026 : 0.09, 0.9); },
   // Marram: a thin stiff clump of grey-green blades gone straw at their tips, on dunes (P139).
   marram(m, x, y, z, size, seed, fine, tones = MARRAM) { for (let i = 0, n = fine ? 240 : 14; i < n; i++) { const q = rand(seed + i), a = i * 2.39996 + q, r = 0.34 * size * Math.sqrt(i / n); strap(m, x + Math.cos(a) * r, y - 0.03, z + Math.sin(a) * r, a, { long: size * (0.5 + 0.7 * q), wide: fine ? 0.006 : 0.07, lean: 0.05 + 0.6 * rand(seed + i * 5), droop: 0.2 + 0.45 * rand(seed + i * 7), look: tones[i % 4] }); } },
+  strawmarram(m, x, y, z, size, seed, fine) { PLANTS.marram(m, x, y, z, size, seed, fine, STRAWMARRAM); }, // marram in spring, last year's straw still thick in it (P151)
   longgrass(m, x, y, z, size, seed, fine) { PLANTS.marram(m, x, y, z, size, seed, fine, LONGGRASS); }, // rough grass left uncut, a little of it gone to straw (P1080)
   // Heathers and other low growth going over: olive leaves with brown ends among them (P1413).
   heathery(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size * 0.95, seed, fine, [0x4a5228, 0x39451f, 0x5a5c2c, 0x4a4426].map(flat)); if (fine) PLANTS.flecks(m, x, y, z, size * 0.95, seed, fine, [0x66702f, 0x4f5c28, 0x7d7a3a, 0x6b4f30, 0x586a2c], 620, 0.036); },
@@ -606,6 +608,8 @@ const PLANTS = {
   },
   brightleaf(m, x, y, z, size, seed, fine) { PLANTS.leaved(m, x, y, z, size, seed, fine, { tones: [0x86ad3e, 0x9cc04c, 0x6f9734, 0x5d862e], many: 950, long: 0.1, wide: 0.05, bare: 0.05, tall: 1.05 }); }, // a tall shrub of small bright leaves, and the gold and green one beside it (P1486)
   goldleaf(m, x, y, z, size, seed, fine) { PLANTS.leaved(m, x, y, z, size, seed, fine, { tones: [0xd8cf3a, 0xc2c43c, 0x8fa83a, 0xe6dc58], many: 1100, long: 0.07, wide: 0.036, bare: 0.05, tall: 1.1 }); },
+  // A bush of evergreen spindle by the sea, small glossy leaves close together, lime where they are new (P1056).
+  seaspindle(m, x, y, z, size, seed, fine) { PLANTS.leaved(m, x, y, z, size, seed, fine, { tones: [0x6f9438, 0x86ab44, 0x557a2e, 0x9bbd52, 0x476a28], many: 1900, long: 0.062, wide: 0.032, bare: 0.04, tall: 1.05 }); },
   // A big shrub clipped round by a wall, glossy green with lime tips, a branch here and there gone gold (P1477). size: as wide as high.
   limeshrub(m, x, y, z, size, seed, fine) {
     const R = size / 2, H = size, S = fine ? 12 : 6, V = [0, 0.35, 0.7, 0.9, 1], dark = { layer: LAYER.render, color: lin(fine ? 0x26351a : m.middle ? 0x3c5823 : 0x4a6c2c) }, skin = (a, v, k = 1) => { const r = R * k * (1 - Math.max(0, (v - 0.35) / 0.65) ** 2.6) ** 0.5 * (v < 0.3 ? 0.82 + 0.6 * v : 1) * (1 + 0.05 * Math.sin(a * 3 + seed) + 0.03 * Math.sin(a * 7 + v * 5)); return [x + Math.cos(a) * r, y + v * H * (k + 0.02), z + Math.sin(a) * r]; };
@@ -619,6 +623,8 @@ const PLANTS = {
   },
   // Mallow come up along the foot of a wall: rounded soft leaves in a low heap (P1070).
   mallow(m, x, y, z, size, seed, fine) { PLANTS.leaved(m, x, y, z, size, seed, fine, { tones: [0x557a34, 0x48692c, 0x688a3e, 0x3d5c27], many: 1500, long: 0.07, wide: 0.066, round: true, bare: 0.05, tall: 0.75 }); },
+  // Griselinia, the hedge shrub of the islands: blunt glossy leaves, yellow-green where the light is on them, on bare trunks that show under it (P514).
+  griselinia(m, x, y, z, size, seed, fine) { PLANTS.leaved(m, x, y, z, size, seed, fine, { tones: [0x4a6b2c, 0x5c8036, 0x3a5723, 0x74984a, 0x446429, 0x8fab63], many: 1150, long: 0.095, wide: 0.056, round: true, bare: 0.1, tall: 1.08, stem: 0x3f392e }); },
   // A tall glossy shrub with long leaves in whorls, as rhododendrons have (P1477).
   whorlshrub(m, x, y, z, size, seed, fine) { PLANTS.leaved(m, x, y, z, size, seed, fine, { tones: [0x4f7a2c, 0x679338, 0x3d6424, 0x7fa646, 0x345820], many: 360, long: 0.19, wide: 0.06, bare: 0, tall: 1.05 }); },
   variegated(m, x, y, z, size, seed, fine) { PLANTS.leaved(m, x, y, z, size, seed, fine, { tones: [0xaab58a, 0xc9cda8, 0x8d9f6c, 0xd8d9bc], many: 1500, long: 0.06, wide: 0.032, bare: 0, tall: 1 }); }, // the clipped head of a standard with cream-edged leaves (P1486)

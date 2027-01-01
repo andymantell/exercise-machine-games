@@ -235,6 +235,31 @@ export function bentRound(m, [cx, cz], r, draw) {
 
 // What lies in `p`, a polygon on the flat (x along, y up), between x = a and x = b.
 const between2 = (p, a, b) => [[a, 1], [b, -1]].reduce((q, [x, s]) => q.flatMap((v, i) => { const w = q[(i + 1) % q.length], d = s * (v[0] - x), e = s * (w[0] - x), t = d / (d - e || 1); return [...(d >= 0 ? [v] : []), ...(d * e < -1e-12 ? [v.map((k, j) => k + (w[j] - k) * t)] : [])]; }), p);
+// The picture's places over an upright polygon p, from those of its first three corners: a window's glass knows only its own corners, not those where it is cut.
+const across = ([a, b, c], uv) => { const A = uv(a), B = uv(b), C = uv(c), d = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]) || 1; return ([x, y]) => { const s = ((x - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (y - a[1])) / d, t = ((b[0] - a[0]) * (y - a[1]) - (x - a[0]) * (b[1] - a[1])) / d; return [0, 1].map((i) => A[i] + (B[i] - A[i]) * s + (C[i] - A[i]) * t); }; };
+// A front that goes round a corner of the street in a curve (Mumford's, P189): A and B are the frames of its two straight walls, left and right of the corner as seen from outside, r the radius between them. Lays out one long wall: its u is A's as far as the curve, then runs on round it and along B.
+// Gives { start, end: where the curve begins and ends, after(u): a place on B as a place along the whole, at(u, o): a frame that touches it there, draw(m, f => ...): what is drawn in f on the flat is cut at the curve and carried round. Only flat pieces (walls, windows, boxes, letters), not bars or turned things }.
+export function roundedCorner(A, B, r) {
+  const X = ([p, q], [s, t]) => p * t - q * s, d = [B.x - A.x, B.z - A.z], a = X(d, B.t) / X(A.t, B.t), b = X(d, A.t) / X(A.t, B.t), turn = Math.acos(A.t[0] * B.t[0] + A.t[1] * B.t[1]), L = r * Math.tan(turn / 2), start = a - L, end = start + r * turn, shift = end - (b + L), O = A.at(start, -r, 0);
+  const at = (u, o = 0) => { if (u <= start) { const p = A.at(u, o, 0); return new Frame(p[0], p[2], ...A.t); } if (u >= end) { const p = B.at(u - shift, o, 0); return new Frame(p[0], p[2], ...B.t); } const k = (u - start) / r, c = Math.cos(k), s = Math.sin(k), n = [A.n[0] * c + A.t[0] * s, A.n[1] * c + A.t[1] * s]; return new Frame(O[0] + n[0] * (r + o), O[2] + n[1] * (r + o), A.t[0] * c - A.n[0] * s, A.t[1] * c - A.n[1] * s); };
+  const draw = (m, make) => {
+    const n = m.level > 2 ? 14 : m.level > 1 ? 7 : 4, cuts = Array.from({ length: n + 1 }, (_, i) => start + ((end - start) * i) / n), bend = ([x, y, z]) => { const g = at(x, z); return [g.x, y, g.z]; }, mesh = Object.create(m.mesh);
+    mesh.poly = (p, look) => {
+      const lo = Math.min(...p.map((v) => v[0])), hi = Math.max(...p.map((v) => v[0])), uv = look.uv && across(p, look.uv), lines = [lo, ...cuts.filter((c) => c > lo + 1e-4 && c < hi - 1e-4), hi];
+      for (let i = 1; i < lines.length; i++) { const q = lines.length > 2 ? between2(p, lines[i - 1], lines[i]) : p; if (q.length < 3) continue; const w = q.map(bend), flat = uv && ((v) => uv(q[Math.max(0, w.findIndex((e) => e[0] === v[0] && e[1] === v[1] && e[2] === v[2]))])); m.mesh.poly(w, { ...look, whole: look.whole || lines.length > 2, ...(flat && { uv: flat }) }); }
+    };
+    make(Object.assign(Object.create(m), { mesh }), new Frame(0, 0, 1, 0));
+  };
+  return { start, end, after: (u) => u + shift, at, draw };
+}
+
+// Half a column against a wall: its round face from y0 to y1 about u, a square cap and foot (Mumford's, P189).
+export function halfColumn(m, f, u, r, y0, y1, look, { o = 0, cap = 0.12 } = {}) {
+  const n = m.level > 2 ? 10 : m.level > 1 ? 5 : 3, at = (i) => { const t = Math.PI * (1 - i / n); return [u + r * Math.cos(t), o + r * 0.8 * Math.sin(t)]; };
+  for (let i = 0; i < n; i++) { const [a, p] = at(i), [b, q] = at(i + 1); m.flat(f, [[a, p, y0], [b, q, y0], [b, q, y1], [a, p, y1]], [(a + b) / 2 - u, (p + q) / 2 - o, 0], look); }
+  if (cap) for (const [g, h, t] of [[0.02, y1 - cap, y1 - cap * 0.55], [0.05, y1 - cap * 0.55, y1], [0.03, y0, y0 + cap]]) m.box(f, u - r - g, u + r + g, o - 0.02, o + r * 0.8 + g, h, t, look, { under: true });
+}
+
 // A frame that touches a round tower of radius r about [cx, cz] where it looks towards `a` (radians from +x towards +z): u to the right as seen from outside, o out of the wall.
 export const onRound = ([cx, cz], r, a) => new Frame(cx + r * Math.cos(a), cz + r * Math.sin(a), Math.sin(a), -Math.cos(a));
 // A round wall of squared stone in courses, true to the curve, for a tower or a mill, with flat windows let into it. r: [its radius at y0, at y1]; stone: as for `ashlar`, its `look` for further off;
@@ -310,12 +335,12 @@ export function slateSkirt(m, g, [a, b, p, q], y0, y1, flare, seed) {
     const pts = [[s, t0, o + 0.004], [s + e, t1, o], [s, t2, 0], [s - e, t1, o]].map(([u, t, k]) => at(clip(u), clip(t), k)); if (s - e >= 1 || s + e <= 0 || t1 > 1) continue; m.flat(g, [pts[0], pts[1], pts[2]], [0, 1, 0.2], { layer: LAYER.concrete, color: c }); m.flat(g, [pts[0], pts[2], pts[3]], [0, 1, 0.2], { layer: LAYER.concrete, color: c }); }
 }
 
-// Patches of lichen, each a flat ragged ring a hair off the wall: n of them between u0 and u1, y0 and y1, out of the `holes`.
-export function lichenPatches(m, f, { u0, u1, o, y0, y1, n, size = [0.015, 0.11], tones, seed = 1, holes = [] }) {
+// Patches of lichen, each a flat ragged ring a hair off the wall: n of them between u0 and u1, y0 and y1, out of the `holes`; rag: how ragged, 0 to 1.
+export function lichenPatches(m, f, { u0, u1, o, y0, y1, n, size = [0.015, 0.11], tones, seed = 1, holes = [], rag = 0.35 }) {
   if (m.level < 3) return;
   for (let i = 0; i < n; i++) {
-    const c = (k) => chance(i * 5.17 + k * 1.31 + seed), r = size[0] + (size[1] - size[0]) * c(1) ** 3, u = u0 + r + (u1 - u0 - 2 * r) * c(2), y = y0 + r + (y1 - y0 - 2 * r) * c(3) ** 0.8, sides = 7; if (holes.some((h) => u > h.u0 - r && u < h.u1 + r && y > h.y0 - r && y < h.y1 + r)) continue;
-    m.flat(f, Array.from({ length: sides }, (_, k) => { const a = (k / sides) * 6.2832, q = r * (0.75 + 0.35 * c(k + 5)); return [u + Math.cos(a) * q, o + 0.03 + i * 2e-6, y + Math.sin(a) * q]; }), [0, 1, 0], tones[Math.floor(c(4) * tones.length)]);
+    const c = (k) => chance(i * 5.17 + k * 1.31 + seed), r = size[0] + (size[1] - size[0]) * c(1) ** 3, u = u0 + r + (u1 - u0 - 2 * r) * c(2), y = y0 + r + (y1 - y0 - 2 * r) * c(3) ** 0.8, sides = rag > 0.4 ? 12 : 7; if (holes.some((h) => u > h.u0 - r && u < h.u1 + r && y > h.y0 - r && y < h.y1 + r)) continue;
+    m.flat(f, Array.from({ length: sides }, (_, k) => { const a = (k / sides) * 6.2832, q = r * (1.1 - rag + rag * c(k + 5)); return [u + Math.cos(a) * q, o + 0.03 + i * 2e-6, y + Math.sin(a) * q]; }), [0, 1, 0], tones[Math.floor(c(4) * tones.length)]);
   }
 }
 
@@ -397,10 +422,10 @@ function mottled(m, g, { u0, u1, o, y0, top }, { look, growth }, seed) {
 }
 // One wall and what is on it. w: { look } for render or boards, { stone } for granite (with { hewn } too: near to, real stones one by one, as `oldwall` in hewn.js takes it), { worn: { far, ... } } for old masonry flush with its pointing on a wall at any o (`rubbleFace`), or { boards: { tones, look, wide } } for upright boards laid one by one; holes; blocks: long stones [u0, u1, y0, y1]; lines: level lines in render; drip: a dark line over each opening.
 export function laidWall(m, g, { u0, u1, o = 0, y0, top }, w, s = 1, seed = 1) {
-  const fine = m.level > 1, holes = flipped(s, w.holes ?? []), blocks = flipped(s, (w.blocks ?? []).map(([a, b, p, q]) => ({ u0: a, u1: b, y0: p, y1: q }))), wall = { u0, u1, o, y0, top, holes };
-  if (w.boards) uprightBoards(m, g, { ...wall, ...w.boards, seed }); else if (w.worn) rubbleFace(m, g, wall, { ...w.worn, skip: blocks }, seed); else if (w.growth && m.level > 2) mottled(m, g, wall, w, seed); else if (w.hewn && m.level > 2) oldwall(m, g, wall, { ...w.hewn, seed, skip: blocks }); else if (w.stone && fine) granite(m, g, wall, 'coursed', { ...w.stone, seed, skip: blocks }); else m.wall(g, { ...wall, look: w.stone ? w.stone.look : w.look });
+  const fine = m.level > 1, holes = flipped(s, w.holes ?? []), blocks = flipped(s, (w.blocks ?? []).map(([a, b, p, q]) => ({ u0: a, u1: b, y0: p, y1: q }))), wall = { u0, u1, o, y0, top, holes }, at = o ? g.at(0, o, 0) : null, face = at ? new Frame(at[0], at[2], ...g.t) : g; // worn stones are laid on a frame that stands at o itself
+  if (w.boards) uprightBoards(m, g, { ...wall, ...w.boards, seed }); else if (w.worn) rubbleFace(m, g, wall, { ...w.worn, skip: blocks }, seed); else if (w.growth && m.level > 2) mottled(m, g, wall, w, seed); else if (w.hewn && m.level > 2) oldwall(m, face, { ...wall, o: 0 }, { ...w.hewn, seed, skip: blocks }); else if (w.stone && fine) granite(m, g, wall, 'coursed', { ...w.stone, seed, skip: blocks }); else m.wall(g, { ...wall, look: w.stone ? w.stone.look : w.look });
   if (!fine) return;
-  for (const b of blocks) if (w.hewn && m.level > 2) hewn(m, g, blunt(b.u0 + 0.01, b.u1 - 0.01, b.y0, b.y1, b.y0), { color: w.block.color }, { seed: b.y0 * 3.1, pale: 0.35, cell: 0.13, out: 0.02 }); else block(m, g, b.u0, b.u1, o - 0.1, o + 0.02, b.y0, b.y1, w.block, { c: 0.02 });
+  for (const b of blocks) if (w.hewn && m.level > 2) hewn(m, face, blunt(b.u0 + 0.01, b.u1 - 0.01, b.y0, b.y1, b.y0), { color: w.block.color }, { seed: b.y0 * 3.1, pale: 0.35, cell: 0.13, out: 0.02 }); else block(m, g, b.u0, b.u1, o - 0.1, o + 0.02, b.y0, b.y1, w.block, { c: 0.02 });
   for (const h of holes) { if (h.ledge) m.box(g, h.u0 - 0.06, h.u1 + 0.06, o - 0.1, o + 0.06, h.y0 - 0.055, h.y0, h.ledge, { under: true }); if (w.drip) m.box(g, h.u0 - 0.12, h.u1 + 0.12, o, o + 0.014, h.y1 + 0.05, h.y1 + 0.075, w.drip, { under: true }); }
   for (const y of w.lines ?? []) m.box(g, u0, u1, o, o + 0.012, y, y + 0.025, w.drip ?? LINE, { under: true });
 }
@@ -517,6 +542,14 @@ export function boardedBarn(m, f, { u0, u1, ridge: [om, ym], front, back, foot, 
     if (cover.slates) { slatePitch(m, f, { u0: a, u1: b, top: [om, ym], foot: e, kind: cover.slates, ...(cover.grown && { grown: cover.grown }), seed: seed + k, wide: 0.3, gauge: 0.22, fascia: verge, spout: spout ?? verge, trough: Boolean(spout) }); continue; }
     corrugated(m, f, { u0: a, u1: b, o0: om, y0: ym, o1: e[0], y1: e[1] }, cover.sheet, { pitch: 0.15, deep: 0.028, seed: seed + k, vary: 0.1, ...cover.waves }); m.flat(f, [[a, om, ym - 0.05], [b, om, ym - 0.05], [b, e[0], e[1] - 0.05], [a, e[0], e[1] - 0.05]], [0, 0, -1], verge); m.flat(f, [[a, e[0] - way * 0.02, e[1] - 0.17], [b, e[0] - way * 0.02, e[1] - 0.17], [b, e[0] - way * 0.02, e[1] - 0.01], [a, e[0] - way * 0.02, e[1] - 0.01]], [0, way, 0], verge); }
   if (fine) for (const S of [front, back]) { const w = near ? 0.17 : 0.2, s = Math.sign(S.eave[0] - om); m.flat(f, [[a, om, ym + 0.075], [b, om, ym + 0.075], [b, om + s * w, ym + 0.065 - w * drop(S)], [a, om + s * w, ym + 0.065 - w * drop(S)]], [0, s * drop(S), 1], cap); }
+}
+
+// The dressed stones round openings, as `blocks` for `laidWall`: up each side of every hole big ones and small ones in turn, and one long one over it (P829, P1434). long: how far the big and the small ones reach into the wall; high: about how tall each is; over: the lintel's height, 0 for none; keep: [from, to] along the wall that no stone may pass.
+export function jambStones(holes, { long: [far, short] = [0.5, 0.3], high = 0.42, over = 0.36, keep = [-1e9, 1e9] } = {}) {
+  return holes.flatMap((h, j) => { const n = Math.max(1, Math.round((h.y1 - h.y0 + 0.1) / high)), e = (h.y1 - h.y0 + 0.1) / n, cut = (a, b, y, t) => (b < keep[0] + 0.12 || a > keep[1] - 0.12 ? [] : [[Math.max(a, keep[0]), Math.min(b, keep[1]), y, t]]);
+    const near = (u) => Math.min(...holes.filter((q) => q !== h && q.y0 < h.y1 && q.y1 > h.y0).map((q) => Math.max(q.u0 - u, u - q.u1)).filter((d) => d > 0), 9) / 2; // not into the next hole's own
+    const sides = Array.from({ length: n }, (_, i) => { const y = h.y0 - 0.1 + i * e, w = (k) => Math.min(near(k > 0 ? h.u1 : h.u0), (((i + j + (k > 0)) % 2 ? far : short) * (0.85 + 0.3 * chance(i * 3.1 + j * 7.7 + k)))); return [...cut(h.u0 - w(-1), h.u0 - 0.012, y + 0.008, y + e - 0.008), ...cut(h.u1 + 0.012, h.u1 + w(1), y + 0.008, y + e - 0.008)]; }).flat();
+    return over ? [...sides, ...cut(h.u0 - 0.14, h.u1 + 0.16, h.y1 + 0.012, h.y1 + over)] : sides; });
 }
 
 const WING_RIDGE = of('slate', 0x6d675a);
