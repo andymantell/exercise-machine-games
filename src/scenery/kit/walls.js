@@ -692,6 +692,13 @@ export function stainedRender(m, g, { u0, u1, o = 0, y0, top, holes = [] }, { lo
   for (const h of holes) m.opening(g, o, h, look);
 }
 
+// Boards nailed on a slant across a door or a panel, as on the sliding doors of a shed (Garabeara, P1671), cut to its edges: u0 to u1 and y0 to y1 on a wall at o. way: 1 where they climb to the right, -1 to the left; wide: a board's width; slope: how steeply; tones: their colours.
+export function slantedBoards(m, f, { u0, u1, o = 0, y0, y1, way = 1, wide = 0.16, slope = 1, tones = SILVER, look = BOARDS, seed = 1 }) {
+  m.flat(f, [[u0, o, y0], [u1, o, y0], [u1, o, y1], [u0, o, y1]], [0, 1, 0], m.level > 2 ? GAP : look); if (m.level < 3) return;
+  const L = Math.hypot(1, slope), run = wide * L, from = way > 0 ? y0 - slope * (u1 - u0) : y0, n = Math.ceil((y1 - y0 + slope * (u1 - u0)) / run), cut = (p, k, v, s) => { const out = []; p.forEach((a, i) => { const b = p[(i + 1) % p.length], x = s * (a[k] - v), y = s * (b[k] - v); if (x <= 0) out.push(a); if (x < 0 !== y < 0 && x !== y) { const t = x / (x - y); out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); } }); return out; };
+  for (let i = 0; i < n; i++) { const c = from + i * run, at = (u, y) => [u, y + (way > 0 ? slope * (u - u0) : slope * (u1 - u))], q = cut(cut([at(u0, c + 0.006), at(u1, c + 0.006), at(u1, c + run - 0.006), at(u0, c + run - 0.006)], 1, y0, -1), 1, y1, 1); if (q.length < 3) continue; const t = timber(f, tones[Math.floor(chance(seed + i * 3.7) * tones.length)], 'u', seed + i * 0.41), k = 0.86 + 0.26 * chance(seed + i * 5.1); m.flat(f, q.map(([u, y]) => [u, o + 0.014 + 0.005 * chance(seed + i), y]), [0, 1, 0], { ...t, color: t.color.map((v) => v * k) }); }
+}
+
 // A flat-roofed block whose walls are made by `laidWall` (Newman House's wings, P462, P450): u0..u1 by o0..o1, from y0 to `top`, a dark board round its edge and a lid of felt. walls: { front, back, left, right }, each what `laidWall` takes, its holes in u, u, o and o; left out where another wall hides it.
 // edge: the board's look, high: how deep it is; up: how far its top stands over the walls.
 export function laidBox(m, f, { u0, u1, o0, o1, y0, top, walls, edge = gloss(0x2c2d2e, 'black'), high = 0.16, lid = of('concrete', 0x8f8a7e), seed = 1 }) {
