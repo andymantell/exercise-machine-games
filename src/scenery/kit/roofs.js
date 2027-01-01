@@ -826,3 +826,10 @@ export function crossedGable(m, f, { mid, top, pitch, left, right, o, wall, cros
     band(d0, d1, y(d0) - beam, y(d0), y(d1) - beam, y(d1), P, C); if (m.level > 1) m.flat(f, [[u(d0), P, y(d0) - beam], [u(d1), P, y(d1) - beam], [u(d1), P - 0.1, y(d1) - beam], [u(d0), P - 0.1, y(d0) - beam]], [-s * k, 0, -1], tint(C, 2, 0.6));
   }
 }
+
+const BARED = [0x3d434b, 0x484f57, 0x353a41].map((h) => of('slate', h));
+// Dark tongues under the ridge of a slope of slates washed with cement, where the wash has come away slate by slate and the bare ones show (the low house in Dolphin Town, P1285). top, foot: [o, y] of the slope; many: tongues to a metre; long: [shortest, longest]; each is a run of slates `wide` across in courses of `gauge`.
+export function wornWash(m, f, { u0, u1, top: [oa, ya], foot: [ob, yb], many = 3, long: [short, far] = [0.12, 0.55], wide = 0.15, gauge = 0.11, tones = BARED, lift = 0.05, seed = 1 }) {
+  if (m.level < 1) return; const run = Math.hypot(ob - oa, yb - ya), way = Math.sign(ob - oa) || 1, n = [0, (way * (ya - yb)) / run, Math.abs(ob - oa) / run], P = (u, v) => [u, oa + ((ob - oa) * v) / run + n[1] * lift, ya + ((yb - ya) * v) / run + n[2] * lift], k = Math.round((u1 - u0) * many * (m.level > 1 ? 1 : 0.5)), w = m.level > 1 ? wide : wide * 1.9;
+  for (let i = 0; i < k; i++) { const c = (q) => chance(seed * 7.3 + i * 4.7 + q), u = u0 + w / 2 + (u1 - u0 - w) * ((i + 0.15 + 0.7 * c(1)) / k), e = 0.08 + short + (far - short) * c(2) ** 1.8, d = m.level > 1 ? Math.max(1, Math.round(e / gauge)) : 1; for (let j = 0; j < d; j++) { const a = 0.08 + ((e - 0.08) * j) / d, b = 0.08 + ((e - 0.08) * (j + 1)) / d, s = (c(3 + j) - 0.5) * wide * 0.5, h = (w / 2) * (1 - 0.45 * (j / d)) * (0.8 + 0.4 * c(9 + j)); m.flat(f, [P(u + s - h, a), P(u + s + h, a), P(u + s + h, b), P(u + s - h, b)], n, tones[(i + j) % tones.length]); } }
+}
