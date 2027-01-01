@@ -178,3 +178,12 @@ export function cattleHurdles(m, f, line, { high = 1.3, rails = 6, look = ZINCED
     if (m.level > 2) for (const t of [e, 1 - e]) { const d = [(-(q - p) / l) * 0.17, ((b - a) / l) * 0.17], [u, o, h] = at(t, 0.02); bar([u - d[0], o - d[1], h], [u + d[0], o + d[1], h]); }
   }
 }
+
+// A rail of thin upright bars between two flat ones, in panels from post to post, as steel balustrades round a light well have (the White House on the Garrison, P1126). line: [u, o, y] places, its foot on y; high: to its top; gap: from bar to bar.
+export function barRail(m, f, line, { high = 1.0, gap = 0.13, look = { ...PAINTS.black, color: lin(0x8e9394) }, r = 0.008 } = {}) {
+  for (let i = 1; i < line.length; i++) {
+    const a = line[i - 1], b = line[i], P = (t, h) => [0, 1, 2].map((j) => a[j] + (b[j] - a[j]) * t + (j === 2 ? h : 0)), n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / gap)), q = [a[1] - b[1], b[0] - a[0], 0];
+    if (m.level < 2) { for (const s of [1, -1]) m.flat(f, [P(0, high - 0.16), P(1, high - 0.16), P(1, high), P(0, high)], q.map((v) => v * s), look); continue; }
+    const bar = (A, B, w) => m.mesh.bar(f.at(...A), f.at(...B), w, look, 5); bar(P(0, high), P(1, high), r * 2.2); bar(P(0, 0.09), P(1, 0.09), r * 1.6); for (let k = 0; k <= n; k += m.level > 2 ? 1 : 3) bar(P(k / n, k % n ? 0.09 : -0.1), P(k / n, high), k % n ? r : r * 2.4);
+  }
+}
