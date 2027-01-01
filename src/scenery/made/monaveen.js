@@ -9,8 +9,9 @@ import { Frame, lin } from '../parts.js';
 import { granite, slated } from '../recipes.js';
 import { plant } from '../garden.js';
 import own from './own.gen.js';
+import { gloss, of } from '../kit/basics.js';
 
-const F = new Frame(498.018, -426.08, 0.87137, 0.49062), of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) }), gloss = (hex, as = 'white') => ({ ...PAINTS[as], color: lin(hex) });
+const F = new Frame(498.018, -426.08, 0.87137, 0.49062);
 const L = 17.94, R = 23.8, MID = -2.8, BACK = -5.5, RIDGE = 11.57, EAVE = 9.67, EDGE = 0.13, REAR = 9.62, UP = (RIDGE - EAVE) / (EDGE - MID), DOWN = (RIDGE - REAR) / (MID - BACK), FOOT = 5.9, FLOOR = 6.5;
 const WALL = of('render', 0xf0efeb), WHITE = gloss(0xf2f3f2), GREEN = gloss(0x12362f, 'green'), GATE = gloss(0x0a3f36, 'green'), SLATE = of('slate', 0x4c4d50), TILE = of('concrete', 0x4f4c4a), SILL = of('slate', 0x55585a), GLAZED = { ...PAINTS.grey, color: lin(0x93a19a) }, FELT = of('concrete', 0x77797a), POT = of('render', 0x9c4a31), TAN = of('render', 0xb07b45), CEMENT = of('concrete', 0xb4aa98), DARK = gloss(0x2c2a28, 'black'), LICHEN = of('concrete', 0xb9a887);
 const STONES = { tones: [0x8f8678, 0x80776b, 0x9c9385, 0x756d62, 0x938670, 0x877b68].map(lin), look: of('rubble', 0x8a8174), mortar: of('concrete', 0x8f877a), high: [0.16, 0.34], long: [0.2, 0.55], rag: 0.045, joint: 0.01, swell: 0.02, rough: 0.014, split: 0.35, vary: 0.24, fill: true };

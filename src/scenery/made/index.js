@@ -55,10 +55,12 @@ import { CARRON_CHALET } from './carronchalet.js';
 import { GREEN_CHALETS } from './greenchalets.js';
 import { CHY_CARN } from './chycarn.js';
 import { CHURCH_STREET } from './churchstreet.js';
+import { BUZZA_STREET } from './buzzastreet.js';
 import { CLAREMONT } from './claremont.js';
 import { CLAREMONT_ROW } from './claremontrow.js';
 import { SAMPHIRE } from './samphire.js';
 import { MONAVEEN } from './monaveen.js';
+import { PORTHCRESSA_ROW } from './porthcressarow.js';
 import { CLARENCE } from './clarence.js';
 import { PEACEHAVEN } from './peacehaven.js';
 import { PENNLYON } from './pennlyon.js';
@@ -86,7 +88,11 @@ import { MIDDLETOWN_HOUSE } from './middletownhouse.js';
 import { MIDDLETOWN_SHEDS } from './middletownsheds.js';
 import { NEW_GRIMSBY } from './newgrimsby.js';
 import { RED_ROOFS } from './redroofs.js';
-import { SEA_GARDEN } from './seagarden.js';
+import { GARAGE, SEABREEZE } from './seabreeze.js';
+import { JUST_HOME, PORTH, TERRACE_GARDEN } from './justhome.js';
+import { OCEAN_VIEW } from './oceanview.js';
+import { THE_MOORINGS } from './themoorings.js';
+import { SEA_GARDEN, by } from './seagarden.js';
 import { SEA_GARDEN_SLATE } from './seagardenslate.js';
 import { CORAL_PEARL } from './coralpearl.js';
 import { PEBBLE_ROW } from './pebblerow.js';
@@ -134,10 +140,12 @@ export const MADE = {
   ...SOLEIL_BEACH,
   ...PAINTED_TERRACE, ...EVERGREEN,
   ...CHURCH_STREET,
+  ...BUZZA_STREET,
   ...CLAREMONT,
   ...CLAREMONT_ROW,
   ...SAMPHIRE,
   ...MONAVEEN,
+  ...PORTHCRESSA_ROW,
   ...CLARENCE,
   ...CARRON_CHALET,
   ...GREEN_CHALETS,
@@ -171,6 +179,12 @@ export const MADE = {
   ...LOWER_STRAND,
   ...TURKS_HEAD,
   ...RED_ROOFS,
+  1067847993: by(SEABREEZE), // Seabreeze, Ocean View, The Moorings, Porth and Just Home, Old Grimsby
+  1135521831: by(GARAGE),
+  232633910: by(OCEAN_VIEW),
+  493959656: by(THE_MOORINGS),
+  493959657: by(PORTH),
+  493959658: by(JUST_HOME, TERRACE_GARDEN),
   ...SEA_GARDEN,
   ...SEA_GARDEN_SLATE,
   ...CORAL_PEARL,

@@ -57,6 +57,8 @@ SIGNS = {
     "claremont": ("CLAREMONT", "cabin", 400, 1.1, 0.42, 0, 0),  # thin, widely spaced capitals on a steel plate by the door (P1496)
     "samphire house": ("Samphire", "tinos", 700, 1.05, 0.05, 0, 0),  # white on a small black plate (P1404)
     "harbour lights": ("Harbour Lights", "tinos", 400, 0.98, 0.03, 0.03, 0.006),  # white on slate over the door (P1378)
+    "ocean view": ("OCEAN VIEW", "tinos", 400, 0.98, 0.05, 0.1, 0.006),  # white on slate by the door (P1268)
+    "seabreeze": ("SEABREEZE", "tinos", 400, 0.98, 0.05, 0, 0.006),  # the same (P1298); too small on it to be sure of the typeface
     "belmont": ("BELMONT", "tinos", 700, 0.92, 0.05, 0, 0.012),  # gold leaf on the board over the door (P1478)
     "2024": ("2024", "libre-baskerville", 400, 0.95, 0.03, 0, 0.012),  # cut in the date stone on Dolphin House's new end (P1202)
     "avoca": ("AVOCA", "tinos", 700, 0.95, 0.06, 0, 0.012),  # small raised letters by the door, too small on the photograph to be sure of them or their typeface (P1413)

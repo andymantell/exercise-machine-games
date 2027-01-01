@@ -6,7 +6,12 @@
 import { PAINTS, block, chance, pipe, ridge } from '../kit.js';
 import { Frame, Maker } from '../parts.js';
 import { granite, lichen, slated } from '../recipes.js';
-import { OLD, gloss, grow, of } from './garrisongate.js';
+import { OLD_RUBBLE as OLD } from '../kit/walls.js';
+import { gableCopings as copings } from '../kit/roofs.js';
+import { gloss, of } from '../kit/basics.js';
+import { grow } from '../kit/planting.js';
+// Moved to the kit on 2027-01-01; still to be had here for work begun before that. Take them from the kit.
+export { gableCopings as copings } from '../kit/roofs.js';
 
 export const K = new Frame(-1978.04, 1784.07, 0.8075, 0.5899);
 export const LIME = of('render', 0xf8f9f8), LIGHTSLATE = { slate: [0x6b6765, 0x75706d, 0x625e5d, 0x7d7773, 0x706964], growth: [0x7b7768, 0x6f6b5c, 0x858073], grown: lichen({ ridge: 0.35, all: 0.12, seed: 5 }) };
@@ -102,14 +107,6 @@ function lobby(m) {
 // The flat band of white round an old window here, its sill a little proud.
 export function band(m, f, u0, u1, y0, y1, o = 0, w = 0.13) {
   if (m.level < 2) return; for (const q of [[u0 - w, u0, y0 - 0.16, y1 + w], [u1, u1 + w, y0 - 0.16, y1 + w], [u0, u1, y1, y1 + w], [u0, u1, y0 - 0.16, y0 - 0.02]]) m.box(f, q[0], q[1], o - 0.02, o + 0.012, q[2], q[3], LIME, { under: true }); m.box(f, u0 - 0.01, u1 + 0.01, o - 0.12, o + 0.035, y0 - 0.05, y0, WHITE, { under: true });
-}
-// Coping up a gable that looks along +o or -o of `g`: stones that stand over the slates, a small block at the top, one carved foot each side.
-export function copings(m, g, { mid, half, eave, top, thick = 0.13, back = -0.32, front = 0.05, look = CAPSTONE }) {
-  const fall = (top - eave) / half; for (const s of [-1, 1]) {
-    const n = m.level > 2 ? Math.max(2, Math.round(half / 0.62)) : 1; for (let i = 0; i < n; i++) { const a = (half * i) / n + (i ? 0.004 : 0), b = (half * (i + 1)) / n - 0.004, tone = 0.9 + 0.18 * chance(mid + s * 3 + i * 7.7); block(m, g, a, b, back, front, 0, thick, { ...look, color: look.color.map((v) => v * tone) }, { back: true, c: 0.014, way: ([u, o, y]) => [mid + s * u, o, top - fall * u + y] }); }
-    m.box(g, Math.min(mid + s * (half - 0.14), mid + s * (half + 0.14)), Math.max(mid + s * (half - 0.14), mid + s * (half + 0.14)), back, front, eave - 0.34, eave + thick * 0.8, look, { under: true, back: true });
-  }
-  m.box(g, mid - 0.15, mid + 0.15, back, front, top - 0.05, top + thick + 0.12, look, { back: true });
 }
 function passage(m) {
   const f = K, near = m.level > 2, fine = m.level > 1, some = m.level > 0.5, MID = 7.0, H = 1.7, SIDE = f.across(MID + H, 0, 1), OTHER = f.across(MID - H, 0, -1), n = -1; // across(…, 1): its u runs inward, so o becomes -u

@@ -3,19 +3,18 @@
 // P303 and P143 and P1578 (east end and churchyard), P1577 (south side, 1972). In a frame of its own: u along the nave's south wall from the west gable, o out from it to the south, heights over mean sea.
 // Judged: the door in its arch and the nave windows' glass (too dark or too small in every picture), what of the south side the graves hide. The churchyard is allsaintsyard.js.
 import { PAINTS, block, chance, cobble, gutter, timber } from '../kit.js';
-import { Frame, lin } from '../parts.js';
+import { Frame } from '../parts.js';
 import { LAYER } from '../textures.js';
 import { granite, lichen, slated } from '../recipes.js';
 import { yard } from './allsaintsyard.js';
+import { gloss, hexes as shades, of } from '../kit/basics.js';
 
-const of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) }), gloss = (hex, like = 'white') => ({ ...PAINTS[like], color: lin(hex) });
 export const M = new Frame(-2012.15, -4906.41, 0.9961, 0.088);
 const L = 13.97, W = 9.29, V = 2.53, E = L + 2.08, C1 = -1.9, C2 = -7.44, MID = -W / 2, TOP = 11.87, EAVE = 8.86, OVER = 0.2, FALL = (TOP - EAVE) / (-MID + OVER), roof = (o) => TOP - FALL * Math.abs(o - MID), LOW = 3.9, VERGE = 0.06, VT = 8.22, VE = 6.74;
 const T = { w: -4.71, e: 0.55, n: -1.99, s: 3.28, string: 10.63, eave: 11.54, tip: 14.26, out: 0.09, over: 0.2 };
 const DARK = of('render', 0x14140f), SLATE = of('concrete', 0x50545a), VERGES = [0x6d7782, 0x626c77, 0x78828c, 0x59636e].map((h) => of('concrete', h)), BROWN = gloss(0x3a302b, 'black'), BLACK = gloss(0x25272a, 'black'), LEAD = of('render', 0x8a9096), CREAM = gloss(0xd9cfae), DRESSED = of('concrete', 0x968c7c), TEAL = gloss(0x1e3330, 'black');
 // Its stones: warm where the sun and the wind dry them, grey on the north and west, black with growth high on the tower.
 const WALL = { high: [0.2, 0.37], long: [0.24, 0.78], rag: 0.022, joint: 0.006, split: 0.45, vary: 0.3, swell: 0.013 };
-const shades = (list) => list.map(lin);
 const WARM = { ...WALL, look: of('coursed', 0x928d7f), mortar: of('concrete', 0x9b9789), tones: shades([0x8d877b, 0x807b72, 0x999284, 0x857f73, 0x898780, 0x9e9888, 0x77756e, 0x92847a, 0x847d71, 0x9a9589]) };
 const GREY = { ...WALL, look: of('coursed', 0x7a746d), mortar: of('concrete', 0x89827a), tones: shades([0x74706a, 0x6a6762, 0x7e7972, 0x706c65, 0x756e67, 0x87817a, 0x615f5b, 0x7b736d, 0x726f6c, 0x827c75]) };
 const BLACKENED = { ...WALL, look: of('coursed', 0x66645e), mortar: of('concrete', 0x8b877f), tones: shades([0x5d5c56, 0x54534f, 0x6b6963, 0x75736d, 0x4b4a47, 0x62605a, 0x7f7c75, 0x595752]) };

@@ -4,9 +4,12 @@
 import { Frame } from '../parts.js';
 import { ridge } from '../kit.js';
 import { lichen } from '../recipes.js';
-import { face, flank, pot, rear } from './abbeyfarm.js';
-import { gloss, of } from './seagarden.js';
-import { BLACK, LEAD, WHITE, gap, light, slope } from './ivyrose.js';
+import { BLACK, LEAD, WHITE } from './ivyrose.js';
+import { gloss, of } from '../kit/basics.js';
+import { paintedGap as gap, paintedSash as light } from '../kit/windows.js';
+import { plainPot as pot } from '../kit/chimneys.js';
+import { slatePitch as slope } from '../kit/roofs.js';
+import { wallFace as face, wallFlank as flank, wallRear as rear } from '../kit/walls.js';
 
 const GREY = { slate: [0x5c6166, 0x666b6f, 0x53585d, 0x6e7275], growth: [0x8b8c80, 0x98835a, 0x7c7f78, 0xa1844a] }, CREST = of('concrete', 0x85827a), TAN = of('render', 0xa79a86), ASH = of('render', 0x9d9c96), BROWN = of('render', 0x8d7d6c), STONE = of('concrete', 0x847b6e), RED = of('render', 0x8c523f);
 const W = new Frame(-846.8, -5428.75, -0.1299, 0.9915), E = new Frame(-848.81, -5444.78, -0.1443, 0.9895), S = new Frame(-827.9, -5444.2, -0.9798, -0.2002);

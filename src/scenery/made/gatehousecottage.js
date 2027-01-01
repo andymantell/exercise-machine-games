@@ -6,7 +6,11 @@ import { PAINTS, block, boulder, chance, gutter, hippedDormer, lamp, pipe, ridge
 import { Frame } from '../parts.js';
 import { lin } from '../looks.js';
 import { granite } from '../recipes.js';
-import { G, OLD, gloss, grow, lineWall, of } from './garrisongate.js';
+import { G } from './garrisongate.js';
+import { OLD_RUBBLE as OLD } from '../kit/walls.js';
+import { gloss, of } from '../kit/basics.js';
+import { grow } from '../kit/planting.js';
+import { lineWall } from '../kit/yardwalls.js';
 
 const L = 11.05, R = 27.0, MID = -3.03, NF = 0.918, SF = 0.937, north = (o) => R - (o - MID) * NF, south = (o) => R - (MID - o) * SF, REAR = -5.95, FOOT = 20.2;
 const WHITE = gloss(0xf1f2f0), BLACK = gloss(0x1c1d1f, 'black'), OAK = gloss(0x3a2f28, 'black'), SLATE = of('slate', 0x8f8f88), HUNG = of('slate', 0x626b70), STONE = [0x8d8374, 0x978d7e, 0x827869].map((c) => of('concrete', c)), LICHEN = [0x857d6a, 0x938c79, 0x7b7462].map((c) => of('concrete', c)), RED = of('concrete', 0x785a50), CEMENT = of('render', 0x7a7266), CLAY = gloss(0x99583f, 'brown'), GOLD = of('concrete', 0x7f7862);

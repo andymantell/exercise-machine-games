@@ -3,12 +3,11 @@
 // Not in the photograph, so judged: the back, where the laser survey has a wing under a ridge of its own and, at the far end, a low lean-to; all windows there; the porch wing's front and far side; the rooms.
 // u runs along the front from its left corner as seen from the terrace, o out to the terrace; heights are above mean sea level.
 import { plant } from '../garden.js';
-import { PAINTS, block, chance, gutter, ridge, shiplap, timber } from '../kit.js';
-import { Frame, lin } from '../parts.js';
-import { LAYER } from '../textures.js';
+import { block, chance, gutter, ridge, shiplap, timber } from '../kit.js';
+import { Frame } from '../parts.js';
+import { gloss, of } from '../kit/basics.js';
 
 const F = new Frame(734.9, -390.5, 7.5, 5.1), A = -0.1, B = 14.4, O = -0.38, BACK = -9.1, MID = -4.74, TOP = 33.04, OE = -0.17, EAVE = 29.64, VA = -0.24, VB = 14.54, FOOT = 24.7, DRIP = 26.75, CEDAR = 29.7, T = 26.76;
-const of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) }), gloss = (hex, as = 'white', rough) => ({ ...PAINTS[as], color: lin(hex), ...(rough && { door: rough }) });
 const WALL = of('render', 0xf5f4f0), UPVC = gloss(0xf8f9fa), SLATES = of('slate', 0x34373c), RIDGE = of('slate', 0x55565a), LEAD = of('concrete', 0x74787c), DARK = gloss(0x1d1e20, 'black', 150), STEP = of('concrete', 0xd5d0c5), JOINT = of('concrete', 0x9d968a), KERB = of('concrete', 0x9c9b98);
 const FLAGS = [0xcfc9bd, 0xc6c1b6, 0xd6d1c6, 0xcac3b4, 0xc2beb6].map((c) => of('concrete', c));
 const fall = (TOP - EAVE) / (OE - MID), at = (o) => TOP - Math.abs(o - MID) * fall, down = (y) => OE - (y - EAVE) / fall; // the main roof's height over o, and where its front slope has the height y

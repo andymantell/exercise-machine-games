@@ -4,18 +4,16 @@
 import { block, chance, gutter, ridge } from '../kit.js';
 import { Frame, Maker } from '../parts.js';
 import { granite, slated } from '../recipes.js';
-import { OLD, gloss, of } from './garrisongate.js';
-import { CAPSTONE, K, LIGHTSLATE, LIME, copings } from './agneslight.js';
+import { CAPSTONE, K, LIGHTSLATE, LIME } from './agneslight.js';
+import { OLD_RUBBLE as OLD } from '../kit/walls.js';
+import { gableCopings as copings } from '../kit/roofs.js';
+import { gloss, of } from '../kit/basics.js';
+import { octagon } from '../kit/chimneys.js';
+// Moved to the kit on 2027-01-01; still to be had here for work begun before that. Take them from the kit.
+export { octagon } from '../kit/chimneys.js';
 
 const WHITE = gloss(0xf1f2f0), POT = of('concrete', 0x7a6650), DARK = of('concrete', 0x35332f), PALE = of('render', 0xc9d2d8), STONE = [0x7f745c, 0x8a7e66, 0x756b57, 0x867a5f];
 const EAVE = 31.2, TOP = 33.2, HALF = 2.35, FALL = (TOP - EAVE) / HALF, BACK = -8.9, LOW = 24.9, WINGS = [2.41, 11.58], MID = -5.06;
-// A shaft of eight flat sides: rings of [half its width, y].
-export function octagon(m, f, u, o, rings, look, seed = 1) {
-  if (m.level < 2) look = { ...look, whole: true }; // its sides are narrow, and must not be dropped one by one from far off
-  const n = 8, k = 1 / Math.cos(Math.PI / 8), P = (r, i, y) => { const a = ((i + 0.5) / n) * 2 * Math.PI; return [u + r * k * Math.cos(a), o + r * k * Math.sin(a), y]; };
-  for (let j = 1; j < rings.length; j++) for (let i = 0; i < n; i++) { const [a, y] = rings[j - 1], [b, z] = rings[j], c = ((i + 1) / n) * 2 * Math.PI, tone = m.level > 2 ? 0.92 + 0.14 * chance(seed + j * 3.1 + i * 7.3) : 1; m.flat(f, [P(a, i, y), P(a, i + 1, y), P(b, i + 1, z), P(b, i, z)], [Math.cos(c), Math.sin(c), (a - b) / (Math.abs(z - y) + 0.001)], { ...look, color: look.color.map((v) => v * tone) }); }
-  const [r, y] = rings.at(-1); m.flat(f, Array.from({ length: n }, (_, i) => P(r, i, y)), [0, 0, 1], look);
-}
 // One of the house's chimneys: a shaft with a moulded foot and head, and a short pot.
 function shaft(m, f, u, o, r, y0, y1, pot, seed) {
   const look = of('concrete', STONE[seed % 4]), h = m.level > 1; octagon(m, f, u, o, h ? [[r * 1.32, y0], [r * 1.32, y0 + 0.13], [r, y0 + 0.24], [r * 0.95, y1 - 0.42], [r * 1.14, y1 - 0.36], [r * 1.14, y1 - 0.28], [r, y1 - 0.24], [r * 1.02, y1 - 0.17], [r * 1.3, y1 - 0.07], [r * 1.3, y1]] : [[r * 1.1, y0], [r * 0.97, y1 - 0.3], [r * 1.25, y1 - 0.2], [r * 1.25, y1]], look, seed);

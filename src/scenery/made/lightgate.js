@@ -4,20 +4,21 @@
 // P252 (1995) and P1637 show A bare grey; in P88, the newest, its link and right half are painted white, so they are white here. B's garden side is from P88 alone.
 // Judged: A's south-east end, white like its front (grey in 1995), its back windows' bars, rooms; B's garden lights and doors; how the yard's walls go; the stone heap's length.
 import { block, boulder, chance, corrugated, gutter, pipe } from '../kit.js';
-import { Frame, Maker, lin } from '../parts.js';
+import { Frame, Maker } from '../parts.js';
 import { granite, lichen, oldBoards, slated } from '../recipes.js';
-import { OLD, gloss, grow, of } from './garrisongate.js';
-import { octagon } from './keepershouse.js';
+import { OLD_RUBBLE as OLD } from '../kit/walls.js';
+import { gloss, hexes as hues, of } from '../kit/basics.js';
+import { grow } from '../kit/planting.js';
+import { octagon } from '../kit/chimneys.js';
 
 const A = new Frame(-1959.6, 1831.01, 0.7886, 0.6149), B = new Frame(-1961.37, 1827.14, 0.6163, -0.7875), LOW = 26.4;
 const PAINT = of('render', 0xeae7dc), WHITE = gloss(0xeceae2), WORN = gloss(0xd9d6cb), CEMENT = of('render', 0x8c8b86), CAST = of('concrete', 0x99968c), MORTAR = of('concrete', 0x8b8880), IRON = gloss(0x3a3b3c, 'black'), RUSTY = of('render', 0xa79a8a), SOFFIT = of('concrete', 0x5a5751), STEMS = [0x6d5f50, 0x8a7a68].map((c) => of('concrete', c));
-const hues = (l) => l.map(lin);
 // A's west half: rough stones under what is left of old render; B's: thin brown rubble brought to rough courses, in pale pointing; the garden wall: bigger, darker stones set in broad white mortar.
 const WEST = { ...OLD, tones: hues([0x7a7068, 0x837972, 0x6e655d, 0x8d837a, 0x68605a, 0x86796e]), look: of('rubble', 0x8a7f73), mortar: of('concrete', 0x968a7b), high: [0.08, 0.22], long: [0.1, 0.36], joint: 0.004, rag: 0.034, swell: 0.02, split: 0.5, rough: 0.02, vary: 0.26 };
 const BROWN = { ...OLD, tones: hues([0x917f6b, 0x9e8c77, 0x847462, 0xa8967f, 0x8c7b67, 0x988671, 0x8f7f73]), look: of('coursed', 0x8f8373), mortar: of('concrete', 0xaaa08d), high: [0.08, 0.19], long: [0.12, 0.42], joint: 0.005, rag: 0.028, swell: 0.012, split: 0.4, vary: 0.24 };
 const FIELD = { ...OLD, tones: hues([0x6f665b, 0x7c7265, 0x665d53, 0x877b6b, 0x5e574f]), look: of('rubble', 0x8a8377), mortar: of('concrete', 0x9f988a), high: [0.1, 0.25], long: [0.12, 0.42], joint: 0.006, rag: 0.026, swell: 0.02, split: 0.35, vary: 0.28 };
 const sash = (u0, u1, y0, y1, more) => ({ u0, u1, y0, y1, style: { split: [], grid: [2, 2] }, make: 'sash', paint: WHITE, frame: 0.085, deep: 0.16, sill: false, ajar: false, ...more });
-const box = (m, f, ...q) => (m.level > 2 ? block(m, f, ...q, { c: 0.01, back: true }) : m.box(f, ...q, { under: true, back: true })), stones = (m, how, seed) => (g, w) => granite(m, g, w, 'coursed', { ...how, seed }), plain = (m, look) => (g, w) => m.wall(g, { ...w, look });
+const box = (m, f, ...q) => (m.level > 2 ? block(m, f, ...q, { c: 0.01, back: true }) : m.box(f, ...q, { under: true, back: true })), stones = (m, how, seed) => (g, w) => granite(m, g, w, 'coursed', { ...how, seed });
 
 // The four walls of a plain block from (u0, o0) to (u1, o1), o0 its front, as frames of their own: s along each from its left end as seen from outside, 0 where u or o is 0.
 const four = (f, u0, u1, o0, o1) => ({ front: [new Frame(...pick(f.at(0, o0, 0)), ...f.t), u0, u1], right: [f.across(u1, 0, 1), -o0, -o1], back: [f.back(0, o1), -u1, -u0], left: [f.across(u0, 0, -1), o1, o0] });

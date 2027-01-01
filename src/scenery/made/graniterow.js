@@ -5,15 +5,17 @@
 // Judged: doors and windows under the back eave (hedges hide them), the south end wall, all rooms, how far the paving before the doors reaches, each plant's own place, the landing's posts.
 // s runs south along the front from its north end, o out to the sea from the edge of the front eave; heights are above mean sea level.
 import { clippedHedge, plant } from '../garden.js';
-import { PAINTS, ashlar, chance, cobble, tub } from '../kit.js';
+import { ashlar, chance, cobble, tub } from '../kit.js';
 import { Frame, lin } from '../parts.js';
 import { LAYER } from '../textures.js';
-import { crag, flight, mat } from './flyingboat.js';
-import { boarded } from './slipcottages.js';
-import { rails, turn, wing } from './slipterrace.js';
+import { turn } from './slipterrace.js';
+import { crag } from '../kit/yardwalls.js';
+import { gabledWing as wing, tonedBoards as boarded } from '../kit/walls.js';
+import { gloss, of } from '../kit/basics.js';
+import { mat } from '../kit/planting.js';
+import { thinRails as rails, timberSteps as flight } from '../kit/metal.js';
 
 export const ROW = new Frame(-1082.849, -4916.105, -0.40397, 0.91477);
-const of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) }), gloss = (hex) => ({ ...PAINTS.white, color: lin(hex) });
 const STONE = of('rubble', 0xbfb4a2), MORTAR = of('concrete', 0xc2b8a7), TONES = [0xcdbfae, 0xb5a798, 0xdacdbc, 0xa39384, 0xcfb9a2, 0xbfb3a6, 0xe0d5c4, 0xb29c88, 0xa79f95, 0x94877a, 0xd2bdaa].map(lin);
 const ROUGH = [0x8c7f6c, 0x776b5a, 0xa19379, 0x6b6051, 0x94866f, 0x837763].map(lin), ROUGHCAST = of('render', 0x9b9488), CEMENT = of('render', 0xa79f91), CAP = of('render', 0x989184), LEAD = of('render', 0xb9b6ae);
 const WHITE = gloss(0xf1f0ea), BLUE = gloss(0xa3bfd2), GUTTER = gloss(0x2c3b33), BLACK = gloss(0x232427), TIMBER = of('boards', 0x9c8b6c), GREYED = of('boards', 0x8f8674), DARKWOOD = of('boards', 0x54483a), CABINET = gloss(0x2f5a40), RIDGE = of('coping', 0x8f7a56);

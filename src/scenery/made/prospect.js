@@ -3,12 +3,11 @@
 // Not in the photograph, so judged: everything right of the second dormer, where a wall stands in the way (one more pair of windows, by the spacing of the rest), both ends, and all behind, whose shape is the survey's.
 // u runs along the front from the map's left corner as seen from the street, o out to the street; heights are above mean sea level.
 import { plant } from '../garden.js';
-import { PAINTS, block, chance, pipe, tub } from '../kit.js';
-import { Frame, lin } from '../parts.js';
-import { LAYER } from '../textures.js';
+import { block, chance, pipe, tub } from '../kit.js';
+import { Frame } from '../parts.js';
+import { gloss, of } from '../kit/basics.js';
 
 const F = new Frame(180.8, -563.0, 7.8, -11.8), A = 0, L = 14.1, FOOT = 3.4, EAVE = 9.72, MID = -2.6, RIDGE = 11.52, FALL = (RIDGE - EAVE) / -MID, BACK = -5.4;
-const of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) }), gloss = (hex, as = 'white', rough) => ({ ...PAINTS[as], color: lin(hex), ...(rough && { door: rough }) });
 const WALL = of('render', 0xf0f1f1), WHITE = gloss(0xf4f5f4), SLATE = of('slate', 0x4d4e53), RIDGES = of('concrete', 0x55565a), MOSSY = [0x5d5849, 0x6a6453, 0x4f4b3e, 0x757061, 0x474338].map((h) => of('concrete', h)), STONE = of('rubble', 0x5f5a4a), POT = of('concrete', 0x8a3f2e), SOOT = of('concrete', 0x2c2523), BLACK = gloss(0x1b1c1e, 'black', 90), BOARD = of('concrete', 0x8f9294), GRANITE = of('concrete', 0x8d8172), TUB = gloss(0x2f3235, 'black', 150);
 const sash = (u0, u1, y0, y1, grid, more) => ({ u0, u1, y0, y1, style: { split: [], grid }, make: 'sash', paint: WHITE, frame: 0.1, deep: 0.13, ajar: false, sill: false, seed: 12, ...more });
 

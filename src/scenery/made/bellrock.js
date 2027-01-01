@@ -5,13 +5,12 @@
 // windows other than one, the garden's paving and what grows behind the bushes.
 // u runs along the front from left to right as seen from the road, o out from it to the road; heights are above mean sea level.
 import { plant } from '../garden.js';
-import { PAINTS, ashlar, block, chance, gutter, pipe, ridge } from '../kit.js';
-import { LAYER } from '../textures.js';
+import { ashlar, block, chance, gutter, pipe, ridge } from '../kit.js';
 import { Frame, lin } from '../parts.js';
-import { lettering } from './lettering.js';
+import { gloss, of } from '../kit/basics.js';
+import { lettering } from '../kit/lettering.js';
 
 const F = new Frame(532.9, -528.6, -0.97505, 0.22196);
-const of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) }), gloss = (hex, as = 'white') => ({ ...PAINTS[as], color: lin(hex) });
 const CREAM = of('render', 0xf5ebe0), RAISED = of('render', 0xf6ede3), UPVC = gloss(0xf4f3f0), SOFFIT = gloss(0xe9e2d2), GUTTER = gloss(0xe6e0d3), SLATES = of('slate', 0x4d4740), HUNG = of('slate', 0x7b7a68), HIPS = of('concrete', 0x3e3a35), BRONZE = gloss(0x675c40, 'brown'), IRON = gloss(0x1d1d1f, 'black'), GILT = gloss(0xc9bd98), BROWN = gloss(0x4a2f20, 'brown'), HALL = of('render', 0x2a2521), CEMENT = of('concrete', 0x6b665d), BUFF = of('concrete', 0xcfc6b2), RED = of('concrete', 0x8f4c37), FELT = of('concrete', 0x8c8d8c), COPE = of('concrete', 0xa3937a), PAVED = of('concrete', 0x9f978a), SOIL = of('concrete', 0x4a3d30), BARK = of('boards', 0x857868), NAVY = gloss(0x23305f, 'navy'), FRAME = gloss(0x5a2e20, 'brown'), LIME = of('render', 0xf6f7f6), OLD = of('slate', 0x4b4843);
 const TONES = [0x857764, 0x8c7e69, 0x7d705f, 0x928470, 0x776b5b].map(lin);
 const L = 0.2, R = 15.4, STEP = 9.43, FOOT = 4.3, YARD = 6.62, MID = -4.94, TOP = 16.08, FALL = 0.54, EAVE = TOP + MID * FALL, BACK = -10.2, REAR = 13.3, slope = (o) => EAVE - o * FALL;

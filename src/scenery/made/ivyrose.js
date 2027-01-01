@@ -3,13 +3,19 @@
 // R: u along the front from Rose's south end to Ivy's north one, o out to the lane, metres over mean sea. What stands round them: dolphintowngarden.js.
 // Judged: the backs below their eaves, where the air photograph shows only Ivy's three windows, and Rose's low lean-to there, which only the survey has.
 import { LAYER } from '../textures.js';
-import { PAINTS, block, gutter, ridge } from '../kit.js';
+import { PAINTS, block, ridge } from '../kit.js';
 import { Frame } from '../parts.js';
-import { lichen, slated } from '../recipes.js';
-import { lettering } from './lettering.js';
-import { flank, face, rear } from './abbeyfarm.js';
-import { gloss, hexes, of, side } from './seagarden.js';
+import { lichen } from '../recipes.js';
 import { aroundIvyRose } from './dolphintowngarden.js';
+import { gloss, hexes, of, outward as side } from '../kit/basics.js';
+import { meterBox as meter, nameplate } from '../kit/fittings.js';
+import { paintedGap as gap, paintedSash as light, twinDoor as doorway } from '../kit/windows.js';
+import { slatePitch as slope } from '../kit/roofs.js';
+import { wallFace as face, wallFlank as flank, wallRear as rear } from '../kit/walls.js';
+// Moved to the kit on 2027-01-01; still to be had here for work begun before that. Take them from the kit.
+export { slatePitch as slope } from '../kit/roofs.js';
+export { paintedGap as gap, paintedSash as light, twinDoor as doorway } from '../kit/windows.js';
+export { nameplate, meterBox as meter } from '../kit/fittings.js';
 
 export const R = new Frame(-838.85, -5386.02, 0.2353, -0.9719);
 export const WHITE = PAINTS.white, BLACK = gloss(0x26282b, 'black'), LEAD = of('concrete', 0x868d93), SLATY = gloss(0x2f3438, 'black'), LETTER = of('render', 0xe8e8e4), FLUE = of('render', 0xe6e7e5), CLAY = of('render', 0xa4543c);
@@ -18,33 +24,13 @@ const MINT = gloss(0xc8e1da), WET = of('boards', 0x57402f), BOX = of('render', 0
 export const PAINTED = { tones: hexes([0xecedea, 0xe5e7e4, 0xf1f2ef, 0xe8eae6]), look: of('coursed', 0xe4e5e2), mortar: of('render', 0xe1e3e0), skin: LAYER.render, high: [0.15, 0.36], long: [0.24, 0.85], split: 0.45, joint: 0.004, rag: 0.05, vary: 0.05, swell: 0.026, rough: 0.012 };
 const AGED = { slate: [0x55544f, 0x605f59, 0x4b4a47, 0x69675f], growth: [0xa6a59e, 0x92918b, 0xb5b4ad, 0x8f8765] }, NEWER = { slate: [0x595755, 0x615f5c, 0x52504f, 0x676461], growth: [0x9a6a2c, 0x86776a, 0xb07a30, 0x7c7268] };
 
-// A slope of slates from `top` [o, y] to `foot`, its eaves, and a gutter along it.
-export function slope(m, f, { u0, u1, top, foot, kind, grown = lichen({ ridge: 0.4, all: 0.07 }), seed = 1, wide = 0.27, gauge = 0.19, trough = true, fascia = BLACK, high = 0.13, spout = BLACK }) {
-  const way = Math.sign(foot[0] - top[0]), run = Math.hypot(foot[0] - top[0], foot[1] - top[1]), n = [0, (way * (top[1] - foot[1])) / run, Math.abs(foot[0] - top[0]) / run]; slated(m, f, { left: () => u0, right: () => u1, top, foot, wide, gauge, thick: 0.016, ...kind, grown, seed });
-  const d = 0.05; m.flat(f, [[u0, top[0], top[1] - d], [u1, top[0], top[1] - d], [u1, foot[0], foot[1] - d], [u0, foot[0], foot[1] - d]], n.map((v) => -v), SLATY); for (const [u, s] of [[u0, -1], [u1, 1]]) m.flat(f, [[u, top[0], top[1] - d], [u, foot[0], foot[1] - d], [u, foot[0], foot[1] + 0.03], [u, top[0], top[1] + 0.03]], [s, 0, 0], SLATY);
-  m.flat(f, [[u0, foot[0], foot[1] - high], [u1, foot[0], foot[1] - high], [u1, foot[0], foot[1] + 0.03], [u0, foot[0], foot[1] + 0.03]], [0, way, 0], fascia);
-  if (trough) { if (m.level > 2) gutter(m, f, u0, u1, foot[0], foot[1] - 0.03, spout, way); else if (m.level > 1) m.box(f, u0, u1, Math.min(foot[0], foot[0] + way * 0.11), Math.max(foot[0], foot[0] + way * 0.11), foot[1] - 0.1, foot[1] + 0.01, spout, { under: true, back: true }); }
-}
-// What a wall leaves open for `light`, and the light itself: a white sash set back in painted boards as wide as the hole, over a painted ledge. bars: panes across and down. way: the sign of a flank's own u.
-export const gap = (u0, u1, y0, y1, more) => ({ u0, u1, y0, y1, style: null, sill: false, deep: 0.15, bars: [2, 2], ...more });
-export function light(m, g, h, o, paint) {
-  const { u0, u1, y0, y1, bars, band = 0.06, net, tell = 0.08 } = h, D = o - 0.15;
-  if (m.level < 2) { m.flat(g, [[u0, D + 0.03, y0], [u1, D + 0.03, y0], [u1, D + 0.03, y1], [u0, D + 0.03, y1]], [0, 1, 0], paint); m.window(g, D + 0.05, { u0: u0 + band, u1: u1 - band, y0: y0 + 0.03, y1: y1 - band, style: 'one', look: WHITE }); return; }
-  const e = 0.004; for (const [u, s] of [[u0 + e, 1], [u1 - e, -1]]) m.flat(g, [[u, o, y0], [u, D, y0], [u, D, y1], [u, o, y1]], [s, 0, 0], paint); m.flat(g, [[u0, o, y1 - e], [u1, o, y1 - e], [u1, D, y1 - e], [u0, D, y1 - e]], [0, 0, -1], paint);
-  for (const [a, b, c, d] of [[u0, u0 + band, y0, y1], [u1 - band, u1, y0, y1], [u0 + band, u1 - band, y1 - band, y1]]) m.box(g, a, b, D, o - 0.06, c, d, paint, { under: true });
-  m.box(g, u0 - 0.07, u1 + 0.07, D, o + tell, y0 - 0.06, y0 + 0.012, paint, { under: true }); m.window(g, D + 0.03, { u0: u0 + band, u1: u1 - band, y0: y0 + 0.012, y1: y1 - band, style: { split: [], grid: bars, net }, make: 'sash', paint: undefined, look: WHITE, frame: 0.05, ajar: false });
-}
-export const doorway = (u0, u1, y0, y1, paint, more) => ({ u0, u1, y0, y1, style: 'door', leaf: 'twin', paint, frame: paint, sill: false, deep: 0.15, step: false, lock: 'left', ...more });
 // A rendered stack with a flat slab for its cap, lead round its foot and one red pot, whose top is at `tip`.
 export function flue(m, f, { u0, u1, o0, o1, foot, cap, tip, look = FLUE, over = 0.13 }) {
   if (m.level < 0.6) { const e = over / 2; m.box(f, u0 - e, u1 + e, o0 - e, o1 + e, foot, cap + 0.12, look, { back: true }); return; } // from afar its slab is too thin to be drawn
   m.box(f, u0, u1, o0, o1, foot, cap, look, { back: true }); m.box(f, u0 - over, u1 + over, o0 - over, o1 + over, cap, cap + 0.12, look, { back: true, under: true }); if (m.level > 1) m.box(f, u0 - 0.02, u1 + 0.02, o0 - 0.03, o1 + 0.03, foot, foot + 0.72, LEAD, { back: true });
   const [x, , z] = f.at((u0 + u1) / 2, (o0 + o1) / 2, 0), y = cap + 0.12; m.mesh.lathe({ x, z, sides: m.level > 2 ? 16 : 6, rings: [[0.13, y - 0.02], [0.125, tip - 0.1], [0.15, tip - 0.09], [0.15, tip], [0.09, tip], [0.085, tip - 0.1], [0.01, tip - 0.1]], ...CLAY });
 }
-// A slate with a cottage's name on it, each line of it in white letters: [name, foot, how wide].
-export function nameplate(m, f, u0, u1, y0, y1, lines, high, o = 0) { if (m.level < 2) return; block(m, f, u0, u1, o, o + 0.045, y0, y1, SLATY, { c: 0.004 }); for (const [n, y, wide] of lines) lettering(m, f, n, { mid: (u0 + u1) / 2, o: o + 0.047, y, high, wide, look: LETTER }); }
 const cable = (m, f, pts, o = 0.035) => { if (m.level > 2) for (let i = 1; i < pts.length; i++) m.mesh.bar(f.at(pts[i - 1][0], o, pts[i - 1][1]), f.at(pts[i][0], o, pts[i][1]), 0.006, CABLE, 4); };
-export function meter(m, f, u0, u1, y0, y1, stripe) { if (m.level < 1) return; block(m, f, u0, u1, 0, 0.24, y0, y1, BOX, { c: 0.012 }); if (m.level < 2) return; block(m, f, u0 - 0.012, u1 + 0.012, 0.19, 0.262, y0 + 0.01, y1 + 0.012, BOX, { c: 0.006 }); if (stripe) m.box(f, u0 + 0.16, u1 + 0.005, 0.25, 0.268, y0 + 0.36, y0 + 0.4, of('render', 0x6d7278)); else m.box(f, u0 + 0.08, u0 + 0.11, 0.25, 0.27, y1 - 0.22, y1 - 0.18, RUBBER); }
 function doorstep(m, f, u0, u1, y, mat) { if (m.level < 2) return; m.box(f, u0 - 0.02, u1 + 0.02, -0.14, 0.13, y - 0.1, y + 0.03, WET); m.box(f, u0 - 0.06, u1 + 0.02, 0.18, 0.72, mat - 0.05, mat + 0.02, RUBBER); }
 
 // --- Rose: its section, then the house
