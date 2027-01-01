@@ -1,0 +1,11 @@
+{"from": "Lemon Hall, Hugh Town (L: u along its front, o out to the street): P1142, P1601, P80",
+  "frames": {"L": [500.01, -545.94, 0.9656, -0.2599]},
+  "hedgesGone": [
+    {"line": [[501.5, -540], [497, -539], [495.5, -539.5], [494.5, -542], [493.5, -543], [493, -545]], "within": 0.8},
+    {"line": [[517, -554.5], [518.5, -550.5], [519.5, -546.5], [517, -543.5], [513, -543], [509, -542.5], [508.5, -544]], "within": 0.8}],
+  "ground": [
+    {"for": "the front garden: short grass and beds (between the hedges it is not seen)", "kind": "garden", "colour": [0.05, 0.072, 0.025], "ring": [["L", -7.4, 6.1], ["L", 20, 6.1], ["L", 20, -3.5], ["L", 13.3, -3.5], ["L", 13.3, -0.4], ["L", -0.2, -0.4], ["L", -0.2, -3], ["L", -7.4, -3]]},
+    {"for": "the road and pavement before the garden wall, tar (P1601)", "kind": "paved", "colour": [0.15, 0.145, 0.14], "ring": [["L", -9, 6.4], ["L", 21, 6.4], ["L", 21, 17], ["L", -9, 17]]}],
+  "paths": [
+    [3, 4.5, [529, -539.1], [495, -531], [490, -529.9]]]
+}

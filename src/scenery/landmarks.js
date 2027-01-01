@@ -2,6 +2,7 @@
 // shapes from photographs; docs/scenery.md says what is published, measured or judged by eye.
 // Heights are metres above mean sea level. A turned frame `a` has u = x cos a + z sin a, v = -x sin a + z cos a.
 import { Maker } from './parts.js';
+import { FIELD_GATE, fieldGate } from './made/oldtownfieldgate.js';
 import { starCastle as MADE_STAR } from './made/starcastle.js';
 import { stAgnesChurch as MADE_CHURCH } from './made/stagneschurch.js';
 import { stMartinsChurch as MADE_MARTINS } from './made/stmartinschurch.js';
@@ -10,6 +11,7 @@ import { allSaints as MADE_ALL_SAINTS } from './made/allsaints.js';
 import { oldTownChurch as MADE_OLD_TOWN_CHURCH } from './made/oldtownchurch.js';
 import { stMarysParishChurch as MADE_PARISH } from './made/stmaryschurch.js';
 import { stAgnesLighthouse as MADE_LIGHT } from './made/agneslight.js';
+import { garrisonTowerNear } from './made/garrisontower.js';
 import { buzzaTowerNear } from './made/buzzatower.js';
 import { buzzaChamber, buzzaHill, farChamber } from './made/buzzahill.js';
 import { telegraphTower as MADE_TELEGRAPH } from './made/telegraph.js';
@@ -225,12 +227,6 @@ function cromwellsCastle(m) { // 1651-2, the gun platform on its seaward side ad
   for (const [t, y] of [[2.2, 15.6], [3.3, 15.6], [4.4, 15.6], [2.7, 10.5]]) pane(m, x, z, r + 0.02, t, y, 0.8, 1, GRANITE);
 }
 
-const plainTower = (m, { x, z, r, foot, top, shrink = 0.15, windows = [], merlons = 0 }) => {
-  lathe(m, x, z, [[[r, foot]], [[r - shrink, top - 1.1], DRESSED], [[r + 0.12, top - 0.95], DRESSED], [[r + 0.12, top - 0.75], DRESSED], [[r - shrink, top - 0.7], DRESSED], [[r - shrink, top], DRESSED]], 28);
-  for (const [t, y, w = 0.85, h = 1.3] of windows) pane(m, x, z, r - shrink / 2, t, y, w, h, paint(0x6a4038));
-  round(merlons, (t) => m.box({ x: x + (r - shrink - 0.2) * Math.cos(t), z: z + (r - shrink - 0.2) * Math.sin(t), a: t, l: 0.4, w: r * 0.36, y0: top - 0.1, y1: top + 0.7, ...DRESSED }));
-};
-
 function telegraphTower(m) { // 1803, from far off; near to it stands made/telegraph.js, of the same sizes, solved from six photographs
   const x = 1255.76, z = -2062.78, stone = paint(0x8f8a80, LAYER.ashlar), sides = [2.18, 3.8, 5.36, 0.65];
   lathe(m, x, z, [[[3.32, 49.2]], [[3.24, 53.2], stone], [[3.19, 61.17], stone], [[3.3, 61.2], stone], [[3.3, 61.38], stone], [[3.19, 61.41], stone], [[3.19, 62.25], stone], [[3.25, 62.27], stone], [[3.25, 62.38], stone], [[0, 62.38], stone]], 20);
@@ -369,7 +365,7 @@ export const LANDMARKS = [
   { name: 'Star Castle', from: 1593, at: [-81, -642], make: (m) => MADE_STAR(m, 0.5, null, Maker), near: MADE_STAR },
   { name: 'Old Blockhouse', from: 1552, at: [-266, -5466], make: oldBlockhouse },
   { name: "Cromwell's Castle", from: 1652, at: [-1817, -5968], make: cromwellsCastle },
-  { name: 'Garrison Tower', from: 0, at: [-198, -334], make: (m) => plainTower(m, { x: -198.4, z: -334.1, r: 2.65, foot: 40, top: 50.4, merlons: 9, windows: [[1, 47.4, 0.6, 0.8], [3.6, 47.4, 0.6, 0.8], [5.2, 43.8, 0.6, 0.8]] }) },
+  { name: 'Garrison Tower', from: 0, at: [-197, -334], make: (m) => garrisonTowerNear(m, 0, null, Maker), near: garrisonTowerNear },
   { name: 'Telegraph Tower', from: 1803, at: [1256, -2063], make: telegraphTower, near: MADE_TELEGRAPH },
   { name: 'Buzza Tower', from: 1821, at: [645, -380], make: buzzaTower, near: (...a) => { buzzaTowerNear(...a); buzzaHill(...a); } },
   { name: 'Burial chamber, Buzza Hill', from: 0, at: [601, -377], make: farChamber, near: buzzaChamber },
@@ -382,6 +378,7 @@ export const LANDMARKS = [
   { name: "All Saints' Church, Bryher", from: 0, at: [-2008, -4909], make: allSaints, near: MADE_ALL_SAINTS },
   { name: 'Old Town Church', from: 0, at: [1110, -44], make: oldChurch, near: MADE_OLD_TOWN_CHURCH },
   { name: 'Tresco Abbey', from: 1834, at: [-475, -4282], make: trescoAbbey },
+  { name: 'Field gate, Old Town', from: 0, at: FIELD_GATE, make: (m) => fieldGate(m, 0.5, null, Maker), near: fieldGate },
   { name: 'Wall and post box, Old Town', from: 0, at: [1422.5, -247.5], make: (m) => postBoxLane(m, 0.5, null, Maker), near: postBoxLane },
   { name: 'Halangy Down transmitter', from: 1969, at: [1156, -2479], make: halangyMast },
   { name: 'Power station chimney', from: 1973, at: [702, -415], make: powerStationChimney },

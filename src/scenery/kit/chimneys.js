@@ -1,6 +1,6 @@
 // Chimneys: shafts, pots and cowls.
 import { stump } from '../hewn.js';
-import { block, chance } from '../kit.js';
+import { block, chance, brickStack } from '../kit.js';
 import { gloss, hexes, of, outward as side, tint, xz } from './basics.js';
 import { lin } from '../looks.js';
 import { granite } from '../recipes.js';
@@ -212,6 +212,20 @@ export function slopedStack(m, f, [u0, u1, o0, o1], { foot, top, slope = [0.4, 0
   if (fine) for (let i = 0; i < pots; i++) { const u = u0 + inn * 0.6 + 0.13 + ((u1 - u0 - inn * 1.2 - 0.26) * i) / Math.max(1, pots - 1), o = (o0 + o1) / 2, [x, , z] = f.at(u, o, 0), h = y + up - 0.02, H = high * (0.92 + 0.16 * chance(i * 3.3 + seed)), C = of('concrete', clay[i % clay.length]); m.mesh.lathe({ x, z, sides: near ? 16 : 7, rings: [[0.118, h], [0.1, h + H * 0.75], [0.125, h + H * 0.8], [0.125, h + H], [0.085, h + H], [0.08, h + 0.1]], ...C }); }
   if (near && grown) { const spot = (g, [a, c], [d, e], o, n, k) => { for (let i = 0; i < n; i++) { const q = (w) => chance(i * 1.9 + w * 7.3 + seed + k), r = 0.02 + 0.07 * q(1) ** 2, u = a + r + (c - a - 2 * r) * q(2), h = d + r + (e - d - 2 * r) * q(3) ** 0.7; m.flat(g, Array.from({ length: 7 }, (_, v) => { const t = (v / 7) * 6.2832, w = r * (0.65 + 0.5 * q(v + 5)); return [u + Math.cos(t) * w, o + 0.004 + i * 1e-5, h + Math.sin(t) * w]; }), [0, 1, 0], of('concrete', grown[Math.floor(q(4) * grown.length)])); } };
     spot(f, [u0 - 0.06, u1 + 0.06], [top, top + 0.1], o1 + 0.07, 40, 1); const g = f.across(side > 0 ? u1 : u0, 0, side), s = Math.sign((g.at(1, 0, 0)[0] - g.at(0, 0, 0)[0]) * f.n[0] + (g.at(1, 0, 0)[2] - g.at(0, 0, 0)[2]) * f.n[1]), e = [s * o0, s * o1].sort((p, q) => p - q); spot(g, e, [foot + (top - foot) * 0.25, top], 0, 130, 3); }
+}
+
+// An H cowl of red clay: a tan pot with a cross piece on it and an open square tube stood up at each end (Lemon Hall's east stack, P1601, P1142). high: to the top of it all; wide: between the two tubes' middles, along u.
+export function hCowl(m, f, u, o, y, { high = 1.25, wide = 0.36, pot = CLAY_TAN, look = CLAY_RED } = {}) {
+  const t = y + high * 0.58; chimneyPot(m, f, u, o, y, high * 0.58, pot, 0.15); if (m.level < 1) return; const B = (a, b, p, q) => m.box(f, a, b, o - 0.1, o + 0.1, p, q, look, { under: true, back: true }); B(u - wide / 2, u + wide / 2, t, t + 0.17); for (const s of [-1, 1]) { const c = u + (s * wide) / 2; B(c - 0.1, c + 0.1, t - 0.16, y + high); if (m.level > 2) m.flat(f, [[c - 0.075, o - 0.075, y + high + 0.003], [c + 0.075, o - 0.075, y + high + 0.003], [c + 0.075, o + 0.075, y + high + 0.003], [c - 0.075, o + 0.075, y + high + 0.003]], [0, 0, 1], gloss(0x151210, 'black')); }
+}
+const CLAY_TAN = of('concrete', 0xb08d5f), CLAY_RED = of('concrete', 0x7c3828);
+
+const PAINTED_BRICK = hexes([0xe9e6dd, 0xe2ded3, 0xefece4, 0xdad5c8, 0xe6e2d8, 0xd2cbbd]).map((color) => ({ ...of('concrete', 0xffffff), color })), SOOTED = of('concrete', 0x4b4640), FLASHED = of('render', 0x9da2a3), SQUAT = gloss(0x34302d, 'black');
+// A square stack of brick painted white, the paint wearing off it, under a stained slab, with a squat dark pot and pale lead at its foot (Old Town, P1073, P701). y0: under the roof; lead: to what height the lead goes; y1: the slab's foot; over: how far the slab stands out.
+export function paintedStack(m, f, { u, o, y0, lead, y1, w = 0.68, l = w, slab = 0.1, pot = 0.24, over = 0.02, seed = 1 }) {
+  brickStack(m, f, { u, o, y0, y1, w, l, bricks: PAINTED_BRICK, mortar: of('concrete', 0xcfcabf), pots: 0, foot: lead - y0, footing: FLASHED, seed });
+  m.box(f, u - w / 2 - over, u + w / 2 + over, o - l / 2 - over, o + l / 2 + over, y1, y1 + slab, SOOTED, { under: true, back: true }); const y = y1 + slab;
+  if (m.level > 1 && pot) turnedPot(m, f, u, o, [[0.17, y - 0.01], [0.14, y + 0.04], [0.11, y + 0.05], [0.11, y + pot * 0.55], [0.17, y + pot * 0.6], [0.16, y + pot], [0.1, y + pot + 0.03]], SQUAT);
 }
 
 // A rendered chimney that stands against an outside wall and draws in as it goes up: from [u0, u1, o0, o1] at y0 to `head` [u0, u1, o0, o1] at y1, its top sloping in by `inn` over `rise`. growth: a colour the weather has left on it in patches and round its head (P558).
