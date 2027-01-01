@@ -5,7 +5,7 @@ import { chance } from '../kit.js';
 import { Frame, lin } from '../parts.js';
 import { LAYER } from '../textures.js';
 import { of, xz, inside } from './basics.js';
-import { oval, frond } from '../thicket.js';
+import { frond, oval } from '../thicket.js';
 import { noise } from '../hewn.js';
 
 // The plants of a place by its name in tools/scenery/own/: all of them close to, and from further off only those a metre or more across.
@@ -71,8 +71,8 @@ const OVER_ALL = new Frame(0, 0, 1, 0);
 const slow = (x, z, s) => { const n = (p, q) => chance(Math.floor(p) * 1.7 + Math.floor(q) * 9.1 + s), a = x - Math.floor(x), b = z - Math.floor(z), e = a * a * (3 - 2 * a), g = b * b * (3 - 2 * b); return (n(x, z) * (1 - e) + n(x + 1, z) * e) * (1 - g) + (n(x, z + 1) * (1 - e) + n(x + 1, z + 1) * e) * g; }; // 0 to 1, changing slowly from place to place
 const lumpy = (x, z) => 0.42 * (slow(x * 1.3, z * 1.3, 3) - 0.5) + 0.22 * (slow(x * 3.1, z * 3.1, 7) - 0.5);
 // A garden grown over into one thicket of shrubs and climbers, leaf by leaf, over ground given in squares: at: [x, z] of the first; cell: metres to a square; base: the height nothing stands for;
-// heights: rows of centimetres over base its leaves reach, 0 where there are none; foot: how low its sides come, and no more than `deep` below its leaves, on ground that falls; wild: (x, z) => how much more of it is brier there; few: (x, z) => what share of the leaves is drawn there, each so much larger, 0 to 1, for the part nobody gets near. Gives back (x, z) => how high it stands.
-export function thicket(m, { at: [X, Z], cell = 0.5, base, heights, foot, deep = Infinity, wild = () => 0, brier = BRIER, bush = BUSHY, leaves = 1520, few = () => 1 }) {
+// heights: rows of centimetres over base its leaves reach, 0 where there are none; foot: how low its sides come, and no more than `deep` below its leaves, on ground that falls; wild: (x, z) => how much more of it is brier there; few: (x, z) => what share of the leaves is drawn there, each so much larger, 0 to 1, for the part nobody gets near; inside: the dark that shows between them. Gives back (x, z) => how high it stands.
+export function thicket(m, { at: [X, Z], cell = 0.5, base, heights, foot, deep = Infinity, wild = () => 0, brier = BRIER, bush = BUSHY, leaves = 1520, few = () => 1, inside = INSIDE }) {
   const near = m.level > 2, fine = m.level > 1, f = OVER_ALL, v = (i, j) => heights[j]?.[i] || 0;
   const over = (x, z) => { const a = (x - X) / cell, b = (z - Z) / cell, i = Math.floor(a), j = Math.floor(b), q = [v(i, j), v(i + 1, j), v(i, j + 1), v(i + 1, j + 1)]; return q.every(Boolean) ? base + ((q[0] * (1 - a + i) + q[1] * (a - i)) * (1 - b + j) + (q[2] * (1 - a + i) + q[3] * (a - i)) * (b - j)) / 100 + lumpy(x, z) : -Infinity; };
   if (m.level < 0.5) return over;
@@ -83,7 +83,7 @@ export function thicket(m, { at: [X, Z], cell = 0.5, base, heights, foot, deep =
   for (let j = -1; j < heights.length; j++) for (let i = -1; i < heights[0].length; i++) {
     const c = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]], h = c.map(([a, b]) => v(a, b)), all = h.filter(Boolean); if (!all.length) continue;
     const low = Math.min(Math.min(...all) / 100 + base - 0.3, Math.max(foot, Math.min(...all) / 100 + base - deep)), p = c.map(([a, b], k) => { const x = X + a * cell, z = Z + b * cell; return [x, z, h[k] ? base + h[k] / 100 + lumpy(x, z) : low]; }), sink = fine ? 0.16 : 0.02;
-    for (const t of [[0, 1, 2], [0, 2, 3]]) m.flat(f, t.map((k) => [p[k][0], p[k][1], p[k][2] - sink]), [0, 0, 1], fine ? INSIDE : AFAR[(i * 3 + j + 4) % 3]); if (!fine) continue;
+    for (const t of [[0, 1, 2], [0, 2, 3]]) m.flat(f, t.map((k) => [p[k][0], p[k][1], p[k][2] - sink]), [0, 0, 1], fine ? inside : AFAR[(i * 3 + j + 4) % 3]); if (!fine) continue;
     // leaves lie on the same two triangles as the dark inside, or a cell with one low corner would hide its own
     const place = (a, b) => [0, 1, 2].map((k) => (a >= b ? p[0][k] + (p[1][k] - p[0][k]) * a + (p[2][k] - p[1][k]) * b : p[0][k] + (p[3][k] - p[0][k]) * b + (p[2][k] - p[3][k]) * a)), face = [[p[1][2] - p[0][2], p[2][2] - p[1][2]], [p[2][2] - p[3][2], p[3][2] - p[0][2]]].map(([x, z]) => { const l = Math.hypot(cell, x, z); return { steep: l / cell, n: [-x / l, -z / l, cell / l] }; }), slope = (face[0].steep + face[1].steep) / 2, share = near ? few(p[0][0], p[0][1]) : 1; // the sink is straight down, so on a steep side the leaves are put further out, clear of the dark inside
     for (let k = 0; k < cell * cell * (near ? leaves * share : leaves / 15) * Math.min(3, slope); k++) {
@@ -272,12 +272,12 @@ export function pampas(m, f, u, o, y, { high = 2.4, r = 1.1, plumes = 16, tones 
 const IVY_COAT = [0x31471b, 0x3c5423, 0x2a3e18, 0x466028, 0x516630, 0x364b22].map((h) => of('render', h));
 const IVY_DEEP = of('render', 0x2b3d1b);
 const IVY_BROAD = of('render', 0x3a5023);
-// Ivy grown over the face of a wall, hung in lumps, leaf by leaf close to. Any frame, a leaning one too. spread: (u, y) => how thick it is there, nothing at 0 and a full coat from 1; deep: how far the thickest stands off the wall.
-export function ivyCoat(m, f, { u0, u1, y0, y1, o = 0, spread, deep = 0.22, leaves = 190, size = 0.125, looks = IVY_COAT, seed = 1 }) {
+// Ivy grown over the face of a wall, hung in lumps, leaf by leaf close to. Any frame, a leaning one too. spread: (u, y) => how thick it is there, nothing at 0 and a full coat from 1; deep: how far the thickest stands off the wall; shade: what is dark behind its leaves, if not green.
+export function ivyCoat(m, f, { u0, u1, y0, y1, o = 0, spread, deep = 0.22, leaves = 190, size = 0.125, looks = IVY_COAT, shade = null, seed = 1 }) {
   const near = m.level > 2, fine = m.level > 1;
   const lump = (u, y) => 0.55 + 0.45 * Math.sin(u * 2.1 + seed) * Math.sin(y * 1.7 + seed * 1.9), out = (u, y) => o + 0.03 + deep * Math.min(1, spread(u, y)) * lump(u, y);
   // The shade behind the leaves, and from further off all there is of it: strips, each from the lowest to the highest that it grows at that place.
-  const n = Math.max(2, Math.round((u1 - u0) / (near ? 0.14 : fine ? 0.4 : m.level < 1 ? 2.8 : 0.8))), broad = near ? IVY_DEEP : IVY_BROAD, ends = Array.from({ length: n + 1 }, (_, i) => { const u = u0 + ((u1 - u0) * i) / n, on = Array.from({ length: 33 }, (_, k) => y0 + ((y1 - y0) * k) / 32).filter((y) => spread(u, y) > (near ? 0.95 : 0.4)); return on.length ? [u, on[0], on.at(-1)] : null; });
+  const n = Math.max(2, Math.round((u1 - u0) / (near ? 0.14 : fine ? 0.4 : m.level < 1 ? 2.8 : 0.8))), broad = shade ?? (near ? IVY_DEEP : IVY_BROAD), ends = Array.from({ length: n + 1 }, (_, i) => { const u = u0 + ((u1 - u0) * i) / n, on = Array.from({ length: 33 }, (_, k) => y0 + ((y1 - y0) * k) / 32).filter((y) => spread(u, y) > (near ? 0.95 : 0.4)); return on.length ? [u, on[0], on.at(-1)] : null; });
   for (let i = 1; i <= n; i++) {
     const [a, b] = [ends[i - 1], ends[i]], w = (u1 - u0) / n; if (!a && !b) continue; const p = a ?? [b[0] - w / 2, (b[1] + b[2]) / 2, (b[1] + b[2]) / 2], r = b ?? [a[0] + w / 2, (a[1] + a[2]) / 2, (a[1] + a[2]) / 2], at = (u, y) => [u, o + 0.03 + deep * (near ? 0.15 : 0.5), y];
     const ring = [at(p[0], p[1]), at(r[0], r[1]), at(r[0], r[2]), at(p[0], p[2])].filter((v, k, l) => { const e = l[(k + 1) % 4]; return Math.hypot(v[0] - e[0], v[2] - e[2]) > 0.01; }); if (ring.length > 2) m.flat(f, ring, [0, 1, 0], { ...broad, color: broad.color.map((v) => v * (near ? 1 : 0.9 + 0.2 * chance(seed + i * 3.1))) });
@@ -586,5 +586,19 @@ export function prideOfMadeira(m, [x, z, y], { r, top, spikes = 0.4, long = 0.55
     if (!bloom) continue; const S = long * (0.55 + 0.5 * chance(s + 4)), rad = 0.05 + 0.035 * S, bow = (chance(s + 5) - 0.5) * 0.3, mid = (f) => { const o = at(0.03 + S * f, bow * f * f * S, 0); o[1] += 0.12 * S * f * f; return o; }, wide = (f) => rad * 1.12 * Math.min(1, 0.6 + f * 2.5) * (1 - 0.72 * f ** 2.2);
     for (let j = 0, K = near ? 6 : fine ? 3 : 1; j < K; j++) m.mesh.bar(mid(j / K), mid((j + 1) / K), wide((j + 0.5) / K) * (fine ? 0.82 : 1.1), fine ? MADEIRA_CORE : MADEIRA_BLUE[(i % 2) * 2], near ? 7 : 4);
     if (fine) for (let j = 0, K = near ? Math.round(330 * S) : 26; j < K; j++) { const f = (j + 0.5) / K, g = j * 2.39996, W = wide(f), o = mid(f), cg = Math.cos(g), sg = Math.sin(g), z3 = (near ? 0.0115 : 0.034) * (0.8 + 0.5 * chance(s + j)), dir = A.map((q, t2) => q * cg + B[t2] * sg), sd = A.map((q, t2) => -q * sg + B[t2] * cg), X = (out, side, up) => o.map((q, t2) => q + dir[t2] * out + sd[t2] * side + v[t2] * up), nn = [dir[0], dir[1] + 0.35, dir[2]], nl = Math.hypot(...nn); m.mesh.blade([X(W * 0.8, -z3, -z3), X(W * 0.8, z3, -z3), X(W * 1.2, z3 * 0.9, z3), X(W * 1.2, -z3 * 0.9, z3)], nn.map((q) => q / nl), MADEIRA_BLUE[(i + j * 3) % 7], [0.65, 0.65, 1.2, 1.2]); }
+  }
+}
+
+const CUT = [0x4c5630, 0x424d2a, 0x586138, 0x3a4526].map((h) => of('render', h)), CUT_BODY = of('render', 0x3a4326);
+// A great clipped hedge cut to one flat top, whatever its plan, as the walls of green round the terrace of Tresco Abbey are (P93): `ring` its corners [x, z, top] in order round a convex plan, land (x, z) => the ground.
+// looks: its leaves; body: what stands behind them and what it comes to from afar; many: leaves to a square metre close to, `size` how long each; slope: how far its sides lean in on the way up; open: sides, by number, that run into another and need no leaves.
+export function clippedMass(m, ring, land, { looks = CUT, body = CUT_BODY, many = 38, size = 0.17, slope = 0.4, open = [], seed = 1 } = {}) {
+  if (m.level < 0.5) return; const n = ring.length, mid = [0, 1].map((k) => ring.reduce((a, p) => a + p[k], 0) / n), f = OVER_ALL, solid = { ...body, whole: true }, near = m.level > 2, e = m.level > 1 ? 0.06 : 0;
+  const head = ring.map(([x, z, y]) => { const l = Math.hypot(x - mid[0], z - mid[1]), k = (l - slope) / l; return [mid[0] + (x - mid[0]) * k, mid[1] + (z - mid[1]) * k, y - e]; }), foot = ring.map(([x, z]) => [x, z, land(x, z) - 0.4]), leaf = (p, out, s, shade) => oval(m, f, p, out.map((v) => v + 0.7 * (chance(s * 3.1 + v) - 0.5)), (near ? size : size * 1.9) * (0.7 + 0.6 * chance(s * 5.9)), looks[Math.floor(chance(s * 6.7) * looks.length)], shade * (0.8 + 0.4 * chance(s * 7.3)), s, false, true);
+  m.flat(f, head, [0, 0, 1], { ...solid, color: solid.color.map((v) => v * (near ? 1 : 1.35)) }); const thick = near ? many : many / 4, scatter = (A, B, C, out, shade, k) => { const u = [0, 1, 2].map((i) => B[i] - A[i]), v = [0, 1, 2].map((i) => C[i] - A[i]), area = Math.hypot(u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]) / 2; for (let i = 0; i < area * thick; i++) { const s = seed * 91 + k * 37.1 + i * 1.37; let a = chance(s), b = chance(s * 1.9 + 3); if (a + b > 1) [a, b] = [1 - a, 1 - b]; leaf([0, 1, 2].map((q) => A[q] + u[q] * a + v[q] * b + out[q] * 0.05), out, s, shade(A[2] + u[2] * a + v[2] * b)); } };
+  for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n, a = ring[i], b = ring[j]; let out = [b[1] - a[1], a[0] - b[0]]; const l = Math.hypot(...out), s = Math.sign(out[0] * (a[0] - mid[0]) + out[1] * (a[1] - mid[1])); out = [(out[0] / l) * s, (out[1] / l) * s, 0.15];
+    m.flat(f, [foot[i], foot[j], head[j], head[i]], out, solid); if (m.level < 2) continue; const low = Math.min(foot[i][2], foot[j][2]), high = Math.max(a[2], b[2]) - low, dark = (y) => 0.6 + 0.42 * Math.max(0, (y - low) / high);
+    if (!open.includes(i)) { scatter(foot[i], foot[j], head[j], out, dark, i * 2); scatter(foot[i], head[j], head[i], out, dark, i * 2 + 1); } scatter([mid[0], mid[1], ring.reduce((q, p) => q + p[2], 0) / n - e], head[i], head[j], [0, 0, 1], () => 1.05, 50 + i);
   }
 }
