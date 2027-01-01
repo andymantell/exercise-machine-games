@@ -3,10 +3,11 @@
 // There are two of it. sceneryMaterial(env, textures) is light, for phones. Given scans as well (scans.js) it is physically based, for machines with
 // power to spare: scanned colour, relief and roughness under the same looks, joints that sink in and shade each other, and the sky mirrored in glass.
 import * as THREE from 'three';
-import { CLOTH, WIND, windUniforms } from '../app/wind.js';
+import { CLOTH, PLANT, WIND, windUniforms } from '../app/wind.js';
 import { mirror } from './close.js';
 import { MOVES } from './cloth.js';
 import { SIDE } from './scans.js';
+import { LEAF_OPEN, SWAYS } from './sway.js';
 import { LAYER } from './textures.js';
 
 const VARY = `
@@ -199,9 +200,9 @@ export function sceneryMaterial(env, textures, scans = null, tiles = null) {
     sky?.(s);
     Object.assign(s.uniforms, { uStone: { value: textures }, uTile: { value: tiles ?? Array.from({ length: textures.image.depth }, () => new THREE.Vector2(4, 4)) }, uSkyHorizon: env.uniforms.uSkyHorizon, uSkyTop: env.uniforms.uSkyTop, uLit: env.uniforms.uLit, ...windUniforms(env), ...(scans ? { ...scans, uLevel: { value: known }, uSunDir: env.uniforms.uSunDir } : {}) });
     s.vertexShader = s.vertexShader
-      .replace('#include <common>', `#include <common>\nattribute vec2 face; attribute vec4 kind;${VARY}\n${WIND}\n${CLOTH}\n${MOVES}`)
-      .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nvec3 blown = vec3(0.0); if (kind.y > 8.5) { blown = moved(); objectNormal = clothLit; }')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed += blown; vWall = uv; vFace = face; vKind = kind;');
+      .replace('#include <common>', `#include <common>\nattribute vec2 face; attribute vec4 kind;${VARY}\n${WIND}\n${CLOTH}\n${MOVES}\n${PLANT}\n${SWAYS}`)
+      .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>\nvec3 blown = vec3(0.0); bool leaf = kind.y > ${LEAF_OPEN - 1}.5; if (leaf) { blown = swayed(); objectNormal = normalize(objectNormal + blown * 0.8); } else if (kind.y > 8.5) { blown = moved(); objectNormal = clothLit; }`)
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed += blown; vWall = uv; vFace = leaf ? vec2(0.0) : face; vKind = leaf ? vec4(kind.x, 0.0, 0.0, 0.0) : kind;');
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', `#include <common>${VARY}${FRAG.replace('TILES', textures.image.depth)}${scans ? ROOM : 'vec3 room_(vec3 lamp, float seed) { return lamp * 0.6; }'}${scans ? SCAN.replaceAll('LAYERS', known.length) : ''}`)
       .replace('#include <color_fragment>', `

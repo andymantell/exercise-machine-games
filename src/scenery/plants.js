@@ -2,6 +2,7 @@
 // leaves; trees and bushes are instances of a few clumps. Near ones are drawn full, far ones from a plainer clump.
 import * as THREE from 'three';
 import { greenery, LEAFY } from '../app/air.js';
+import { PLANT, WIND, windUniforms } from '../app/wind.js';
 import { groundTextures } from './ground.js';
 import { CloseLeaves } from './leaves.js';
 import planted from './made/gardens.gen.js';
@@ -17,11 +18,15 @@ export const seedAt = (x, z) => Math.floor(rand(x * 2.37 + z * 11.93) * 1e6);
 function leafMaterial(env, noise, instanced, reach) {
   const m = greenery(new THREE.MeshLambertMaterial({ vertexColors: true }));
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, { uNoise: { value: noise }, uTime: env.uniforms.uTime, uSkyHorizon: env.uniforms.uSkyHorizon, ...(reach && { uReach: reach }) });
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWorld; varying vec3 vOut; varying float vCard; attribute float card; uniform float uTime; uniform vec4 uReach;')
+    Object.assign(s.uniforms, { uNoise: { value: noise }, ...windUniforms(env), uSkyHorizon: env.uniforms.uSkyHorizon, ...(reach && { uReach: reach }) });
+    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vWorld; varying vec3 vOut; varying float vCard; attribute float card; uniform vec4 uReach; ${WIND}\n${PLANT}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         ${instanced ? 'vec4 w0 = modelMatrix * instanceMatrix * vec4(position, 1.0); vOut = normalize(mat3(modelMatrix) * mat3(instanceMatrix) * normal);' : 'vec4 w0 = modelMatrix * vec4(position, 1.0); vOut = normal;'}
-        vWorld = w0.xyz; vCard = card;${instanced ? reach ? ' if (distance(instanceMatrix[3].xyz, uReach.xyz) < uReach.w) transformed = vec3(0.0);' : '' : ' if (distance(position, uReach.xyz) < uReach.w) transformed -= normal * 0.5;'}`);
+        vWorld = w0.xyz; vCard = card;${instanced ? reach ? ' if (distance(instanceMatrix[3].xyz, uReach.xyz) < uReach.w) transformed = vec3(0.0);' : '' : ' if (distance(position, uReach.xyz) < uReach.w) transformed -= normal * 0.5;'}${instanced ? `
+        float away = distance(instanceMatrix[3].xyz, cameraPosition); if (away < 400.0 && transformed != vec3(0.0)) { // the wind, as leaves.js has it nearer to; farther off it could not be seen
+          vec3 big = vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz)), root = instanceMatrix[3].xyz, to;
+          ${reach ? 'to = leant(root, big.y, clamp(position.y, 0.0, 1.2));' : 'vec3 off = mat3(instanceMatrix) * (position - vec3(0.0, 0.7, 0.0)); to = length(position.xz) > 0.1 ? bent(root + vec3(0.0, 0.7 * big.y, 0.0), off, 0.9 / big.x) : vec3(0.0);'} // a palm: its head of leaves, each from the top of the trunk
+          transformed += (transpose(mat3(instanceMatrix)) * to) / (big * big) * (1.0 - smoothstep(250.0, 400.0, away)); }` : ''}`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWorld; varying vec3 vOut; varying float vCard; uniform sampler2D uNoise; uniform vec3 uSkyHorizon;')
       .replace('#include <color_fragment>', `#include <color_fragment>
         vec3 n0 = abs(vOut); vec2 q = n0.y > max(n0.x, n0.z) ? vWorld.xz : n0.x > n0.z ? vWorld.zy : vWorld.xy;

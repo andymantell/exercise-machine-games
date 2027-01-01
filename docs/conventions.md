@@ -97,6 +97,8 @@ sea is running up each bit of shore: `src/sea/wash.js` turns them into white wat
 - Move things by `uWind.w`, not by time multiplied by speed, or they jump when the wind changes. The speed is the forecast's, for 10 m up; shelter is not worked out.
 - Cloth on buildings: `clothOn(mesh)` in `src/scenery/cloth.js` marks points as they are made, and costs no script. `.staff(...)` is a flag on its staff, `.hung(p, n, u, d, free)`
   anything hung by its top edge: bunting, pennants, washing. The parts `georgeFlag`, `scillonianFlag`, `unionFlag`, `bunting` and `pennants` already use it.
+- Plants: `sways(mesh, from, root, give, size)` in `src/scenery/sway.js` roots all that was added to the mesh since it had `from` points. `plant()` does it for every garden plant (how far
+  each bends is in `GIVE`, garden.js), and so do the trees and palms of `kit/planting.js`; a new one with leaves of its own wants one call at its end. In a shader of your own, `${PLANT}` gives `bent` and `leant`.
 - A boat's flags: name the material `ensign` or `flag` and have the hoist towards the bow. `src/boats/ensign.js` does the rest, in the wind less the boat's own speed.
 
 ## Sound
