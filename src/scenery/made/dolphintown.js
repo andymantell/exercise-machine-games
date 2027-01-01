@@ -23,11 +23,11 @@ function cottage(m, f, { a, b, front, deep, top, eave, foot, look, ends = look, 
 const door = (u0, u1, y0, y1, paint) => ({ u0, u1, y0, y1, style: 'door', leaf: 'half', paint, frame: WHITE, sill: false, deep: 0.12, step: true, plain: true });
 function near462(m) {
   const { mid } = cottage(m, W, { a: 0.4, b: 14.58, front: -0.65, deep: 6.5, top: 11.1, eave: 8.55, foot: 5.5, look: TAN, ends: BROWN, holes: [gap(2.6, 3.7, 6.95, 8.1), gap(10.9, 12.0, 6.95, 8.1)], stacks: [[0.45, 1.1, 11.76], [13.85, 14.5, 11.76]], seed: 81 });
-  if (m.level > 0.5) { m.skylight(W, { u0: 2.3, u1: 2.95, mid, ridge: 11.1, o: mid + 3.55, y: 8.55, from: 0.12, to: 0.4 }); m.box(W, 14.58, 17.2, -4.6, -2.2, 5.6, 7.55, BROWN, { back: true }); m.box(W, 14.5, 17.35, -4.75, -2.05, 7.55, 7.65, of('render', 0xb5b2aa), { back: true, under: true }); } // the store against its end, under a pale flat roof
+  if (m.level < 1) m.box(W, 14.58, 17.3, -4.7, -2.1, 5.6, 7.65, BROWN, { back: true }); else { m.skylight(W, { u0: 2.3, u1: 2.95, mid, ridge: 11.1, o: mid + 3.55, y: 8.55, from: 0.12, to: 0.4 }); m.box(W, 14.58, 17.2, -4.6, -2.2, 5.6, 7.55, BROWN, { back: true }); m.box(W, 14.5, 17.35, -4.75, -2.05, 7.55, 7.65, of('render', 0xb5b2aa), { back: true, under: true }); } // the store against its end, under a pale flat roof
 }
 function far460(m) {
   cottage(m, E, { a: 1.16, b: 14.53, front: -1.01, deep: 6.16, top: 10.62, eave: 8.4, foot: 5.3, look: ASH, ends: BROWN, holes: [gap(1.75, 2.35, 6.9, 7.95), gap(3.55, 4.6, 6.4, 7.95, { bars: [2, 3] }), gap(5.75, 7.0, 6.55, 7.95, { bars: [3, 2] })], stacks: [[1.2, 1.8, 11.25], [13.85, 14.48, 11.35]], seed: 91 });
-  if (m.level > 0.5) { m.box(E, -1.5, 1.0, -4.2, -1.3, 5.3, 7.5, of('boards', 0x6c5f51), { back: true }); m.box(E, -1.65, 1.05, -4.35, -1.15, 7.5, 7.6, of('render', 0xb9bab5), { back: true, under: true }); }
+  if (m.level < 1) m.box(E, -1.6, 1.05, -4.3, -1.2, 5.3, 7.6, of('boards', 0x6c5f51), { back: true }); else { m.box(E, -1.5, 1.0, -4.2, -1.3, 5.3, 7.5, of('boards', 0x6c5f51), { back: true }); m.box(E, -1.65, 1.05, -4.35, -1.15, 7.5, 7.6, of('render', 0xb9bab5), { back: true, under: true }); }
 }
 function small461(m) { // its frame runs west along the north wall, so the side on the lane's end of the village is its back
   cottage(m, S, { a: 2.3, b: 10.5, front: -1.1, deep: 5.4, top: 8.85, eave: 7.32, foot: 4.3, look: TAN, holes: [door(5.4, 6.25, 4.85, 6.8, gloss(0x4b5d63, 'blue')), gap(7.5, 8.5, 5.7, 6.75)], behind: [gap(3.0, 4.0, 6.15, 7.1, { bars: [2, 1] })], seed: 101 });

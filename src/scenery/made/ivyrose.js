@@ -37,7 +37,8 @@ export function light(m, g, h, o, paint) {
 export const doorway = (u0, u1, y0, y1, paint, more) => ({ u0, u1, y0, y1, style: 'door', leaf: 'twin', paint, frame: paint, sill: false, deep: 0.15, step: false, lock: 'left', ...more });
 // A rendered stack with a flat slab for its cap, lead round its foot and one red pot, whose top is at `tip`.
 export function flue(m, f, { u0, u1, o0, o1, foot, cap, tip, look = FLUE, over = 0.13 }) {
-  m.box(f, u0, u1, o0, o1, foot, cap, look, { back: true }); if (m.level < 0.6) return; m.box(f, u0 - over, u1 + over, o0 - over, o1 + over, cap, cap + 0.12, look, { back: true, under: true }); if (m.level > 1) m.box(f, u0 - 0.02, u1 + 0.02, o0 - 0.03, o1 + 0.03, foot, foot + 0.72, LEAD, { back: true });
+  if (m.level < 0.6) { const e = over / 2; m.box(f, u0 - e, u1 + e, o0 - e, o1 + e, foot, cap + 0.12, look, { back: true }); return; } // from afar its slab is too thin to be drawn
+  m.box(f, u0, u1, o0, o1, foot, cap, look, { back: true }); m.box(f, u0 - over, u1 + over, o0 - over, o1 + over, cap, cap + 0.12, look, { back: true, under: true }); if (m.level > 1) m.box(f, u0 - 0.02, u1 + 0.02, o0 - 0.03, o1 + 0.03, foot, foot + 0.72, LEAD, { back: true });
   const [x, , z] = f.at((u0 + u1) / 2, (o0 + o1) / 2, 0), y = cap + 0.12; m.mesh.lathe({ x, z, sides: m.level > 2 ? 16 : 6, rings: [[0.13, y - 0.02], [0.125, tip - 0.1], [0.15, tip - 0.09], [0.15, tip], [0.09, tip], [0.085, tip - 0.1], [0.01, tip - 0.1]], ...CLAY });
 }
 // A slate with a cottage's name on it, each line of it in white letters: [name, foot, how wide].
