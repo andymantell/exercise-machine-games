@@ -352,11 +352,12 @@ export function echiumRosette(m, f, u, o, y, size, { high = 0.25, leaves = 34, s
 // A rounded heap under plants that grow close and high, such as an old clump of agapanthus, so that no light comes through between them (P354). us, os: where its corners stand; land(u, o) and high(u, o): the ground there and how far the heap stands over it.
 export function heap(m, f, us, os, land, high, look = of('render', 0x26351a)) {
   if (m.level < 1) return; const P = (u, o) => f.at(u, o, land(u, o) + high(u, o)); for (let i = 1; i < us.length; i++) for (let j = 1; j < os.length; j++) { const q = [P(us[i - 1], os[j]), P(us[i], os[j]), P(us[i], os[j - 1]), P(us[i - 1], os[j - 1])]; m.mesh.poly([q[0], q[1], q[2]], look); m.mesh.poly([q[0], q[2], q[3]], look); }
+}
 
 const STEM_BARK = of('concrete', 0x6a5f50), DEEP_LEAF = [0x2c3c22, 0x35472a, 0x24321d, 0x42552f, 0x4c5e38, 0x303e26].map((c) => of('render', c));
 // A dark evergreen tree grown into one dome of smaller domes on several leaning stems from one foot (P394, P1143). at: [x, z, y] of its foot; clear: how high its stems stand bare; r: half its breadth; high: to its top; clumps: how many domes round it.
 export function domedTree(m, [x, z, y], { clear = 1.1, r = 2.6, high = 5.6, clumps = 11, stems = 6, looks = DEEP_LEAF, bark = STEM_BARK, seed = 1 } = {}) {
-  if (m.level < 0.5) return; const up = high - clear, fine = m.level > 1, puff = (a, d, h, q, t, s) => leafMound(m, [x + Math.cos(a) * d, z + Math.sin(a) * d, y + h], q, t, { looks, many: 900, afar: looks, seed: s }), q = (k) => chance(seed * 3.1 + k * 7.7);
+  if (m.level < 0.5) return; const up = high - clear, fine = m.level > 1, puff = (a, d, h, q, t, s) => leafMound(m, [x + Math.cos(a) * d, z + Math.sin(a) * d, y + h], q, t, { looks: looks.map((l) => ({ ...l, color: l.color.map((v) => v * (0.8 + 0.6 * chance(s * 2.3))) })), many: 900, size: 0.088, afar: looks, seed: s }), q = (k) => chance(seed * 3.1 + k * 7.7);
   puff(0, 0, clear + up * 0.42, r * 0.66, up * 0.58, seed + 1); if (!fine) { if (m.level > 0.5) puff(0, 0, clear + up * 0.04, r * 0.88, up * 0.78, seed + 2); m.mesh.bar([x, y - 0.2, z], [x, y + clear + 0.4, z], 0.16, bark, 4); return; }
   for (let i = 0; i < clumps; i++) { const a = (i / clumps) * 6.2832 + q(i), low = i % 2; puff(a, r * (low ? 0.66 : 0.5), clear + up * (low ? 0.02 + 0.08 * q(i + 20) : 0.3 + 0.1 * q(i + 20)), r * (0.4 + 0.1 * q(i + 40)), up * 0.38, seed + 3 + i); }
   const f = OVER_ALL; for (const [k, h, d] of [[0.72, 0.1, -1]]) m.flat(f, Array.from({ length: 10 }, (_, i) => { const a = i * 0.6283; return [x + Math.cos(a) * r * k, z + Math.sin(a) * r * k, y + clear + up * h]; }), [0, 0, d], INSIDE);
