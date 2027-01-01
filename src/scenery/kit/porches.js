@@ -550,3 +550,15 @@ export function clearDoor(m, f, o, { u0, u1, y0, y1, sill, across = 2, up = 4, p
   for (let i = 1; i < across; i++) { const u = a + ((b - a) * i) / across; B(u - 0.012, u + 0.012, sill, t, -0.03, 0); } for (let j = 1; j < up; j++) { const y = sill + ((t - sill) * j) / up; B(a, b, y - 0.012, y + 0.012, -0.03, 0); }
   if (m.level < 3) return; const DIM = of('render', 0x2a2826), u = (hand < 0 ? u0 + e : u1 - e) - hand * 0.045; m.box(f, u - 0.012, u + 0.012, o + 0.005, o + 0.05, sill + 0.06, sill + 0.17, DIM, { under: true }); if (slot) m.box(f, (a + b) / 2 - 0.12, (a + b) / 2 + 0.12, o - 0.008, o + 0.012, sill - 0.17, sill - 0.12, DIM, { under: true });
 }
+
+const SLAB_LEAD = of('concrete', 0x6f6e71), SLAB_EDGE = of('concrete', 0x857f7a);
+// A long canopy over the doors of a terrace: a thin slab that rises a little to the wall, its foot boarded flat (the pink terrace on the Strand, P131, P597). out: how far it stands from the wall at o = 0; low, top: heights of its foot and of its front edge; wall: where it meets the wall; ends: [left, right], whether it ends there or the next house carries it on.
+export function slabCanopy(m, f, { u0, u1, out, low, top, wall = top + 0.2, look = SLAB_LEAD, edge = SLAB_EDGE, ends = [true, true] }) {
+  const W = (l) => ({ ...l, whole: true }); m.flat(f, [[u0, 0, wall], [u1, 0, wall], [u1, out, top], [u0, out, top]], [0, 0.1, 1], W(look)); m.flat(f, [[u0, 0, low], [u1, 0, low], [u1, out, low], [u0, out, low]], [0, 0, -1], W(edge)); m.flat(f, [[u0, out, low], [u1, out, low], [u1, out, top], [u0, out, top]], [0, 1, 0], W(edge));
+  if (m.level > 1) m.box(f, u0, u1, out - 0.02, out + 0.03, top - 0.05, top + 0.015, look, { under: true }); ends.forEach((e, i) => { if (e) m.flat(f, [[i ? u1 : u0, 0, low], [i ? u1 : u0, out, low], [i ? u1 : u0, out, top], [i ? u1 : u0, 0, wall]], [i ? 1 : -1, 0, 0], W(edge)); });
+}
+// A closed porch that two neighbours share under a canopy: a blind front of stone, and a door in each side, one for either house (the pink terrace on the Strand, P124, P597). u0, u1, out: its plan against the wall at o = 0; foot, head: heights of its walls; floor: what its doors stand on; stone: (frame, wall) => lays the front; side: what its sides are rendered in; doors: [left, right], each what a hole takes beside its place ({ leaf, paint, pane ... }), or null; at: [from, to], the doors' place out from the wall; high: their height.
+export function sharedPorch(m, f, { u0, u1, out, foot, floor = foot, head, stone, side: look, doors, at: [a, b], high = 2.05 }) {
+  stone(f, { u0, u1, o: out, y0: foot, top: [[u0, head], [u1, head]] });
+  doors.forEach((door, i) => { const s = i ? 1 : -1, g = f.across(i ? u1 : u0, 0, s), run = s > 0 ? [-out, 0] : [0, out], hole = s > 0 ? [-b, -a] : [a, b]; m.wall(g, { u0: run[0], u1: run[1], y0: foot, top: [[run[0], head], [run[1], head]], look, holes: door ? [{ u0: hole[0], u1: hole[1], y0: floor + 0.08, y1: floor + 0.08 + high, style: 'door', sill: false, deep: 0.07, step: false, ...door }] : [] }); });
+}
