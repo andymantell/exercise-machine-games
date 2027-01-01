@@ -108,3 +108,4 @@ const AROUND = [aroundMaiden, aroundMincarlo, aroundMerrick];
 
 const by = (h, n) => (mesh, level, b, Maker) => { const m = new Maker(mesh, level); house(m, h, n); AROUND[n](m); };
 export const RED_ROOFS = { 232632041: by(H.maiden, 0), 232632556: by(H.mincarlo, 1), 232632553: by(H.merrick, 2) };
+export { flags, board, set, hedge, low };

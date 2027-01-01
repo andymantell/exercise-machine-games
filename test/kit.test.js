@@ -6,6 +6,7 @@ import { text as settings } from '../tools/kit/index.mjs';
 import { SAMPLES } from '../tools/kit/samples.js';
 import { EXAMPLES } from '../tools/kit/examples.js';
 import { PAINTS, archDoor, archHoles, ashlar, block, brickStack, door, faced, hippedDormer, lightWall, sashBay, shiplap, streetDoor, tub, window } from '../src/scenery/kit.js';
+import { blunt, hewn } from '../src/scenery/hewn.js';
 import { TYPES, cottage, house } from '../src/scenery/kit-house.js';
 import { plant } from '../src/scenery/garden.js';
 import { Mesh } from '../src/scenery/mesh.js';
@@ -85,6 +86,13 @@ test('a block asked for a back has one at every level', () => { // the bell's ar
     const a = made((m) => block(m, f, 0, 1, 0, 0.5, 0, 1, PAINTS.white, { back }), level).arrays(); let behind = 0;
     for (let i = 0; i < a.index.length; i += 3) if ([0, 1, 2].every((k) => Math.abs(a.position[a.index[i + k] * 3 + 2] - f.at(0, 0, 0)[2]) < 1e-4)) behind++;
     assert.equal(behind > 0, back, `level ${level}, back ${back}`);
+  }
+});
+test('no part of a worn stone\'s face sinks into its pointing', () => { // the great lintel of The Forge had a bite of bare pointing at one end
+  for (let i = 0; i < 60; i++) {
+    const w = 0.1 + 0.035 * i, mesh = made((m) => hewn(m, f, blunt(0, w, 0, 0.12 + 0.005 * i, i), { color: [0.2, 0.2, 0.2] }, { seed: i * 7 + 1 })), foot = f.at(0, 0, 0)[2], out = []; let faced = 0;
+    for (let k = 2; k < mesh.position.length; k += 3) { const o = (mesh.position[k] - foot) * f.n[1]; if (o > -0.0015) { faced++; out.push(o); } }
+    assert.ok(faced > 12 && Math.min(...out) > 0.0025, `stone ${i}, ${w.toFixed(2)} m long: ${Math.min(...out).toFixed(4)}`);
   }
 });
 test('the page of the kit\'s settings says what the source does', () => {
