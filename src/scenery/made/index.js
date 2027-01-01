@@ -173,6 +173,9 @@ import { TOWNSHILL_HOUSE } from './townshill.js';
 import { GLEN_HOUSE } from './glen.js';
 import { COMMUNITY_CENTRE } from './communitycentre.js';
 import { SEASPRAY_TRESCO } from './seaspraytresco.js';
+import { NEW_GRIMSBY_SHEDS } from './newgrimsbysheds.js';
+import { STONE_HOUSE_NEW_GRIMSBY } from './stonehousenewgrimsby.js';
+import { WHITE_TERRACE_NEW_GRIMSBY } from './whiteterracenewgrimsby.js';
 import { IVY_ROSE } from './ivyrose.js';
 import { DOLPHIN_COTTAGE } from './dolphincottage.js';
 import { DOLPHIN_TOWN } from './dolphintown.js';
@@ -567,5 +570,6 @@ export const MADE = {
   ...AIRPORTFIRE,
   ...HILLFOOT,
   ...SEASPRAY_TRESCO,
+  ...WHITE_TERRACE_NEW_GRIMSBY, ...STONE_HOUSE_NEW_GRIMSBY, ...NEW_GRIMSBY_SHEDS,
   ...GLEN_HOUSE, ...COMMUNITY_CENTRE,
 };
