@@ -77,7 +77,7 @@ function hipped(m) {
   dormer(3.45, 4.8, 31.25, 31.95, 11, light(3.6, 4.65, 30.2, 31.12, [0.5], { deep: 0.06 }), [light(-2.18, -1.55, 30.3, 31.12, [], { deep: 0.05 }), light(-2.9, -2.28, 30.84, 31.12, [], { deep: 0.05 })]);
   dormer(8.1, 10.1, 31.5, 32.15, 15, light(8.4, 9.8, 30.3, 31.3, [0.5], { deep: 0.06 }), [light(-2.9, -1.75, 30.95, 31.38, [0.5], { deep: 0.05 })]);
   // the tall cream chimney up the outside of the west end
-  cementStack(m, C, -0.8, -0.28, -3.85, -2.95, { foot: C_FOOT, band: 31.9, top: 32.15, look: CREAM, inn: 0.05, rise: 0.05 }); m.box(C, -0.3, 0.02, -3.85, -2.95, C_FOOT, 29.4, CREAM, { back: true }); if (m.level > 0.5) plainPot(m, C, -0.54, -3.4, 32.18, { high: 0.35, look: of('render', 0xb4764a) });
+  cementStack(m, C, -0.8, -0.28, -3.85, -2.95, { foot: C_FOOT, band: 31.9, top: 32.15, look: { ...CREAM, whole: true }, inn: 0.05, rise: 0.05 }); m.box(C, -0.3, 0.02, -3.85, -2.95, C_FOOT, 29.4, CREAM, { back: true }); if (m.level > 0.5) plainPot(m, C, -0.54, -3.4, 32.18, { high: 0.35, look: of('render', 0xb4764a) });
   // a white post with a round head beside the way in
   if (m.level > 0.5) { const [x, , z] = C.at(1.7, 3.2, 0); m.mesh.lathe({ x, z, sides: m.level > 2 ? 18 : 8, rings: [[0.17, 26.0], [0.17, 27.45], [0.22, 27.47], [0.22, 27.53], [0.13, 27.55], [0.2, 27.66], [0.22, 27.78], [0.17, 27.92], [0.001, 27.99]], ...LIME }); }
 }
@@ -89,8 +89,8 @@ const PLATES = [[2730, -5737, 31.8, 5], [2726.4, -5736.2, 30.7, 4.4], [2733.4, -
 const MASSES = [[2732.4, -5737.6, 31, 3.3, 4], [2727.4, -5737, 29.4, 3.5, 3.5], [2724.4, -5735.8, 27.2, 3.4, 4], [2721.8, -5735, 25, 2.9, 3.8], [2735, -5739, 29.3, 2.7, 3], [2730, -5741, 28.4, 3.1, 4], [2728.6, -5733.6, 26.8, 2.7, 3.2]];
 function trees(m) {
   layeredCypress(m, { stems: BOUGHS, plates: PLATES, looks: SUNNY, many: 130, seed: 5 });
-  for (const [x, z, y, r, h] of MASSES) leafMound(m, [x, z, y], r * (m.level < 1 ? 1.2 : 1), h * (m.level < 1 ? 1.15 : 1), { looks: SUNNY, many: 260, size: 0.12, loose: 2, crown: 0.6, inside: of('render', 0x2c3612), afar: SUNNY.slice(0, 3), seed: Math.round(x * 7 + z) });
-  for (const [x, z, y, r, high, seed] of [[2747.4, -5727, 26.7, 2.9, 5.9, 4], [2748.4, -5717.8, 26.7, 2.5, 5.7, 9], [2752.2, -5714.9, 26.8, 2.4, 5.2, 13]]) domedTree(m, [x, z, y], { clear: 0.5, r, high, clumps: 11, stems: 5, looks: OLIVE, many: 640, seed });
+  for (const [x, z, y, r, h] of MASSES) leafMound(m, [x, z, y], r * (m.level < 1 ? 1.35 : 1), h * (m.level < 1 ? 1.2 : 1), { looks: SUNNY, many: 260, size: 0.12, loose: 2, crown: 0.6, inside: of('render', 0x2c3612), afar: SUNNY.slice(0, 3), seed: Math.round(x * 7 + z) });
+  for (const [x, z, y, r, high, seed] of [[2747.4, -5727, 26.7, 2.9, 5.9, 4], [2748.4, -5717.8, 26.7, 2.5, 5.7, 9], [2752.2, -5714.9, 26.8, 2.4, 5.2, 13]]) domedTree(m, [x, z, y], { clear: m.level < 1 ? 0 : 0.5, r: m.level < 1 ? r * 1.2 : r, high: m.level < 1 ? high * 1.08 : high, clumps: 11, stems: 5, looks: OLIVE, many: 640, seed });
 }
 
 // 1329040027: the tall white house behind
