@@ -5,11 +5,11 @@ import { fitted, noise, oldwall, sheet, LICHENS, hewn } from '../hewn.js';
 import { ashlar, block, boulder, chance, timber } from '../kit.js';
 import { oval, sward } from '../thicket.js';
 import { Frame, lin, LOOK } from '../parts.js';
+import { BANK } from '../wallbank.js';
 import { granite, oldBoards, POINTING as JOINTS } from '../recipes.js';
 import { LAYER } from '../textures.js';
 import { between, gloss, of, outward as side, stretch, tint, xz, lineAt } from './basics.js';
 import { uprightBoards as boards, GREY_LOOSE, GREY_RUBBLE, OLD_RUBBLE, post, laidWall } from './walls.js';
-import { BANK } from '../wallbank.js';
 
 const CUT = [0x918c80, 0x868175, 0x9a9588, 0x8a8578].map((c) => of('concrete', c));
 // A mortared wall along [u, o] points, a row of rough stones laid along its top. foot, top: [height, height] at its ends; capLong: the shortest and longest of the top stones, which stand out by `lip`.
@@ -250,6 +250,14 @@ export function plankRail(m, f, line, y, { rows, high, look, posts, foot = null,
     const [g, l] = stretch(f, line[i - 1], line[i]), n = Math.max(1, Math.round(l / gap)); for (const [a, b] of rows) m.box(g, -0.02, l + 0.02, 0, 0.035, y + a, y + b, look(a, i), { back: true, under: true });
     if (m.level > 0.5) for (let k = i > 1 ? 1 : 0; k <= n; k++) { const u = (posts && i === (posts.at ?? 1) ? posts.list[k] : (l * k) / n); if (u === undefined) break; m.box(g, u - 0.045, u + 0.045, -0.09, 0, y, y + high, look(9, k), { back: true }); if (foot && m.level > 1) m.box(g, u - 0.05, u + 0.05, -0.1, 0.02, y, y + 0.12, foot, { back: true }); }
   }
+}
+
+// A post-and-rail fence of weathered timber over rising or falling ground: line [[u, o, y], ...], y the ground at each place; squared posts about `gap` apart, `rails` rails nailed to the side `side` of them (1: +o where the line runs towards more u). high: to the top of its top rail (St Mary's Airport, P449).
+export function postAndRail(m, f, line, { high = 1.15, rails = 3, gap = 1.8, side = 1, tones = [0xb5ab98, 0xa69c89, 0xc0b7a5, 0x99907e], post = 0.06, ends = [true, true], seed = 1 } = {}) {
+  const low = m.level < 2, pick = (n, g, way) => { const h = tones[Math.floor(chance(seed + n) * tones.length)]; return low ? of('boards', h) : timber(g, h, way, n * 0.37); };
+  for (let i = 1; i < line.length; i++) { const [g, l] = stretch(f, line[i - 1], line[i]), y0 = line[i - 1][2], dy = line[i][2] - y0, n = Math.max(1, Math.round(l / gap)), at = (u) => y0 + (dy * u) / l;
+    for (let k = i > 1 || !ends[0] ? 1 : 0; k <= n - (i === line.length - 1 && !ends[1] ? 1 : 0); k++) { const u = (l * k) / n; m.box(g, u - post, u + post, -post, post, at(u) - 0.3, at(u) + high + 0.05, pick(i * 17 + k, g, 'y'), { back: true }); }
+    for (let r = 0; r < (m.level < 1 ? 1 : rails); r++) { const top = high - (r * (high - 0.1)) / rails, a = post * side, b = (post + 0.04) * side, o0 = Math.min(a, b), o1 = Math.max(a, b), d = low ? 0.13 : 0.1; for (let k = 0; k < (low ? 1 : Math.ceil(n / 2)); k++) { const p = low ? 0 : (l * k * 2) / n, q = low ? l : Math.min(l, (l * (k + 1) * 2) / n), look = pick(i * 31 + r * 7 + k, g, 'u'), P = (o, h) => [[p, o, at(p) + h], [q, o, at(q) + h]]; for (const [o, w] of [[o0, -1], [o1, 1]]) { const [A, B] = P(o, top - d), [C, D] = P(o, top); m.flat(g, [A, B, D, C], [0, w, 0], look); } for (const [h, w] of [[top, 1], [top - d, -1]]) { const [A, B] = P(o0, h), [C, D] = P(o1, h); m.flat(g, [A, B, D, C], [0, 0, w], look); } } } }
 }
 
 const SILVER = [0xa9a192, 0x9b9384, 0xb4ac9c].map((h) => of('boards', h));
@@ -497,11 +505,11 @@ export function latticeGate(m, f, u0, u1, o, y, { high = 1.7, split = 0.6, arch 
   const a = u0 + 0.08, W = u1 - u0 - 0.16, lo = mid + 0.1, H = y + high - arch - 0.06 - lo, w = 0.014; for (const s of [1, -1]) for (let c = -H; c < W; c += step) { const t0 = Math.max(0, -c), t1 = Math.min(H, W - c); if (t1 - t0 < 0.02) continue; const P = (t, e) => [s > 0 ? a + c + t + e : a + W - c - t + e, o + 0.006 * s, lo + t]; for (const k of [1, -1]) m.flat(f, [P(t0, -w), P(t0, w), P(t1, w), P(t1, -w)], [0, k, 0], paint); }
 }
 
-// Rough boulders set along the top of a wall, no two alike, some lying and some stood on edge against each other (P1284, P1285): line as in `roughWall`, [u, o, foot, top]; they sit on the heights `top`. wide: of the wall they lie across; upright: how many of them stand, 0 to 1. Close to, and bigger and fewer from the middle distance.
-export function boulderCope(m, f, line, { wide = 0.5, tones = [0x9c8f80, 0x8a7d6f, 0xaa9d8d, 0x7c7064, 0xa08c78].map(lin), upright = 0.3, long = [0.3, 0.7], seed = 1 } = {}) {
+// Rough boulders set along the top of a wall, no two alike, some lying and some stood on edge against each other (P1284, P1285): line as in `roughWall`, [u, o, foot, top]; they sit on the heights `top`. wide: of the wall they lie across; upright: how many of them stand, 0 to 1; tall: their height times this; gap: bare mortar left between them, about so much on average. Close to, and bigger and fewer from the middle distance.
+export function boulderCope(m, f, line, { wide = 0.5, tones = [0x9c8f80, 0x8a7d6f, 0xaa9d8d, 0x7c7064, 0xa08c78].map(lin), upright = 0.3, long = [0.3, 0.7], tall: stand = 1, gap = 0, seed = 1 } = {}) {
   if (m.level < 2) return; const k = m.level > 2 ? 1 : 1.5; let n = 0;
   for (let i = 1; i < line.length; i++) { const [a, p, , h] = line[i - 1], [b, q, , e] = line[i], L = Math.hypot(b - a, q - p), turn = Math.atan2(q - p, b - a), nu = (q - p) / L, no = -(b - a) / L;
-    for (let d = 0; d < L - 0.1; n++) { const c = (v) => chance(seed + n * 3.7 + v), up = c(1) < upright, l = (up ? 0.24 + 0.14 * c(2) : long[0] + (long[1] - long[0]) * c(2)) * k, tall = up ? 0.42 + 0.2 * c(3) : 0.2 + 0.2 * c(3), t = Math.min(1, (d + l / 2) / L); boulder(m, f, a + (b - a) * t + nu * wide * 0.5, p + (q - p) * t + no * wide * 0.5, h + (e - h) * t + tall * 0.34, [l * 1.1, wide * (0.85 + 0.35 * c(4)), tall], turn + 0.35 * (c(5) - 0.5), seed + n, { tones, sides: [9, 6], square: 0.45, rough: 0.1, cut: 5 }); d += l * 0.97; } }
+    for (let d = 0; d < L - 0.1; n++) { const c = (v) => chance(seed + n * 3.7 + v), up = c(1) < upright, l = (up ? 0.24 + 0.14 * c(2) : long[0] + (long[1] - long[0]) * c(2)) * k, tall = (up ? 0.42 + 0.2 * c(3) : 0.2 + 0.2 * c(3)) * stand, t = Math.min(1, (d + l / 2) / L); boulder(m, f, a + (b - a) * t + nu * wide * 0.5, p + (q - p) * t + no * wide * 0.5, h + (e - h) * t + tall * 0.34, [l * 1.1, wide * (0.85 + 0.35 * c(4)), tall], turn + 0.35 * (c(5) - 0.5), seed + n, { tones, sides: [9, 6], square: 0.45, rough: 0.1, cut: 5 }); d += l * 0.97 + gap * 2 * c(9); } }
 }
 
 // Short square posts with one slack rope looped from head to head, along a garden path (Island Fish). line: [u, o, y] of each post's foot; high: a post's height; sag: how far the rope hangs in the middle.
@@ -692,5 +700,65 @@ export function slattedFence(m, f, line, { wide = 0.14, gap = 0.035, tones = SLA
     const [u, o, y, z] = line[i], top = Math.max(z, line[i - 1]?.[3] ?? -99); if (m.level > 1) m.box(f, u - 0.045, u + 0.045, o - 0.045, o + 0.045, y - 0.4, top + 0.06, of('boards', post), { back: true }); if (i === line.length - 1) return;
     const [v, p] = line[i + 1], A = f.at(u, o, 0), B = f.at(v, p, 0), L = Math.hypot(v - u, p - o), g = new Frame(A[0], A[2], B[0] - A[0], B[2] - A[2]); if (m.level < 2) { m.box(g, 0, L, -0.03, 0.03, y - 0.3, z, of('boards', tones[0]), { back: true }); continue; }
     const n = Math.max(1, Math.round((z - y) / (wide + gap))), h = (z - y) / n; for (let k = 0; k < n; k++) m.box(g, 0, L, 0.02, 0.042, y + k * h + gap / 2, y + (k + 1) * h - gap / 2, timber(g, tones[Math.floor(chance(seed + i * 3.1 + k * 7.7) * tones.length)], 'u', k + i * 9 + seed), { back: true, under: true });
+  }
+}
+
+const CLEFT = [0x8f8b84, 0x7f7b74, 0x9d9990, 0x6f6b66, 0x8a8478];
+// Cleft chestnut paling: split pales with points, no two alike, wired a hand apart, a round stake every few metres (the boat yard at Porthloo, P700). line: [u, o, ground]; lean: how far pales and stakes go out of upright.
+export function cleftPales(m, f, line, { high = 1.0, gap = 0.115, tones = CLEFT, lean = 0.05, stake = 2.4, seed = 1 } = {}) {
+  if (m.level < 0.5) return; const WIRE = of('sheet', 0x77756f);
+  for (let i = 1; i < line.length; i++) {
+    const [a, p, ya] = line[i - 1], [b, q, yb] = line[i], [g, L] = stretch(f, [a, p], [b, q]), yat = (u) => ya + ((yb - ya) * u) / L, k = seed + i * 17.3;
+    if (m.level < 2) { m.flat(g, [[0, 0, ya + 0.1], [L, 0, yb + 0.1], [L, 0, yb + high - 0.08], [0, 0, ya + high - 0.08]], [0, 1, 0], of('boards', tones[0])); m.flat(g, [[0, 0, ya + 0.1], [L, 0, yb + 0.1], [L, 0, yb + high - 0.08], [0, 0, ya + high - 0.08]], [0, -1, 0], of('boards', tones[1])); continue; }
+    const n = Math.round(L / (m.level > 2 ? gap : gap * 2)), wide = m.level > 2 ? 0.021 : 0.042;
+    for (let j = 0; j < n; j++) {
+      const s = k + j * 2.7, u = ((j + 0.5) * L) / n + (chance(s) - 0.5) * 0.03, t = (chance(s + 1) - 0.5) * 2 * lean, e = (chance(s + 2) - 0.5) * 0.03, w = wide * (0.75 + 0.6 * chance(s + 3)), h = high - 0.1 + 0.16 * chance(s + 4), y = yat(u), look = tint(of('boards', tones[Math.floor(chance(s + 5) * tones.length)]), s, 0.2);
+      const at = (d, v) => [u + d + t * v, e, y + v], front = [at(-w, 0), at(w, 0), at(w * 0.9, h - 0.07), at(0, h), at(-w * 0.9, h - 0.07)]; for (const r of [1, -1]) m.flat(g, front.map(([x, o, v]) => [x, o + r * 0.011, v]), [0, r, 0], look); if (m.level > 2) for (const r of [1, -1]) m.flat(g, [[...at(r * w, 0)], [...at(r * w * 0.9, h - 0.07)]].flatMap(([x, o, v], z) => (z ? [[x, o + 0.011, v], [x, o - 0.011, v]] : [[x, o - 0.011, v], [x, o + 0.011, v]])), [r, 0, 0], look);
+    }
+    for (const v of [0.22, high * 0.5, high - 0.22]) m.mesh.bar(g.at(0, 0.014, ya + v), g.at(L, 0.014, yb + v), 0.005, WIRE, 3);
+    const c = Math.max(1, Math.round(L / stake)); for (let j = 0; j < c; j++) { const s = k + j * 5.1, u = (j * L) / c, d = (chance(s) - 0.5) * 2 * lean; m.mesh.bar(g.at(u, -0.05, yat(u) - 0.1), g.at(u + d, -0.05 + d, yat(u) + high + 0.08), 0.035, tint(of('boards', 0x857f76), s), m.level > 2 ? 7 : 4); }
+  }
+}
+
+const STAINED = [0xa85f24, 0x9c5720, 0xb0672b];
+// A handrail of stained timber on a slope or on the level: square balusters between two rails, a flat rail on top, a post at either end (the terrace stairs at Juliet's Garden, P1655, P635). a, b: [u, o, the top rail's height, the ground below it]; ends: whether a post stands at each; bars: false leaves the balusters out, null leaves only the rail on top.
+export function slopingRail(m, f, a, b, { gap = 0.12, tones = STAINED, ends = [true, true], post = 0.095, bars = true } = {}) {
+  if (m.level < 1) return; const [g, L] = stretch(f, a, b), at = (i) => (u) => a[i] + ((b[i] - a[i]) * u) / L, top = at(2), foot = at(3), B = (p, q, w, h, i) => { for (const [n, o, y] of [[[0, 1, 0], w, 0], [[0, -1, 0], -w, 0]]) m.flat(g, [[p[0], o, p[1] - h + y], [q[0], o, q[1] - h + y], [q[0], o, q[1] + y], [p[0], o, p[1] + y]], n, gloss(tones[i % tones.length], 'varnish')); for (const [s, v] of [[1, 0], [-1, -h]]) m.flat(g, [[p[0], -w, p[1] + v], [q[0], -w, q[1] + v], [q[0], w, q[1] + v], [p[0], w, p[1] + v]], [0, 0, s], gloss(tones[i % tones.length], 'varnish')); };
+  B([0, top(0)], [L, top(L)], 0.06, 0.045, 0); if (m.level > 1 && bars !== null) { B([0, top(0) - 0.045], [L, top(L) - 0.045], 0.022, 0.08, 1); B([0, foot(0) + 0.16], [L, foot(L) + 0.16], 0.022, 0.07, 2); }
+  ends.forEach((on, k) => { const u = k ? L : 0; if (on) block(m, g, u - post / 2, u + post / 2, -post / 2, post / 2, foot(u) - 0.25, top(u) + 0.02, gloss(tones[k], 'varnish'), { c: 0.008, back: true }); });
+  if (bars && m.level > 1) { const n = Math.max(1, Math.round(L / (m.level > 2 ? gap : gap * 2))); for (let i = 1; i < n; i++) { const u = (i * L) / n; m.box(g, u - 0.02, u + 0.02, -0.02, 0.02, foot(u) + 0.1, top(u) - 0.05, gloss(tones[i % tones.length], 'varnish'), { back: true }); } }
+}
+
+const MESHED = of('render', 0x4a7a62), THREADS = of('render', 0x2c6a50);
+// A sheet of fine netting thrown over a ruin, a stack or a fruit bed, to be seen through close to (the old pen by the barn on Bryher, P1677). rows: lines of [u, o, y] places across it, as many in each, every line from one hem to the other; it lies smoothly between them and sags by `slack` between rows.
+// gap: from thread to thread, wide: a thread's width (both far coarser than real netting, but the same share of it is open); cloth, threads: its look from further off, where it is one skin, and close to; frayed: how far its hem strays.
+export function drapedNet(m, f, rows, { gap = 0.05, wide = 0.019, slack = 0.05, cloth = MESHED, threads = THREADS, frayed = 0.06, seed = 1 } = {}) {
+  const M = rows.length - 1, N = rows[0].length - 1, at = (s, t) => { const i = Math.min(M - 1, Math.floor(s)), j = Math.min(N - 1, Math.floor(t)), a = s - i, b = t - j, q = (k) => { const p = rows[i][j][k] * (1 - b) + rows[i][j + 1][k] * b, r = rows[i + 1][j][k] * (1 - b) + rows[i + 1][j + 1][k] * b; return p + (r - p) * a; }, hem = t < 1e-6 || t > N - 1e-6 ? frayed * (noise(s * 3.1, 0, seed) - 0.5) : 0; return [q(0) + hem, q(1) + hem, q(2) - slack * 4 * a * (1 - a) + 0.05 * (noise(s * 2.3, t * 1.9, seed) - 0.5)]; };
+  const way = (s, t) => { const e = 0.05, [a, b, c, d] = [at(Math.max(0, s - e), t), at(Math.min(M, s + e), t), at(s, Math.max(0, t - e)), at(s, Math.min(N, t + e))], p = b.map((v, i) => v - a[i]), q = d.map((v, i) => v - c[i]), n = [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]], k = n[2] < 0 ? -1 : 1, l = Math.hypot(...n) || 1; return n.map((v) => (v * k) / l); };
+  const out = (n) => [f.t[0] * n[0] + f.n[0] * n[1], n[2], f.t[1] * n[0] + f.n[1] * n[1]], W = (p) => f.at(...p);
+  if (m.level < 3) { const c = m.level > 1 ? 0.5 : 1, n = Math.round(M / c), k = Math.round(N / c); for (let i = 0; i < n; i++) for (let j = 0; j < k; j++) { const a = i * c, b = j * c; m.mesh.blade([W(at(a, b)), W(at(a + c, b)), W(at(a + c, b + c)), W(at(a, b + c))], out(way(a + c / 2, b + c / 2)), cloth, [1, 1, 1, 1].map(() => 0.85 + 0.3 * noise(a, b, seed + 3))); } return; }
+  const far = (a, b) => Math.hypot(...a.map((v, i) => v - b[i])), lay = (along, across, point) => { // threads one way: each follows the sheet, `along` squares of it
+    let wideness = 0; for (let j = 0; j < across; j++) wideness = Math.max(wideness, ...Array.from({ length: along + 1 }, (_, i) => far(point(i, j), point(i, j + 1)))); const n = Math.round((wideness * across) / gap), steps = along * 2;
+    for (let k = 0; k <= n; k++) { const c = (k / n) * across, line = Array.from({ length: steps + 1 }, (_, i) => point(i / 2, c)), side = Array.from({ length: steps + 1 }, (_, i) => { const a = point(i / 2, Math.max(0, c - 0.02)), b = point(i / 2, Math.min(across, c + 0.02)), l = far(a, b) || 1; return b.map((v, j) => ((v - a[j]) / l) * (wide / 2)); });
+      for (let i = 0; i < steps; i++) { const a = line[i], b = line[i + 1], p = side[i], q = side[i + 1], s = along === M ? (i + 0.5) / 2 : c, t = along === M ? c : (i + 0.5) / 2, tone = 0.8 + 0.4 * noise(s * 1.3, t * 1.3, seed + 3); m.mesh.blade([W(a.map((v, j) => v - p[j])), W(a.map((v, j) => v + p[j])), W(b.map((v, j) => v + q[j])), W(b.map((v, j) => v - q[j]))], out(way(s, t)), threads, [tone, tone, tone, tone]); } } };
+  lay(M, N, (i, j) => at(Math.min(M, i), Math.min(N, j))); lay(N, M, (i, j) => at(Math.min(M, j), Math.min(N, i)));
+}
+
+const BARKED = [0xa09a8d, 0x918a7d, 0xaca699].map((c) => of('boards', c));
+// A garden arch of rough round poles with the bark off: pairs of posts, a rail along each side with a brace up to it from every post, short poles laid across the top (Higher Trenoweth, P335, P1170). line: the front posts' places along u; o0, o1: its back and front rows; foot: the ground; top: the rails; r: how thick the posts are.
+export function poleArch(m, f, { line, o0, o1, foot, top, r = 0.05, across = 7, seed = 1 }) {
+  if (m.level < 1) return; const n = m.level > 2 ? 8 : 4, look = (i) => BARKED[Math.floor(chance(seed + i * 2.3) * 3)], bar = (a, b, k, i) => m.mesh.bar(f.at(...a), f.at(...b), k, look(i), n), [a, b] = [line[0], line.at(-1)], rows = o0 === o1 ? [o0] : [o0, o1];
+  rows.forEach((o, j) => { line.forEach((u, i) => { bar([u, o, foot - 0.3], [u + 0.03 * (chance(seed + i) - 0.5), o, top], r, i + j * 5); if (m.level > 1) for (const s of [-1, 1]) { const v = u + s * 0.42; if (v > a - 0.01 && v < b + 0.01) bar([u, o, top - 0.5], [v, o, top - 0.02], r * 0.62, i + s + 9); } }); bar([a - 0.16, o, top + r * 0.6], [b + 0.16, o, top + r * 0.9], r * 0.95, j + 20); });
+  if (m.level > 1 && rows.length > 1) for (let i = 0; i < across; i++) { const u = a + ((b - a) * i) / (across - 1); bar([u, o0 - 0.15, top + r * 2.1], [u + 0.04 * (chance(seed + i * 3) - 0.5), o1 + 0.15, top + r * 2.2], r * 0.6, i + 30); }
+}
+
+// A painted rail round a terrace: square posts, a hand rail, a thin bar a little under it and a board at the foot, and between each two posts a V of thin braces from the bar down to the middle of the board (Porth Hellick House, P594). line: the corners as [u, o]; y: the floor; posts: at most so far apart; from: how high over the floor the board lies.
+export function veeRail(m, f, line, y, { high = 0.85, posts = 2, post = 0.1, paint = gloss(0x2f5a80), from = 0.06 } = {}) {
+  if (m.level < 2) paint = { ...paint, whole: true };
+  for (let i = 1; i < line.length; i++) {
+    const [g, L] = stretch(f, line[i - 1], line[i]), n = Math.max(1, Math.round(L / posts)), d = L / n, top = y + high, bar = y + high * 0.76;
+    if (m.level < 1) { m.box(g, 0, L, -0.03, 0.03, y + high * 0.45, top, paint, { back: true }); continue; }
+    m.box(g, 0, L, -0.045, 0.045, top - 0.05, top, paint, { back: true, under: true }); m.box(g, 0, L, -0.03, 0.03, y + from, y + from + 0.08, paint, { back: true, under: true }); for (let j = i > 1 ? 1 : 0; j <= n; j++) m.box(g, j * d - post / 2, j * d + post / 2, -post / 2, post / 2, y - 0.05, top + 0.04, paint, { back: true });
+    if (m.level < 2) continue; m.box(g, 0, L, -0.015, 0.015, bar - 0.03, bar, paint, { back: true, under: true }); for (let j = 0; j < n; j++) for (const [a, b] of [[j * d + post / 2, (j + 0.5) * d], [(j + 1) * d - post / 2, (j + 0.5) * d]]) m.mesh.bar(g.at(a, 0, bar - 0.06), g.at(b, 0, y + from + 0.08), 0.02, paint, m.level > 2 ? 6 : 4);
   }
 }

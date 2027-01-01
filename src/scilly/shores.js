@@ -13,6 +13,7 @@
 // And the grown bank of earth over Green Bay's beach below the Town, Bryher, which it has for great boulders (P146, P624).
 // The bank south of it: P860 from the path along it, P69 and P70 from the air, which give the places. Shapes are by eye, and so is what trees hide of the rocks today.
 // And the slip at Old Town, St Mary's, and the green above it, where the survey took the slab and the boats laid up for boulders (P240, P1115, P536).
+// And the turf bank over the white beach before the most westerly house of Bryher, which it has for great boulders (P38, P94).
 export default [{
   "clear": [[1397, -6209], [1397, -6212], [1402, -6214], [1408, -6210], [1412, -6208.3], [1416, -6206.3], [1421, -6204], [1428, -6201], [1435, -6198], [1441, -6196], [1446, -6193.5], [1450, -6193], [1454, -6195], [1457, -6200], [1457.5, -6203], [1461, -6202], [1461, -6185], [1456.5, -6183.3], [1442.6, -6189.4], [1428.3, -6195.5], [1415.3, -6201]],
   "stones": [[1448.4, -6190.3, 1.45, 0.85, 0.5, 0.2]],
@@ -81,5 +82,11 @@ export default [{
   "stones": [], "lines": [], "mat": [], "strewn": []
 }, {
   "clear": [[-84.6, -815], [-84.6, -820.4], [-86.9, -822.3], [-91.9, -826.3], [-95.4, -829], [-97.5, -830.2], [-99.5, -830.1], [-102.5, -826], [-109.2, -819.1], [-109.9, -814.5], [-110.2, -807.6], [-110.2, -799], [-103, -799], [-103, -806], [-95, -806], [-88, -812]],
+  "stones": [], "lines": [], "mat": [], "strewn": []
+}, {
+  "clear": [[-2617.8, -4764.7], [-2637.0, -4754.0], [-2629.4, -4734.2], [-2623.4, -4719.2], [-2616.4, -4702.5], [-2607.3, -4689.3], [-2600.1, -4679.5], [-2588.8, -4685.9], [-2589.6, -4703.7], [-2594.1, -4714.9], [-2597.3, -4725.8], [-2599.0, -4735.1], [-2603.1, -4746.5], [-2608.4, -4755.0]],
+  "stones": [], "lines": [], "mat": [], "strewn": []
+}, {
+  "clear": [[566.1, -647.6], [546.5, -637.6], [528.5, -628.9], [510.0, -621.2], [492.4, -614.0], [485.5, -609.8], [479.5, -615.3], [484.1, -628.6], [511.1, -641.8], [539.0, -653.1], [560.5, -659.1]],
   "stones": [], "lines": [], "mat": [], "strewn": []
 }];

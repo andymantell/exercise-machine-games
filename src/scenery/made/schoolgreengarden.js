@@ -1,6 +1,7 @@
 // What stands round School House, Green, Greenside with its cafe, Beach Cottage and Shoreline at Old Grimsby, Tresco (P1296, P1354, P1249, P1250, P1335, P1294, P40, P1323, P1221, P276, P1305): the school's dry wall and the
 // planted bank behind it, its blue gate, brick paths, terrace and bicycles; Green's hedged lawn with its parasol, steamer chairs and palms; the cafe's blue pickets; Beach Cottage's terrace between low walls.
 // Plants that stand on the land itself, the lane and the ground: tools/scenery/own/schoolgreen.json.
+// The high wall and the brick path beside it lie as Seaspray's cameras have them (P1354): the wall leans in towards the green.
 // Judged: how far out the school's front wall stands (its photographs and the laser survey differ by up to 3 m: it is set between them), the lane behind Beach Cottage, the back of each bank.
 // Left out: people, the cafe's tables behind its fence, the trellis and white wing of Seaspray next door.
 import { chance } from '../kit.js';
@@ -24,7 +25,7 @@ const between = (line, u) => { for (let i = 1; i < line.length; i++) if (u <= li
 const seats = (m, f, u, o, y, places) => { for (const [a, b] of places) teakChair(m, f, a, b, y, Math.atan2(u - a, o - b), 0x847a6c); };
 
 // --- School House
-const Y = 3.05, LEFT = [[-0.35, 7.4], [2.4, 7.95], [4.95, 8.4]], RIGHT = [[6.25, 8.65], [9, 9.15], [12.5, 9.8], [16.5, 10.25]];
+const Y = 3.05, LEFT = [[-0.35, 7.4], [2.4, 7.95], [4.95, 8.4]], RIGHT = [[6.25, 8.65], [9, 9.15], [12.5, 9.8], [15.3, 10.1]];
 const bank = (line, deep, high) => (u, o) => { const e = between(line, u), t = Math.min(1, Math.max(0, (o - (e - deep)) / (deep - 0.5))); return Y + high * t * t * (3 - 2 * t); };
 const leftBank = bank(LEFT, 2.4, 0.95), rightBank = bank(RIGHT, 2.7, 0.95);
 const BORDER_LEFT = [ // from the house's corner to the gate, over the wall's head and behind it (P1296)
@@ -32,8 +33,8 @@ const BORDER_LEFT = [ // from the house's corner to the gate, over the wall's he
   ['silverbush', 3.2, 8.15, 1.1], ['purpleechium', 2.9, 6.5, 1.9], ['purpleechium', 3.3, 6.8, 1.5], ['purpleechium', 3.6, 6.3, 1.3], ['pinkpelargonium', 3.35, 7.5, 0.8], ['pinkpelargonium', 3.9, 7.7, 0.75], ['leafy', 4.0, 7.95, 0.7], ['magentadaisies', 4.3, 8.0, 0.6], ['silverbush', 4.3, 8.3, 0.8], ['heathery', 4.8, 8.35, 0.95], ['purpleechium', 4.6, 7.1, 1.1], ['leafy', 4.9, 7.6, 0.6], ['evergreen', 0.9, 4.4, 1.5], ['evergreen', 2.6, 4.4, 1.8], ['roundbush', 0.5, 2.6, 1.3]];
 const BORDER_RIGHT = [ // from the gate to the brick path: P1354 from above, P1296 from the green
   ['gazania', 6.35, 8.4, 0.7], ['silverbush', 6.95, 9.05, 1.0], ['leafy', 7.7, 8.7, 0.8], ['magentadaisies', 7.2, 8.2, 0.75], ['magentadaisies', 7.9, 8.3, 0.7], ['heathery', 8.4, 8.9, 1.0], ['daisies', 7.0, 8.95, 0.45], ['mesem', 8.5, 9.25, 0.6], ['redice', 9.3, 9.25, 0.5], ['daisies', 9.0, 9.3, 0.5], ['golddaisies', 9.9, 9.35, 0.9], ['gazania', 10.4, 9.5, 0.75], ['mesem', 10.9, 9.65, 0.6], ['silvermat', 9.8, 8.7, 0.7],
-  ['leafy', 11.3, 9.1, 0.8], ['greenaeonium', 11.2, 9.55, 0.6], ['daisies', 11.9, 9.65, 0.7], ['daisies', 12.3, 9.95, 0.7], ['mesem', 12.1, 9.5, 0.5], ['freshaeonium', 12.9, 9.1, 0.9], ['greenaeonium', 13.5, 9.5, 0.9], ['freshaeonium', 13.8, 8.9, 0.7], ['bronzebush', 14.1, 9.7, 0.8], ['mesem', 14.7, 10.05, 0.6], ['golddaisies', 15.3, 9.7, 0.9], ['gazania', 15.9, 9.9, 0.8], ['gazania', 15.4, 10.1, 0.6], ['straps', 12.9, 10.1, 0.5],
-  ['olearia', 7.5, 6.9, 2.3], ['roundbush', 9.1, 7.5, 1.9], ['roundbush', 8.0, 5.5, 1.4], ['bronzebush', 9.6, 8.0, 1.1], ['roundbush', 10.8, 7.9, 1.1], ['leafy', 12.0, 7.6, 1.1], ['roundbush', 13.1, 7.6, 1.2], ['mirrorbush', 14.6, 7.9, 1.3], ['roundbush', 15.6, 7.7, 1.4], ['mirrorbush', 15.7, 5.9, 1.4], ['roundbush', 15.5, 4.3, 1.2], ['leafy', 15.7, 2.9, 0.9], ['daisies', 14.9, 6.1, 0.6], ['daisies', 11.6, 7.1, 0.45]];
+  ['leafy', 11.3, 9.1, 0.8], ['greenaeonium', 11.2, 9.55, 0.6], ['daisies', 11.9, 9.65, 0.7], ['daisies', 12.3, 9.95, 0.7], ['mesem', 12.1, 9.5, 0.5], ['freshaeonium', 12.9, 9.1, 0.9], ['greenaeonium', 13.5, 9.5, 0.9], ['freshaeonium', 13.8, 8.9, 0.7], ['bronzebush', 14.1, 9.7, 0.8], ['mesem', 14.2, 9.9, 0.6], ['golddaisies', 14.5, 9.6, 0.9], ['gazania', 15.0, 9.8, 0.8], ['gazania', 14.8, 10.0, 0.6], ['straps', 12.9, 10.1, 0.5],
+  ['olearia', 7.5, 6.9, 2.3], ['roundbush', 9.1, 7.5, 1.9], ['roundbush', 8.0, 5.5, 1.4], ['bronzebush', 9.6, 8.0, 1.1], ['roundbush', 10.8, 7.9, 1.1], ['leafy', 12.0, 7.6, 1.1], ['roundbush', 13.1, 7.6, 1.2], ['mirrorbush', 14.6, 7.9, 1.3], ['roundbush', 14.9, 7.4, 1.3], ['mirrorbush', 15.2, 5.9, 1.3], ['roundbush', 15.5, 4.3, 1.2], ['leafy', 15.7, 2.9, 0.9], ['daisies', 14.9, 6.1, 0.6], ['daisies', 11.6, 7.1, 0.45]];
 const raised = (m, rows, land) => rows.filter((r, i) => m.level > 2 || r[3] > 0.8 || i % 2).map(([kind, u, o, size], i) => [kind, u, o, land(u, o) - 0.06, size, i * 1.7]);
 
 export function schoolYard(m) {
@@ -42,11 +43,11 @@ export function schoolYard(m) {
   for (const [line, seed] of [[LEFT, 5], [RIGHT, 11]]) dryWall(m, f, line.map(([u, o], i) => [u, o, 2.65, 4.0 + 0.1 * Math.sin(i * 2.1 + seed)]), 1, seed, 0.44);
   lineWall(m, f, [[-0.3, 0.2], [-0.35, 7.3]], { foot: 2.7, top: [4.0, 3.95], wide: 0.42, seed: 3, how: RUBBLE, cap: COPE });
   // and the high one along the brick path, its head set with great stones
-  lineWall(m, f, [[16.85, 0.1], [16.75, 10.25]], { foot: 2.6, top: [4.62, 4.42], wide: 0.5, seed: 9, how: RUBBLE, cap: COPE });
-  if (fine) boulderLine(m, f, [[16.85, 0.2, 4.95], [16.8, 5, 4.86], [16.75, 10.2, 4.78]], 4.5, 4.9, { looks: COPE, wide: 0.5, size: 0.5, seed: 4, round: true });
+  lineWall(m, f, [[16.85, 0.1], [15.45, 9.9]], { foot: 2.6, top: [4.62, 4.42], wide: 0.5, seed: 9, how: RUBBLE, cap: COPE });
+  if (fine) boulderLine(m, f, [[16.83, 0.2, 4.95], [16.15, 5, 4.86], [15.46, 9.85, 4.78]], 4.5, 4.9, { looks: COPE, wide: 0.5, size: 0.5, seed: 4, round: true });
   picketGate(m, f, 5.06, 6.14, 8.5, 3.0, { high: 1.28, rise: 0.1, paint: BLUE, gap: 0.03, boards: 7 }); if (!fine) { set(m, f, m.level > 0.5 ? [['olearia', 1.6, 5.8, 3.5, 1.9], ['olearia', 7.4, 6.9, 3.3, 1.9]] : []); return; }
   for (const u of [5.0, 6.2]) m.box(f, u - 0.05, u + 0.05, 8.36, 8.46, 2.8, 4.25, BLUE, { back: true });
-  mat(m, f, [-0.1, 4.95], (u) => between(LEFT, u) - 2.4, (u) => between(LEFT, u) - 0.1, leftBank, { rough: 0.5, thick: 34 }); mat(m, f, [6.3, 16.5], (u) => between(RIGHT, u) - 2.7, (u) => between(RIGHT, u) - 0.1, rightBank, { rough: 0.5, thick: 34 });
+  mat(m, f, [-0.1, 4.95], (u) => between(LEFT, u) - 2.4, (u) => between(LEFT, u) - 0.1, leftBank, { rough: 0.5, thick: 34 }); mat(m, f, [6.3, 15.2], (u) => between(RIGHT, u) - 2.7, (u) => between(RIGHT, u) - 0.1, rightBank, { rough: 0.5, thick: 34 });
   set(m, f, raised(m, BORDER_LEFT, leftBank)); set(m, f, raised(m, BORDER_RIGHT, rightBank));
   nameplate(m, f, 9.5, 10.16, 4.83, 4.95, [['school house', 4.865, 0.56]], 0.05, 0.03);
   // brown grass by the door, the terrace of buff slabs, and its table for eight
@@ -56,7 +57,7 @@ export function schoolYard(m) {
   for (const [u, way, paint, lean] of [[5.85, 1, gloss(0x3a3f45), 0.14], [7.5, -1, gloss(0x55606a), 0.16], [8.5, 1, gloss(0x30343a), 0.2]]) bicycle(m, f, u, 0.42, Y, { way, paint, lean });
   cabbagePalm(m, f, 14.3, 8.1, 3.7, 5.2, [[14.35, 8.15, 5.95, 1.5]]); cabbagePalm(m, f, 12.9, 6.3, 3.1, 4.0, [[12.0, 5.9, 5.6, 1.7], [14.1, 5.6, 5.85, 1.6]]);
   // brick in a herringboneRing: up beside the wall, and along the front to the gate and the lane
-  const high = Y + 0.02; herringboneRing(m, f, [[17.45, -10], [18.75, -10], [18.95, 11.2], [17.55, 11.2]], high, { seed: 2 }); herringboneRing(m, f, [[6.3, 10.4], [17.6, 11.3], [17.6, 12.5], [6.3, 11.6]], high - 0.02, { seed: 3 }); herringboneRing(m, f, [[-1.6, 9.5], [6.3, 10.4], [6.3, 11.6], [-1.6, 10.6]], high - 0.02, { seed: 5 }); herringboneRing(m, f, [[4.95, 8.55], [6.25, 8.7], [6.5, 10.42], [4.7, 10.22]], high, { seed: 7 });
+  const high = Y + 0.02; for (const ring of [[[18.95, -12.02], [17.98, -0.91], [16.9, -1.11], [17.72, -12.24]], [[17.98, -0.91], [17.29, 7.91], [16.16, 7.7], [16.9, -1.11]], [[17.29, 7.91], [17.03, 11.52], [15.8, 11.3], [16.16, 7.7]]]) herringboneRing(m, f, ring, high, { seed: 2 }); herringboneRing(m, f, [[6.3, 10.4], [15.9, 11.15], [16.2, 12.35], [6.3, 11.6]], high - 0.02, { seed: 3 }); herringboneRing(m, f, [[-1.6, 9.5], [6.3, 10.4], [6.3, 11.6], [-1.6, 10.6]], high - 0.02, { seed: 5 }); herringboneRing(m, f, [[4.95, 8.55], [6.25, 8.7], [6.5, 10.42], [4.7, 10.22]], high, { seed: 7 });
   panelFence(m, f, [[-1.0, -0.35], [-0.3, 0.1]], 2.95, { high: 1.2, tones: DARK });
   // the store's ivy, grown over its end and up its sheets
   set(m, f, [['creeper', 11.0, -11.3, 5.07, 0.7, 1], ['creeper', 11.5, -11.0, 5.22, 0.7, 2], ['creeper', 12.2, -11.2, 5.17, 0.65, 11], ['creeper', 11.1, -10.4, 5.37, 0.65, 7], ['creeper', 11.7, -10.1, 5.47, 0.55, 12], ['creeper', 11.0, -9.6, 5.57, 0.55, 13], ['mirrorbush', 10.5, -11.9, 3.0, 2.4, 3], ['leafy', 11.9, -12.2, 3.0, 2.2, 4], ['leafy', 10.2, -10.4, 3.0, 2.2, 14], ['creeper', 14.6, -8.5, 5.62, 0.7, 5], ['creeper', 15.0, -9.1, 5.57, 0.7, 6], ['creeper', 15.1, -9.8, 5.32, 0.7, 8], ['creeper', 15.2, -10.5, 5.12, 0.7, 10], ['creeper', 15.3, -11.1, 4.72, 0.75, 15], ['mirrorbush', 15.5, -10.6, 3.2, 2.0, 16], ['leafy', 15.3, -11.7, 3.0, 2.0, 9]]);
