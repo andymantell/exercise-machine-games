@@ -77,13 +77,18 @@ SIGNS = {
     "warleggan": ("WARLEGGAN", "tinos", 400, 1.0, 0.06, 0, 0),  # pale letters on small slates by the doors of Church Street's terrace (P1424), as is the next
     "minalto": ("MINALTO", "tinos", 400, 1.0, 0.06, 0, 0),
     "grenofen": ("GRENOFEN", "tinos", 400, 1.0, 0.04, 0, 0),  # white, cut in a slate in the garden wall (P1517)
+    "aldersyde": ("Aldersyde", "tinos", 400, 1.0, 0.03, 0, 0.006),  # pale on a small slate by the door; too small to be sure of its typeface (P1383)
     "seapink": ("SEAPINK", "tinos", 400, 1.0, 0.05, 0, 0.004),  # white, cut in a slate on the wall by the gate (P1303)
     "samphire": ("SAMPHIRE", "tinos", 400, 1.0, 0.05, 0, 0.004),  # its neighbours' (P1309)
     "starfish": ("STARFISH", "tinos", 400, 1.0, 0.05, 0, 0.004),  # its neighbours' (P1309)
+    "farmhouse": ("FARMHOUSE", "tinos", 400, 1.0, 0.05, 0, 0.004),  # white on small slates by the doors at Abbey Farm, the estate's own (P1241, P1307), as are the next two
+    "curlew": ("CURLEW", "tinos", 400, 1.0, 0.05, 0, 0.004),
+    "snipe": ("SNIPE", "tinos", 400, 1.0, 0.05, 0, 0.004),
     "seahorse": ("SEA HORSE", "tinos", 400, 1.0, 0.05, 0, 0.004),  # its neighbours' (P1295)
     "sunfish": ("SUNFISH", "tinos", 400, 1.0, 0.05, 0, 0.004),  # its neighbours' (P1352)
     "sandpiper": ("SANDPIPER", "cinzel", 700, 0.86, 0.0, 0, 0),  # in the shop window, a flared roman (P1123)
     "sandpiper wall": ("sandpiper", "uncial-antiqua", 400, 1.0, 0.06, 0, 0),  # pale blue round letters painted under it (P1123)
+    "daymark": ("TE 1637", "cabin", 700, 0.98, 0.06, 0.12, 0),  # cut in the Daymark's stone and standing out of it under the paint (P1057); plain strokes, their typeface judged
 }
 FINE = 0.012  # how far a curve may stray from its chords, in capitals
 

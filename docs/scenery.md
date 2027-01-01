@@ -36,9 +36,10 @@ Made one at a time. Positions, plans and heights are off the LiDAR and OpenStree
 
 | Landmark | Published fact used | Note |
 |---|---|---|
-| St Martin's Daymark | 1683, about 11 m | drum, ledge, blunt cone and six bands measured off two aerial photographs of 28 June 2018; the ring of stones at its foot is by eye |
-| Trig pillar by it | | place measured on the same photographs, size **the standard pillar's**, 1936 (when the first were built) **assumed** |
-| Ruin and concrete slab by it | | plan and heights off the photographs and the LiDAR; no date found, so it always stands |
+| St Martin's Daymark | 1683, about 11 m | `made/daymark.js`: solved from six photographs with the laser survey; drum, ledge, blunt cone, bands, the walled-up doorway and the carved TE 1637 on its west side; the coursing on the other sides **judged** |
+| Trig pillar by it | | place measured, size **the standard pillar's**, 1936 (when the first were built) **assumed** |
+| Signal station's ruin and concrete slab by it | about 1804 to 1815 | walls, doorway, fireplace and stump measured off the same photographs and the survey; it always stands |
+| Smaller ruin south of it | | every stone of its south face off one photograph (P1058); how deep they go **judged** |
 | Bishop Rock | 1858, raised by 1887; 49 m; light 44 m above high water (Trinity House); helideck 1976 (Wikipedia) | before 1976 it has no helideck. The LiDAR only caught its foot |
 | Round Island | 1887, light 55 m above high water | |
 | St Agnes | first lit 1680 | top 48.8 m above sea by LiDAR |
@@ -264,7 +265,7 @@ These finishes were added to `WALLS` for them:
 
 At 184 outlines the 2023 laser survey finds nothing standing (gone, newer, or very low). Glasshouses are kept, since the laser goes through glass. So are any the
 360s show. Of the rest, 45 with flat ground are left out, and 12 whose map number is later than the survey are
-drawn from 2024 (**an inference** from the number, not a known date). One of these, 1329040168 north of the white pavilion on Par Beach's cricket field, is left out (`made/parbeach.js`): the field is shown as in 2012, nothing stands there in the laser survey or in four photographs of 2011 to 2016, and its walls, roof and height were guesses. A swimming pool drawn as a building is left out too.
+drawn from 2024 (**an inference** from the number, not a known date). The small hut 1025182559 on the bank below Soleil d'Or, Bryher, is drawn from 2019, for it is not in P627 of April 2018 (**an inference** too: nothing says when it was built). One of these, 1329040168 north of the white pavilion on Par Beach's cricket field, is left out (`made/parbeach.js`): the field is shown as in 2012, nothing stands there in the laser survey or in four photographs of 2011 to 2016, and its walls, roof and height were guesses. A swimming pool drawn as a building is left out too.
 
 Where a 360 and an earlier photograph disagreed, the roof was taken from the 360, which looks down on it, and the wall from the photograph, which is nearer. One Bryher polytunnel outline (row 2100 of `buildings.json` before this) is an open field in the 360. The café on Porthcressa has a curved
 roof with plants growing on it. Harry's Walls, one other ruin and four sunken bunkers were being drawn as roofed buildings, and are left out.
