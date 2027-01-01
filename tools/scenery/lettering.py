@@ -22,6 +22,7 @@ from shapely.ops import unary_union
 SIGNS = {
     "farmer brown": ("FARMER BROWN'S", "arimo", 700, 0.92, 0.07, 0.12, 0.02),  # black on a white board in the gable of a bulb shop (P1565), as is the next
     "bulb shop": ("BULB SHOP", "arimo", 700, 0.92, 0.07, 0.12, 0.02),
+    "periglis cottage": ("PERIGLIS COTTAGE", "tinos", 700, 1.15, 0.12, 0.1, 0.01),  # small dark capitals on the blue board under its window (P51)
     "old town café": ("Old Town Café", "fondamento", "400-italic", 1.12, 0.03, 0.06, 0),  # the cafe's blue board (P1574), and the words that can be read on its painted planks
     "plank oldtowncafe": ("Old Town Cafe", "special-elite", 400, 1.1, 0.06, 0.1, 0.01),
     "plank welcome": ("WELCOME", "special-elite", 400, 1.1, 0.12, 0, 0.03),
