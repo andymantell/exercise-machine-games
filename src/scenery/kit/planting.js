@@ -221,3 +221,38 @@ export function climber(m, f, [u, o, y], [u1, y1], n = 24, seed = 1, tones = [0x
   if (m.level < 3) return; const stem = of('render', 0x7f8f4a), looks = tones.map((c) => of('render', c));
   for (let i = 0; i < n; i++) { const at = (k) => [u + (u1 - u) * k + 0.05 * Math.sin(k * 9 + seed), o + 0.06 + 0.02 * Math.sin(k * 14), y + (y1 - y) * k], p = at(i / n); m.mesh.bar(f.at(...p), f.at(...at((i + 1) / n)), 0.004, stem, 4); for (const w of [-1, 1]) oval(m, f, [p[0] + w * (0.03 + 0.05 * chance(i * 3 + seed)), p[1] + 0.02, p[2] + 0.02], [0.5 * w, 1, 0.5], 0.035 + 0.03 * chance(i * 5 + seed), looks[i % looks.length], 0.9, i + seed); }
 }
+
+// An agave or a large aloe: thick leaves out of one heart, each hollow along its middle and drawn to a point. size: how high and how far out the longest reach; slim: under 1 for an aloe's narrow ones.
+export function aloe(m, f, u, o, y, size, { leaves = 22, slim = 1, droop = 0.35, tones = [0x5f7a63, 0x527058, 0x6c866c, 0x48654f], tip = 0x8a6a48, seed = u * 5 + o } = {}) {
+  if (m.level < 1) return; const [x, , z] = f.at(u, o, 0), n = m.level > 2 ? leaves : m.level > 1 ? Math.round(leaves * 0.7) : 7, parts = m.level > 2 ? 6 : 2, K = tones.map((h) => of('render', h)), T = of('render', tip);
+  for (let i = 0; i < n; i++) {
+    const a = i * 2.39996 + chance(seed + i) * 0.4, out = 0.18 + 0.82 * (i / n), L = size * (0.8 + 0.3 * chance(seed + i * 3)), lift = 1.35 - 1.0 * out, w0 = 0.1 * size * slim, at = (t) => { const r = L * (Math.cos(lift) * t + 0.04), h = L * (Math.sin(lift) * t - droop * out * t * t * 0.9); return [x + Math.cos(a) * r, y + 0.04 + h, z + Math.sin(a) * r]; }, wide = (t) => w0 * (0.75 + 0.9 * t) * Math.pow(1 - t, 0.62) + 0.002, k = K[i % K.length], s = [-Math.sin(a), 0, Math.cos(a)];
+    for (let j = 0; j < parts; j++) { const t0 = j / parts, t1 = (j + 1) / parts, p = at(t0), q = at(t1), c0 = wide(t0), c1 = wide(t1), look = j === parts - 1 ? { ...k, color: k.color.map((v, c) => v * 0.55 + T.color[c] * 0.45) } : k, shade = [0.55 + 0.5 * t0, 0.55 + 0.5 * t0, 0.55 + 0.5 * t1, 0.55 + 0.5 * t1]; for (const e of [-1, 1]) { const N = [Math.cos(a) * -0.5 - s[0] * e * 0.45, 0.8, Math.sin(a) * -0.5 - s[2] * e * 0.45], l = Math.hypot(...N); m.mesh.blade([[p[0], p[1], p[2]], [p[0] + s[0] * e * c0, p[1] + c0 * 0.45, p[2] + s[2] * e * c0], [q[0] + s[0] * e * c1, q[1] + c1 * 0.45, q[2] + s[2] * e * c1], [q[0], q[1], q[2]]], N.map((v) => v / l), look, shade); } }
+  }
+}
+// Pampas grass: a mound of long fine leaves and pale plumes standing out of it.
+export function pampas(m, f, u, o, y, { high = 2.4, r = 1.1, plumes = 16, tones = [0x7d8560, 0x6b7450, 0x929670, 0x5d6644], plume = [0xd9bfa6, 0xcbb096, 0xe3cdb6] } = {}) {
+  if (m.level < 1) return; const [x, , z] = f.at(u, o, 0), near = m.level > 2, n = near ? 700 : m.level > 1 ? 180 : 24, K = tones.map((h) => of('render', h)), Q = plume.map((h) => of('render', h)), s = u * 3 + o; m.mesh.lathe({ x, z, sides: near ? 9 : 6, rings: [[r * 0.55, y - 0.1], [r * 0.6, y + high * 0.2], [r * 0.25, y + high * 0.4], [0.02, y + high * 0.45]], ...K[3], color: K[3].color.map((v) => v * 0.6) });
+  for (let i = 0; i < n; i++) { const a = chance(s + i * 1.7) * 6.283, e = 0.35 + 0.75 * chance(s + i * 2.9), R = r * e * 1.15, h = high * (0.62 - 0.22 * e) * (0.7 + 0.5 * chance(s + i * 4.3)), w = near ? 0.011 : m.level > 1 ? 0.025 : 0.14, c = [Math.cos(a), Math.sin(a)], P = (t) => [x + c[0] * R * (0.12 + 0.88 * t), y + h * Math.sin(Math.min(1, t * 1.25) * 1.9) * 1.05, z + c[1] * R * (0.12 + 0.88 * t)], d = [-c[1] * w, c[0] * w], parts = near ? 4 : 2; for (let j = 0; j < parts; j++) { const p = P(j / parts), q = P((j + 1) / parts), v = 1 - ((j + 1) / parts) * 0.8; m.mesh.blade([[p[0] - d[0], p[1], p[2] - d[1]], [p[0] + d[0], p[1], p[2] + d[1]], [q[0] + d[0] * v, q[1], q[2] + d[1] * v], [q[0] - d[0] * v, q[1], q[2] - d[1] * v]], [c[0] * 0.5, 0.86, c[1] * 0.5], K[i % 4], [0.5 + 0.5 * (j / parts), 0.5 + 0.5 * (j / parts), 1, 1]); } }
+  for (let i = 0; i < (m.level > 1 ? plumes : 5); i++) { const a = i * 2.4, k = 0.28 * r * Math.sqrt(i / plumes + 0.1), h = high * (0.82 + 0.25 * chance(s + i * 7)), b = [x + Math.cos(a) * k, y + high * 0.3, z + Math.sin(a) * k], t = [x + Math.cos(a) * k * 2.4, y + h, z + Math.sin(a) * k * 2.4]; m.mesh.bar(b, t, 0.008, K[2], 3); const at = (v) => b.map((c, j) => c + (t[j] - c) * (0.62 + 0.42 * v)), q = near ? 70 : m.level > 1 ? 16 : 2; for (let j = 0; j < q; j++) { const v = (j + chance(j + i)) / q, c = at(v), g = j * 2.4, w = (near ? 0.065 : m.level > 1 ? 0.1 : 0.16) * Math.sin(Math.PI * (0.12 + 0.8 * v)) + 0.01, d = [Math.cos(g) * w, 0.07 + w * 0.6, Math.sin(g) * w]; m.mesh.blade([[c[0] - d[2] * 0.22, c[1], c[2] + d[0] * 0.22], [c[0] + d[2] * 0.22, c[1], c[2] - d[0] * 0.22], [c[0] + d[0], c[1] + d[1], c[2] + d[2]]], [Math.cos(g) * 0.6, 0.8, Math.sin(g) * 0.6], Q[(i + j) % 3], [0.85, 0.85, 1.1]); } }
+}
+
+const IVY_COAT = [0x31471b, 0x3c5423, 0x2a3e18, 0x466028, 0x516630, 0x364b22].map((h) => of('render', h));
+const IVY_DEEP = of('render', 0x2b3d1b);
+const IVY_BROAD = of('render', 0x3a5023);
+// Ivy grown over the face of a wall, hung in lumps, leaf by leaf close to. Any frame, a leaning one too. spread: (u, y) => how thick it is there, nothing at 0 and a full coat from 1; deep: how far the thickest stands off the wall.
+export function ivyCoat(m, f, { u0, u1, y0, y1, o = 0, spread, deep = 0.22, leaves = 190, size = 0.125, looks = IVY_COAT, seed = 1 }) {
+  const near = m.level > 2, fine = m.level > 1;
+  const lump = (u, y) => 0.55 + 0.45 * Math.sin(u * 2.1 + seed) * Math.sin(y * 1.7 + seed * 1.9), out = (u, y) => o + 0.03 + deep * Math.min(1, spread(u, y)) * lump(u, y);
+  // The shade behind the leaves, and from further off all there is of it: strips, each from the lowest to the highest that it grows at that place.
+  const n = Math.max(2, Math.round((u1 - u0) / (near ? 0.14 : fine ? 0.4 : m.level < 1 ? 2.8 : 0.8))), broad = near ? IVY_DEEP : IVY_BROAD, ends = Array.from({ length: n + 1 }, (_, i) => { const u = u0 + ((u1 - u0) * i) / n, on = Array.from({ length: 33 }, (_, k) => y0 + ((y1 - y0) * k) / 32).filter((y) => spread(u, y) > (near ? 0.95 : 0.4)); return on.length ? [u, on[0], on.at(-1)] : null; });
+  for (let i = 1; i <= n; i++) {
+    const [a, b] = [ends[i - 1], ends[i]], w = (u1 - u0) / n; if (!a && !b) continue; const p = a ?? [b[0] - w / 2, (b[1] + b[2]) / 2, (b[1] + b[2]) / 2], r = b ?? [a[0] + w / 2, (a[1] + a[2]) / 2, (a[1] + a[2]) / 2], at = (u, y) => [u, o + 0.03 + deep * (near ? 0.15 : 0.5), y];
+    const ring = [at(p[0], p[1]), at(r[0], r[1]), at(r[0], r[2]), at(p[0], p[2])].filter((v, k, l) => { const e = l[(k + 1) % 4]; return Math.hypot(v[0] - e[0], v[2] - e[2]) > 0.01; }); if (ring.length > 2) m.flat(f, ring, [0, 1, 0], { ...broad, color: broad.color.map((v) => v * (near ? 1 : 0.9 + 0.2 * chance(seed + i * 3.1))) });
+  }
+  if (!fine) return; const many = (u1 - u0) * (y1 - y0) * (near ? leaves : leaves / 14), s0 = near ? size : size * 3;
+  for (let i = 0; i < many; i++) {
+    const s = seed * 131 + i, u = u0 + (u1 - u0) * chance(s * 1.17), y = y0 + (y1 - y0) * chance(s * 2.31), k = spread(u, y); if (k < 0.15 + 0.85 * chance(s * 3.3)) continue;
+    oval(m, f, [u, out(u, y) + 0.05 * chance(s * 5.1), y], [0.7 * (chance(s * 4.7) - 0.5), 1, 0.15 + 0.5 * chance(s * 6.3)], s0 * (0.7 + 0.7 * chance(s * 6.1)), looks[Math.floor(chance(s * 7.7) * looks.length)], 0.55 + 0.35 * lump(u, y) + 0.3 * chance(s * 8.9), s, false, true);
+  }
+}

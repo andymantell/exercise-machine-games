@@ -86,6 +86,24 @@ export function pavement(m, f, u0, u1, y, { wide = 1.15, kerb = 0.1, seed = 1, w
   const k = m.level > 1 ? Math.round((u1 - u0) / 0.95) : 1; for (let i = 0; i < k; i++) { const a = at(i, k), b = at(i + 1, k) - 0.01; if (kerb > 0.05) block(m, f, a, b, wide, wide + 0.14, -0.5, -0.015, KERB[i % 3], { c: 0.012, way: ([u, o, d]) => [u, o, y(u) + d] }); else m.flat(f, [[a, wide, y(a) - 0.02], [b, wide, y(b) - 0.02], [b, wide + 0.2, y(b) - 0.09], [a, wide + 0.2, y(a) - 0.09]], [0, 0.1, 1], KERB[i % 3]); }
 }
 
+// Bricks laid herringbone over the ground inside u0..u1, o0..o1, its height `y` a number or a sum of (u, o); `bare(u, o)`: true where beds leave it out. One sheet from further off.
+export function herringbone(m, f, u0, u1, o0, o1, y, { unit = 0.11, tones = [0x8b7a6e, 0x7c6c62, 0x95857a, 0x827066, 0x8f7c6c], bed = 0x5c5149, bare = () => false } = {}) {
+  const Y = typeof y === 'function' ? y : () => y, near = m.level > 2, K = tones.map((h) => of('concrete', h)), step = near ? 0.5 : m.level > 1 ? 1 : 2.5, nu = Math.ceil((u1 - u0) / step), no = Math.ceil((o1 - o0) / step), du = (u1 - u0) / nu, dq = (o1 - o0) / no;
+  for (let i = 0; i < nu; i++) { // the bed, in strips as long as nothing leaves them out
+    let from = null; for (let j = 0; j <= no; j++) { const a = u0 + i * du, open = j < no && !bare(a + du / 2, o0 + (j + 0.5) * dq); if (open && from === null) from = j; if (!open && from !== null) { const p = o0 + from * dq, q = o0 + j * dq, b = a + du; m.flat(f, [[a, p, Y(a, p)], [b, p, Y(b, p)], [b, q, Y(b, q)], [a, q, Y(a, q)]], [0, 0, 1], near ? of('concrete', bed) : K[0]); from = null; } }
+  }
+  if (!near) return; const n = Math.ceil((u1 - u0) / unit), k = Math.ceil((o1 - o0) / unit), g = 0.005;
+  for (let i = -1; i < n; i++) for (let j = -1; j < k; j++) { const s = (((i - j) % 4) + 4) % 4; if (s !== 0 && s !== 3) continue; const a = Math.max(u0, u0 + i * unit) + g, b = Math.min(u1, u0 + (i + (s ? 1 : 2)) * unit) - g, p = Math.max(o0, o0 + j * unit) + g, q = Math.min(o1, o0 + (j + (s ? 2 : 1)) * unit) - g; if (b - a < 0.02 || q - p < 0.02 || bare((a + b) / 2, (p + q) / 2)) continue; const c = chance(i * 3.3 + j * 7.7), e = 0.006 + 0.003 * chance(i * 5.1 + j), l = K[Math.floor(c * K.length)], t = 0.9 + 0.2 * chance(i + j * 2.3); m.flat(f, [[a, p, Y(a, p) + e], [b, p, Y(b, p) + e], [b, q, Y(b, q) + e], [a, q, Y(a, q) + e]], [0, 0, 1], { ...l, color: l.color.map((v) => v * t) }); }
+}
+
+const DARKBRICK = [0x655850, 0x6f5e55, 0x5b4f49, 0x776960, 0x6a6058].map((h) => of('concrete', h));
+// A path of brick paving along places [u, o, y], `wide` across: each brick to itself close to, one ribbon from further off.
+export function brickWalk(m, f, line, wide, tones = DARKBRICK) {
+  const at = line.map((p, i) => { const a = line[Math.max(0, i - 1)], b = line[Math.min(line.length - 1, i + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [-(b[1] - a[1]) / L, (b[0] - a[0]) / L]; return (t, up = 0) => [p[0] + n[0] * t, p[1] + n[1] * t, p[2] + up]; }), bed = of('concrete', 0x4f443c), h = wide / 2;
+  for (let i = 1; i < line.length; i++) { const P = at[i - 1], Q = at[i], mix = (t, k, up) => P(t, up).map((v, j) => v + (Q(t, up)[j] - v) * k); m.flat(f, [P(-h), P(h), Q(h), Q(-h)], [0, 0, 1], m.level > 2 ? bed : tones[1]); for (const s of [-1, 1]) m.flat(f, [P(s * h), Q(s * h), Q(s * h, -0.3), P(s * h, -0.3)], [Q(s)[0] - Q(0)[0], Q(s)[1] - Q(0)[1], 0], bed); if (m.level < 3) continue;
+    const L = Math.hypot(line[i][0] - line[i - 1][0], line[i][1] - line[i - 1][1]), n = Math.max(1, Math.round(L / 0.215)), c = Math.round(wide / 0.11), W = wide / c; for (let j = 0; j < n; j++) for (let k = 0; k < c; k++) { const a = -h + W * k + 0.004, b = a + W - 0.008, off = (k % 2) * 0.5, p = Math.max(0, (j - off) / n) + 0.004 / L, q = Math.min(1, (j + 1 - off) / n) - 0.004 / L; if (q > p) m.flat(f, [mix(a, p, 0.006), mix(b, p, 0.006), mix(b, q, 0.006), mix(a, q, 0.006)], [0, 0, 1], tones[Math.floor(chance(i * 31 + j * 3.3 + k * 7.7) * tones.length)]); } }
+}
+
 const DECKING = [0x8f857a, 0x847a70, 0x999085, 0x7b7268], UNDERDECK = of('boards', 0x3a3530);
 // Decking inside a ring of [u, o] that turns no corner inwards along o: boards gone grey laid along u, a dark gap between each and the next, its edge `deep` high (P1327).
 export function deck(m, f, ring, y, { wide = 0.14, deep = 0.22, tones = DECKING, seed = 1 } = {}) {
