@@ -183,3 +183,20 @@ export function raisedDeck(m, f, parts, y, { deep = 0.3, legs = [], braces = [],
   }
   if (m.level > 0.5) legs.forEach(([u, o, foot], i) => m.box(f, u - 0.065, u + 0.065, o - 0.065, o + 0.065, foot, y - 0.03, timber(f, tones[i % tones.length], 'y', i), { back: true })); if (m.level > 1) braces.forEach(([a, b], i) => m.mesh.bar(f.at(...a), f.at(...b), 0.06, timber(f, tones[(i + 1) % tones.length], 'y', i), 4));
 }
+
+// A closed porch of bare cast concrete between u = a and b, out to `out` from a wall at `back`: three walls with openings left in them, a plinth, and a thin slab of a roof that leans out, a pale board round its edge and a gutter along its front (P541).
+// front, left, right: its openings as for a wall; those of the sides give u0, u1 as places out from the house (o). y0: the ground; plinth: where the thicker foot ends; top: head of its walls; roof: [height at the wall, height at the front edge, how far it stands over];
+// painted: the look of the right-hand side where that is painted; ledges: its concrete sills.
+export function castPorch(m, f, { a, b, back = 0, out, y0, plinth, top, roof: [high, low, lip = 0.1], front = [], left = [], right = [], look, painted = look, ledges: sill, board, spout, cover = look }) {
+  const L = f.across(a, 0, -1), R = f.across(b, 0, 1), turned = right.map((h) => ({ ...h, u0: -h.u1, u1: -h.u0 }));
+  m.wall(f, { u0: a, u1: b, o: out, y0, top: [[a, top], [b, top]], look, holes: front }); m.wall(L, { u0: back, u1: out, y0, top: [[back, top], [out, top]], look, holes: left }); m.wall(R, { u0: -out, u1: -back, y0, top: [[-out, top], [-back, top]], look: painted, holes: turned });
+  const e = out + lip, A = a - lip, B = b + lip, T = 0.05;
+  m.flat(f, [[A, back, high], [B, back, high], [B, e, low], [A, e, low]], [0, high - low, 1], cover); m.flat(f, [[A, back, top], [B, back, top], [B, e, top], [A, e, top]], [0, 0, -1], board);
+  m.flat(f, [[A, e, top], [B, e, top], [B, e, low], [A, e, low]], [0, 1, 0], board); for (const [u, s] of [[A, -1], [B, 1]]) m.flat(f, [[u, back, top], [u, e, top], [u, e, low], [u, back, high]], [s, 0, 0], board);
+  if (m.level < 2) return;
+  // the edge of the covering over the board, the board's own foot standing down, the plinth and the sills
+  m.box(f, A - 0.02, B + 0.02, e - 0.03, e + 0.02, low - 0.01, low + T, cover, { under: true, back: true }); for (const [u, s] of [[A - 0.02, -1], [B + 0.02, 1]]) { m.flat(f, [[u, back, high - 0.01], [u, e, low - 0.01], [u, e, low + T], [u, back, high + T]], [s, 0, 0], cover); m.flat(f, [[u, back, high + T], [u, e, low + T], [u - s * 0.04, e, low + T], [u - s * 0.04, back, high + T]], [0, 0, 1], cover); }
+  m.box(f, A + 0.01, B - 0.01, e - 0.02, e + 0.004, top - 0.02, top + 0.06, board, { under: true }); gutter(m, f, A, B, e, low - 0.03, spout);
+  const ring = (y, z, p, l) => { m.box(f, a - p, b + p, out - 0.02, out + p, y, z, l, { under: true }); m.box(L, back, out, -0.02, p, y, z, l, { under: true }); }; if (plinth) ring(y0, plinth, 0.025, look);
+  if (sill) for (const [g, o, list] of [[f, out, front], [L, 0, left]]) for (const h of list) m.box(g, h.u0 - 0.06, h.u1 + 0.06, o - 0.1, o + 0.05, h.y0 - 0.075, h.y0, sill, { under: true });
+}

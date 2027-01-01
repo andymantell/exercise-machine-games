@@ -1,7 +1,7 @@
 // What stands in a garden or on a terrace: chairs, tables, parasols, barbecues, pots. Most of it stands at u, o of a frame, at height y; `turn` is round from the way the frame looks.
 import { block, timber, chance, tub } from '../kit.js';
 import { Frame, lin } from '../parts.js';
-import { gloss, of, edged, facing, paint, turnedAt, xz } from './basics.js';
+import { gloss, of, edged, facing, paint, stretch, turnedAt, xz } from './basics.js';
 import { lettering } from './lettering.js';
 import { LAYER } from '../textures.js';
 import { bulbs } from './fittings.js';
@@ -510,4 +510,13 @@ const ORANGE = [0xb9772f, 0xc28338, 0xab6c2a];
 // An armchair of oiled hardwood slats, still orange: deep seat, upright slats in its back and under its arms.
 export function slatArmchair(m, f, u, o, y, turn, tones = ORANGE) {
   const [x, , z] = f.at(u, o, 0), c = Math.cos(turn), s = Math.sin(turn), g = new Frame(x, z, f.t[0] * c - f.n[0] * s, f.t[1] * c - f.n[1] * s), B = (i, ...a) => m.box(g, ...a, timber(g, tones[i % 3], 'y', i), { back: true, under: true }); B(0, -0.3, 0.3, -0.28, 0.3, y + 0.36, y + 0.42); for (const p of [-0.36, 0.3]) { B(1, p, p + 0.06, -0.3, 0.34, y + 0.6, y + 0.64); for (let i = 0; i < 5; i++) B(i, p + 0.01, p + 0.05, -0.27 + i * 0.13, -0.18 + i * 0.13, y, y + 0.6); } for (let i = 0; i < 6; i++) B(i + 2, -0.29 + i * 0.1, -0.21 + i * 0.1, -0.34, -0.3, y + 0.3, y + 0.92); B(2, -0.3, 0.3, -0.35, -0.29, y + 0.88, y + 0.94);
+}
+
+// A low garden sofa: white cushions on a pale woven base along a line of [u, o] places, its back on the left hand as the line runs; seat: how deep; n: how many cushions to each stretch (P541).
+export function gardenSofa(m, f, line, y, { deep = 0.75, seat = 0.36, high = 0.68, n = [3], base = of('render', 0xcfc9bb), cloth = of('render', 0xf0eee8) } = {}) {
+  if (m.level < 1) return;
+  for (let i = 1; i < line.length; i++) {
+    const [g, L] = stretch(f, line[i - 1], line[i]), k = n[i - 1] ?? 2; m.box(g, 0, L, 0, deep, y, y + seat * 0.6, base, { back: true }); if (m.level < 2) { m.box(g, 0, L, 0, deep, y + seat * 0.6, y + seat, cloth, { back: true }); m.box(g, 0, L, 0, 0.2, y + seat, y + high, cloth, { back: true }); continue; }
+    for (let j = 0; j < k; j++) { const a = (L * j) / k + 0.012, b = (L * (j + 1)) / k - 0.012, t = 0.05 * (j % 2 ? 1 : -1), slump = ([u, o, h]) => [u + t * (h - y - seat) * 0.5, o - 0.35 * Math.max(0, h - y - seat) + 0.1, h]; block(m, g, a, b, 0.02, deep, y + seat * 0.62, y + seat, cloth, { c: 0.045, back: true }); block(m, g, a + 0.02, b - 0.02, 0.06, 0.24, y + seat - 0.02, y + high, cloth, { c: 0.06, back: true, way: slump }); }
+  }
 }

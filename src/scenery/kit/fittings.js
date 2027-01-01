@@ -335,3 +335,9 @@ export function waterButt(m, f, u, o, y, { high = 1.25, r = 0.33, look = gloss(0
   const [x, , z] = f.at(u, o, 0), near = m.level > 2, n = near ? 7 : 0, rings = [[r * 0.84, y]]; if (m.level < 1) return; for (let i = 0; i <= n; i++) { const t = (i + 0.5) / (n + 1), q = r * (0.86 + 0.17 * Math.sin(Math.min(1, t * 1.15) * 2.6)), h = y + high * 0.94 * t; rings.push([q - 0.012, h - 0.03], [q, h - 0.02], [q, h + 0.02], [q - 0.012, h + 0.03]); } rings.push([r * 0.86, y + high * 0.95], [r * 0.9, y + high * 0.95], [r * 0.9, y + high * 0.98], [r * 0.5, y + high], [0.001, y + high]);
   m.mesh.lathe({ x, z, sides: near ? 22 : 8, rings, ...look }); if (near) m.mesh.bar(f.at(u, o + r * 0.8, y + 0.14), f.at(u, o + r + 0.06, y + 0.14), 0.018, look, 6);
 }
+
+// A small basket of green and yellow hung on three chains from a hook at `hook`, its rim at y (P541).
+export function chainBasket(m, f, u, o, y, hook, { look = of('boards', 0x5d5140), kind = 'goldheath' } = {}) {
+  if (m.level < 2) return; const [x, , z] = f.at(u, o, 0); m.mesh.lathe({ x, z, sides: m.level > 2 ? 14 : 7, rings: [[0.02, y - 0.17], [0.1, y - 0.15], [0.15, y - 0.08], [0.17, y], [0.02, y - 0.01]], ...look });
+  for (let i = 0; i < 3; i++) { const a = i * 2.094; m.mesh.bar([x + 0.165 * Math.cos(a), y, z + 0.165 * Math.sin(a)], [x, hook, z], 0.004, look, 4); } plant(m.mesh, [[kind, x, z, y - 0.07, 0.3, u, 0]], m.level, true);
+}

@@ -162,3 +162,5 @@ Look here for the nearest thing to what your photograph shows, and open only tha
 ## Anywhere
 
 - `src/scenery/cannon.js` is a ship's gun on its truck carriage, to stand anywhere: `cannon(m, frame, u, o, ground, { turn, up })`. Rockery plants from P1481, in `garden.js`: `iceplant` and its colours `redice`, `purpleice`, `paleice`, `iceleaves` (its shaded side, nearly all leaf), `yellowcrop` (a yellow-green stonecrop) and `arctotis` (silver-leaved daisies); `teak` is `seat` in red-brown, a chair at `size` 0.6. For the plain level pass `plant` level 1: these cushions are 100 times lighter there.
+- `longstoneterrace.js`: Longstone Terrace, St Mary's (P541, P1069, P53): a long symmetrical granite block of four under one hipped slate roof, twelve sashes upstairs, closed porches of cast concrete (`castPorch`), dressed stones round its openings (`dressings`, `dressed`), a braced gate, log stumps, a garden sofa.
+- `farmerbrowns.js`: Farmer Brown's Bulb Shop, St Mary's (P1565): a shed of concrete blocks under asbestos sheets with sliding tin doors and a dark inside one sees into, between two ivied boulder walls (`iviedWall` with its own greens).
