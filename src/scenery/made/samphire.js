@@ -2,14 +2,14 @@
 // its foot. Read from P1404 and P1496 (one picture), the left two thirds of its front; the camera was solved with Claremont's row. Ridge and eaves are the laser survey's too.
 // Not seen, so judged: the right third of the front (a window to each floor, as the ones beside them), the ends, the back, the rooms.
 // u runs along the front from its left end as seen from the lane, o out from it; heights are above mean sea level.
-import { PAINTS, block, gutter, pipe, porch, ridge, rolltiles, tub } from '../kit.js';
-import { LAYER } from '../textures.js';
+import { block, gutter, pipe, porch, ridge, rolltiles, tub } from '../kit.js';
 import { Frame, lin } from '../parts.js';
 import { plant } from '../garden.js';
-import { lettering } from './lettering.js';
 import own from './own.gen.js';
+import { gloss, of } from '../kit/basics.js';
+import { lettering } from '../kit/lettering.js';
 
-const F = new Frame(509.98, -445.44, -0.4268, 0.9043), W = 8.1, D = 7.9, MID = -3.9, RIDGE = 13.55, EAVE = 10.98, EDGE = 0.16, UP = (RIDGE - EAVE) / (EDGE - MID), FOOT = 5.4, of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) }), gloss = (hex, as = 'white') => ({ ...PAINTS[as], color: lin(hex) });
+const F = new Frame(509.98, -445.44, -0.4268, 0.9043), W = 8.1, D = 7.9, MID = -3.9, RIDGE = 13.55, EAVE = 10.98, EDGE = 0.16, UP = (RIDGE - EAVE) / (EDGE - MID), FOOT = 5.4;
 const WALL = of('render', 0xe4dfbf), WHITE = gloss(0xeff0ef), BLUE = gloss(0x47748c, 'blue'), TILE = of('concrete', 0x4f443c), TILES = [0x52463d, 0x493f39, 0x5b4d42, 0x443b36].map(lin), GREY = of('concrete', 0x77756f), STEP = of('concrete', 0x85837c), TAR = of('render', 0x232323), CLAY = of('render', 0xa9623f), TAN = of('render', 0xa98460), STEEL = gloss(0x6d6c69, 'grey'), DARK = gloss(0x17191b, 'black');
 const pane = (u0, u1, y0, y1, style, more) => ({ u0, u1, y0, y1, style, make: 'casement', paint: WHITE, frame: 0.075, deep: 0.09, sill: false, ajar: false, ...more });
 const PAIR = { split: [0.42] }, LOW = { split: [0.42], vent: [0.34] }, FRONT = [pane(3.2, 4.43, 9.33, 10.57, PAIR), pane(3.82, 5.05, 6.6, 8.22, LOW), pane(6.2, 7.3, 9.33, 10.57, PAIR), pane(6.25, 7.35, 6.6, 8.22, LOW)], DOOR = { u0: 1.06, u1: 2.1, y0: 6.1, y1: 8.18, style: 'door', leaf: 'slit', pane: [0.17, 0.97, 1.83], paint: BLUE, lock: 'left', step: false, deep: 0.1, sill: false };

@@ -5,15 +5,16 @@
 // Judged: every wall that faces north or east, the big house's flat-roofed back room, the windows of its west side, the window under the long house's lintel (a hedge hides it), all rooms. Left out: a bump on the map's outline east of the long house, for which the survey has no roof.
 import { block, chance, glazing, gutter, pipe, ridge } from '../kit.js';
 import { blunt, hewn, oldwall, stump } from '../hewn.js';
-import { Frame, Maker, lin } from '../parts.js';
+import { Frame, lin } from '../parts.js';
 import { lichen, slated } from '../recipes.js';
 import { LAYER } from '../textures.js';
 import { ARCH, DWARF, GABLE, LONG, SHED, SHED_MORE } from './agneslowertown.gen.js';
-import { gloss, grow, of } from './garrisongate.js';
+import { built as make, gloss, hexes as hues, of } from '../kit/basics.js';
+import { grow } from '../kit/planting.js';
 
 const H = new Frame(-2073.193, 1940.64, 0.5408, -0.8412), G = new Frame(-2096.184, 1927.694, 0.9296, -0.3685), S = new Frame(-2063.044, 1936.278, 0.5418, -0.8405), K = new Frame(-2101.551, 1924.753, 0.3777, 0.9259);
 const shift = (f, u, o) => { const [x, , z] = f.at(u, o, 0); return new Frame(x, z, ...f.t); }, A = (() => { const [a, , b] = H.at(7.75, 0.15, 0), [c, , d] = H.at(9.16, 1.2, 0); return new Frame(a, b, c - a, d - b); })();
-const hues = (l) => l.map(lin), WHITE = gloss(0xeceeec), BROWN = gloss(0x33201b, 'brown'), BLACK = of('concrete', 0x2b2b2c), LEAD = of('concrete', 0x8d979f), CEMENT = of('concrete', 0x9c988b), SILL = of('concrete', 0x8f8d85), GREY = gloss(0xa9adae, 'grey'), DARK = of('concrete', 0x34332f);
+const WHITE = gloss(0xeceeec), BROWN = gloss(0x33201b, 'brown'), BLACK = of('concrete', 0x2b2b2c), LEAD = of('concrete', 0x8d979f), CEMENT = of('concrete', 0x9c988b), SILL = of('concrete', 0x8f8d85), GREY = gloss(0xa9adae, 'grey'), DARK = of('concrete', 0x34332f);
 const BIG = { tones: hues([0x716a60, 0x7c756a, 0x68635b, 0x857c6f, 0x6f6257, 0x8b8377]), mortar: of('concrete', 0x857f72), pale: 0.2, moss: 0.08 }, WARM = { tones: hues([0x8c8270, 0x968b78, 0x80776a, 0xa09580, 0x877a66]), mortar: of('concrete', 0x978c78), pale: 0.25, moss: 0.05 };
 const box = (m, f, ...q) => (m.level > 2 ? block(m, f, ...q, { c: 0.008, back: true }) : m.box(f, ...q, { under: true, back: true })), cm = (v) => v / 100, up = (v) => 20 + v / 100;
 
@@ -158,5 +159,4 @@ function yard(m) {
   const p = [-2058.3, 21.2, 1936.7]; m.mesh.bar(p, [p[0], 21.95, p[2]], 0.035, of('concrete', 0x6a3f2a), 7);
 }
 
-const make = (...parts) => (mesh, level, b, Kit = Maker) => { const m = new Kit(mesh, level); for (const p of parts) p(m); };
 export const AGNES_LOWER_TOWN = { 234962223: make(big, sun, arch, yard, (m) => grow(m, 'agneslowertown')), 234963310: make(shed), 234962227: make(long, glassroom, (m) => { if (m.level > 1) grow(m, 'agneslonghouse'); }) };

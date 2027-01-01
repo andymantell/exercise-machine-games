@@ -2,11 +2,10 @@
 // (P/24/005, 2023): the lane's mortared wall under lichen with the white gate in it, terrace chairs, furled sunshades, cabbage palms, a brushwood screen, the table on the kitchen roof.
 // Judged: how many tables and chairs, each plant's own place, the wall's far end. Left out: menu boards, a golf buggy, a bicycle, beer kegs and pallets, the makers' names on the sunshades.
 import { plant } from '../garden.js';
-import { PAINTS, ashlar, block, chance, cobble, tub } from '../kit.js';
+import { ashlar, block, chance, cobble, tub } from '../kit.js';
 import { Frame, lin } from '../parts.js';
-import { LAYER } from '../textures.js';
+import { gloss, of } from '../kit/basics.js';
 
-const of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) }), gloss = (hex, as = 'white', rough) => ({ ...PAINTS[as], color: lin(hex), ...(rough && { door: rough }) });
 const GLAZE = gloss(0x2a4470, 'blue', 70), NAVY = gloss(0x1f2c5c, 'navy', 60), CLAY = gloss(0xa4583a, 'brown', 220), WHITE = gloss(0xf0efe9), RED = gloss(0xb5241f, 'red', 120), STEEL = of('concrete', 0x83888a), IRON = gloss(0x2a2622, 'black', 170), TEAK = of('boards', 0x8d8776);
 const WALLSTONE = [0x7a7365, 0x877e6c, 0x6c6659, 0x928977, 0x7d7252, 0x949584, 0x736a5c, 0xa09d8c, 0x827350].map(lin), TOPS = [0x8f8a76, 0xa0a08a, 0x7f7a64, 0x9a9468, 0xaaa998].map((h) => of('concrete', h));
 const at = (f, kind, u, o, y, size, turn = 0, up = 0) => { const [x, , z] = f.at(u, o, 0); return [kind, x, z, y, size, turn, up]; };

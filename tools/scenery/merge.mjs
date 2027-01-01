@@ -8,8 +8,9 @@ import { FILES, bytesOf, changed, difference, rowsOf } from './own.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url)), BASE = 'tools/scenery/base/', REST = 'src/scenery/made/rests.gen.js', SETTINGS = 'docs/kit/settings.md';
 const BUILT = [...FILES, 'cover.png', 'ground.webp'].map((n) => `public/scenery/${n}`).concat('src/scenery/made/own.gen.js', `${BASE}ground.sum`, REST, SETTINGS);
-// Lists where a line of theirs and a line of yours at the same spot are simply both wanted. Code is not among them: that is for whoever wrote it to read.
-const KEEP = (f) => /^docs\/.*\.md$/.test(f) || ['tools/scenery/lettering.py', 'src/scenery/made/letters.gen.js'].includes(f);
+// Lists where a line of theirs and a line of yours at the same spot are simply both wanted. Code is not among them: that is for whoever wrote it to read. Only the kit's families are (src/scenery/kit/),
+// where two houses each add a part at the end; two parts of one name there fail in test/kit.test.js.
+const KEEP = (f) => /^docs\/.*\.md$/.test(f) || /^src\/scenery\/kit\/\w+\.js$/.test(f) || ['tools/scenery/lettering.py', 'src/scenery/made/letters.gen.js'].includes(f);
 const git = (...a) => execFileSync('git', a, { cwd: root, maxBuffer: 1 << 28 }), words = (...a) => git(...a).toString().trim(), clashing = () => words('diff', '--name-only', '--diff-filter=U').split('\n').filter(Boolean);
 const run = (...a) => execFileSync('node', a, { cwd: root, stdio: ['ignore', 'pipe', 'inherit'] }).toString().trim().split('\n').at(-1);
 

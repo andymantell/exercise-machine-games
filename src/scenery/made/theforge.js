@@ -12,10 +12,11 @@ import { leafy } from '../../app/air.js';
 import { airy, bank, mound, sward } from '../thicket.js';
 import { LICHENS, blunt, hewn, lump, noise, sheet, stump } from '../hewn.js';
 import { EAST as GABLE, EAST_TRACED, NORTH as BEHIND, SOUTH as REST, TRACED } from './theforge.gen.js';
+import { of } from '../kit/basics.js';
 
 const F = new Frame(-2197.2725, -4757.9293, 0.99995, -0.01), L = 11.155, W = 5.614, MID = -2.607, RIDGE = 14.93, SOUTH = 12.95, NORTH = 12.73, FOOT = 9.6;
 const FALL = (RIDGE - SOUTH) / -MID, BACK = (RIDGE - NORTH) / (W + MID), under = (o) => (o > MID ? RIDGE - (o - MID) * FALL : RIDGE - (MID - o) * BACK);
-const of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) }), gloss = (hex, as = 'black') => ({ ...PAINTS[as], color: lin(hex) });
+const gloss = (hex, as = 'black') => ({ ...PAINTS[as], color: lin(hex) });
 const TONES = [0x555450, 0x5e5d59, 0x676662, 0x6e6d69, 0x747470, 0x7c7c78, 0x868683, 0x929290].map((c) => of('concrete', c)), GRANITE = of('rubble', 0x86827a), POINTING = of('render', 0x726b5d), GABLED = of('render', 0x767169), FILLET = [of('concrete', 0x6a6057), of('concrete', 0x76726a)];
 const BLACK = { ...gloss(0x1b1e24), door: 200 }, IRON = gloss(0x16181b), SLATE = of('slate', 0x3f4347), TILES = of('pantile', 0x8a7d77), OAK = of('boards', 0x4c4843), POST = of('concrete', 0x5f5a52);
 const TANK = of('render', 0x8a9092), leafed = (hex) => ({ layer: LAYER.render, color: lin(hex).map((v, i) => v * leafy[i] * 1.15) });

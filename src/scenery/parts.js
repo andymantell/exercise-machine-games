@@ -277,7 +277,7 @@ export class Maker {
   }
 
   // A window lying in a slope that falls from [mid, ridge] to [o, y]: a dark frame standing out of the slates, plain glass in it, and grey flashing round it.
-  skylight(f, { u0, u1, mid, ridge, o, y, from, to, bar = false, look: sash = SASH }) { // look: its frame's, if not dark
+  skylight(f, { u0, u1, mid, ridge, o, y, from, to, bar = false, sash = SASH }) {
     const long = Math.hypot(o - mid, y - ridge), up = [(ridge - y) / long * Math.sign(o - mid), Math.abs(o - mid) / long], out = [0, up[0], up[1]];
     const at = (u, k, h) => [u, mid + (o - mid) * k + up[0] * h, ridge + (y - ridge) * k + up[1] * h], w = 0.07, e = w / long;
     const lying = (a, b, k, l, h, look) => this.flat(f, [at(a, k, h), at(b, k, h), at(b, l, h), at(a, l, h)], out, look);

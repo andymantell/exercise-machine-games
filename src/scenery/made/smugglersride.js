@@ -4,13 +4,12 @@
 // Not seen, so judged: how steep the steps are that climb to the porch door behind their wall, the wall by the alley on the left, the back beside the wing, how far the opening under the wing's east side runs in, and the wing's exact place (the photographs from the sea want it up to a metre further from Harbour Lights than the map and the laser survey allow; it stands between), the rooms.
 // u runs along the front from left to right as seen from the street, o out from it to the street (so the sea is at -13.2); heights are above mean sea level.
 import { plant } from '../garden.js';
-import { PAINTS, ashlar, block, chance, cobble, gutter, pipe } from '../kit.js';
-import { LAYER } from '../textures.js';
+import { ashlar, block, chance, cobble, gutter, pipe } from '../kit.js';
 import { Frame, lin } from '../parts.js';
-import { lettering } from './lettering.js';
+import { gloss, of } from '../kit/basics.js';
+import { lettering } from '../kit/lettering.js';
 
 const F = new Frame(292.5117, -570.1356, 0.961948, 0.273234);
-const of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) }), gloss = (hex, as = 'white') => ({ ...PAINTS[as], color: lin(hex) });
 const PAINT = gloss(0xf4f4f2), BLUE = gloss(0x364a5e, 'grey'), PLATE = gloss(0x1d1f22, 'black'), IRON = gloss(0x24262a, 'black'), LAMP = gloss(0x555a5a, 'grey'), GREY = gloss(0x8d9296, 'grey');
 const STONES = [0x6f675a, 0x7a7060, 0x655e54, 0x867b68, 0x6c6152, 0x5f5a52, 0x7c6950, 0x746d60, 0x7a7568].map(lin), RUBBLE = of('rubble', 0x7b7263), MORTAR = of('concrete', 0x5f594e), DRESSED = [0x787061, 0x837a69, 0x6f675a].map((c) => of('concrete', c));
 const PIERS = [0x74675c, 0x7e7165, 0x695e56, 0x85786b, 0x715f57, 0x79736b].map(lin), PIER = of('rubble', 0x786c60), DARK = of('render', 0x17191b), HUNG = of('concrete', 0x453d3a), MOSSY = of('slate', 0x57513b), PANEL = of('slate', 0x3c4044), SLATE = of('slate', 0x4a4a4c), FLAT = of('concrete', 0x5d5e5c), STEP = of('concrete', 0x8f897d), SILL = of('slate', 0x3b3c3e);

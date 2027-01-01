@@ -1,30 +1,33 @@
 // Three cottages under one old slate roof on The Bank, Hugh Town, seen from the street from left to right: Crows Nest in bare granite (OpenStreetMap 992434139), The Cabin in white paint (992434150)
 // and a cream-washed house with buff round its openings (992434149), with the raised garden before them, its wall, and the old palm.
 // Fronts, gutters, ridge, stacks, wall and kerb are off P1370, P1130, P1160, P317 and P190, five cameras solved together with the houses within about a pixel; the laser survey gave the roofs. The cream house's back is off P1359.
-// Judged: the other two houses' backs and the flat-roofed rooms behind them (the survey's sizes, plain white), the cream house's door and the window over it, half hidden by a clipped evergreen, and its far gable.
+// Judged: the other two houses' backs and the flat-roofed rooms behind them (the survey's sizes, plain white), and the cream house's far gable.
 // The front is not straight: it bends out by 0.6 m where The Cabin meets the cream house. M runs along the whole row from the left end, o out to the street; S, C and W are the three walls themselves. Heights are above mean sea level.
 import { block, chance, gutter, pipe, ridge, ashlar, boulder } from '../kit.js';
 import { Frame, lin } from '../parts.js';
 import { plant } from '../garden.js';
 import { granite, lichen, slated } from '../recipes.js';
 import { LAYER } from '../textures.js';
-import { lineWall } from './garrisongate.js';
-import { lettering } from './lettering.js';
 import own from './own.gen.js';
-import { BLACK, FELT, WHITE, aerial, behind, gloss, of, pot } from './parade.js';
+import { BLACK, FELT, WHITE, behind } from './parade.js';
+import { aerial } from '../kit/fittings.js';
+import { built as make, gloss, of } from '../kit/basics.js';
+import { chimneyPot as pot } from '../kit/chimneys.js';
+import { lettering } from '../kit/lettering.js';
+import { lineWall } from '../kit/yardwalls.js';
 
-const P = [[175.15, -621.93], [174.79, -628.48], [175.02, -632.33], [173.52, -643.91]], span = (a, b) => new Frame(a[0], a[1], b[0] - a[0], b[1] - a[1]);
+const P = [[175.15, -621.93], [174.79, -628.48], [174.78, -632.35], [173.54, -643.72]], span = (a, b) => new Frame(a[0], a[1], b[0] - a[0], b[1] - a[1]);
 const M = span(P[0], P[3]), S = span(P[0], P[1]), C = span(P[1], P[2]), W = span(P[2], P[3]), long = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]), LS = long(P[0], P[1]), LC = long(P[1], P[2]), LW = long(P[2], P[3]);
-const J1 = 6.56, J2 = 10.38, END = 22.04, TOP = -2.29, FOOT = 3.6;
+const J1 = 6.56, J2 = 10.42, END = 21.85, TOP = -2.29, FOOT = 3.6;
 const between = (line) => (u) => { let i = 1; while (i < line.length - 1 && u > line[i][0]) i++; const [a, p] = line[i - 1], [b, q] = line[i]; return p + ((q - p) * Math.min(1, Math.max(0, (u - a) / (b - a)))); };
-const bend = between([[0, 0], [J1, 0.12], [J2, 0.64], [END, 0]]), eave = between([[0, 8.16], [J1, 8.27], [J2, 8.23], [END, 8.3]]), crest = between([[0, 10.21], [J1, 10.27], [J2, 10.37], [END, 10.41]]);
+const bend = between([[0, 0], [J1, 0.12], [J2, 0.4], [END, 0]]), eave = between([[0, 8.16], [J1, 8.27], [J2, 8.23], [END, 8.3]]), crest = between([[0, 10.21], [J1, 10.27], [J2, 10.37], [END, 10.41]]);
 const warped = (m, way) => ({ level: m.level, mesh: m.mesh, flat(f, pts, out, look) {
   const n = pts.length === 4 ? Math.ceil(Math.abs(pts[1][0] - pts[0][0]) / 1.2) : 1, on = (p, q, t) => p.map((v, i) => v + (q[i] - v) * t); // a long piece goes in lengths, or it would cut across the bend
   for (let i = 0; i < n; i++) m.flat(f, (n > 1 ? [on(pts[0], pts[1], i / n), on(pts[0], pts[1], (i + 1) / n), on(pts[3], pts[2], (i + 1) / n), on(pts[3], pts[2], i / n)] : pts).map(way), out, look);
 } }); // the same maker with every point moved: for what follows an eave or a ridge that isn't level or straight
 
 const PAINTED = [0xf3f2ed, 0xf0efe9, 0xf2f1eb, 0xeeede7].map(lin), LIME = of('render', 0xf0efe9), CREAMS = [0xf6f1e5, 0xf3ede0, 0xf7f3e8, 0xf0e9da].map(lin), CREAM = of('render', 0xf3ede0), COLD = of('render', 0xf0f0ec), FLAT = { roof: { ...FELT, whole: true } };
-const BUFF = gloss(0xd8b98c, 'cream'), CEMENT = of('concrete', 0xcfccc2), PALE = gloss(0x9fa4a4, 'grey'), DULL = gloss(0x5d6163, 'grey'), BROWN = gloss(0x7c3d1e, 'brown'), DARKBROWN = gloss(0x4a2a1c, 'brown'), REDPOT = of('concrete', 0x8a4630), SLATEBLUE = of('concrete', 0x3d434c), SALVAGED = [0x5b4b40, 0x4d4038, 0x6a5a4c, 0x443932];
+const BUFF = gloss(0xd8b98c, 'cream'), CEMENT = of('concrete', 0xcfccc2), PALE = gloss(0x9fa4a4, 'grey'), DULL = gloss(0x5d6163, 'grey'), BROWN = gloss(0x7c3d1e, 'brown'), DARKBROWN = gloss(0x4a2a1c, 'brown'), SALMON = gloss(0xd6a077, 'cream'), REDPOT = of('concrete', 0x8a4630), SLATEBLUE = of('concrete', 0x3d434c), SALVAGED = [0x5b4b40, 0x4d4038, 0x6a5a4c, 0x443932];
 const STONES = [0xb9ae9f, 0xc4b9a9, 0xaba093, 0xcdc2b3, 0xb89f8a, 0x9f978e, 0xc2a78f, 0xb5afa6, 0xd2c9bb, 0xa89684].map(lin), POINT = of('concrete', 0x9a958a);
 const thick = { mortar: of('render', 0xe6e4dc), high: [0.22, 0.44], long: [0.3, 0.85], joint: 0.006, rag: 0.075, vary: 0.03, swell: 0.008, split: 0.4, skin: LAYER.render };
 const bare = { tones: STONES, look: of('coursed', 0xb5a997), mortar: POINT, high: [0.17, 0.36], long: [0.2, 0.62], joint: 0.004, rag: 0.036, vary: 0.22, swell: 0.03, rough: 0.012, split: 0.5, fill: true };
@@ -154,7 +157,7 @@ function cabin(m) {
   }
   // the way to the door: a slab up from the pavement with an iron plate let into it, a step with a mat, a granite block under the door
   const slab = (k) => 3.95 + 0.22 * k; m.flat(M, [[9.38, 2.36, 3.95], [10.66, 2.32, 3.95], [10.66, 1.35, slab(1)], [9.38, 1.35, slab(1)]], [0, 0, 1], of('concrete', 0x8b8479)); m.flat(M, [[9.38, 2.36, 3.3], [10.66, 2.32, 3.3], [10.66, 2.32, 3.95], [9.38, 2.36, 3.95]], [0, 1, 0], of('concrete', 0x746d63));
-  if (some) { block(m, M, 9.34, 10.66, 0.5, 1.35, 3.6, 4.29, of('concrete', 0x7f7a71), { c: 0.015 }); block(m, M, 9.42, 10.44, 0.5, 0.88, 4.1, 4.64, of('concrete', 0xa09580), { c: 0.03, way: ([u, o, y]) => [u, o + 0.02 * Math.sin(u * 7), y + 0.012 * Math.sin(u * 5)] }); block(m, C, 2.9, 3.8, -0.1, 0.03, 4.6, 4.76, of('concrete', 0x8c8272), { c: 0.01 }); }
+  if (some) { block(m, M, 9.34, 10.66, 0.2, 1.35, 3.6, 4.29, of('concrete', 0x7f7a71), { c: 0.015 }); block(m, M, 9.42, 10.44, 0.25, 0.88, 4.1, 4.64, of('concrete', 0xa09580), { c: 0.03, way: ([u, o, y]) => [u, o + 0.02 * Math.sin(u * 7), y + 0.012 * Math.sin(u * 5)] }); block(m, C, 2.9, 3.8, -0.1, 0.03, 4.6, 4.76, of('concrete', 0x8c8272), { c: 0.01 }); }
   if (fine) { block(m, M, 9.66, 10.2, 0.92, 1.24, 4.28, 4.305, of('concrete', 0x1d1c1b), { c: 0.006 }); const plate = (u0, u1, o0, o1, h, look) => m.flat(M, [[u0, o0], [u1, o0], [u1, o1], [u0, o1]].map(([u, o]) => [u, o, slab((2.35 - o) / 1) + h]), [0, 0, 1], look); plate(9.55, 10.15, 1.45, 2.0, 0.006, of('concrete', 0x38332d)); plate(9.58, 10.12, 1.48, 1.97, 0.01, of('concrete', 0x5d4f42)); if (near) for (let i = 1; i < 9; i++) plate(9.58 + i * 0.06 - 0.004, 9.58 + i * 0.06 + 0.004, 1.48, 1.97, 0.012, of('concrete', 0x4a3f36)); }
   // behind: the roof comes lower here, over a wall of its own; a tall room under a flat roof
   m.wall(M.back(0, 0), { u0: -J2, u1: -J1, o: 6.8, y0: 3.6, top: [[-J2, 6.66], [-J1, 6.66]], look: COLD }); m.wall(M.across(J1, 0, -1), { u0: -6.8, u1: -4.3, y0: 3.6, top: [[-6.8, 6.66], [-4.3, 8.62]], look: COLD }); annex(m, 8.8, 11.9, -12.8, -4.6, 9.3, 9.3, COLD, FLAT);
@@ -167,8 +170,8 @@ function cabin(m) {
 
 // ---- the cream house
 function creamHouse(m) {
-  const some = m.level > 0.5, fine = m.level > 1, near = m.level > 2, at = (u) => eave(J2 + ((END - J2) * u) / LW), net = { deep: 0.11, style: { net: 'full' } }, lit = { deep: 0.1, seed: 5 }, up = [[1.77, 2.47], [3.78, 4.47], [5.95, 6.63], [8.4, 9.07]].map(([a, b]) => sash(a, b, 7.34, 8.08, lit)), low = [[1.03, 1.85, 5.37, 6.33], [3.35, 4.08, 5.33, 6.3], [8.4, 9.15, 5.5, 6.35]].map(([a, b, c, d]) => sash(a, b, c, d, net)), holes = [...up, ...low];
-  const door = { u0: 6.05, u1: 6.85, y0: 4.5, y1: 6.4, style: 'door', leaf: 'boards', paint: DARKBROWN, frame: BUFF, deep: 0.12, step: true, sill: false }, wall = { u0: 0, u1: LW, y0: FOOT, top: fine ? [[0, 8.27], [LW, 8.34]] : [[0, 8.33], [LW, 8.4]], look: CREAM, holes: [...(fine ? holes : []), door] };
+  const some = m.level > 0.5, fine = m.level > 1, near = m.level > 2, at = (u) => eave(J2 + ((END - J2) * u) / LW), net = { deep: 0.11, style: { net: 'full' } }, lit = { deep: 0.1, seed: 5 }, up = [[1.77, 2.47], [3.78, 4.47], [5.88, 6.57], [7.97, 8.66]].map(([a, b]) => sash(a, b, 7.34, 8.08, lit)), low = [[1.03, 1.85, 5.37, 6.33], [3.35, 4.08, 5.33, 6.3], [7.91, 8.65, 5.54, 6.31]].map(([a, b, c, d]) => sash(a, b, c, d, net)), holes = [...up, ...low];
+  const door = { u0: 5.8, u1: 6.67, y0: 4.68, y1: 6.42, style: 'door', leaf: 'boards', straps: false, lock: 'right', paint: SALMON, frame: SALMON, deep: 0.05, step: false, sill: false, plate: false }, wall = { u0: 0, u1: LW, y0: FOOT, top: fine ? [[0, 8.27], [LW, 8.34]] : [[0, 8.33], [LW, 8.4]], look: CREAM, holes: [...(fine ? holes : []), door] };
   if (fine) ashlar(m, W, wall, { ...thick, tones: CREAMS, look: CREAM, mortar: of('render', 0xe2dac7), swell: near ? 0.008 : 0, seed: 32 }); else m.wall(W, wall);
   if (!fine) for (const h of holes) m.window(W, 0.02, h);
   if (some) for (const h of holes) { // buff paint round each opening, broader on its right, and a sill (P1370)
@@ -176,23 +179,30 @@ function creamHouse(m) {
     if (fine) for (const [u, s] of [[h.u0 + 0.002, 1], [h.u1 - 0.002, -1]]) m.flat(W, [[u, 0.01, h.y0], [u, -0.1, h.y0], [u, -0.1, h.y1], [u, 0.01, h.y1]], [s, 0, 0], BUFF);
   }
   const grown = (u, v) => Math.min(0.9, lichen({ ridge: 0.5, all: 0.12, long: LW, seed: 6 })(u, v)); roof(m, J2, END, [-7.05, 7.17], { right: 0.07, seed: 21, grown, tiles: { growth: [0x75603e, 0x7d6742, 0x685b3f, 0x836843] } });
-  spout(m, W, -0.02, LW + 0.06, at, DULL); if (fine) pipe(m, W, 8.2, 0.01, 4.55, 8.2, gloss(0xe6dfcd, 'cream'), 0.06);
-  if (fine) { block(m, W, 0.03, 0.23, 0, 0.11, 7.5, 7.75, gloss(0x9da3a6, 'grey'), { c: 0.01 }); m.mesh.bar(W.at(0.17, 0.03, 7.5), W.at(0.19, 0.03, 4.6), 0.013, gloss(0xcfc8b6, 'cream'), 5); m.mesh.bar(W.at(0.08, 0.03, 7.5), W.at(0.05, 0.03, 6.2), 0.008, BLACK, 4); m.mesh.bar(W.at(0.05, 0.03, 6.2), W.at(0.13, 0.03, 5.1), 0.008, BLACK, 4); block(m, W, 7.22, 7.6, 0, 0.03, 6.12, 6.28, gloss(0xdcd8cc, 'white'), { c: 0.005 }); }
+  spout(m, W, -0.02, LW + 0.06, at, DULL); if (fine) pipe(m, W, 7.57, 0.01, 4.4, 8.2, PALE, 0.06);
+  if (fine) { block(m, W, 0.03, 0.23, 0, 0.11, 7.5, 7.75, gloss(0x9da3a6, 'grey'), { c: 0.01 }); m.mesh.bar(W.at(0.17, 0.03, 7.5), W.at(0.19, 0.03, 4.6), 0.013, gloss(0xcfc8b6, 'cream'), 5); m.mesh.bar(W.at(0.08, 0.03, 7.5), W.at(0.05, 0.03, 6.2), 0.008, BLACK, 4); m.mesh.bar(W.at(0.05, 0.03, 6.2), W.at(0.13, 0.03, 5.1), 0.008, BLACK, 4); }
+  if (some) block(m, W, 5.72, 6.75, -0.1, 0.16, 4.5, 4.68, of('concrete', 0x8c8272), { c: 0.01 });
+  if (fine) { // the door has two small square panes at its top, a slot and a long handle; over it a round white lamp, right of it a brown name board, left of it a wire down the wall and a blue plate by the window (P197)
+    for (const u of [5.99, 6.3]) { block(m, W, u - 0.02, u + 0.21, -0.03, -0.004, 5.98, 6.18, SALMON, { c: 0.006 }); block(m, W, u, u + 0.19, -0.03, 0, 6, 6.16, gloss(0x2c3134, 'black'), { c: 0.003 }); }
+    block(m, W, 6.12, 6.36, -0.03, 0.006, 5.32, 5.38, BLACK, { c: 0.004 }); block(m, W, 6.55, 6.575, -0.03, 0.03, 5.52, 5.78, BLACK, { c: 0.006 });
+    block(m, W, 6.78, 7.21, 0, 0.03, 6.12, 6.26, gloss(0x5b4634, 'varnish'), { c: 0.005 }); if (near) block(m, W, 6.81, 7.18, 0.03, 0.033, 6.145, 6.15, gloss(0xcbb994, 'cream'), { c: 0.001 });
+    block(m, W, 6.13, 6.27, 0, 0.03, 6.5, 6.8, gloss(0xd8d8d2, 'white'), { c: 0.006 }); const [x, , z] = W.at(6.2, 0.12, 0); m.mesh.lathe({ x, z, sides: near ? 12 : 8, rings: [[0.02, 6.55], [0.08, 6.58], [0.11, 6.68], [0.09, 6.77], [0.03, 6.81], [0.001, 6.82]], ...gloss(0xe4e6e2, 'white') });
+    m.mesh.bar(W.at(5.74, 0.02, 7.28), W.at(5.72, 0.02, 4.7), 0.01, gloss(0xbdb7a6, 'cream'), 4); m.mesh.bar(W.at(4.36, 0, 6.17), W.at(4.36, 0.025, 6.17), 0.085, gloss(0x3c5a86, 'blue'), near ? 14 : 8);
+  }
   // its back over the yard (P1359): a low eave, two roof windows, a white pipe
   const q = M.across(0, -7.05, -1), B = M.back(0, 0); m.wall(B, { u0: -END, u1: -J2, o: 7.05, y0: 3.6, top: [[-END, 7.13], [-J2, 7.13]], look: COLD }); m.wall(M.across(J2, 0, -1), { u0: -7.05, u1: TOP, y0: 3.6, top: [[-7.05, 7.13], [TOP, 10.34]], look: COLD });
   m.wall(M.across(END, 0, 1), { u0: -0.02, u1: 7.05, y0: 3.6, top: [[-0.02, 8.27], [-TOP, 10.38], [7.05, 7.13]], look: COLD });
   const y = new Frame(167.1, -634.38, 0.0665, 0.9978), mid = -4.8; if (some) { for (const [u0, u1, from, to] of [[-5.75, -4.85, 0.6, 0.82], [-4.2, -3.65, 0.58, 0.74]]) m.skylight(y, { u0, u1, mid, ridge: 10.42, o: 0, y: 7.2, from, to }); gutter(m, B, -END - 0.05, -J2, 7.06, 7.12, WHITE); } if (fine) m.pipe(y, -7.35, 0.06, 5.5, 7.1, WHITE);
   // the far stack: a broad white base, a band, rounded shoulders, a neck, and a slab on four short legs over it (P317, P190)
-  tier(m, [21.35, 21.95, -2.6, -1.75, 9.4], [21.35, 21.95, -2.6, -1.75, 10.64], LIME); if (some) tier(m, [21.31, 21.99, -2.64, -1.71, 10.64], [21.31, 21.99, -2.64, -1.71, 10.74], LIME); tier(m, [21.35, 21.95, -2.6, -1.75, 10.74], [21.37, 21.93, -2.57, -1.78, 11.02], LIME); tier(m, [21.37, 21.93, -2.57, -1.78, 11.02], [21.47, 21.83, -2.42, -1.93, 11.2], LIME); tier(m, [21.47, 21.83, -2.42, -1.93, 11.2], [21.5, 21.8, -2.36, -1.99, 11.65], LIME);
-  if (some) { for (const u of [21.52, 21.74]) for (const o of [-2.34, -2.07]) m.box(M, u, u + 0.05, o, o + 0.05, 11.64, 11.86, LIME, { back: true }); block(m, M, 21.44, 21.86, -2.43, -1.92, 11.86, 11.91, SLATEBLUE, { c: 0.006, back: true }); }
+  tier(m, [21.16, 21.76, -2.6, -1.75, 9.4], [21.16, 21.76, -2.6, -1.75, 10.64], LIME); if (some) tier(m, [21.12, 21.8, -2.64, -1.71, 10.64], [21.12, 21.8, -2.64, -1.71, 10.74], LIME); tier(m, [21.16, 21.76, -2.6, -1.75, 10.74], [21.18, 21.74, -2.57, -1.78, 11.02], LIME); tier(m, [21.18, 21.74, -2.57, -1.78, 11.02], [21.28, 21.64, -2.42, -1.93, 11.2], LIME); tier(m, [21.28, 21.64, -2.42, -1.93, 11.2], [21.31, 21.61, -2.36, -1.99, 11.65], LIME);
+  if (some) { for (const u of [21.33, 21.55]) for (const o of [-2.34, -2.07]) m.box(M, u, u + 0.05, o, o + 0.05, 11.64, 11.86, LIME, { back: true }); block(m, M, 21.25, 21.67, -2.43, -1.92, 11.86, 11.91, SLATEBLUE, { c: 0.006, back: true }); }
   // before it: tar up to the wall, and a low bed edged with stone with pots standing in it (P1370)
   const tar = of('concrete', 0x5f5c57), edge = between([[12.6, 1.5], [14, 1.02], [18, 0.5], [21.7, 0.1]]), drop = between([[12.6, 3.98], [14, 4.06], [18, 4.18], [21.7, 4.3]]), us = [10.95, 12.6, 14, 15.6, 18, 20, 21.7];
   us.slice(1).forEach((u, i) => { const a = us[i]; m.flat(M, [[a, bend(a) - 0.05, drop(a) + 0.07], [u, bend(u) - 0.05, drop(u) + 0.07], [u, Math.max(bend(u), edge(u)) + 0.25, drop(u) + 0.02], [a, Math.max(bend(a), edge(a)) + 0.25, drop(a) + 0.02]], [0, 0, 1], i ? tar : MOULD); });
   if (!some) return; const E = [0xa79b85, 0x94897a, 0xb0a58f, 0x8d8171].map((c) => of('concrete', c));
-  for (let u = 3.3, i = 0; u < 9.4; i++) { const w = 0.35 + 0.4 * chance(i * 3.3); block(m, W, u + 0.006, u + w - 0.006, 0.42, 0.62, 4.0, 4.45 + 0.05 * chance(i * 7), E[i % 4], { c: 0.03 }); u += w; } m.flat(W, [[3.3, 0, 4.47], [9.5, 0, 4.5], [9.5, 0.45, 4.46], [3.3, 0.45, 4.43]], [0, 0, 1], MOULD);
+  for (let u = 3.3, i = 0; u < 5.4; i++) { const w = 0.35 + 0.4 * chance(i * 3.3); block(m, W, u + 0.006, u + w - 0.006, 0.42, 0.62, 4.0, 4.45 + 0.05 * chance(i * 7), E[i % 4], { c: 0.03 }); u += w; } m.flat(W, [[3.3, 0, 4.47], [5.6, 0, 4.48], [5.6, 0.45, 4.44], [3.3, 0.45, 4.43]], [0, 0, 1], MOULD);
   if (fine) for (const [u, r, h] of [[4.42, 0.15, 0.26], [4.86, 0.16, 0.3], [4.12, 0.11, 0.2]]) { const [x, , z] = W.at(u, 0.33, 0); m.mesh.lathe({ x, z, sides: near ? 14 : 8, rings: [[r * 0.72, 4.44], [r * 0.95, 4.44 + h * 0.8], [r * 1.06, 4.44 + h * 0.8], [r * 1.06, 4.44 + h], [r * 0.9, 4.44 + h], [r * 0.85, 4.4 + h], [0.001, 4.4 + h]], ...of('concrete', [0x9a5a3e, 0xa5603f, 0x8c5040][Math.round(u * 10) % 3]) }); }
   grow(m, 'creamhouse', (x, z) => { const [u, o] = place(x, z); return u < 13.4 ? 4.15 : o < bend(u) + 0.5 ? 4.45 : 4.1; });
 }
 
-const make = (build) => (mesh, level, b, Maker) => build(new Maker(mesh, level));
 export const THE_BANK = { 992434139: make(crowsNest), 992434150: make(cabin), 992434149: make(creamHouse) };
