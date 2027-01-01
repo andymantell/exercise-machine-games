@@ -107,6 +107,7 @@ import { BEHIND_PORTHCRESSA } from './behindporthcressa.js';
 import { SHEARWATER } from './shearwater.js';
 import { CHURCH_TERRACE } from './churchterrace.js';
 import { DORMER_ROW } from './dormerrow.js';
+import { PALE_ROW } from './palerow.js';
 import { INFORMATION_HOUSES } from './informationhouses.js';
 import { MINCARLO } from './mincarlo.js';
 import { CARN_THOMAS } from './carnthomas.js';
@@ -574,7 +575,7 @@ export const MADE = {
   ...BEHIND_PORTHCRESSA,
   ...SHEARWATER,
   ...CHURCH_TERRACE,
-  ...DORMER_ROW, ...INFORMATION_HOUSES,
+  ...PALE_ROW, ...DORMER_ROW, ...INFORMATION_HOUSES,
   ...LAUNCESTON_CLOSE, ...LONG_SHED,
   ...OLD_TOWN_STREET, ...OLD_TOWN_TERRACE,
   ...OLD_TOWN_GRANITE,
