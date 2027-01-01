@@ -3,6 +3,7 @@
 // Heights are metres above mean sea level. A turned frame `a` has u = x cos a + z sin a, v = -x sin a + z cos a.
 import { Maker } from './parts.js';
 import { stAgnesChurch as MADE_CHURCH } from './made/stagneschurch.js';
+import { stMartinsChurch as MADE_MARTINS } from './made/stmartinschurch.js';
 import { stAgnesLighthouse as MADE_LIGHT } from './made/agneslight.js';
 import * as DAYMARK from './made/daymark.js';
 import { addBuilding, COVERS, lin, WALLS } from './buildings.js';
@@ -282,12 +283,12 @@ function methodistChurch(m) {
   hall(m, { ...c, u: [670.8, 677.2], v: [-419.5, -407], eave: 9.2, roof: 0, cover: 'felt', open: 1 });
   hall(m, { ...c, u: [677.2, 683.3], v: [-422.6, -407], eave: 9.5, ridge: 11.4, turn: 1, open: 1 });
 }
-function stMartinsChurch(m) {
-  const a = -0.038, c = { a, foot: 31, cover: 'slate' };
-  hall(m, { ...c, u: [3049.4, 3065.7], v: [-5510.8, -5504], eave: 35.3, ridge: 38, open: 4 });
-  hall(m, { ...c, u: [3045.4, 3049.4], v: [-5511.6, -5503], eave: 33.7, ridge: 35.5, turn: 1 });
-  bellcote(m, a, 3049.7, -5507.4, 37, 41.2);
-  cross(m, 3065.5 * Math.cos(a) + 5507.4 * Math.sin(a), 37.9, 3065.5 * Math.sin(a) - 5507.4 * Math.cos(a), a);
+function stMartinsChurch(m) { // from far off; closer to it is made/stmartinschurch.js
+  const a = -0.0534, c = { a, foot: 31, cover: 'slate' };
+  hall(m, { ...c, u: [3132.65, 3150.28], v: [-5462.61, -5456.36], eave: 35.4, ridge: 37.6, open: 4 });
+  hall(m, { ...c, u: [3130.32, 3134.67], v: [-5464.05, -5454.83], eave: 33.65, ridge: 35, turn: 1 });
+  bellcote(m, a, 3132.95, -5459.51, 36.9, 41.37, 1.55);
+  cross(m, 2854.30, 37.5, -5619.57, a);
 }
 function stAgnesChurch(m) { // from far off; closer to it is made/stagneschurch.js
   const a = -0.448, c = { a, foot: 7 };
@@ -391,7 +392,7 @@ export const LANDMARKS = [
   { name: 'Smith Monument', from: 1872, at: [-950, -4310], make: smithMonument },
   { name: "St Mary's Church", from: 1838, at: [652, -583], make: stMarysChurch },
   { name: "St Mary's Methodist Church", from: 1899, at: [548, -566], make: methodistChurch },
-  { name: "St Martin's Church", from: 0, at: [2843, -5619], make: stMartinsChurch },
+  { name: "St Martin's Church", from: 0, at: [2843, -5619], make: stMartinsChurch, near: MADE_MARTINS },
   { name: 'St Agnes Church', from: 0, at: [-2259, 1705], make: stAgnesChurch, near: MADE_CHURCH },
   { name: "St Nicholas's Church, Tresco", from: 1879, at: [-780, -5415], make: stNicholas },
   { name: "All Saints' Church, Bryher", from: 0, at: [-2008, -4909], make: allSaints },
