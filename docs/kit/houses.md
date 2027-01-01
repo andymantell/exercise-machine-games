@@ -30,6 +30,7 @@ Look here for the nearest thing to what your photograph shows, and open only tha
 - `altamira.js` (a square granite house: two-storey canted bays of varnished timber, boxed eaves, a hipped roof with a wing running into it, an ivied bank: `clippedHedge` with `leaf`, `under` and `back`)
 - `prospect.js` (a white street front: dormers whose faces stand in the wall and break the gutter, a square bay under small stone slates laid one by one, a street lamp on its bracket)
 - `neaptide.js` (smooth white under a long low tiled roof drawn course by course, rails of clear glass, a boarded garage, a glazed lean-to, a drive of single setts; `roundbush`, `camellia`, `gladioli` in garden.js)
+- `lowerganilly.js` (P1520) and `porthmellonlane.js` (P1525, P1394, P1632, P1154), the lane up from Porthmellon: a parapet of pierced concrete blocks with its simpler patterns for the middle levels, a glazed room on a flat roof, moulded plastic chairs and table, a lawn and turf that stay level where the game's ground falls away (an own mesh with a bank), a rounded terrace of stone with rails, slate-hung wall, a barn of weathered boards with solar panels, ribbed sheds with peeling doors, a rotary clothes line. `bluebells` is a new plant in `garden.js`.
 - `oldtown.js`
 - `clarence.js` (a garden wall with a rounded top, cabbage palms on trunks of their own)
 - `pennlyon.js` (a flat-lidded dormer, a deck, two houses under one roof)
