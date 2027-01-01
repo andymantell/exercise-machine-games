@@ -3,7 +3,7 @@ import { block, chance, gutter, rolltiles, ridge, PAINTS, corrugated, shiplap } 
 import { lin, Frame } from '../parts.js';
 import { lichen, slated } from '../recipes.js';
 import { LAYER } from '../textures.js';
-import { gloss, of, edged, outward, paint, xz, between, mix } from './basics.js';
+import { gloss, of, edged, outward, paint, xz, between, mix, tint } from './basics.js';
 
 const BLACK = gloss(0x24262a, 'black');
 const GLAZED = { ...gloss(0x9fb0b4, 'varnish') };
@@ -440,4 +440,18 @@ export function slatedDormer(m, f, { mid, half, face, back, foot, eave, top, win
   m.wall(f, { u0: mid - half, u1: mid + half, o: face, y0: foot, top: [[mid - half, eave], [mid, top], [mid + half, eave]], look: clad, holes: [W] }); for (const s of [-1, 1]) m.flat(f, [[mid + s * half, face, foot], [mid + s * half, back, foot], [mid + s * half, back, eave], [mid + s * half, face, eave]], [s, 0, 0], cheeks);
   for (const way of [-1, 1]) { const { g, s } = outward(f, mid, way), a = Math.min(s * back, s * (face + over)), b = Math.max(s * back, s * (face + over)); slated(m, g, { left: () => a, right: () => b, top: [0, top], foot: [e, ey], ...slates, seed: seed + way }); m.flat(g, [[a, 0, top - 0.04], [b, 0, top - 0.04], [b, e, ey - 0.04], [a, e, ey - 0.04]], [0, -fall, -1], board); m.flat(g, [[a, e, ey - 0.12], [b, e, ey - 0.12], [b, e, ey + 0.03], [a, e, ey + 0.03]], [0, 1, 0], board); }
   bargeLine(m, f, [[mid - e, ey + 0.04], [mid, top + 0.04], [mid + e, ey + 0.04]], face + over, 0.15, board); if (m.level > 1) { crest(m, f, [mid, back, top + 0.03], [mid, face + over, top + 0.03], ridge, 0.07); m.box(f, mid - half - 0.05, mid + half + 0.05, face - 0.02, face + 0.07, win.y0 - 0.2, win.y0 - 0.1, board, { under: true }); }
+}
+
+const CAPS = [0x7c4d3a, 0x73483a, 0x85553f, 0x6c4a3c, 0x7f583f], CAPS_GROWN = [0x946440, 0x8c6a48, 0x766a58];
+// Half-round clay tiles laid one by one along a ridge or a hip, each lapping the next by a hand, orange with lichen here and there (P1207, P1285): from a up to b, both [u, o, y]. tones: the clay's colours; grown: the lichen's, on `much` of them; long: of one tile. One line from further off, and there from afar too, for these make the roof's outline.
+export function capTiles(m, f, a, b, { r = 0.11, long = 0.45, tones = CAPS, grown = CAPS_GROWN, much = 0.35, seed = 1 } = {}) {
+  if (m.level < 0.5) return; const A = f.at(...a), B = f.at(...b), l = Math.hypot(...A.map((v, i) => v - B[i])), at = (t) => A.map((v, i) => v + (B[i] - v) * t);
+  if (m.level < 3) { m.mesh.bar(A, B, r, of('concrete', tones[0]), m.level > 1 ? 5 : 3); return; }
+  const n = Math.max(1, Math.round(l / long)); for (let i = 0; i < n; i++) { const c = chance(seed * 7.7 + i * 3.1), list = chance(seed + i * 5.3) < much ? grown : tones, look = tint(of('concrete', list[Math.floor(c * list.length)]), seed + i, 0.18); m.mesh.bar(at(i / n), at((i + 0.93) / n), r, look, 10); m.mesh.bar(at((i + 0.9) / n), at((i + 1) / n), r * 1.13, look, 10); }
+}
+
+// Pale runs down the slates below a chimney or a sheet of lead, where the rain has carried lime (P1207, P1203). The slope falls from `top` to `foot` ([o, y]); runs from u0 to u1 begin `from` metres down it and reach at most `to`. Close to, and from the middle distance the broad ones.
+export function paleRuns(m, f, { top: [o0, y0], foot: [o1, y1], u0, u1, from, to, many = 16, look = of('concrete', 0x767e86), seed = 1, lift = 0.045 }) {
+  if (m.level < 2) return; const run = Math.hypot(o1 - o0, y1 - y0), way = Math.sign(o1 - o0), n = [0, (way * (y0 - y1)) / run, Math.abs(o1 - o0) / run], P = (u, v) => [u, o0 + ((o1 - o0) * v) / run + n[1] * lift, y0 + ((y1 - y0) * v) / run + n[2] * lift], k = m.level > 2 ? many : Math.ceil(many / 3);
+  for (let i = 0; i < k; i++) { const c = (q) => chance(seed + i * 4.7 + q), u = u0 + (u1 - u0) * c(1), a = from + 0.25 * c(2), e = a + (to - a) * (0.3 + 0.7 * c(3) ** 1.5), w = (0.008 + 0.028 * c(4) ** 2) * (m.level > 2 ? 1 : 2), s = 0.12 * (c(5) - 0.5); m.flat(f, [P(u - w, a), P(u + w, a), P(u + w * 0.7 + s * 0.6, a + (e - a) * 0.6), P(u + s, e), P(u - w * 0.7 + s * 0.6, a + (e - a) * 0.6)], n, tint(look, seed + i, 0.3)); }
 }

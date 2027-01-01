@@ -52,11 +52,15 @@ export function gravel(m, f, near, far, land, { look = of('concrete', 0x7d746b),
   }
 }
 
-// Flagstones inside u0..u1, o0..o1, their tops at y: a bed, and close to each stone by itself; square: all of one size, in straight rows both ways.
+// Flagstones inside u0..u1, o0..o1, their tops at y: a bed, and close to each stone by itself; square: all of one size, in straight rows both ways. y: their height, a number or a sum of (u, o) where the ground falls away.
 export function bigFlags(m, f, u0, u1, o0, o1, y, looks, { size = 0.6, deep = 0.5, seed = 1, square = false } = {}) {
-  m.box(f, u0, u1, o0, o1, y - deep, y - (m.level > 2 ? 0.012 : 0), m.level > 2 ? of('concrete', 0x5b554b) : looks[0], { back: true }); if (m.level < 3) return;
-  const rows = Math.max(1, Math.round((o1 - o0) / size)), d = (o1 - o0) / rows, r = (i, j) => { const v = Math.sin(i * 12.99 + j * 78.23 + seed) * 43758.5; return v - Math.floor(v); };
-  for (let j = 0; j < rows; j++) for (let u = u0, i = 0; u < u1 - 0.01; i++) { const w = square ? size : size * (0.75 + 0.7 * r(i, j)), e = u1 - u - w < 0.25 ? u1 : u + w; m.flat(f, [[u + 0.006, o0 + j * d + 0.006, y], [e - 0.006, o0 + j * d + 0.006, y], [e - 0.006, o0 + (j + 1) * d - 0.006, y], [u + 0.006, o0 + (j + 1) * d - 0.006, y]], [0, 0, 1], looks[Math.floor(r(j, i + 9) * looks.length)]); u = e; }
+  const Y = typeof y === 'function' ? y : () => y, near = m.level > 2, bed = near ? of('concrete', 0x5b554b) : looks[0], n = near ? Math.max(1, Math.round((u1 - u0) / 1.2)) : 2, dip = near ? 0.012 : 0;
+  if (Y === y) { const at = (i) => u0 + ((u1 - u0) * i) / n, side = (a, b, way) => m.flat(f, [[...a, Y(...a) - deep], [...b, Y(...b) - deep], [...b, Y(...b) - dip], [...a, Y(...a) - dip]], way, bed);
+    for (let i = 0; i < n; i++) { const a = at(i), b = at(i + 1); m.flat(f, [[a, o0], [b, o0], [b, o1], [a, o1]].map(([u, o]) => [u, o, Y(u, o) - dip]), [0, 0, 1], bed); side([a, o0], [b, o0], [0, -1, 0]); side([a, o1], [b, o1], [0, 1, 0]); }
+    side([u0, o0], [u0, o1], [-1, 0, 0]); side([u1, o0], [u1, o1], [1, 0, 0]); } else m.box(f, u0, u1, o0, o1, y - deep, y - dip, bed, { back: true });
+  if (!near) return;
+  const rows = Math.max(1, Math.round((o1 - o0) / size)), d = (o1 - o0) / rows, r = (i, j) => { const v = Math.sin(i * 12.99 + j * 78.23 + seed) * 43758.5; return v - Math.floor(v); }, G = 0.006;
+  for (let j = 0; j < rows; j++) for (let u = u0, i = 0; u < u1 - 0.01; i++) { const w = square ? size : size * (0.75 + 0.7 * r(i, j)), e = u1 - u - w < 0.25 ? u1 : u + w, a = o0 + j * d + G, b = a + d - 2 * G; m.flat(f, [[u + G, a], [e - G, a], [e - G, b], [u + G, b]].map(([p, q]) => [p, q, Y(p, q)]), [0, 0, 1], looks[Math.floor(r(j, i + 9) * looks.length)]); u = e; }
 }
 
 const box = edged(0.008);

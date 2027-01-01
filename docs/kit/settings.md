@@ -185,7 +185,7 @@ What stands in a garden or on a terrace: chairs, tables, parasols, barbecues, po
 - `flowerpot(f, u, o, y, k = 1)`: A terracotta pot, 47 cm high or k times that, full of earth.
 - `barbecue(f, u, o, y)`: A round black kettle barbecue on three legs.
 - `sunshade(f, u, o, y, { top = 2.5, r = 1.6, turn = 0.2, canvas = PALE_CANVAS } = {})`: A square parasol of pale canvas, up: eight sides, a skirt round its edge, on a wooden pole.
-- `steamer(f, u, o, y, turn = 0, bare = false)`: A steamer chair of teak gone grey with a green cushion on it: head at u, o, its feet `turn` round from +o.
+- `steamer(f, u, o, y, turn = 0, bare = false, cloth = TEAL)`: A steamer chair of teak gone grey with a green cushion on it: head at u, o, its feet `turn` round from +o.
 - `teakTable(f, u, o, l, w, y)`: A long table of teak gone silver, its middle at u, o: l by w.
 - `caneTable(f, u, o, y, turns, r = 0.75)`: A round table of woven cane with curved seats about it. turns: where each seat stands.
 - `teakChair(f, u, o, y, turn, hex = 0xa39a8a)`: A teak garden chair with arms, gone grey.
@@ -209,11 +209,11 @@ What stands in a garden or on a terrace: chairs, tables, parasols, barbecues, po
 - `openAirer(f, u, o, y, top, r = 1.25)`: A clothes airer that turns on its post, open.
 - `loweredAirer([x, y, z], turn)`: A rotary airer, its arms half let down (P1505 has one by each chalet, blue-green).
 - `castTableSet(f, u, o, y)`: A round table of cast metal with six chairs, and a parasol through it (P1421).
-- `cushionBox(f, u0, u1, o0, o1, y)`: A box for cushions.
+- `cushionBox(f, u0, u1, o0, o1, y, { look = CHEST, lid = LID } = {})`: A box for cushions; look: its sides, lid: its lid, if not the usual.
 - `diningSet(f, u, o, y, { l = 1.9, w = 0.95, side = 2, ends = 2, shade = 2.4, turn = false } = {})`: A table for so many a side, a chair at each end, with a parasol shut over it.
 - `wickerChair(f, u, o, y, a)`: A wicker armchair, dark brown, looking `a` round from +o.
 - `weatheredChair(f, y)`: A weathered teak chair with arms, standing at the middle of its own frame f (`turnedAt`) and looking to +o.
-- `binStore(f, u0, u1, o, y, high, doors)`: A store for bins: dark red boards with gaps between them, under a sloping lid of the same. Its front is at o.
+- `binStore(f, u0, u1, o, y, high, doors, { wood = RED, deep: d = 0.85 } = {})`: A store for bins: boards with gaps between them, under a sloping lid of the same. Its front is at o. wood: the boards' three colours, dark red if none are said; deep: from its front to its back.
 - `slattedArmchair(f, u, o, y, turn)`: A garden armchair of teak gone grey: slats up its back and along its seat. turn: 0 faces along +o.
 - `caneChair(f, u, o, y, a, wide = 0.66)`: A garden chair of cane with grey cushions, turned by `a` (`facing`). wide: over 1 a seat for two.
 - `tripodTable(f, u, o, y, r, h, look)`: A small round table on three crossed legs, r its half width, h high.
@@ -257,6 +257,7 @@ What stands in a garden or on a terrace: chairs, tables, parasols, barbecues, po
 - `steelTrolley(f, u0, u1, o0, o1, y, high = 0.85, look = gloss(0x8e9294, 'grey'))`: A trolley of grey steel tube on castors with two trays, as plants for sale stand on (P308): from u0 to u1 and o0 to o1, high tall.
 - `cantedParasol(f, u, o, y, { r = 1.5, eave = 2.1, peak = 2.65, cloth = [0xefeee9], pole = 0x8a6a45, turn = 0 } = {})`: A big parasol of eight panels with a hanging edge, open: cloth one colour or two by turns; eave, peak: how high over y its edge and its top are; pole: its colour. The green one behind Raven's Cottage (P1348) and the white ones on the beach cafe's terrace (P1349).
 - `gardenSofa(f, line, y, { deep = 0.75, seat = 0.36, high = 0.68, n = [3], base = of('render', 0xcfc9bb), cloth = of('render', 0xf0eee8) } = {})`: A low garden sofa: white cushions on a pale woven base along a line of [u, o] places, its back on the left hand as the line runs; seat: how deep; n: how many cushions to each stretch (P541).
+- `boatBench(f, u, o, y, turn = 0, { l = 1.45, tones = [0x8d877d, 0x9b958a, 0x7b756c] } = {})`: A bench cut like a boat's ribs: two thick rounded ends, each a quarter of a wheel, a broad plank to sit on and a bowed board along the top of its back (P1101, P1207). Its middle is at u, o, and it looks along +o turned by `turn`; l: how long it is.
 - `roundPot(f, u, o, y, { r = 0.34, high = 0.46, foot = 0.74, swell = 0.02, tones = [0x3f6f78], look = 'render', seed = 1 } = {})`: A great round pot, full of earth, its middle at u, o: a rolled rim, sides that swell a little and draw in to the foot (P829). r: of its rim; tones: one all round, or several that run down it in streaks, as verdigris does on old copper; swell: how far the sides belly out under the rim.
 - `splayedBench(f, u0, u1, o0, o1, y, { hex = 0x9c4740, high = 0.45, back = 0.78 } = {})`: A bench made of two thick planks, one to sit on and one along its back, on two pairs of boards that splay: one leg forward, the other up behind to the back plank (P829). Its back stands at o0, its seat's front edge at o1.
 - `wallPot(f, u, o, y, { r = 0.11, high = 0.2, look = of('render', 0xd98a2e) } = {})`: A half pot hung on a wall at o, its flat back against it, earth in it at y: a small glazed or painted thing for a plant or two (P829).
@@ -270,7 +271,7 @@ What is underfoot: paving, flags, brick.
 - `herringboneRing(f, ring, y, { size: [L, W] = [0.21, 0.105], turn = Math.PI / 4, tones = BUFF_BRICKS, bed = of('concrete', 0x7f725c), seed = 1 } = {})`: Brick paving laid in a herringbone inside a ring of [u, o] that turns no corner inwards: one bed with each brick by itself close to. size: [long, wide] of a brick; turn: which way the pattern runs.
 - `drainCover(f, u, o, y, l = 0.62, w = 0.46)`: An iron cover over a drain in a lane, its plate cast in small squares. l by w, its middle at u, o.
 - `gravel(f, near, far, land, { look = of('concrete', 0x7d746b), stones = [0x9a9186, 0x6a625a, 0xb0a79b, 0x857a6e, 0x58524c], many = 130, big = 1, seed = 1 } = {})`: Gravel of a drive between two lines of [u, o] places, `near` and `far`, as many in each, over the `land` (u, o => height); close to, loose stones on it. big: how large the stones are; look: null for loose stones alone, where the ground itself is right.
-- `bigFlags(f, u0, u1, o0, o1, y, looks, { size = 0.6, deep = 0.5, seed = 1, square = false } = {})`: Flagstones inside u0..u1, o0..o1, their tops at y: a bed, and close to each stone by itself; square: all of one size, in straight rows both ways.
+- `bigFlags(f, u0, u1, o0, o1, y, looks, { size = 0.6, deep = 0.5, seed = 1, square = false } = {})`: Flagstones inside u0..u1, o0..o1, their tops at y: a bed, and close to each stone by itself; square: all of one size, in straight rows both ways. y: their height, a number or a sum of (u, o) where the ground falls away.
 - `squareSlabs(f, u0, u1, o0, o1, y, seed)`: Square slabs of 60 cm from u0 to u1 and o0 to o1, each its own shade, their tops at y.
 - `brickYard(f, ring, y, bare = [])`: Paving within `ring` at height y: one flat sheet, with the bricks over it close to. The sheet's strips run along u, each as wide as the ring is there.
 - `brickPath(f, line, up, half = 0.35)`: A path of bricks that follows the ground along [u, o, height] places, its courses running across it.
@@ -458,6 +459,8 @@ Roofs: slopes of slates and tiles with their undersides, edges, hips and boards.
 - `mansardLight(f, { u0, u1, y0, y1, o = 0.03, split = [], vent, rail = 0.13, deep = 0.3, look = UPVC })`: A window that stands upright in a mansard's slates, in a broad painted frame with a cheek each side: u0..u1, y0..y1 the frame's outside, its face at o; split: where its uprights stand; rail: how wide the frame is.
 - `orielRoof(f, { plan, eave, tip, back: [o, y], look, clay, finial = 0.5 })`: The small slated roof of an oriel that runs back into the house's own (P320, P207): hips up from three eaves to a clay finial, and a clay ridge from there to the slope behind. plan: its eaves as four [u, o] places, left to right; eave: their height; tip: [u, o, y] of the finial's foot; back: [o, y] where the ridge meets the slope.
 - `slatedDormer(f, { mid, half, face, back, foot, eave, top, win, clad, cheeks = clad, slates, board = UPVC, ridge = CREST, lip = 0.12, over = 0.1, seed = 1 })`: A gabled dormer under slates of its own, with a clad front and cheeks: f looks out of it. mid: its middle; half: half as wide as its front; face, back: how far out its front stands and its ridge ends; foot, eave, top: of its front; win: its window, { half, y0, y1, style }; slates: as for `slated`; board: the white boards along its edges.
+- `capTiles(f, a, b, { r = 0.11, long = 0.45, tones = CAPS, grown = CAPS_GROWN, much = 0.35, seed = 1 } = {})`: Half-round clay tiles laid one by one along a ridge or a hip, each lapping the next by a hand, orange with lichen here and there (P1207, P1285): from a up to b, both [u, o, y]. tones: the clay's colours; grown: the lichen's, on `much` of them; long: of one tile. One line from further off, and there from afar too, for these make the roof's outline.
+- `paleRuns(f, { top: [o0, y0], foot: [o1, y1], u0, u1, from, to, many = 16, look = of('concrete', 0x767e86), seed = 1, lift = 0.045 })`: Pale runs down the slates below a chimney or a sheet of lead, where the rain has carried lime (P1207, P1203). The slope falls from `top` to `foot` ([o, y]); runs from u0 to u1 begin `from` metres down it and reach at most `to`. Close to, and from the middle distance the broad ones.
 
 ### kit/round.js
 Things built round: the walls of towers and windmills stone by stone, what hangs on them, and the roofs and seats that run round their feet (walls.js has `bentRound`, for thin work in courses).
@@ -672,6 +675,7 @@ Walls, boulders and fences of gardens and yards, along a line of places.
 - `logStumps(f, list, { r = 0.06, look = of('boards', 0x8d8270), top = of('concrete', 0xa3967f) } = {})`: Short ends of old logs stood along the edge of a track to keep wheels off the grass (P541, P53): each [u, o, ground, height].
 - `bracedGate(f, from, to, y, { high = 1.1, hex = 0x4f463a, posts = [true, true], post = 0x8f836f, stout = 0.075, tall = 1.25 } = {})`: A five-barred field gate of dark boards with crossed braces to its middle upright, from [u, o] to [u, o], and the squared posts it hangs between (P541). y: [the ground at each end]; high: to the top of its top rail.
 - `latticeGate(f, u0, u1, o, y, { high = 1.7, split = 0.6, arch = 0.07, paint = gloss(0xc9c8b8), step = 0.1 } = {})`: A tall garden gate of painted upright boards with a panel of lattice over them and a shallow arch for a head, shut between two posts of its own (Periglis Cottage, P51). u0, u1: from post to post at o; split: how much of its height is boards.
+- `boulderCope(f, line, { wide = 0.5, tones = [0x9c8f80, 0x8a7d6f, 0xaa9d8d, 0x7c7064, 0xa08c78].map(lin), upright = 0.3, long = [0.3, 0.7], seed = 1 } = {})`: Rough boulders set along the top of a wall, no two alike, some lying and some stood on edge against each other (P1284, P1285): line as in `roughWall`, [u, o, foot, top]; they sit on the heights `top`. wide: of the wall they lie across; upright: how many of them stand, 0 to 1. Close to, and bigger and fewer from the middle distance.
 
 ## kit.js: `window(m, f, ...)`
 - `chance(n)`

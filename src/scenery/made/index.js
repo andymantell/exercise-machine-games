@@ -123,6 +123,7 @@ import { APPLETREE } from './appletree.js';
 import { ASHVALE } from './ashvale.js';
 import { AVOCA } from './avoca.js';
 import { DIAL_ROCKS } from './dialrocks.js';
+import { READING_ROOM } from './readingroom.js';
 import { IVY_ROSE } from './ivyrose.js';
 import { DOLPHIN_COTTAGE } from './dolphincottage.js';
 import { DOLPHIN_TOWN } from './dolphintown.js';
@@ -197,6 +198,7 @@ export const MADE = {
   233546431: karma,
   ...TOWN_BEACH,
   ...DIAL_ROCKS,
+  ...READING_ROOM,
   ...IVY_ROSE,
   ...DOLPHIN_COTTAGE,
   ...DOLPHIN_TOWN,
