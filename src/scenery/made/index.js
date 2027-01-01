@@ -15,6 +15,9 @@ import { NAUTILUS } from './nautilus.js';
 import { LOBSTER_OYSTER } from './lobsteroyster.js';
 import { AGNES_NEW_HOUSES } from './agnesnewhouses.js';
 import { OLD_LANE } from './oldlane.js';
+import { BEHIND_OLD_LANE } from './behindoldlane.js';
+import { AGNES_WAITING_ROOM } from './agneswaitingroom.js';
+import { AGNES_SOLAR_BARN } from './agnessolarbarn.js';
 import { LOWER_TOWN_FARM } from './lowertownfarm.js';
 import { GARABEARA } from './garabeara.js';
 import { PERIGLIS_COTTAGE } from './perigliscottage.js';
@@ -28,6 +31,8 @@ import { ROUNDISLAND } from './roundisland.js';
 import { VICARAGE } from './vicarage.js';
 import { WESTERLY_HOUSE } from './westerlyhouse.js';
 import { WESTERLY_SHEDS } from './westerlysheds.js';
+import { BRYHER_CURVED_HUT } from './bryhercurvedhut.js';
+import { BRYHER_HILL_HOUSE } from './bryherhillhouse.js';
 import { NORTH_TRACK_SHED } from './northtrackshed.js';
 import { COVEAN_COTTAGE } from './coveancottage.js';
 import { THE_BARN } from './thebarn.js';
@@ -83,6 +88,7 @@ import { ABBEY_FARM } from './abbeyfarm.js';
 import { ABBEY_ROW } from './abbeyrow.js';
 import { CARNWETHERS } from './carnwethers.js';
 import { CARNWETHERS_GARAGE } from './carnwethersgarage.js';
+import { CARNWETHERS_BARNS } from './carnwethersbarns.js';
 import { BUS_SHELTER_BUNGALOW } from './busshelterbungalow.js';
 import { COUNTRY_HOUSE } from './countryhouse.js';
 import { BARNS } from './barns.js';
@@ -131,6 +137,7 @@ import { MOONROCK } from './moonrock.js';
 import { BRYHER_COMMUNITY } from './bryhercommunity.js';
 import { BRYHER_HILLSIDE } from './bryherhillside.js';
 import { BRYHER_LANE } from './bryherlane.js';
+import { BRYHER_DORMER_HOUSE } from './bryherdormerhouse.js';
 import { BRYHER_NORTH_LANE } from './bryhernorthlane.js';
 import { GREAT_PORTH_FARM } from './greatporthfarm.js';
 import { GREAT_PORTH_SHORE } from './greatporthshore.js';
@@ -294,6 +301,8 @@ import { OLD_QUAY } from './oldquay.js';
 import { TOWN_BEACH } from './townbeach.js';
 import { MIDDLE } from './middle.js';
 import { MIDDLE_TOWN } from './middletown.js';
+import { MIDDLE_TOWN_HUTS } from './middletownhuts.js';
+import { MIDDLE_TOWN_SLATES } from './middletownslates.js';
 import { MIDDLETOWN_HOUSE } from './middletownhouse.js';
 import { MIDDLETOWN_SHEDS } from './middletownsheds.js';
 import { SEVEN_STONES } from './sevenstones.js';
@@ -337,6 +346,8 @@ import { PORTHLOO_UPPER } from './porthlooupper.js';
 import { HUGH_WHITES } from './hughwhites.js';
 import { MUMFORDS } from './mumfords.js';
 import { WEST_FRONT } from './westfront.js';
+import { QUAY_STORES } from './quaystores.js';
+import { HARBOUR_WALL_STORE } from './harbourwallstore.js';
 import { ROCKY_HILL } from './rockyhill.js';
 import { GARDEN_HOUSE } from './gardenhouse.js';
 import { STEVAL } from './steval.js';
@@ -403,6 +414,8 @@ import { HILLFOOT } from './hillfootcottage.js';
 import { HIGHER_TRENOWETH } from './highertrenoweth.js';
 import { PORTH_HELLICK_HOUSE } from './porthhellickhouse.js';
 import { BELOW_HIGHER_TOWN } from './belowhighertown.js';
+import { RED_DORMER_HOUSE } from './reddormerhouse.js';
+import { VINEYARD_BARNS } from './vineyardbarns.js';
 import { THREE_DORMERS } from './threedormers.js';
 import { TWO_DORMERS } from './twodormers.js';
 import { HALANGY_MAST } from './halangymast.js';
@@ -434,6 +447,8 @@ export const MADE = {
   ...DOLPHIN_HOUSE,
   ...PAR_BEACH,
   ...HARBOURSIDE,
+  ...QUAY_STORES,
+  ...HARBOUR_WALL_STORE,
   ...HUGH_STREET,
   ...HIGHER_TOWN,
   ...ST_MARYS,
@@ -514,6 +529,8 @@ export const MADE = {
   ...GRANITE_ROW,
   ...MIDDLE_TOWN,
   ...MIDDLETOWN_HOUSE,
+  ...MIDDLE_TOWN_HUTS,
+  ...MIDDLE_TOWN_SLATES,
   ...MIDDLETOWN_SHEDS,
   ...TURF_HOUSE,
   ...SEVEN_STONES,
@@ -640,6 +657,7 @@ export const MADE = {
   ...LONGSTONE,
   ...CARNWETHERS,
   ...CARNWETHERS_GARAGE,
+  ...CARNWETHERS_BARNS,
   ...BUS_SHELTER_BUNGALOW,
   ...COUNTRY_HOUSE,
   ...BARNS,
@@ -648,6 +666,7 @@ export const MADE = {
   ...BRYHER_COMMUNITY,
   ...BRYHER_HILLSIDE,
   ...BRYHER_LANE,
+  ...BRYHER_DORMER_HOUSE,
   ...BRYHER_NORTH_LANE,
   ...GREAT_PORTH_FARM,
   ...GREAT_PORTH_SHORE,
@@ -728,6 +747,9 @@ export const MADE = {
   ...HUGH_HOUSE,
   ...VERONICA_LODGE,
   ...OLD_LANE,
+  ...BEHIND_OLD_LANE,
+  ...AGNES_WAITING_ROOM,
+  ...AGNES_SOLAR_BARN,
   ...LOWER_TOWN_FARM,
   ...GARABEARA,
   ...PERIGLIS_COTTAGE,
@@ -744,6 +766,8 @@ export const MADE = {
   ...NETTED_BARN,
   ...WESTERLY_HOUSE,
   ...WESTERLY_SHEDS,
+  ...BRYHER_CURVED_HUT,
+  ...BRYHER_HILL_HOUSE,
   ...NORTH_TRACK_SHED,
   ...HILL_WHITE_HOUSE,
   ...BEACH_ROAD_HOUSE,
@@ -801,4 +825,6 @@ export const MADE = {
   ...AGNES_LANES_END,
   ...BEHIND_TOWN_HALL,
   ...BELOW_HIGHER_TOWN,
+  ...RED_DORMER_HOUSE,
+  ...VINEYARD_BARNS,
 };

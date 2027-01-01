@@ -1,0 +1,109 @@
+{
+ "from": "The old harbour wall and the small store in its head beside the Atlantic, Hugh Town (V along the wall from the tall house's corner towards the hotel's bar, o out over the beach): P122, P735, the laser survey for the beach at its foot",
+ "frames": {
+  "V": [
+   225,
+   -608,
+   -10.1,
+   -6.6
+  ]
+ },
+ "feet": [
+  {
+   "floor": 1.45,
+   "ring": [
+    [
+     "V",
+     -20,
+     -0.3
+    ],
+    [
+     "V",
+     12,
+     -0.3
+    ],
+    [
+     "V",
+     12,
+     1.4
+    ],
+    [
+     "V",
+     -20,
+     1.4
+    ]
+   ],
+   "for": "the beach along the wall's foot"
+  },
+  {
+   "floor": 3.45,
+   "ring": [
+    [
+     "V",
+     -0.6,
+     -5.2
+    ],
+    [
+     "V",
+     10.8,
+     -5.2
+    ],
+    [
+     "V",
+     10.8,
+     -1.0
+    ],
+    [
+     "V",
+     -0.6,
+     -1.0
+    ]
+   ],
+   "for": "the yard behind it"
+  }
+ ],
+ "garden": {
+  "harbourwall": [
+   [
+    "bramble",
+    "V",
+    5.6,
+    -2.6,
+    1.7,
+    0
+   ],
+   [
+    "bramble",
+    "V",
+    6.6,
+    -3.4,
+    1.9,
+    1
+   ],
+   [
+    "bramble",
+    "V",
+    7.7,
+    -2.8,
+    1.6,
+    2
+   ],
+   [
+    "bramble",
+    "V",
+    8.5,
+    -3.9,
+    1.7,
+    3
+   ],
+   [
+    "bramble",
+    "V",
+    6.9,
+    -4.4,
+    1.8,
+    4
+   ]
+  ]
+ }
+}

@@ -21,6 +21,8 @@ from shapely.ops import unary_union
 # name: text, package, weight, stretch across, extra space between letters, extra between words (shares of a capital), what is added to every stroke
 SIGNS = {
     "teania": ("TEANIA", "tinos", 700, 1.0, 0.12, 0.1, 0.0),  # pale capitals on the small black plate at the corner of Teania, Middle Town, St Martin's (P982)
+    "boat club old town": ("OLD TOWN", "open-sans", 800, 1.0, 0.03, 0.05, 0.03),  # navy on the plate fixed to a stone by the quay road at Old Town (P1127), as is the next
+    "boat club boat": ("Boat Club", "open-sans", 700, 1.0, 0.0, 0, 0.0),
     "customs olde": ("YE OLDE", "tinos", 700, 1.0, 0.1, 0.1, 0.0),  # white, bent round the black oval on the Old Customs House behind The Bank, Hugh Town (P1401), as is the next; the year between them can't be read
     "customs house": ("CUSTOMS HOUSE", "tinos", 700, 1.0, 0.1, 0.1, 0.0),
     "woolpack battery": ("Woolpack Battery", "arimo", 400, 1.0, 0.03, 0, 0.0),  # white on the small green plate on the gateway of Woolpack Battery, the Garrison (P689)
@@ -240,6 +242,7 @@ SIGNS = {
     "mermaid dog friendly": ("DOG FRIENDLY", "tinos", 700, 0.72, 0.02, 0, 0),
     "mermaid disabled": ("DISABLED", "tinos", 700, 0.72, 0.02, 0, 0),
     "mermaid access": ("ACCESS", "tinos", 700, 0.72, 0.02, 0, 0),
+    "harbour office": ("HARBOUR OFFICE", "arimo", 700, 1.0, 0.06, 0.25, 0),  # white on navy at the north end of the Harbourside, St Mary's Quay, before 2015 (P109)
     "atlantic hotel": ("ATLANTIC HOTEL", "open-sans-condensed", 700, 1.0, 0.08, 0.35, 0),  # over the beach (P208)
     "atlantic": ("ATLANTIC", "cabin", 700, 1.08, 0.13, 0, 0.012),  # on the street, a broad round sans with a painted shade (P214)
     "hotel": ("HOTEL", "cabin", 700, 1.08, 0.16, 0, 0.012),
