@@ -556,6 +556,16 @@ export function hoopedBlind(m, f, { u0, u1, y0, y1, o = 0.03, out = 0.45, fall =
   if (words && near) { const [b, z] = L[2], [c, w] = L[3], g = f.at(0, c, 0), t = (c - b) / (z - w); const G = { at: (u, p, y) => f.at(u, c + p - (y - w) * t, y), t: f.t, n: f.n, x: g[0], z: g[2] }; lettering(m, G, words[0], { mid: (u0 + u1) / 2, o: 0.014, y: w + (z - w) * 0.3, high: words[1], wide: words[2], look: ink }); }
 }
 
+const DUCT_GREY = gloss(0x868a92, 'grey');
+// A half-round cover of grey plastic or steel over the pipes that run down a harbour wall, its head rounded off towards the wall (below the small store beside the Atlantic, Hugh Town, P735, P122): from u0 to u1 and y0 to y1 on a wall at o; proud: how far it stands out; foot: how high the block it stands on is, 0 for none.
+export function halfRoundDuct(m, f, { u0, u1, y0, y1, o = 0, proud = (u1 - u0) * 0.42, foot = 0.24, look = DUCT_GREY, block = of('concrete', 0x8b867c) }) {
+  const c = (u0 + u1) / 2, r = (u1 - u0) / 2, n = m.level > 2 ? 14 : m.level > 1 ? 8 : 4, head = Math.min(0.28, (y1 - y0) * 0.2), rows = [[y0, 1], [y1 - head, 1], [y1 - head * 0.35, 0.8], [y1, 0.3]];
+  const P = (i, [y, k]) => { const a = (i / n) * Math.PI; return [c - Math.cos(a) * r * (0.7 + 0.3 * k), o + Math.sin(a) * proud * k, y]; };
+  for (let j = 1; j < rows.length; j++) for (let i = 0; i < n; i++) { const a = ((i + 0.5) / n) * Math.PI; m.flat(f, [P(i, rows[j - 1]), P(i + 1, rows[j - 1]), P(i + 1, rows[j]), P(i, rows[j])], [-Math.cos(a), Math.sin(a), j > 1 ? 0.6 : 0], look); }
+  m.flat(f, [...Array.from({ length: n + 1 }, (_, i) => P(i, rows[3]))], [0, 0.3, 1], look); if (m.level > 1) for (const t of [0.3, 0.72]) { const y = y0 + (y1 - y0) * t; for (let i = 0; i < n; i++) { const a = P(i, [y, 1.01]), b = P(i + 1, [y, 1.01]); m.mesh.bar(f.at(...a), f.at(...b), 0.012, look, 4); } } // the joints between its lengths
+  if (foot) m.box(f, u0 - 0.03, u1 + 0.03, o, o + proud + 0.06, y0 - foot, y0, block, { under: true });
+}
+
 // A flat board hung out across the street from an iron arm, lettered on both faces: o0..o1 from the wall, y0..y1. words: [name in lettering.py, foot over y0, capitals' height, how wide, its look, how far off the middle]; draw(g, mid): anything else on a face, g its frame, `mid` the board's middle; arm: the height of the bar it hangs from, null for none.
 export function hungBoard(m, f, u, { o0, o1, y0, y1, thick = 0.035, face = of('boards', 0x3a2a22), edge = face, words = [], draw = null, arm = y1 + 0.12, iron = gloss(0x8b9092, 'grey'), ink = gloss(0xeeeee8) }) {
   if (m.level < 1) return; m.box(f, u - thick / 2, u + thick / 2, o0, o1, y0, y1, edge, { under: true, back: true }); if (m.level < 2) return;
@@ -737,4 +747,12 @@ export function weatherMast(m, f, u, o, y0, { high = 1.0, look = of('render', 0x
   m.mesh.bar(f.at(u, o, y0), f.at(u, o, y0 + high), 0.014, { ...look, whole: true }, 5); if (m.level < 2) return; const y = y0 + high * 0.48;
   for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { m.mesh.bar(f.at(u, o, y), f.at(u + a * 0.17, o + b * 0.17, y), 0.006, look, 4); m.box(f, u + a * 0.19 - 0.022, u + a * 0.19 + 0.022, o + b * 0.19 - 0.022, o + b * 0.19 + 0.022, y - 0.028, y + 0.028, look, { back: true, under: true }); }
   m.mesh.bar(f.at(u - 0.13, o, y0 + high * 0.78), f.at(u + 0.1, o, y0 + high * 0.78), 0.007, look, 4); m.flat(f, [[u + 0.02, o, y0 + high * 0.74], [u + 0.12, o, y0 + high * 0.77], [u + 0.1, o, y0 + high * 0.82]], [0, 1, 0], look); m.flat(f, [[u + 0.02, o, y0 + high * 0.74], [u + 0.12, o, y0 + high * 0.77], [u + 0.1, o, y0 + high * 0.82]], [0, -1, 0], look); const [x, , z] = f.at(u - 0.13, o, 0); m.mesh.lathe({ x, z, sides: 10, rings: [[0.01, y0 + high * 0.72], [0.05, y0 + high * 0.75], [0.055, y0 + high * 0.8], [0.01, y0 + high * 0.83]], ...look });
+}
+
+// A small black coach lantern on a wall, hung close to it from a scroll: six dull panes between thin bars under a hood (Teania, P982). y: the middle of its glass.
+export function wallLantern(m, f, u, y, { o = 0, size = 1, look = gloss(0x1f2022, 'black'), glass = gloss(0x6d6a5c, 'grey') } = {}) {
+  if (m.level < 2) return; const k = size, c = o + 0.13 * k, [x, , z] = f.at(u, c, 0), sides = 6, ring = (rings, l) => m.mesh.lathe({ x, z, sides, rings: rings.map(([r, h]) => [r * k, y + h * k]), ...l });
+  ring([[0.04, -0.13], [0.055, -0.12], [0.075, 0.09]], glass); ring([[0.095, 0.085], [0.1, 0.1], [0.05, 0.16], [0.02, 0.18], [0.012, 0.22]], look); ring([[0.012, -0.19], [0.03, -0.16], [0.05, -0.13], [0.056, -0.115]], look);
+  for (let i = 0; i < 6; i++) { const a = (i / 6) * 6.2832, p = (r, h) => [x + Math.cos(a) * r * k, y + h * k, z + Math.sin(a) * r * k]; m.mesh.bar(p(0.056, -0.12), p(0.078, 0.09), 0.006 * k, look, 4); }
+  m.box(f, u - 0.03 * k, u + 0.03 * k, o, o + 0.02, y - 0.1 * k, y + 0.16 * k, look, { under: true }); m.mesh.bar(f.at(u, o, y - 0.05 * k), f.at(u, c, y - 0.17 * k), 0.009 * k, look, 5); m.mesh.bar(f.at(u, o, y + 0.13 * k), f.at(u, c, y + 0.2 * k), 0.008 * k, look, 5);
 }
