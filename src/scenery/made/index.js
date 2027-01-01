@@ -199,6 +199,8 @@ import { ST_AGNES_CHURCH } from './stagneschurch.js'; // w234155614 has no row i
 import { STAR_CASTLE } from './starcastle.js'; // nor has w72499436
 import { ST_MARTINS_CHURCH } from './stmartinschurch.js'; // w233563478, the same
 import { ST_MARYS_PARISH_CHURCH } from './stmaryschurch.js'; // w232699474 has no row either; its hall w241993160 has
+import { THATCH } from './thatch.js'; // the cottage across the lane from it
+import { ST_NICHOLAS_CHURCH } from './stnicholaschurch.js'; // St Nicholas' Church, Tresco, which has no row either
 import { OLD_TOWN_CHURCH } from './oldtownchurch.js'; // nor has w112445625
 import { ALL_SAINTS } from './allsaints.js'; // w232404446 has no row in buildings.json either
 import { DAYMARK } from './daymark.js'; // w391275278, the same
@@ -373,6 +375,8 @@ export const MADE = {
   ...TELEGRAPH,
   ...OLD_TOWN_CHURCH,
   ...ST_MARYS_PARISH_CHURCH,
+  ...ST_NICHOLAS_CHURCH,
+  ...THATCH,
   ...AGNES_LIGHT,
   ...KEEPERS_HOUSE,
   ...LIGHT_GATE,

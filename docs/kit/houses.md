@@ -145,6 +145,8 @@ Look here for the nearest thing to what your photograph shows, and open only tha
 - `hilltop.js` (Hilltop, Tresco, P1253, P548, P1285, P1203): a low two-storey granite house under old brown slates with newer ones let in, a lean-to along its back (`leanBlock`), a small stone porch, two capped stacks, a gate with an oval name board (`ovalBoard`), and a garden of cabbage palms, flax and hydrangeas down to the lane
 - `townshill.js` (Townshill, Tresco, P1313, P1314, P1203, P1285): a granite front with its end painted white, a rendered wing behind in an L (`gabledCross` from the main roof), slates hung down one verge, an oak screen of glass on a deck, oval bulkhead lamps (`ovalLamp`), a dry wall holding the terrace, and a small open tree (`boughTree`)
 - `newgrimsby.js`: New Grimsby, Tresco: the houses round the harbour, its sea wall, and the cafe on the quay with its garden. Openings and heights were read off photographs
+- `stnicholaschurch.js` with `stnicholaschurchyard.js` (St Nicholas' Church, Dolphin Town, Tresco, P285, P1579, P1581, P622, P1110), a landmark: `roseWindow`, `splayedLight` lancets, a tower with `belfryLouvres` and a `tentRoof` patched with gold lichen, thirty gravestones with `lichenFreckles`, `graveRails` round a plot, a traced lane wall under `ivyCoat`, `bracedGate`, an `enamelPlate`
+- `thatch.js` (Thatch, across the lane, P1312, P1204, P1205): limewashed rubble over a black foot, `paintedSash` in black frames with white reveals (`reveal`), a catslide at the back
 
 ## St Martin's
 

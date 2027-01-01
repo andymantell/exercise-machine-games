@@ -20,6 +20,13 @@ from shapely.ops import unary_union
 
 # name: text, package, weight, stretch across, extra space between letters, extra between words (shares of a capital), what is added to every stroke
 SIGNS = {
+    "thatch": ("THATCH", "tinos", 400, 1.1, 0.16, 0, 0.0),  # white capitals cut in a slate by the door of Thatch, Tresco (P1312)
+    "war graves one": ("Commonwealth", "nunito-sans", 800, 1.0, 0.02, 0, 0.0),  # white on a green plate on the churchyard wall, St Nicholas, Tresco (P1110), as are the next three
+    "war graves two": ("War Graves", "nunito-sans", 800, 1.0, 0.02, 0, 0.0),
+    "war graves over": ("At this location there are", "nunito-sans", 600, 1.0, 0.02, 0, 0.0),
+    "war graves under": ("www.cwgc.org", "nunito-sans", 800, 1.0, 0.03, 0, 0.0),
+    "nicholas one": ("ST NICHOLAS CHURCH", "tinos", 700, 1.0, 0.06, 0.1, 0.0),  # the head of the bronze plate by the churchyard gate (P1110); the small lines under it can't be read
+    "nicholas two": ("TRESCO", "tinos", 700, 1.0, 0.06, 0, 0.0),
     "ios i": ("I", "tinos", 700, 1.0, 0, 0, 0.0),  # thick grey letters stood on the slab over a shop's door, and painted on its board (P1134, P1124), as are the next two
     "ios o": ("O", "tinos", 700, 1.0, 0, 0, 0.0),
     "ios s": ("S", "tinos", 700, 1.0, 0, 0, 0.0),
