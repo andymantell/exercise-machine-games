@@ -222,9 +222,9 @@ export function agave(m, f, u, o, y, size) {
     for (const [p, q, hex] of [[-1, -0.62, 0xb9ad62], [-0.62, 0.62, 0x5d7350], [0.62, 1, 0xb9ad62]]) { const w = (d) => W * [0.7, 1, 0.72, 0.05][d * 3]; for (let d = 0; d < 3; d++) m.mesh.blade([at2(d / 3, p * w(d / 3)), at2(d / 3, q * w(d / 3)), at2((d + 1) / 3, q * w((d + 1) / 3)), at2((d + 1) / 3, p * w((d + 1) / 3))], n3, of('render', hex)); } }
 }
 
-// An agapanthus gone to seed: a tall bare stem from a to b ([u, o, y]) and a round green head of pods on it (P1080)
-export function seedHead(m, f, a, b, seed = 1) {
-  if (m.level < 3) return; const green = of('render', 0x8f9f5c), pale = of('render', 0xb3bb84), stem = of('render', 0x7f8f4a), k = [a[0] + (b[0] - a[0]) * 0.55, a[1] + (b[1] - a[1]) * 0.5, a[2] + (b[2] - a[2]) * 0.55]; m.mesh.bar(f.at(...a), f.at(...k), 0.009, stem, 6); m.mesh.bar(f.at(...k), f.at(...b), 0.008, stem, 6);
+// An agapanthus gone to seed: a tall bare stem from a to b ([u, o, y]) and a round green head of pods on it (P1080); dry: straw-coloured, as in winter
+export function seedHead(m, f, a, b, seed = 1, dry = false) {
+  if (m.level < 3) return; const green = of('render', dry ? 0xa5825e : 0x8f9f5c), pale = of('render', dry ? 0xc2a27c : 0xb3bb84), stem = of('render', dry ? 0xa08a66 : 0x7f8f4a), k = [a[0] + (b[0] - a[0]) * 0.55, a[1] + (b[1] - a[1]) * 0.5, a[2] + (b[2] - a[2]) * 0.55]; m.mesh.bar(f.at(...a), f.at(...k), 0.009, stem, 6); m.mesh.bar(f.at(...k), f.at(...b), 0.008, stem, 6);
   for (let i = 0; i < 46; i++) { const y = 1 - (1.7 * (i + 0.5)) / 46, e = Math.sqrt(1 - y * y), t = i * 2.4, r = 0.085 + 0.02 * chance(i * 3.1 + seed), d = [Math.cos(t) * e, Math.sin(t) * e, y], q = b.map((v, j) => v + d[j] * r); m.mesh.bar(f.at(...b), f.at(...q), 0.0018, stem, 3); m.mesh.bar(f.at(...q), f.at(...q.map((v, j) => v + d[j] * 0.022)), 0.006, i % 3 ? green : pale, 5); }
 }
 
@@ -328,4 +328,18 @@ export function echiumRosette(m, f, u, o, y, size, { high = 0.25, leaves = 34, s
   if (m.level < 2) return; const near = m.level > 2, [x, , z] = f.at(u, o, 0), h = y + high, bits = near ? 5 : 2; m.mesh.bar([x, y - 0.1, z], [x, h, z], 0.03, of('concrete', 0x8a8468), 6);
   for (let i = 0, n = near ? leaves : Math.round(leaves / 2); i < n; i++) { const k = i / n, a = i * 2.39996 + seed, c = Math.cos(a), s = Math.sin(a), L = size * (0.35 + 0.65 * Math.sqrt(k)) * (0.85 + 0.3 * chance(seed + i * 3.3)), rise = 1.35 - 1.25 * k, w = L * 0.13, at = (t, v) => { const d = L * t * Math.cos(rise - t * 0.9 * k) + 0.02, up = L * (t * Math.sin(rise) - 0.5 * k * t * t) + 0.05 * (1 - k); return [x + c * d - s * v, h + up + Math.abs(v) * 0.35, z + s * d + c * v]; }, wide = (t) => w * Math.sin(Math.PI * Math.min(1, 0.12 + 0.88 * t ** 0.8)) * (near ? 1 : 1.2), look = ECHIUM_LEAF[Math.floor(chance(seed + i * 5.1) * 4)];
     for (let b = 0; b < bits; b++) for (const q of [1, -1]) { const t0 = b / bits, t1 = (b + 1) / bits, p = [at(t0, 0), at(t0, q * wide(t0)), at(t1, q * wide(t1)), at(t1, 0)]; m.mesh.blade(p, [-c * 0.5 - q * s * 0.3, 1, -s * 0.5 + q * c * 0.3], look, [0.95 - 0.25 * (1 - t0), 1, 1.05, 1].map((v) => v * (0.75 + 0.3 * k))); } }
+}
+
+// A lily of the Mexican highlands, beschorneria (P135): a rosette of soft grey-green swords, and out of it coral-red stems that lean right over, hung along their outer half with bracts of the same red. stems: [which way it leans, how far it reaches, how high it rises] each.
+export function beschorneria(m, f, u, o, y, size, stems = [[0.4, 1.6, 1.5], [2.6, 1.3, 1.3]], seed = 1) {
+  const near = m.level > 2; if (m.level < 1) return; const [x, , z] = f.at(u, o, 0); plant(m.mesh, [['blueflax', x, z, y, size, seed]], m.level, true); if (m.level < 2) return; const RED = [0xc4525a, 0xb5484f, 0xd06c6e, 0xd98a88].map((h) => of('render', h));
+  stems.forEach(([way, reach, rise], i) => { const at = (t) => [u + Math.cos(way) * reach * t ** 1.5, o + Math.sin(way) * reach * t ** 1.5, y + 0.1 + rise * Math.sin(Math.min(1, t * 1.08) * Math.PI * 0.62)], n = near ? 12 : 5; for (let k = 0; k < n; k++) m.mesh.bar(f.at(...at(k / n)), f.at(...at((k + 1) / n)), 0.016 - 0.009 * (k / n), RED[i % 3], near ? 5 : 3);
+    if (near) for (let k = 0; k < 34; k++) { const t = 0.42 + (0.58 * k) / 34, p = at(t), q = chance(seed * 7 + i * 31 + k * 1.7), a = q * 6.3, l = 0.05 + 0.07 * chance(k * 2.3 + i), e = [p[0] + Math.cos(a) * l * 0.7, p[1] + Math.sin(a) * l * 0.7, p[2] - l]; m.mesh.bar(f.at(...p), f.at(...e), 0.004 + 0.007 * q, RED[k % 4], 4); } });
+}
+
+// A bare brown shrub in winter, all fine twigs (Island Fish): `high` and `wide` its size, many: twigs from the foot, each of which forks twice.
+export function twigBush(m, f, u, o, y, { high = 1.1, wide = 1.2, many = 150, tones = [0x6d4a34, 0x7c563c, 0x5c3f2e, 0x8a6547], seed = 1 } = {}) {
+  if (m.level < 1) return; const near = m.level > 2, looks = tones.map((h) => of('render', h)), n = near ? many : m.level > 1 ? 40 : 9, r0 = near ? 0.006 : m.level > 1 ? 0.016 : 0.07, K = (i, j) => chance(seed * 13.1 + i * 3.7 + j * 9.3);
+  for (let i = 0; i < n; i++) { const a = i * 2.39996 + seed, e = Math.sqrt((i + 0.5) / n), h = high * (1 - 0.45 * e * e) * (0.8 + 0.25 * K(i, 1)), P = (t, b = 0, k = 0) => [u + Math.cos(a + b) * e * (wide / 2) * t ** 0.8 + k * Math.cos(b * 7), o + Math.sin(a + b) * e * (wide / 2) * t ** 0.8 + k * Math.sin(b * 7), y + h * t], L = looks[i % looks.length]; m.mesh.bar(f.at(...P(0)), f.at(...P(0.5)), r0, L, 3); m.mesh.bar(f.at(...P(0.5)), f.at(...P(1)), r0 * 0.7, L, 3);
+    if (near) for (let j = 0; j < 5; j++) { const t = 0.35 + 0.12 * j, b = (K(i, j + 2) - 0.5) * 1.1; m.mesh.bar(f.at(...P(t)), f.at(...P(Math.min(1.05, t + 0.28), b * 0.5, 0.05)), 0.0032, looks[(i + j) % looks.length], 3); } }
 }

@@ -3,7 +3,7 @@ import { block, chance, gutter, rolltiles, ridge, PAINTS, shiplap, corrugated } 
 import { lin, Frame } from '../parts.js';
 import { lichen, slated } from '../recipes.js';
 import { LAYER } from '../textures.js';
-import { gloss, of, edged, paint, xz, between, outward, mix } from './basics.js';
+import { gloss, of, edged, paint, xz, between, outward, mix, tint } from './basics.js';
 
 const BLACK = gloss(0x24262a, 'black');
 const GLAZED = { ...gloss(0x9fb0b4, 'varnish') };
@@ -392,4 +392,10 @@ export function clippedRoof(m, f, { u0, u1, mid, ridge: top, front, back, left, 
     if (verge && m.level > 0) for (const [p, q] of [[lines[0], lines[1]], [lines[2], lines[3]]]) bargeLine(m, g, [p, q].map(([o, y]) => [s * o, y + 0.05]).sort((a, b) => a[0] - b[0]), e + 0.012, 0.17, verge);
   }
   crest(m, f, [u0 + (left?.[1] ?? 0), mid, top + up + 0.02], [u1 - (right?.[1] ?? 0), mid, top + up + 0.02], caps, 0.075);
+}
+
+// New clay hip or ridge tiles, each butted to the next with a line of mortar between (Island Fish): from a to b, [u, o, y]; long: a tile; r: half its width.
+export function hipTiles(m, f, a, b, { look = of('concrete', 0xc4714c), r = 0.125, long = 0.42, joint = of('concrete', 0x8a5a42), seed = 1 } = {}) {
+  if (m.level < 2) { crest(m, f, a, b, look, r); return; } const L = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), n = Math.max(1, Math.round(L / long)), at = (t) => f.at(...a.map((v, i) => v + (b[i] - v) * t)), near = m.level > 2, gap = 0.014 / L;
+  for (let i = 0; i < n; i++) { m.mesh.bar(at(i / n + (near ? gap / 2 : 0)), at((i + 1) / n - (near ? gap / 2 : 0)), r, tint(look, seed + i * 3.3, 0.16), near ? 12 : 5); } if (near) m.mesh.bar(at(0), at(1), r - 0.007, joint, 10);
 }

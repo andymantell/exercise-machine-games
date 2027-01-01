@@ -26,6 +26,7 @@ function strap(m, x, y, z, a, { long, wide, lean, droop, look, tip = 1, bits = 3
 // The dark inside of a cushion plant, for a coat of `flecks`.
 const cushion = (m, x, y, z, size, fine, hex, low = 0.86) => m.lathe({ x, z, sides: fine ? 14 : 6, rings: [[size * 0.4, y - 0.15], ...[0, 0.3, 0.6, 0.9, 1.2, 1.56].map((a) => [size * 0.66 * Math.cos(a), y - 0.11 + size * low * 0.84 * Math.sin(a)])], ...flat(hex) });
 const LONGGRASS = [0x5f7f34, 0x6f8f3c, 0x547030, 0x94945a].map(flat);
+const STRAWMARRAM = [0x9f854f, 0x8b7443, 0xb0975f, 0x7c7442].map(flat);
 const MARRAM = [0x8a8a5c, 0x6f7a48, 0xa59a6c, 0x7d7f52].map(flat);
 const PLANTS = {
   greenflax(m, x, y, z, size, seed, fine) { PLANTS.flax(m, x, y, z, size, seed, fine, [0x6f7440, 0x5f6b38, 0x7d7a48, 0x4f5f34]); }, // the plain green kind, old leaves going straw (P1210)
@@ -237,6 +238,7 @@ const PLANTS = {
   gorse(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size * 0.85, seed, fine, [0x35431f, 0x425226, 0x2b3718].map(flat)); if (fine) PLANTS.flecks(m, x, y, z, size, seed, fine, [0x4a5f2a, 0x5a7032, 0x38491f, 0x6a5a30], Math.round(1500 * size), 0.026); PLANTS.flecks(m, x, y + size * 0.1, z, size * 0.98, seed + 3, fine, [0xd8940f, 0xe2a41c, 0xc27f12], Math.round((fine ? 420 : 14) * size), fine ? 0.026 : 0.09, 0.9); },
   // Marram: a thin stiff clump of grey-green blades gone straw at their tips, on dunes (P139).
   marram(m, x, y, z, size, seed, fine, tones = MARRAM) { for (let i = 0, n = fine ? 240 : 14; i < n; i++) { const q = rand(seed + i), a = i * 2.39996 + q, r = 0.34 * size * Math.sqrt(i / n); strap(m, x + Math.cos(a) * r, y - 0.03, z + Math.sin(a) * r, a, { long: size * (0.5 + 0.7 * q), wide: fine ? 0.006 : 0.07, lean: 0.05 + 0.6 * rand(seed + i * 5), droop: 0.2 + 0.45 * rand(seed + i * 7), look: tones[i % 4] }); } },
+  strawmarram(m, x, y, z, size, seed, fine) { PLANTS.marram(m, x, y, z, size, seed, fine, STRAWMARRAM); }, // marram in spring, last year's straw still thick in it (P151)
   longgrass(m, x, y, z, size, seed, fine) { PLANTS.marram(m, x, y, z, size, seed, fine, LONGGRASS); }, // rough grass left uncut, a little of it gone to straw (P1080)
   // Heathers and other low growth going over: olive leaves with brown ends among them (P1413).
   heathery(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size * 0.95, seed, fine, [0x4a5228, 0x39451f, 0x5a5c2c, 0x4a4426].map(flat)); if (fine) PLANTS.flecks(m, x, y, z, size * 0.95, seed, fine, [0x66702f, 0x4f5c28, 0x7d7a3a, 0x6b4f30, 0x586a2c], 620, 0.036); },

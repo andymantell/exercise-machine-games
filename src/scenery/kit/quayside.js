@@ -2,7 +2,7 @@
 import { chance, timber } from '../kit.js';
 import { gigLines, stations } from '../../boats/gigs/lines.js';
 import LETTERS from '../made/letters.gen.js';
-import { gloss, of } from './basics.js';
+import { gloss, of, tint, turnedAt } from './basics.js';
 
 const WOOD = [0xa58a62, 0x947a56, 0xb39a72], BLUE = [0x24508c, 0x1f4680, 0x2c5a98];
 // Pallets stacked `high` deep, their long side along u: u, o the middle of the stack, y its foot. paints: hex colours, one picked for each
@@ -61,4 +61,35 @@ export function bareMast(m, foot, high, { lean = [0, 0], stays = [], boom = null
   if (m.level < 1) return; const P = (k) => [foot[0] + lean[0] * k, foot[1] + high * k, foot[2] + lean[1] * k], near = m.level > 2; m.mesh.bar(P(0), P(1), m.level > 1 ? r : r * 1.6, look, near ? 9 : 4); if (m.level < 2) return;
   for (const s of stays) m.mesh.bar(P(0.82), s, near ? 0.004 : 0.008, WIRE, 3); if (boom) m.mesh.bar(P(0.16), boom, r * 0.8, look, near ? 7 : 4);
   if (near) { const q = P(0.985); m.mesh.bar([q[0] - 0.06, q[1], q[2]], [q[0] + 0.06, q[1], q[2]], 0.012, WIRE, 4); }
+}
+
+// A small open boat laid up ashore (P135): her stern at -long/2 and bow at +long/2 of a frame turned by `turn` at u, o, her keel (or, `over`, turned upside down, her gunwale) at y. tail: how much of her beam the transom keeps;
+// wrap: shrink-wrapped for the winter in white sheet drawn tight over her console, as high over the gunwale as `wrap` says.
+export function laidUpBoat(m, f, u, o, y, { long = 4, beam = 1.5, deep = 0.55, turn = 0, over = false, tail = 0.8, look = of('render', 0xdfe2e2), inside = of('render', 0x8c8577), rail = look, wrap = 0, chocks = true, seed = 1 } = {}) {
+  if (m.level < 1) { if (long > 4.5) { const g = turnedAt(f, u, o, turn); for (const [a, b, w] of [[-0.5, 0.1, 0.9], [0.1, 0.38, 0.6]]) m.box(g, a * long, b * long, (-beam / 2) * w, (beam / 2) * w, y, y + deep + 0.16 + wrap * (a < 0 ? 0.95 : 0.6), look, { back: true }); } return; } const g = turnedAt(f, u, o, turn), near = m.level > 2, N = near ? 14 : m.level > 1 ? 8 : 5, M = near ? 6 : 3, lift = chocks && !over ? 0.16 : 0;
+  const w = (t) => (beam / 2) * (t < 0.42 ? tail + (1 - tail) * Math.sin((t / 0.42) * 1.5708) : Math.max(0, Math.cos(((t - 0.42) / 0.58) * 1.5708)) ** 0.95), rake = (t, s) => long * 0.07 * s * t ** 4, keel = (t) => (t > 0.72 ? deep * 0.95 * ((t - 0.72) / 0.28) ** 2.4 : 0), sheer = (t) => deep * (1 + 0.28 * Math.max(0, (t - 0.35) / 0.65) ** 2), top = deep * 1.0;
+  const P = (t, s, side, k = 1) => { const q = s * 1.5708, h = keel(t) + (sheer(t) - keel(t)) * (1 - Math.cos(q)) ** 0.85; return [(t - 0.5) * long + rake(t, s), side * w(t) * Math.sin(q) ** 0.75 * k, over ? y + top - h : y + lift + h]; }, skin = (p, out, l) => m.flat(g, p, out, l);
+  for (const side of [-1, 1]) for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { const a = i / N, b = (i + 1) / N, c = j / M, d = (j + 1) / M, p = [P(a, c, side), P(b, c, side), P(b, d, side), P(a, d, side)], up = (1 - (c + d) / 2) * (over ? 1 : -1), out = [b > 0.72 ? 0.5 * b : 0, side * (0.25 + (c + d) / 2), up], band = tint(look, seed + j * 2.1, near ? 0.07 : 0); skin(p, out, band); if (!over && !wrap) skin(p, out.map((v) => -v), inside); }
+  const stern = [...Array.from({ length: M + 1 }, (_, j) => P(0, 1 - j / M, -1)), ...Array.from({ length: M }, (_, j) => P(0, (j + 1) / M, 1))]; skin(stern, [-1, 0, 0], look); if (!over && !wrap) skin(stern, [1, 0, 0], inside);
+  if (m.level > 1) { for (const side of [-1, 1]) for (let i = 0; i < N; i++) m.mesh.bar(g.at(...P(i / N, 1, side)), g.at(...P((i + 1) / N, 1, side)), 0.022, rail, near ? 5 : 3); if (!wrap) for (let i = 0; i < N; i++) m.mesh.bar(g.at(...P(i / N, 0, 1)), g.at(...P((i + 1) / N, 0, 1)), 0.02, look, 4); }
+  if (!over && !wrap && m.level > 1) for (const t of [0.12, 0.4, 0.66]) { const h = y + lift + deep * 0.72; m.box(g, (t - 0.5) * long - 0.1, (t - 0.5) * long + 0.1, -w(t) * 0.93, w(t) * 0.93, h, h + 0.03, tint(inside, t * 9, 0.3), { under: true, back: true }); }
+  if (chocks && !over && m.level > 1) for (const t of [0.22, 0.62]) m.box(g, (t - 0.5) * long - 0.1, (t - 0.5) * long + 0.1, -beam * 0.3, beam * 0.3, y - 0.05, y + lift + 0.03, of('boards', 0x857762), { back: true });
+  if (!wrap) return; // the sheet: up from the gunwale to a narrow top, highest over the console, falling to bow and stern
+  const H = (t) => wrap * (t < 0.3 ? 0.3 + 0.7 * (t / 0.3) ** 0.7 : t < 0.5 ? 1 : 1 - 0.86 * ((t - 0.5) / 0.5) ** 0.75), Q = (t, s, side) => { const e = P(t, 1, side), k = 1 - 0.68 * s ** 1.3; return [e[0], e[1] * k, e[2] - 0.06 * (1 - s) + H(t) * Math.sin(s * 1.5708) ** 0.9]; }, K = near ? 4 : 2, n = Math.max(N, 8), cloth = (i, j) => tint(of('render', 0xeeefee), seed + i * 1.7 + j * 3.1, near ? 0.06 : 0);
+  for (let i = 0; i < n; i++) { const a = i / n, b = (i + 1) / n; for (const side of [-1, 1]) for (let j = 0; j < K; j++) skin([Q(a, j / K, side), Q(b, j / K, side), Q(b, (j + 1) / K, side), Q(a, (j + 1) / K, side)], [0, side, 0.3 + j / K], cloth(i, j)); skin([Q(a, 1, -1), Q(b, 1, -1), Q(b, 1, 1), Q(a, 1, 1)], [0, 0, 1], cloth(i, 9)); }
+  skin([Q(0, 0, -1), Q(0, 1, -1), Q(0, 1, 1), Q(0, 0, 1)], [-1, 0, 0], cloth(0, 5)); { const c = (0.4 - 0.5) * long, z = P(0.4, 1, 1)[2] + wrap * 0.98; for (const [r, h0, h1] of [[0.34, 0, 0.26]]) m.box(g, c - r * 1.2, c + r * 1.2, -r, r, z + h0, z + h1, cloth(3, 2), { back: true }); } // the sheet stands up over what is on the console
+}
+// A small box trailer, its drawbar along +u (P135): galvanised sides, a red triangle either end of its tail, one wheel a side under a guard.
+export function boxTrailer(m, f, u, o, y, turn = 0, { long = 1.7, wide = 1.1, look = gloss(0xaab0b4, 'grey', 150) } = {}) {
+  if (m.level < 1) return; const g = turnedAt(f, u, o, turn), L = long / 2, W = wide / 2, B = (a, b, c, d, e, h, l = look) => m.box(g, a, b, c, d, y + e, y + h, l, { under: true, back: true }); if (m.level < 2) { B(-L, L, -W, W, 0.35, 0.78); return; }
+  B(-L, L, -W, W, 0.4, 0.44); for (const s of [-1, 1]) { B(-L, L, s * W - 0.015, s * W + 0.015, 0.4, 0.78); B(s * L - 0.015, s * L + 0.015, -W, W, 0.4, 0.78); const a = g.at(0, s * (W + 0.06), y + 0.26), b = g.at(0, s * (W + 0.2), y + 0.26); m.mesh.bar(a, b, 0.26, gloss(0x1d1e20, 'black', 200), 16); m.mesh.bar(a.map((v, i) => v + (b[i] - v) * -0.05), b.map((v, i) => v + (v - a[i]) * 0.05), 0.14, look, 10); B(-0.3, 0.3, s * (W + 0.13) - 0.1, s * (W + 0.13) + 0.1, 0.54, 0.56); m.flat(g, [[-L - 0.02, s * (W - 0.2) - 0.09, y + 0.5], [-L - 0.02, s * (W - 0.2) + 0.09, y + 0.5], [-L - 0.02, s * (W - 0.2), y + 0.66]], [-1, 0, 0], gloss(0xb3261e, 'red')); }
+  m.mesh.bar(g.at(L, 0, y + 0.4), g.at(L + 0.95, 0, y + 0.4), 0.03, look, 6); m.mesh.bar(g.at(L + 0.75, 0, y + 0.42), g.at(L + 0.75, 0, y), 0.025, look, 6);
+}
+
+// A small steel storage container (P150, P151), its middle at u, o: ribbed sides in a steel frame, a pair of doors with their rods at the end +u, its roof gone to rust. turn: as for the boats above.
+export function smallContainer(m, f, u, o, y, { long = 2.43, wide = 2.2, high = 2.26, turn = 0, look = gloss(0x24507e, 'blue', 170), roof = of('concrete', 0x8a7a70) } = {}) {
+  const g = turnedAt(f, u, o, turn), L = long / 2, W = wide / 2, dark = { ...look, color: look.color.map((v) => v * 0.72) }, all = { under: true, back: true }; m.box(g, -L + 0.03, L - 0.03, -W + 0.03, W - 0.03, y, y + high - 0.02, look, { back: true }); m.box(g, -L, L, -W, W, y + high - 0.02, y + high, roof, all); if (m.level < 2) return;
+  for (const p of [-1, 1]) for (const q of [-1, 1]) m.box(g, p > 0 ? L - 0.1 : -L, p > 0 ? L : -L + 0.1, q > 0 ? W - 0.1 : -W, q > 0 ? W : -W + 0.1, y, y + high - 0.02, look, all); for (const h of [y, y + high - 0.12]) { for (const q of [-1, 1]) m.box(g, -L, L, q > 0 ? W - 0.05 : -W, q > 0 ? W : -W + 0.05, h, h + 0.1, look, all); for (const p of [-1, 1]) m.box(g, p > 0 ? L - 0.05 : -L, p > 0 ? L : -L + 0.05, -W, W, h, h + 0.1, look, all); }
+  const n = Math.round(long / 0.28); for (let i = 1; i < n; i++) for (const q of [-1, 1]) { const c = -L + (long * i) / n; m.box(g, c - 0.05, c + 0.05, q > 0 ? W - 0.03 : -W + 0.022, q > 0 ? W - 0.022 : -W + 0.03, y + 0.1, y + high - 0.12, dark, { back: true }); } const k = Math.round(wide / 0.28); for (let i = 1; i < k; i++) { const c = -W + (wide * i) / k; m.box(g, -L + 0.022, -L + 0.03, c - 0.05, c + 0.05, y + 0.1, y + high - 0.12, dark, { back: true }); }
+  m.box(g, L - 0.03, L - 0.02, -0.012, 0.012, y + 0.1, y + high - 0.12, of('render', 0x17191b), all); for (const q of [-0.72, -0.3, 0.3, 0.72]) m.mesh.bar(g.at(L, q * W, y + 0.08), g.at(L, q * W, y + high - 0.1), 0.02, gloss(0x8d9296, 'grey'), 6);
 }

@@ -1,7 +1,7 @@
 // What stands in a garden or on a terrace: chairs, tables, parasols, barbecues, pots. Most of it stands at u, o of a frame, at height y; `turn` is round from the way the frame looks.
 import { block, timber, chance, tub } from '../kit.js';
 import { Frame, lin } from '../parts.js';
-import { gloss, of, edged, facing, paint, turnedAt, xz } from './basics.js';
+import { gloss, of, edged, facing, paint, tint, turnedAt, xz } from './basics.js';
 import { lettering } from './lettering.js';
 import { LAYER } from '../textures.js';
 import { bulbs, writing } from './fittings.js';
@@ -545,4 +545,23 @@ export function boardedPlanter(m, f, u, o, y, { l = 1.5, w = 0.42, h = 0.58, tur
 // A trolley of grey steel tube on castors with two trays, as plants for sale stand on (P308): from u0 to u1 and o0 to o1, high tall.
 export function steelTrolley(m, f, u0, u1, o0, o1, y, high = 0.85, look = gloss(0x8e9294, 'grey')) {
   if (m.level < 2) return; for (const u of [u0, u1]) for (const o of [o0, o1]) { m.mesh.bar(f.at(u, o, y + 0.09), f.at(u, o, y + high), 0.013, look, 6); m.mesh.bar(f.at(u - 0.012, o, y + 0.045), f.at(u + 0.012, o, y + 0.045), 0.045, gloss(0x2a2a2b, 'black'), 8); } for (const h of [0.4, 0.97]) { m.box(f, u0, u1, o0, o1, y + high * h - 0.03, y + high * h, look, { under: true, back: true }); }
+}
+
+// A plain painted table of boards, as cafes have outdoors (Island Fish): a top of planks with a rail under it and four square legs. long: along u; deep: along o; high: to the top. Made higher and narrower it is a bar to sit up at.
+export function boardTable(m, f, u, o, y, { long = 1.2, deep = 0.7, high = 0.74, hex = 0x5b7d98, turn = 0, seed = 1 } = {}) {
+  if (m.level < 1) return; const g = turnedAt(f, u, o, turn), L = long / 2, D = deep / 2, look = (k) => tint(gloss(hex, 'blue'), seed + k, 0.14), B = (a, b, c, d, e, h, k) => m.box(g, a, b, c, d, y + e, y + h, look(k), { under: true, back: true }); if (m.level < 2) { B(-L, L, -D, D, high - 0.1, high, 1); return; }
+  const n = Math.max(2, Math.round(deep / 0.13)), w = deep / n; for (let i = 0; i < n; i++) B(-L, L, -D + i * w + 0.003, -D + (i + 1) * w - 0.003, high - 0.035, high, i); for (const p of [-1, 1]) { B(-L + 0.05, L - 0.05, p * (D - 0.05) - 0.014, p * (D - 0.05) + 0.014, high - 0.12, high - 0.035, 11); B(p * (L - 0.05) - 0.014, p * (L - 0.05) + 0.014, -D + 0.05, D - 0.05, high - 0.12, high - 0.035, 12); for (const q of [-1, 1]) B(p * (L - 0.06) - 0.035, p * (L - 0.06) + 0.035, q * (D - 0.06) - 0.035, q * (D - 0.06) + 0.035, 0, high - 0.035, 13 + p + q * 3); }
+}
+// A tall painted chair to sit at such a bar: square legs with a rung to put one's feet on, and a back of two rails, the upper of bare wood. turn: round from the way the frame looks to the way its sitter does.
+export function barChair(m, f, u, o, y, turn, { hex = 0x5b7d98, seat = 0.74, high = 1.2, wood = 0xb98d5c } = {}) {
+  if (m.level < 2) return; const g = facing(f, u, o, turn), look = gloss(hex, 'blue'), B = (a, b, c, d, e, h, l = look) => m.box(g, a, b, c, d, y + e, y + h, l, { under: true, back: true });
+  for (const p of [-1, 1]) { B(p * 0.19 - 0.02, p * 0.19 + 0.02, -0.21, -0.17, 0, high); B(p * 0.19 - 0.02, p * 0.19 + 0.02, 0.17, 0.21, 0, seat); B(p * 0.19 - 0.012, p * 0.19 + 0.012, -0.17, 0.17, 0.3, 0.335); } for (const q of [-0.19, 0.19]) B(-0.19, 0.19, q - 0.012, q + 0.012, 0.24, 0.275); for (let i = 0; i < 4; i++) B(-0.22, 0.22, -0.2 + i * 0.105, -0.2 + i * 0.105 + 0.096, seat, seat + 0.025);
+  B(-0.17, 0.17, -0.205, -0.18, high - 0.24, high - 0.2); B(-0.2, 0.2, -0.215, -0.17, high - 0.075, high - 0.01, timber(g, wood, 'u'));
+}
+
+// A washing line between two posts at [u, o], the line at height `top`, with a wash hung out on it (P135). wash: the colours of what hangs there, in order, as many as are wanted; 0 leaves a gap.
+export function washingLine(m, f, [u0, o0], [u1, o1], foot, top, { wash = [0xe9ecef, 0xe4e7ea, 0x46506a, 0xeceeee, 0, 0x86a9cc, 0xdfe5ea, 0xf0f0ee, 0x9fb9d2, 0, 0xe9e9e6], seed = 1 } = {}) {
+  if (m.level < 2) return; const near = m.level > 2, L = Math.hypot(u1 - u0, o1 - o0), n = [-(o1 - o0) / L, (u1 - u0) / L, 0], sag = (t) => top - 0.5 * L * 0.05 * 4 * t * (1 - t), at = (t, d = 0, k = 0) => [u0 + (u1 - u0) * t + n[0] * k, o0 + (o1 - o0) * t + n[1] * k, sag(t) - d], POST = of('render', 0x8f9598); for (const [u, o] of [[u0, o0], [u1, o1]]) m.mesh.bar(f.at(u, o, foot - 0.2), f.at(u, o, top + 0.06), 0.03, POST, near ? 8 : 4);
+  const S = near ? 14 : 5; for (let i = 0; i < S; i++) m.mesh.bar(f.at(...at(i / S)), f.at(...at((i + 1) / S)), 0.006, of('render', 0xd8d8d2), 3);
+  wash.forEach((hex, i) => { if (!hex) return; const w = (0.94 / wash.length) * (0.62 + 0.34 * chance(seed + i * 2.3)), a = 0.03 + (0.94 * i) / wash.length, d = 0.5 + 0.5 * chance(seed + i * 5.1), blow = 0.12 + 0.2 * chance(seed + i), K = near ? 4 : 1, look = of('render', hex); for (let j = 0; j < K; j++) for (let k = 0; k < (near ? 3 : 1); k++) { const J = near ? 3 : 1, p = (x, z) => at(a + w * (x / K), d * (z / J), blow * (z / J) ** 1.5 + 0.03 * Math.sin(x * 2.6 + i) * (z / J)), q = [p(j, k), p(j + 1, k), p(j + 1, k + 1), p(j, k + 1)], c = tint(look, i + j * 1.3, 0.1); m.flat(f, q, [n[0], n[1], 0.2], c); m.flat(f, q, [-n[0], -n[1], -0.2], c); } });
 }

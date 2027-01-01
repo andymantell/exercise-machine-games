@@ -51,6 +51,7 @@ The small things every house made by hand begins with: colours, where a wall fac
 - `sheet(look)`: A wall of one finish, for parts that are handed a way to make their walls.
 - `built(...draw)`: A house out of the functions that draw it, for made/index.js: { 112233: built(walls, roof, garden) }.
 - `raised(by, ...draw)`: The same drawing set `by` metres higher: for a house whose roofs and ground were measured from two different levels.
+- `surveyed(grid, u0, o0, step = 2)`: Heights between measured ones: grid[i][j] stands at u0 + i * step, o0 + j * step. Gives (u, o) => y, for paths and gardens that are the model's own over the game's ground.
 
 ### kit/chimneys.js
 Chimneys: shafts, pots and cowls.
@@ -237,6 +238,9 @@ What stands in a garden or on a terrace: chairs, tables, parasols, barbecues, po
 - `boxPlanter(f, u, o, y, { wide = 0.62, high = 0.44, turn = 0, hex = 0xa39a8c } = {})`: A square planter of weathered boards on four short feet, a flat rim round its top, full of earth: its middle at u, o, `wide` across (P838).
 - `boardedPlanter(f, u, o, y, { l = 1.5, w = 0.42, h = 0.58, turn = 0, boards = 5, tones = [0x5d5a4c, 0x646052, 0x565346], plate = false, seed = 1 } = {})`: A long planter of weathered boards laid level, with gaps between them, on a dark plinth (the Parade's, P307): its middle at u, o of f, l long and w wide, h high; plate: a white notice screwed to its front.
 - `steelTrolley(f, u0, u1, o0, o1, y, high = 0.85, look = gloss(0x8e9294, 'grey'))`: A trolley of grey steel tube on castors with two trays, as plants for sale stand on (P308): from u0 to u1 and o0 to o1, high tall.
+- `boardTable(f, u, o, y, { long = 1.2, deep = 0.7, high = 0.74, hex = 0x5b7d98, turn = 0, seed = 1 } = {})`: A plain painted table of boards, as cafes have outdoors (Island Fish): a top of planks with a rail under it and four square legs. long: along u; deep: along o; high: to the top. Made higher and narrower it is a bar to sit up at.
+- `barChair(f, u, o, y, turn, { hex = 0x5b7d98, seat = 0.74, high = 1.2, wood = 0xb98d5c } = {})`: A tall painted chair to sit at such a bar: square legs with a rung to put one's feet on, and a back of two rails, the upper of bare wood. turn: round from the way the frame looks to the way its sitter does.
+- `washingLine(f, [u0, o0], [u1, o1], foot, top, { wash = [0xe9ecef, 0xe4e7ea, 0x46506a, 0xeceeee, 0, 0x86a9cc, 0xdfe5ea, 0xf0f0ee, 0x9fb9d2, 0, 0xe9e9e6], seed = 1 } = {})`: A washing line between two posts at [u, o], the line at height `top`, with a wash hung out on it (P135). wash: the colours of what hangs there, in order, as many as are wanted; 0 leaves a gap.
 
 ### kit/ground.js
 What is underfoot: paving, flags, brick.
@@ -321,7 +325,7 @@ Plants of a place, from its rows in tools/scenery/own/ or given in the house's o
 - `silverTree(f, u, o, y, high)`: A silver tree (Leucadendron argenteum, P1447): a grey ringed trunk that forks low, and at every twig's end an upright brush of narrow silver leaves.
 - `windmillPalm(f, u, o, y)`: The head of a windmill palm: fans on stalks, a skirt of dead ones hanging round the trunk (P1406 shows little but the skirt).
 - `agave(f, u, o, y, size)`: Variegated agaves, a dozen stiff blades edged with cream.
-- `seedHead(f, a, b, seed = 1)`: An agapanthus gone to seed: a tall bare stem from a to b ([u, o, y]) and a round green head of pods on it (P1080)
+- `seedHead(f, a, b, seed = 1, dry = false)`: An agapanthus gone to seed: a tall bare stem from a to b ([u, o, y]) and a round green head of pods on it (P1080); dry: straw-coloured, as in winter
 - `climber(f, [u, o, y], [u1, y1], n = 24, seed = 1, tones = [0x4e6a34, 0x5d7a3c, 0x3f5a2c])`: One shoot of bramble or another climber up a wall, from its foot [u, o, y] to its tip [u, y], with n pairs of leaves (P1080)
 - `aloe(f, u, o, y, size, { leaves = 22, slim = 1, droop = 0.35, tones = [0x5f7a63, 0x527058, 0x6c866c, 0x48654f], tip = 0x8a6a48, seed = u * 5 + o } = {})`: An agave or a large aloe: thick leaves out of one heart, each hollow along its middle and drawn to a point. size: how high and how far out the longest reach; slim: under 1 for an aloe's narrow ones.
 - `pampas(f, u, o, y, { high = 2.4, r = 1.1, plumes = 16, tones = [0x7d8560, 0x6b7450, 0x929670, 0x5d6644], plume = [0xd9bfa6, 0xcbb096, 0xe3cdb6] } = {})`: Pampas grass: a mound of long fine leaves and pale plumes standing out of it.
@@ -332,6 +336,8 @@ Plants of a place, from its rows in tools/scenery/own/ or given in the house's o
 - `stem(pts, look, { sides = 8, rough = 0, seed = 1 } = {})`: A round, tapering stem through [[x, y, z, r], ...], its skin knobbly by `rough` of its thickness: one smooth sheet, so that it is lit as something round.
 - `oldTree(f, { stems, twigs = 3, reach = 1.2, up = 0.25, from = 0.4, every = 0.5, leaves = 12, leaf = 0.1, bare = 0, looks = TREE_LEAF, bark = 0x6d6052, twig = bark, rough = 0.12, stumps = [], ivy = [], ivies = IVY_GREEN, seed = 1 })`: An old tree as a photograph has it, seen right through: a trunk and limbs put where they stand, each [[u, o, y, r], ...] from its foot, and twigs that part again and again from the limbs (P1088, P1670). twigs: how often they part; reach: the first ones' length; up: how much they turn upward (below 0 they hang); from: how far along a limb they begin, 0 to 1; leaves: to a twig's end, `leaf` long, of `looks`; stumps: numbers of limbs that are cut off short, with no twigs; bare: how many of the ends carry none, 0 to 1. ivy: [{ on: the limb's number (0 the trunk), from, to: how far along it, thick, many: leaves to a square metre of it }].
 - `echiumRosette(f, u, o, y, size, { high = 0.25, leaves = 34, seed = 1 } = {})`: A tree echium in its first years, no spire yet: one big rosette of long pointed leaves, each creased along its rib, the young ones upright in the middle (P1088). y: the ground; high: its bare stem; size: a leaf's length.
+- `beschorneria(f, u, o, y, size, stems = [[0.4, 1.6, 1.5], [2.6, 1.3, 1.3]], seed = 1)`: A lily of the Mexican highlands, beschorneria (P135): a rosette of soft grey-green swords, and out of it coral-red stems that lean right over, hung along their outer half with bracts of the same red. stems: [which way it leans, how far it reaches, how high it rises] each.
+- `twigBush(f, u, o, y, { high = 1.1, wide = 1.2, many = 150, tones = [0x6d4a34, 0x7c563c, 0x5c3f2e, 0x8a6547], seed = 1 } = {})`: A bare brown shrub in winter, all fine twigs (Island Fish): `high` and `wide` its size, many: twigs from the foot, each of which forks twice.
 
 ### kit/porches.js
 What is built on to a house: porches, hoods, balconies, garden rooms, flat-roofed rooms, and sheds.
@@ -348,6 +354,7 @@ What is built on to a house: porches, hoods, balconies, garden rooms, flat-roofe
 - `raisedDeck(f, parts, y, { deep = 0.3, legs = [], braces = [], tones = DECKING, wide = 0.145 } = {})`: A raised floor of boards, each of `parts` a rectangle [u0, u1, o0, o1] of it, its top at y and a deep board round its edges; posts of `legs` ([u, o, foot]) under it, and braces ([u, o, y] to [u, o, y]). Rails: squareRails.
 - `glazedLean(f, { u0, u1, out, y0, dwarf, top, low, wall, look = white, bays = 4, foot = y0 - 0.5 })`: A glass lean-to against a wall at o = 0 of `f` (P1088): glass in a white frame on three sides over a low wall, its roof of glass between bars falling from `top` to `low`. u0..u1 along the wall, `out` from it; dwarf: the low wall's height.
 - `hippedPorch(f, { u0, u1, out, foot, sill, rail, head, eave, over = 0.22, top, crest: [c0, c1], lights: [front, beside, blank], door: [way, d0, d1, d2, d3], wall = of('render', 0x8d8478), paint = WHITE, slates = PORCH_SLATES, tiles = of('render', 0xa8573c), seed = 1 })`: A glazed porch under a hipped roof of old slates that leans on the house: lights all round on a low rendered wall, a half-glazed door in one side beside the house, a few clay tiles where the roof meets the wall (Carron Farm, P838). u0, u1, out: its plan; foot, sill, rail, head: heights of the ground, the low wall's top, the bar across the lights and the lights' top; eave, over: its roof's edge; top, crest: where the roof meets the wall, [from, to]; lights: how many in the front, the side with the door and the other; door: [side, 1 or -1, from, to along o, foot, head].
+- `oakVerandah(f, { posts, o, back = 0, y, floor, every = 0.66, out = 0.3, thick = 0.18, beam = 0.13, brace = 0.62, bays = [], tones = OAK_VERANDAH, seed = 1 })`: 
 
 ### kit/quayside.js
 What lies and stands on a working quay or in a farmyard: pallets, lobster pots, tanks.
@@ -357,6 +364,9 @@ What lies and stands on a working quay or in a farmyard: pallets, lobster pots, 
 - `steelTank(f, u0, u1, o0, o1, y0, y1, look = of('render', 0xa3adb2))`: A tank of galvanised steel, open on top, with a rolled rim: from u0 to u1, o0 to o1, y0 to its rim at y1
 - `drawnGig(stern, bow, { beam = 1.5, hull = 0x2a74cc, band = 0xf1f1ee, name = null, high = 0.2, from = 0.9, letters = 0xf2f2ec, cover = null } = {})`: A pilot gig drawn up ashore, to the lines of the gigs that race (boats/gigs/lines.js): her sternpost at `stern` and her stem at `bow`, each [x, z, height of the keel]. hull, band: her paint below and on the top plank; name: of her letters (kit/lettering.js) on both bows, `high` tall. She sits on a small trolley. cover: the colour of a cloth over her, instead of her thwarts.
 - `bareMast(foot, high, { lean = [0, 0], stays = [], boom = null, r = 0.034, look = ALLOY } = {})`: A dinghy's bare mast of `high` metres from its foot [x, y, z], leaning (dx, dz) at its head, with a wire to each of `stays` ([x, y, z]) from near the top; boom: a place its boom reaches to.
+- `laidUpBoat(f, u, o, y, { long = 4, beam = 1.5, deep = 0.55, turn = 0, over = false, tail = 0.8, look = of('render', 0xdfe2e2), inside = of('render', 0x8c8577), rail = look, wrap = 0, chocks = true, seed = 1 } = {})`: A small open boat laid up ashore (P135): her stern at -long/2 and bow at +long/2 of a frame turned by `turn` at u, o, her keel (or, `over`, turned upside down, her gunwale) at y. tail: how much of her beam the transom keeps; wrap: shrink-wrapped for the winter in white sheet drawn tight over her console, as high over the gunwale as `wrap` says.
+- `boxTrailer(f, u, o, y, turn = 0, { long = 1.7, wide = 1.1, look = gloss(0xaab0b4, 'grey', 150) } = {})`: A small box trailer, its drawbar along +u (P135): galvanised sides, a red triangle either end of its tail, one wheel a side under a guard.
+- `smallContainer(f, u, o, y, { long = 2.43, wide = 2.2, high = 2.26, turn = 0, look = gloss(0x24507e, 'blue', 170), roof = of('concrete', 0x8a7a70) } = {})`: A small steel storage container (P150, P151), its middle at u, o: ribbed sides in a steel frame, a pair of doors with their rods at the end +u, its roof gone to rust. turn: as for the boats above.
 
 ### kit/roofs.js
 Roofs: slopes of slates and tiles with their undersides, edges, hips and boards.
@@ -412,6 +422,7 @@ Roofs: slopes of slates and tiles with their undersides, edges, hips and boards.
 - `eaveBox(f, { tip, foot, top, o = 0.05, look = gloss(0x3b332e, 'brown') })`: A boxed eave seen from the gable's end: the dark board that closes it, its lower edge a hollow curve from the tip of the eave in to the wall (P1564, P1574). tip, foot: [u, y] of its outer point and where it ends on the wall; top: where its curve begins, up under the verge.
 - `clippedGable({ mid, ridge: top, front, back }, y)`: The line of a half-hipped gable's wall, as [o, y] from the back to the front, for a wall that runs across the house: up both slopes and level at `y` between them. mid, ridge, front, back: as `clippedRoof` has them.
 - `clippedRoof(f, { u0, u1, mid, ridge: top, front, back, left, right, over = 0.14, skin = {}, caps = CREST, verge, spout = BLACK, spouts = [true, true], seed = 1 })`: A roof of slates whose gables are cut off at the top by small hips, as on old houses in Hugh Town (P308, P398). front, back: [o, y] where each slope meets its wall; left, right: [height of the small hip's foot, how far in the ridge begins], or nothing for a plain gable; over: how far the eaves stand out; skin: the slates, as `slated` has them; verge: the board or mortar up the gables; spouts: front, back.
+- `hipTiles(f, a, b, { look = of('concrete', 0xc4714c), r = 0.125, long = 0.42, joint = of('concrete', 0x8a5a42), seed = 1 } = {})`: New clay hip or ridge tiles, each butted to the next with a line of mortar between (Island Fish): from a to b, [u, o, y]; long: a tile; r: half its width.
 
 ### kit/walls.js
 Walls of a house: stone, boards, hung slates, piers, and plain ones with their openings; lower blocks and wings.
@@ -588,6 +599,7 @@ Walls, boulders and fences of gardens and yards, along a line of places.
 - `panelFence(f, line, y, { high = 1.75, tones = LARCH } = {})`: Garden fence panels of thin boards lapped one over the next, gone grey, between square posts; each panel as long as its stretch of `line` [u, o] divides into about 1.8 m.
 - `castWall(f, line, { wide = 0.3, round = 0.1, look = CEMENT_CAST, cap = of('concrete', 0x9a948a), ends = [true, false] } = {})`: A garden wall rendered smooth in grey cement, bending as it goes, its top rounded over (P1573, P1564): line: [u, o, foot, top] places; wide: how thick; round: how far down the rounding reaches; ends: a round end at its [beginning, end].
 - `concretePostFence(f, posts, { gravel = 0.15, tones = [0x9a9186, 0x8d8479, 0xa59c90, 0x857c72], post = CONCRETE_POST, proud = 0.08, seed = 1 } = {})`: A fence of boarded panels let in between concrete posts, each panel level and stepping down with the ground (P1573, P1574). posts: [u, o, foot, top] places; gravel: how high the concrete board under each panel is; tones: its wood.
+- `ropePosts(f, line, { high = 0.5, sag = 0.16, hex = 0x8b7a66, rope = of('render', 0xb9a980) } = {})`: Short square posts with one slack rope looped from head to head, along a garden path (Island Fish). line: [u, o, y] of each post's foot; high: a post's height; sag: how far the rope hangs in the middle.
 
 ## kit.js: `window(m, f, ...)`
 - `chance(n)`
@@ -681,6 +693,7 @@ Walls, boulders and fences of gardens and yards, along a line of places.
 - `stonecrop`: (P1393)
 - `hogweed`: the same habit under white heads (P716)
 - `redvalerian`: the crimson kind, each head a long full one (P48)
+- `strawmarram`: marram in spring, last year's straw still thick in it (P151)
 - `longgrass`: rough grass left uncut, a little of it gone to straw (P1080)
 - `deadheath`: a cushion that has died back, grey-brown (P1517)
 - `leafy`: a small shrub under a coat of bright leaves

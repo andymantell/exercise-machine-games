@@ -420,3 +420,8 @@ export function concretePostFence(m, f, posts, { gravel = 0.15, tones = [0x9a918
   }
   if (fine) posts.forEach(([u, o, y0, y1], i) => { const a = posts[Math.max(0, i - 1)], b = posts[Math.min(posts.length - 1, i + 1)], g = new Frame(f.at(u, o, 0)[0], f.at(u, o, 0)[2], f.at(b[0], b[1], 0)[0] - f.at(a[0], a[1], 0)[0], f.at(b[0], b[1], 0)[2] - f.at(a[0], a[1], 0)[2]); m.box(g, -0.055, 0.055, -0.055, 0.06, y0 - 0.3, y1, post, { back: true }); });
 }
+
+// Short square posts with one slack rope looped from head to head, along a garden path (Island Fish). line: [u, o, y] of each post's foot; high: a post's height; sag: how far the rope hangs in the middle.
+export function ropePosts(m, f, line, { high = 0.5, sag = 0.16, hex = 0x8b7a66, rope = of('render', 0xb9a980) } = {}) {
+  if (m.level < 2) return; const k = m.level > 2 ? 9 : 4; line.forEach(([u, o, y], i) => { m.box(f, u - 0.045, u + 0.045, o - 0.045, o + 0.045, y - 0.25, y + high, timber(f, hex, 'y', i), { back: true }); if (!i) return; const [a, b, c] = line[i - 1], at = (t) => f.at(a + (u - a) * t, b + (o - b) * t, c + (y - c) * t + high - 0.07 - sag * 4 * t * (1 - t)); for (let j = 0; j < k; j++) m.mesh.bar(at(j / k), at((j + 1) / k), 0.011, rope, 5); });
+}

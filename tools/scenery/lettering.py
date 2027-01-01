@@ -173,6 +173,10 @@ SIGNS = {
     "seapink": ("SEAPINK", "tinos", 400, 1.0, 0.05, 0, 0.004),  # white, cut in a slate on the wall by the gate (P1303)
     "samphire": ("SAMPHIRE", "tinos", 400, 1.0, 0.05, 0, 0.004),  # its neighbours' (P1309)
     "starfish": ("STARFISH", "tinos", 400, 1.0, 0.05, 0, 0.004),  # its neighbours' (P1309)
+    "islandfish I": ("I", "tinos", 400, 1.05, 0, 0, 0.01),  # green on a white board, small capitals after great ones, on the Island Fish shop, Bryher; as are the next three
+    "islandfish SLAND": ("SLAND", "tinos", 400, 1.1, 0.06, 0, 0.012),
+    "islandfish F": ("F", "tinos", 400, 1.05, 0, 0, 0.01),
+    "islandfish ISH": ("ISH", "tinos", 400, 1.1, 0.06, 0, 0.012),
     "farmhouse": ("FARMHOUSE", "tinos", 400, 1.0, 0.05, 0, 0.004),  # white on small slates by the doors at Abbey Farm, the estate's own (P1241, P1307), as are the next two
     "curlew": ("CURLEW", "tinos", 400, 1.0, 0.05, 0, 0.004),
     "barn flat": ("BARN FLAT", "tinos", 400, 1.0, 0.05, 0, 0.004),  # its neighbours' slates (P1292, P1291)
