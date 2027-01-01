@@ -268,6 +268,22 @@ export function closeFence(m, f, line, y0, y1, seed, { look = FENCE, tones = GRE
 // A garden gate of upright boards from a to b, its top in a shallow curve.
 export function boardGate(m, f, a, b, o, y, woods = [0xb98f68, 0xa97f5a, 0xc39a73]) { const n = 7, w = (b - a) / n; for (let i = 0; i < n; i++) { const k = (i + 0.5) / n - 0.5; post(m, f, a + i * w + 0.01, a + (i + 1) * w - 0.015, o - 0.02, o + 0.02, y, y + 1.18 - 0.5 * k * k, woods[i % 3]); } for (const h of [0.25, 0.9]) post(m, f, a, b, o - 0.06, o - 0.02, y + h, y + h + 0.09, 0xab815c, 'u'); }
 
+// A small painted gate of boards whose tops make one round arch between two straight uprights (P1146): u0 to u1 at o, its foot at y; high: to the top of its uprights, up: how much higher the arch stands.
+export function archedGate(m, f, u0, u1, o, y, { high = 0.55, up = 0.2, n = 7, look = gloss(0x3f7fc4), iron = gloss(0x8d8f8e, 'grey') } = {}) {
+  const T = 0.035, e = 0.075, a = u0 + e, b = u1 - e, w = (b - a) / n, mid = (a + b) / 2, top = (u) => y + high - 0.02 + (up + 0.02) * Math.sqrt(Math.max(0, 1 - ((u - mid) / ((b - a) / 2 + 0.01)) ** 2)), box = (p, q, r, s, t, v) => m.box(f, p, q, r, s, t, v, look, { back: true, under: true });
+  if (m.level < 2) { m.box(f, u0, u1, o, o + T, y, y + high + up * 0.7, look, { back: true }); return; } box(u0, a, o, o + T, y, y + high); box(b, u1, o, o + T, y, y + high);
+  for (let i = 0; i < n; i++) for (const [p, q, d] of [[a + i * w + 0.008, a + (i + 0.5) * w, 0], [a + (i + 0.5) * w, a + (i + 1) * w - 0.008, 0]]) { const r = o + 0.006 + d, s = o + T - 0.006; m.flat(f, [[p, s, y + 0.05], [q, s, y + 0.05], [q, s, top(q)], [p, s, top(p)]], [0, 1, 0], look); m.flat(f, [[p, r, y + 0.05], [q, r, y + 0.05], [q, r, top(q)], [p, r, top(p)]], [0, -1, 0], look); m.flat(f, [[p, r, top(p)], [q, r, top(q)], [q, s, top(q)], [p, s, top(p)]], [0, 0, 1], look); }
+  for (const h of [0.12, high * 0.72]) box(a, b, o - 0.02, o + 0.004, y + h, y + h + 0.07); if (m.level > 2) m.box(f, u0 + 0.01, u0 + 0.28, o + T, o + T + 0.006, y + high * 0.72, y + high * 0.72 + 0.03, iron, { under: true });
+}
+
+// Rough blocks with worn edges laid end to end along the top of a parapet, no two as high: line [[u, y], ...] is what they lie on, in the wall's own frame; o0 to o1: their depth (P458, P975).
+export function blockCoping(m, f, line, { o0 = -0.32, o1 = 0.06, high = 0.2, long = 0.62, tones, far = of('coursed', 0xb59c78), seed = 1 }) {
+  for (let i = 1; i < line.length; i++) { const [a, p] = line[i - 1], [b, q] = line[i], n = m.level > 1 ? Math.max(1, Math.round((b - a) / long)) : 1, y = (u) => p + ((q - p) * (u - a)) / (b - a);
+    for (let k = 0; k < n; k++) { const s = seed + i * 13.1 + k * 3.7, u0 = a + ((b - a) * (k + (k ? 0.18 * (chance(s) - 0.5) : 0))) / n, u1 = a + ((b - a) * (k + 1 + (k < n - 1 ? 0.18 * (chance(s + 3.7) - 0.5) : 0))) / n, c = (u0 + u1) / 2, h = high * (0.85 + 0.35 * chance(s + 1));
+      if (m.level < 2) m.flat(f, [[u0, o1, y(u0)], [u1, o1, y(u1)], [u1, o1, y(u1) + high], [u0, o1, y(u0) + high]], [0, 1, 0], far), m.flat(f, [[u0, o1, y(u0) + high], [u1, o1, y(u1) + high], [u1, o0, y(u1) + high], [u0, o0, y(u0) + high]], [0, 0, 1], far), m.flat(f, [[u0, o0, y(u0)], [u1, o0, y(u1)], [u1, o0, y(u1) + high], [u0, o0, y(u0) + high]], [0, -1, 0], far);
+      else boulder(m, f, c, (o0 + o1) / 2, y(c) - 0.03, [(u1 - u0) * 1.03, o1 - o0, h + 0.06], 0, s, { tones, square: 0.72, rough: 0.035, sides: [16, 8] }); } }
+}
+
 const WEATHERED = 0x928b80;
 // A tall grey screen of level boards between two gardens.
 export function boardScreen(m, f, u, o0, o1, y0, y1) { for (const way of [1, -1]) { const { g, s } = side(f, u, way), a = Math.min(s * o0, s * o1), b = Math.max(s * o0, s * o1), n = Math.round((y1 - y0) / 0.16); for (let i = 0; i < n; i++) m.box(g, a, b, 0, 0.02, y0 + (i * (y1 - y0)) / n, y0 + ((i + 0.95) * (y1 - y0)) / n, timber(g, [0x77736d, 0x6b6762, 0x837e77][i % 3], 'u', i), { under: true }); } for (let o = o0, n = Math.ceil((o1 - o0) / 1.8), i = 0; i <= n; i++) post(m, f, u - 0.06, u + 0.06, o0 + ((o1 - o0) * i) / n - 0.06, o0 + ((o1 - o0) * i) / n + 0.06, y0 - 0.3, y1 + 0.05, WEATHERED); }
