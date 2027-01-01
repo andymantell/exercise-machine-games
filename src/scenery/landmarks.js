@@ -2,6 +2,7 @@
 // shapes from photographs; docs/scenery.md says what is published, measured or judged by eye.
 // Heights are metres above mean sea level. A turned frame `a` has u = x cos a + z sin a, v = -x sin a + z cos a.
 import { Maker } from './parts.js';
+import { FIELD_GATE, fieldGate } from './made/oldtownfieldgate.js';
 import { starCastle as MADE_STAR } from './made/starcastle.js';
 import { stAgnesChurch as MADE_CHURCH } from './made/stagneschurch.js';
 import { stMartinsChurch as MADE_MARTINS } from './made/stmartinschurch.js';
@@ -382,6 +383,7 @@ export const LANDMARKS = [
   { name: "All Saints' Church, Bryher", from: 0, at: [-2008, -4909], make: allSaints, near: MADE_ALL_SAINTS },
   { name: 'Old Town Church', from: 0, at: [1110, -44], make: oldChurch, near: MADE_OLD_TOWN_CHURCH },
   { name: 'Tresco Abbey', from: 1834, at: [-475, -4282], make: trescoAbbey },
+  { name: 'Field gate, Old Town', from: 0, at: FIELD_GATE, make: (m) => fieldGate(m, 0.5, null, Maker), near: fieldGate },
   { name: 'Wall and post box, Old Town', from: 0, at: [1422.5, -247.5], make: (m) => postBoxLane(m, 0.5, null, Maker), near: postBoxLane },
   { name: 'Halangy Down transmitter', from: 1969, at: [1156, -2479], make: halangyMast },
   { name: 'Power station chimney', from: 1973, at: [702, -415], make: powerStationChimney },

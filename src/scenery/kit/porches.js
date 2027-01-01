@@ -300,3 +300,15 @@ export function oakVerandah(m, f, { posts, o, back = 0, y, floor, every = 0.66, 
   if (m.level < 2) { const n = some ? Math.round((b - a) / (every * 2)) : 0; for (let i = 0; i <= n && n; i++) { const u = a + 0.1 + ((b - a - 0.2) * i) / n; m.box(f, u - 0.06, u + 0.06, back, o + out, y + beam, y + beam + 0.13, wood('o', i), all); } return; }
   const n = Math.round((b - a - 0.1) / every); for (let i = 0; i <= n; i++) { const u = a + 0.05 + ((b - a - 0.1) * i) / n; block(m, f, u - 0.032, u + 0.032, back, o + out, y + beam - 0.03, y + beam + 0.115, wood('o', i + 80), { back: true, c: near ? 0.005 : 0.002, way: ([v, p, z]) => [v, p > o + out - 0.02 && z < y + beam + 0.04 ? p - 0.14 : p, z] }); }
 }
+
+const LEAD_STRIP = of('render', 0xb9bdbd);
+// A small closed porch under a lean-to roof of slates against a wall at o = 0 of f (the end doors at Old Town, P1073). out: how far it stands; eave, top: heights of the slates at their foot and at the wall; front: holes of the wall before you; near, far: of the
+// walls at u0 and u1, near's u running outward from 0 to out, far's from -out to 0.
+export function slateLean(m, f, { u0, u1, out, y0, eave, top, look, front = [], near = [], far = [], lip = 0.1, edge = WHITE, slates = {}, lead = LEAD_STRIP, seed = 1 }) {
+  const fall = (top - eave) / (out + lip), at = (o) => top - fall * o - 0.05, L = f.across(u0, 0, -1), R = f.across(u1, 0, 1);
+  m.wall(f, { u0, u1, o: out, y0, top: [[u0, at(out)], [u1, at(out)]], look, holes: front }); m.wall(L, { u0: 0, u1: out, y0, top: [[0, at(0)], [out, at(out)]], look, holes: near }); m.wall(R, { u0: -out, u1: 0, y0, top: [[-out, at(out)], [0, at(0)]], look, holes: far });
+  const a = u0 - lip, b = u1 + lip, e = out + lip; slated(m, f, { left: () => a, right: () => b, top: [0, top], foot: [e, eave], grown: lichen({ ridge: 0.1, all: 0.05, seed }), wide: 0.26, gauge: 0.19, seed, ...slates });
+  m.flat(f, [[a, 0, top - 0.03], [b, 0, top - 0.03], [b, e, eave - 0.03], [a, e, eave - 0.03]], [0, 0, -1], edge); if (m.level < 1) return;
+  m.box(f, a, b, out - 0.01, e - 0.02, eave - 0.15, eave - 0.02, edge, { under: true, back: true }); for (const [u, s] of [[a, -1], [b, 1]]) m.flat(f, [[u, 0, top - 0.15], [u, e - 0.02, eave - 0.15], [u, e - 0.02, eave + 0.005], [u, 0, top + 0.005]], [s, 0, 0], edge);
+  m.box(f, a + 0.02, b - 0.02, 0, 0.04, top - 0.02, top + 0.1, lead, { under: true });
+}

@@ -122,3 +122,15 @@ export function smallContainer(m, f, u, o, y, { long = 2.43, wide = 2.2, high = 
   const n = Math.round(long / 0.28); for (let i = 1; i < n; i++) for (const q of [-1, 1]) { const c = -L + (long * i) / n; m.box(g, c - 0.05, c + 0.05, q > 0 ? W - 0.03 : -W + 0.022, q > 0 ? W - 0.022 : -W + 0.03, y + 0.1, y + high - 0.12, dark, { back: true }); } const k = Math.round(wide / 0.28); for (let i = 1; i < k; i++) { const c = -W + (wide * i) / k; m.box(g, -L + 0.022, -L + 0.03, c - 0.05, c + 0.05, y + 0.1, y + high - 0.12, dark, { back: true }); }
   m.box(g, L - 0.03, L - 0.02, -0.012, 0.012, y + 0.1, y + high - 0.12, of('render', 0x17191b), all); for (const q of [-0.72, -0.3, 0.3, 0.72]) m.mesh.bar(g.at(L, q * W, y + 0.08), g.at(L, q * W, y + high - 0.1), 0.02, gloss(0x8d9296, 'grey'), 6);
 }
+
+const SIGNAL = gloss(0xb8301f, 'red', 150);
+// A road works' barrier of moulded red plastic, standing by itself: a frame with two bars across, a white reflecting board on the upper, a foot at each end (the yard at Old Town, P701). u, o: its middle; turn: from u, in radians.
+export function plasticBarrier(m, f, u, o, y, { turn = 0, wide = 1.9, high = 1.0, look = SIGNAL, board = gloss(0xe6e3dc) } = {}) {
+  if (m.level < 1) return; const g = turnedAt(f, u, o, turn), h = wide / 2, b = (a, c, p, q, d, l = look) => m.box(g, a, c, -d, d, y + p, y + q, l, { under: true, back: true });
+  for (const s of [-1, 1]) { const e = s * (h - 0.05); b(e - 0.05, e + 0.05, 0.02, high, 0.03); m.box(g, e - 0.04, e + 0.04, -0.28, 0.28, y, y + 0.06, of('render', 0x2c2c2d), { back: true }); } b(-h + 0.1, h - 0.1, high - 0.08, high, 0.03); b(-h + 0.1, h - 0.1, 0.14, 0.24, 0.03); b(-h + 0.1, h - 0.1, 0.5, 0.58, 0.03); if (m.level > 1) b(-h + 0.14, h - 0.14, 0.66, 0.84, 0.022, board);
+}
+// Something heaped under a sheet drawn down to the ground: a low lumpy mound, l by w, `high` at its highest, creased (the yard at Old Town, P701). look: the sheet.
+export function sheetedHeap(m, f, u, o, y, { l = 1.6, w = 1.1, high = 0.8, turn = 0, look = of('render', 0x26282b), seed = 1 } = {}) {
+  if (m.level < 1) return; const g = turnedAt(f, u, o, turn), N = m.level > 2 ? 14 : 6, M = m.level > 2 ? 9 : 4, at = (i, j) => { const p = (i / N) * 2 - 1, q = (j / M) * 2 - 1, r = Math.min(1, Math.max(Math.abs(p), Math.abs(q))), k = (1 - r ** 3) * (0.72 + 0.28 * Math.sin(p * 2.6 + seed) * Math.cos(q * 2.1 + seed * 1.7)) + 0.07 * (chance(seed + i * 3.1 + j * 7.7) - 0.5) * (r < 1 ? 1 : 0); return [(p * l) / 2, (q * w) / 2, y - 0.04 + high * Math.max(0, k)]; };
+  for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { const q = [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)], tone = { ...look, color: look.color.map((v) => v * (0.85 + 0.35 * chance(seed + i * 5.3 + j * 2.9))) }, out = [(i + 0.5) / N - 0.5, (j + 0.5) / M - 0.5, 0.8]; m.flat(g, [q[0], q[1], q[2]], out, tone); m.flat(g, [q[0], q[2], q[3]], out, tone); }
+}

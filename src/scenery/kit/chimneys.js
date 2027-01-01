@@ -1,6 +1,6 @@
 // Chimneys: shafts, pots and cowls.
 import { stump } from '../hewn.js';
-import { block, chance } from '../kit.js';
+import { block, brickStack, chance } from '../kit.js';
 import { gloss, hexes, of, outward as side, tint, xz } from './basics.js';
 import { lin } from '../looks.js';
 import { granite } from '../recipes.js';
@@ -195,4 +195,12 @@ export function shoulderedStack(m, f, { u, o, l = 1.0, w = 0.6, y0, y1, y2, pot 
   m.box(f, u - l / 2, u + l / 2, o - w / 2, o + w / 2, y0, y1, look, { back: true }); const s = 0.2, A = [[-l / 2, -w / 2], [l / 2, -w / 2], [l / 2, w / 2], [-l / 2, w / 2]], B = A.map(([a, b]) => [Math.sign(a) * s, Math.sign(b) * s]);
   for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; m.flat(f, [[u + A[i][0], o + A[i][1], y1], [u + A[j][0], o + A[j][1], y1], [u + B[j][0], o + B[j][1], y2], [u + B[i][0], o + B[i][1], y2]], [A[i][0] + A[j][0], A[i][1] + A[j][1], 0.5], look); } m.flat(f, B.map(([a, b]) => [u + a, o + b, y2]), [0, 0, 1], look);
   if (m.level > 0.5) { m.box(f, u - 0.14, u + 0.14, o - 0.14, o + 0.14, y2, y2 + pot, clay, { back: true }); if (m.level > 1) m.box(f, u - 0.17, u + 0.17, o - 0.17, o + 0.17, y2 + pot * 0.8, y2 + pot * 0.92, clay, { back: true, under: true }); }
+}
+
+const PAINTED_BRICK = hexes([0xe9e6dd, 0xe2ded3, 0xefece4, 0xdad5c8, 0xe6e2d8, 0xd2cbbd]).map((color) => ({ ...of('concrete', 0xffffff), color })), SOOTED = of('concrete', 0x4b4640), FLASHED = of('render', 0x9da2a3), SQUAT = gloss(0x34302d, 'black');
+// A square stack of brick painted white, the paint wearing off it, under a stained slab, with a squat dark pot and pale lead at its foot (Old Town, P1073, P701). y0: under the roof; lead: to what height the lead goes; y1: the slab's foot; over: how far the slab stands out.
+export function paintedStack(m, f, { u, o, y0, lead, y1, w = 0.68, l = w, slab = 0.1, pot = 0.24, over = 0.02, seed = 1 }) {
+  brickStack(m, f, { u, o, y0, y1, w, l, bricks: PAINTED_BRICK, mortar: of('concrete', 0xcfcabf), pots: 0, foot: lead - y0, footing: FLASHED, seed });
+  m.box(f, u - w / 2 - over, u + w / 2 + over, o - l / 2 - over, o + l / 2 + over, y1, y1 + slab, SOOTED, { under: true, back: true }); const y = y1 + slab;
+  if (m.level > 1 && pot) turnedPot(m, f, u, o, [[0.17, y - 0.01], [0.14, y + 0.04], [0.11, y + 0.05], [0.11, y + pot * 0.55], [0.17, y + pot * 0.6], [0.16, y + pot], [0.1, y + pot + 0.03]], SQUAT);
 }

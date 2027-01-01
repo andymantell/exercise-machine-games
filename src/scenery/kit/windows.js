@@ -576,3 +576,13 @@ export function foldingDoors(m, f, { u0, u1, y0, y1, o = 0, look, seams = [], hi
     m.flat(f, [[p + e, o, y0], [q - e, o, y0], [q - e, o, y1], [p + e, o, y1]], [0, 1, 0], look); m.flat(f, [[p, o - 0.011, y0], [p + e, o, y0], [p + e, o, y1], [p, o - 0.011, y1]], [-1, 1, 0], look); m.flat(f, [[q - e, o, y0], [q, o - 0.011, y0], [q, o - 0.011, y1], [q - e, o, y1]], [1, 1, 0], look); } } }
   if (m.level > 1) for (const u of hinges[0]) for (const y of hinges[1]) { for (const s of [-1, 1]) m.box(f, u + s * 0.07 - 0.045, u + s * 0.07 + 0.045, o, o + 0.014, y - 0.055, y + 0.055, iron, { under: true }); if (m.level > 2) m.mesh.bar(f.at(u, o + 0.016, y - 0.06), f.at(u, o + 0.016, y + 0.06), 0.014, iron, 6); }
 }
+
+// A window in a box of painted boards that stands out from a flat wall at o, as council houses of the 1950s have on the ground floor (Old Town, P1073): a blank cheek at each side, a flat top, its underside in shade.
+// rails: heights of the bars across it from side to side; split: where its uprights stand, in u; bars: thin bars as [from u, to u, y] or [u, from y, to y, true]; out: how far it stands from the wall. Give the wall no hole for it.
+export function boxedWindow(m, f, { u0, u1, y0, y1, rails = [], split = [(u0 + u1) / 2], bars = [], o = 0, out = 0.32, look = UPVC, under = of('render', 0x3a3936), frame = 0.075, seed = 90 }) {
+  const e = o + out; m.box(f, u0, u1, o - 0.02, e - 0.05, y0, y1, look); if (m.level < 2) { m.window(f, e - (m.level < 1 ? -0.03 : 0.03), { u0, u1, y0, y1, style: split.length + 1, paint: look }); return; }
+  glazing(m, f, e - 0.012, { u0, u1, y0, top: [[u0, y1], [u1, y1]], at: split, rails, look, w: frame, seed });
+  for (const [a, b, c, up] of bars) if (up) m.box(f, a - 0.011, a + 0.011, e - 0.045, e - 0.018, b, c, look); else m.box(f, a, b, e - 0.045, e - 0.018, c - 0.011, c + 0.011, look);
+  for (const u of [u0, u1]) m.box(f, u - 0.012, u + 0.012, o - 0.02, e + 0.004, y0, y1, look); m.box(f, u0 - 0.03, u1 + 0.03, o, e + 0.03, y1 - 0.005, y1 + 0.03, look, { under: true });
+  m.flat(f, [[u0, o, y0 - 0.022], [u1, o, y0 - 0.022], [u1, e - 0.01, y0 - 0.022], [u0, e - 0.01, y0 - 0.022]], [0, 0, -1], under);
+}
