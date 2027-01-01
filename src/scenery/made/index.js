@@ -7,6 +7,7 @@ import { GARRISON_GATE } from './garrisongate.js';
 import { GATEHOUSE_COTTAGE } from './gatehousecottage.js';
 import { GARRISON_HOUSES } from './garrisonhouses.js';
 import { POLREATH } from './polreath.js';
+import { ISLAND_BAKERY } from './islandbakery.js';
 import { PARADE } from './parade.js';
 import { ALDERSYDE } from './aldersyde.js';
 import { STRAND_ROW } from './strandrow.js';
@@ -44,6 +45,9 @@ import { GREEN_CHALETS } from './greenchalets.js';
 import { CHY_CARN } from './chycarn.js';
 import { CHURCH_STREET } from './churchstreet.js';
 import { CLAREMONT } from './claremont.js';
+import { CLAREMONT_ROW } from './claremontrow.js';
+import { SAMPHIRE } from './samphire.js';
+import { MONAVEEN } from './monaveen.js';
 import { CLARENCE } from './clarence.js';
 import { PEACEHAVEN } from './peacehaven.js';
 import { PENNLYON } from './pennlyon.js';
@@ -106,6 +110,9 @@ export const MADE = {
   ...PAINTED_TERRACE,
   ...CHURCH_STREET,
   ...CLAREMONT,
+  ...CLAREMONT_ROW,
+  ...SAMPHIRE,
+  ...MONAVEEN,
   ...CLARENCE,
   ...CARRON_CHALET,
   ...GREEN_CHALETS,
@@ -152,6 +159,7 @@ export const MADE = {
   ...GATEHOUSE_COTTAGE,
   ...GARRISON_HOUSES,
   ...POLREATH,
+  ...ISLAND_BAKERY,
   ...PARADE,
   ...RIVIERA_HOUSE,
   ...SHEARWATER,
