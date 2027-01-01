@@ -278,6 +278,8 @@ import { THE_FORGE } from './theforge.js';
 import { TOWN_BEACH } from './townbeach.js';
 import { MIDDLE } from './middle.js';
 import { MIDDLE_TOWN } from './middletown.js';
+import { MIDDLE_TOWN_HUTS } from './middletownhuts.js';
+import { MIDDLE_TOWN_SLATES } from './middletownslates.js';
 import { MIDDLETOWN_HOUSE } from './middletownhouse.js';
 import { MIDDLETOWN_SHEDS } from './middletownsheds.js';
 import { SEVEN_STONES } from './sevenstones.js';
@@ -493,6 +495,8 @@ export const MADE = {
   ...GRANITE_ROW,
   ...MIDDLE_TOWN,
   ...MIDDLETOWN_HOUSE,
+  ...MIDDLE_TOWN_HUTS,
+  ...MIDDLE_TOWN_SLATES,
   ...MIDDLETOWN_SHEDS,
   ...TURF_HOUSE,
   ...SEVEN_STONES,
