@@ -28,9 +28,9 @@ export const BEACONS = [
   { id: 'higher-town', name: 'Higher Town beacon', e: 93077, n: 15143, ground: 2.6, kind: 'pile', colour: 'red', topmark: 'can', light: ['Fl 5s', 'red'], litFrom: 2002 },
   { id: 'bryher-east', name: 'Bryher beacon', e: 88301, n: 15264, kind: 'pile', colour: 'east', topmark: 'east', light: ['Q(3) 10s', 'white'], from: 2002, about: true },
   // Unlit poles, most of them ashore. Yellow diamonds commonly mark where a cable comes in; not checked here.
-  // ground: the land's height at its foot, m.
+  // ground: the land's height at its foot, m. turn: which way its diamond faces, radians round from north and south.
   { id: 'pole-1', e: 89937, n: 13898, kind: 'pile', colour: 'black', ground: 2.6 },
-  { id: 'pole-2', e: 88041, n: 14959, kind: 'pile', colour: 'yellow', topmark: 'diamond', ground: 4.0 },
+  { id: 'pole-2', e: 88043.4, n: 14957, kind: 'pile', colour: 'yellow', post: 'timber', topmark: 'diamond', ground: 3.7, turn: 2.25 },
   { id: 'pole-3', e: 88230, n: 15230, kind: 'pile', colour: 'black', ground: 2.6 },
   { id: 'pole-4', e: 90054, n: 15034, kind: 'pile', colour: 'yellow', ground: 10.5 },
   { id: 'pole-5', e: 90036, n: 15195, kind: 'pile', colour: 'yellow', ground: 7.7 },
