@@ -217,6 +217,8 @@ import { SEASPRAY_TRESCO } from './seaspraytresco.js';
 import { NEW_GRIMSBY_SHEDS } from './newgrimsbysheds.js';
 import { BOAT_SHED_NEW_GRIMSBY } from './boatshednewgrimsby.js';
 import { STONE_HOUSE_NEW_GRIMSBY } from './stonehousenewgrimsby.js';
+import { DOLPHIN_ROW } from './dolphinrow.js';
+import { WHITE_BY_BAY_HOUSE } from './whitebybayhouse.js';
 import { WHITE_TERRACE_NEW_GRIMSBY } from './whiteterracenewgrimsby.js';
 import { IVY_ROSE } from './ivyrose.js';
 import { DOLPHIN_COTTAGE } from './dolphincottage.js';
@@ -678,6 +680,7 @@ export const MADE = {
   ...WHITE_TERRACE_NEW_GRIMSBY, ...STONE_HOUSE_NEW_GRIMSBY, ...NEW_GRIMSBY_SHEDS,
   ...BOAT_SHED_NEW_GRIMSBY,
   ...GLEN_HOUSE, ...COMMUNITY_CENTRE,
+  ...DOLPHIN_ROW, ...WHITE_BY_BAY_HOUSE,
   ...AGNES_ISLAND_HALL,
   ...AGNES_SMALLEST_HOUSE,
 };

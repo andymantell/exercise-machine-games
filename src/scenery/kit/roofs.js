@@ -1,9 +1,9 @@
 // Roofs: slopes of slates and tiles with their undersides, edges, hips and boards.
-import { block, chance, gutter, rolltiles, ridge, PAINTS, shiplap, corrugated, ashlar, glazing, timber } from '../kit.js';
+import { block, chance, gutter, rolltiles, ridge, PAINTS, shiplap, timber, corrugated, ashlar, glazing } from '../kit.js';
 import { lin, Frame } from '../parts.js';
 import { lichen, slated } from '../recipes.js';
 import { LAYER } from '../textures.js';
-import { turnedAt, lineAt, gloss, of, edged, outward, paint, xz, between, mix, tint } from './basics.js';
+import { gloss, of, edged, paint, xz, between, outward, mix, tint, turnedAt, lineAt } from './basics.js';
 
 const BLACK = gloss(0x24262a, 'black');
 const GLAZED = { ...gloss(0x9fb0b4, 'varnish') };
@@ -864,4 +864,11 @@ export function feltedSlope(m, f, [a, b, c, d], { out, laps = 1, look = GREYGREE
   const mid = (p, q, t) => p.map((v, i) => v + (q[i] - v) * t), up = ([u, o, y], h = thick) => [u, o, y + h], long = Math.hypot(c[0] - d[0], c[1] - d[1]), n = m.level > 2 ? Math.max(1, Math.round(long / laps)) : m.level < 1 ? 1 : 3;
   for (let i = 0; i < n; i++) { const s = i / n, t = (i + 1) / n, l = m.level > 2 ? { ...tint(look, seed + i * 3.7, 0.13), whole: true } : { ...look, whole: true }, [p, q, r, w] = [mid(a, b, s), mid(a, b, t), mid(d, c, t), mid(d, c, s)]; m.flat(f, [up(p), up(q), up(r)], [...out, 2], l); m.flat(f, [up(p), up(r), up(w)], [...out, 2], l); if (m.level > 2 && i) m.mesh.bar(f.at(...up(p, thick + 0.004)), f.at(...up(w, thick + 0.004)), 0.014, tint(look, seed + i, 0.1), 4); m.flat(f, [up(p, -0.02), up(q, -0.02), up(r, -0.02)], [0, 0, -1], under); m.flat(f, [up(p, -0.02), up(r, -0.02), up(w, -0.02)], [0, 0, -1], under); }
   for (const [p, q, way, on] of [[d, c, out, true], [a, d, [d[1] - a[1], a[0] - d[0]], sides[0]], [b, c, [b[1] - c[1], c[0] - b[0]], sides[1]]]) if (on) m.flat(f, [up(p, thick - (m.level < 1 ? Math.max(deep, 0.28) : deep)), up(q, thick - (m.level < 1 ? Math.max(deep, 0.28) : deep)), up(q, thick + 0.015), up(p, thick + 0.015)], [...way, 0], { ...edge, whole: true });
+}
+
+const BARED = [0x3d434b, 0x484f57, 0x353a41].map((h) => of('slate', h));
+// Dark tongues under the ridge of a slope of slates washed with cement, where the wash has come away slate by slate and the bare ones show (the low house in Dolphin Town, P1285). top, foot: [o, y] of the slope; many: tongues to a metre; long: [shortest, longest]; each is a run of slates `wide` across in courses of `gauge`.
+export function wornWash(m, f, { u0, u1, top: [oa, ya], foot: [ob, yb], many = 3, long: [short, far] = [0.12, 0.55], wide = 0.15, gauge = 0.11, tones = BARED, lift = 0.05, seed = 1 }) {
+  if (m.level < 1) return; const run = Math.hypot(ob - oa, yb - ya), way = Math.sign(ob - oa) || 1, n = [0, (way * (ya - yb)) / run, Math.abs(ob - oa) / run], P = (u, v) => [u, oa + ((ob - oa) * v) / run + n[1] * lift, ya + ((yb - ya) * v) / run + n[2] * lift], k = Math.round((u1 - u0) * many * (m.level > 1 ? 1 : 0.5)), w = m.level > 1 ? wide : wide * 1.9;
+  for (let i = 0; i < k; i++) { const c = (q) => chance(seed * 7.3 + i * 4.7 + q), u = u0 + w / 2 + (u1 - u0 - w) * ((i + 0.15 + 0.7 * c(1)) / k), e = 0.08 + short + (far - short) * c(2) ** 1.8, d = m.level > 1 ? Math.max(1, Math.round(e / gauge)) : 1; for (let j = 0; j < d; j++) { const a = 0.08 + ((e - 0.08) * j) / d, b = 0.08 + ((e - 0.08) * (j + 1)) / d, s = (c(3 + j) - 0.5) * wide * 0.5, h = (w / 2) * (1 - 0.45 * (j / d)) * (0.8 + 0.4 * c(9 + j)); m.flat(f, [P(u + s - h, a), P(u + s + h, a), P(u + s + h, b), P(u + s - h, b)], n, tones[(i + j) % tones.length]); } }
 }
