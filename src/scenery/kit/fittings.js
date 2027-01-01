@@ -335,3 +335,10 @@ export function waterButt(m, f, u, o, y, { high = 1.25, r = 0.33, look = gloss(0
   const [x, , z] = f.at(u, o, 0), near = m.level > 2, n = near ? 7 : 0, rings = [[r * 0.84, y]]; if (m.level < 1) return; for (let i = 0; i <= n; i++) { const t = (i + 0.5) / (n + 1), q = r * (0.86 + 0.17 * Math.sin(Math.min(1, t * 1.15) * 2.6)), h = y + high * 0.94 * t; rings.push([q - 0.012, h - 0.03], [q, h - 0.02], [q, h + 0.02], [q - 0.012, h + 0.03]); } rings.push([r * 0.86, y + high * 0.95], [r * 0.9, y + high * 0.95], [r * 0.9, y + high * 0.98], [r * 0.5, y + high], [0.001, y + high]);
   m.mesh.lathe({ x, z, sides: near ? 22 : 8, rings, ...look }); if (near) m.mesh.bar(f.at(u, o + r * 0.8, y + 0.14), f.at(u, o + r + 0.06, y + 0.14), 0.018, look, 6);
 }
+
+// A round plaque on a wall in a raised rim, its middle at u, y: its ground, and low relief on it, each of `bits` [[u, y], ...] a flat shape round its middle in shares of its radius, with a colour (the Strand's Catholic church, P182).
+export function roundPlaque(m, f, u, y, r, { o = 0, rim = ENAMEL, field, bits = [] }) {
+  if (m.level < 1) return; const N = m.level > 2 ? 20 : 8, ring = (k, p) => Array.from({ length: N }, (_, i) => { const t = (i / N) * Math.PI * 2; return [u + k * Math.cos(t), p, y + k * Math.sin(t)]; }), A = ring(r, o + 0.035), B = ring(r * 0.86, o + 0.035), C = ring(r, o);
+  m.flat(f, ring(r * 0.87, o + 0.02), [0, 1, 0], field); for (let i = 0; i < N; i++) { const j = (i + 1) % N; m.flat(f, [A[i], A[j], B[j], B[i]], [0, 1, 0], rim); m.flat(f, [C[i], C[j], A[j], A[i]], [A[i][0] - u, 0, A[i][2] - y], rim); }
+  if (m.level > 1) for (const [look, pts] of bits) m.flat(f, pts.map(([a, b]) => [u + a * r, o + 0.028, y + b * r]), [0, 1, 0], look);
+}
