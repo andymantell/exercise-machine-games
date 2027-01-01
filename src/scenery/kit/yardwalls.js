@@ -1,14 +1,14 @@
 // Walls, boulders and fences of gardens and yards, along a line of places.
 import { leafy } from '../../app/air.js';
 import { boulderWall } from '../drywall.js';
-import { LICHENS, fitted, noise, oldwall, sheet, hewn } from '../hewn.js';
+import { fitted, noise, oldwall, sheet, LICHENS, hewn } from '../hewn.js';
 import { ashlar, block, boulder, chance, timber } from '../kit.js';
 import { oval, sward } from '../thicket.js';
 import { Frame, lin, LOOK } from '../parts.js';
 import { granite, oldBoards, POINTING as JOINTS } from '../recipes.js';
 import { LAYER } from '../textures.js';
-import { between, gloss, lineAt, of, outward as side, stretch, tint, xz } from './basics.js';
-import { uprightBoards as boards, GREY_LOOSE, GREY_RUBBLE, laidWall, OLD_RUBBLE, post } from './walls.js';
+import { between, gloss, of, outward as side, stretch, tint, xz, lineAt } from './basics.js';
+import { uprightBoards as boards, GREY_LOOSE, GREY_RUBBLE, OLD_RUBBLE, post, laidWall } from './walls.js';
 import { BANK } from '../wallbank.js';
 
 const CUT = [0x918c80, 0x868175, 0x9a9588, 0x8a8578].map((c) => of('concrete', c));
@@ -596,3 +596,25 @@ const ARMOUR = [0xb4aea3, 0xa39d92, 0xc2bcb1, 0x989083, 0xafa798].map((h) => of(
 export function rockArmour(m, f, places, seed = 1) {
   if (m.level < 2) return; places.forEach(([u, o, y, s], i) => { const c = (k) => chance(seed + i * 5.3 + k * 2.9), p = f.at(u, o, 0), a = c(1) * 6.2832; looseStone(m, new Frame(p[0], p[2], Math.cos(a), Math.sin(a)), y - 0.22 * s, { l: s * (1 + 0.5 * c(2)), w: s * (0.75 + 0.3 * c(3)), h: s * (0.4 + 0.25 * c(4)), lean: 0.9 * (c(5) - 0.5) }, ARMOUR[Math.floor(c(6) * 5)], seed + i); });
 }
+
+// A gatepost of one rough granite stone with an egg of granite set on end in cement upon it, as St Martin's has by a few gates (P1062). foot, top: of the post; egg: how wide and how tall; hex: the stone's colour.
+export function eggPost(m, f, u, o, { foot, top, wide = 0.5, egg: [w, h] = [0.44, 0.58], hex = 0xa79e90, seed = 1 }) {
+  const near = m.level > 2, [x, , z] = f.at(u, o, 0), g = turnedFrame(f, x, z, 0.12 * Math.sin(seed));
+  // the post, square with its corners worn off, a little narrower at the top; then the egg, blunt at both ends
+  const post = (a, q) => { const c = Math.cos(a), e = Math.sin(a), t = Math.min(1, q / 0.86), cap = q > 0.86 ? 1 - (((q - 0.86) / 0.14) ** 2.2) : 1, r = (wide / 2) * (1 - 0.1 * t) * cap * (1 + 0.05 * Math.sin(a * 2 + t * 4 + seed) + 0.035 * Math.sin(a * 3 - t * 7 + seed * 2)) / (Math.abs(c) ** 5 + Math.abs(e) ** 5) ** 0.2; return [c * r, foot + (top - foot) * t + 0.03 * (1 - cap), e * r * 0.92]; };
+  const egg = (a, q) => { const b = Math.PI * q, r = Math.sin(b) ** 0.72 * (1 + 0.12 * Math.cos(b)) * (1 + 0.03 * Math.sin(a * 2 + seed) + 0.025 * Math.sin(a * 3 + q * 5 + seed)); return [(Math.cos(a) * r * w) / 2, top - 0.02 + (h * (1 - Math.cos(b))) / 2, (Math.sin(a) * r * w * 0.94) / 2]; };
+  grainedStone(m, g, post, near ? 72 : 8, near ? 60 : 5, lin(hex), seed); grainedStone(m, g, egg, near ? 64 : 8, near ? 40 : 5, lin(hex), seed + 4);
+  if (near) grainedStone(m, g, (a, q) => [Math.cos(a) * (w * 0.46 - 0.1 * q) * (1 + 0.1 * Math.sin(a * 3 + seed)), top - 0.03 + 0.07 * q, Math.sin(a) * (w * 0.44 - 0.1 * q) * (1 + 0.1 * Math.sin(a * 2 + seed))], 20, 3, lin(0xa69884), seed + 9);
+}
+// One stone of coarse weathered granite, its crystals standing out pale and dark: a skin of `around` by `up` points, smooth to the light. shape(a, t) gives [u, y, o] in the frame at angle a and t of the way up.
+export function grainedStone(m, f, shape, around, up, tone, seed = 1, rough = 0.004) {
+  const M = m.mesh, near = m.level > 2, put = ([u, y, o]) => { const [x, , z] = f.at(u, o, 0); return [x, y, z]; }, sub = (p, q) => [0, 1, 2].map((k) => p[k] - q[k]), P = [], N = [], C = [], U = [], T = [];
+  for (let j = 0; j <= up; j++) for (let i = 0; i <= around; i++) {
+    const t = Math.min(0.995, Math.max(0.005, j / up)), a = ((i % around) / around) * 6.2832, p = put(shape(a, t)), d = sub(put(shape(a + 0.05, t)), put(shape(a - 0.05, t))), e = sub(put(shape(a, Math.min(0.999, t + 0.02))), put(shape(a, Math.max(0.001, t - 0.02))));
+    let n = [e[1] * d[2] - e[2] * d[1], e[2] * d[0] - e[0] * d[2], e[0] * d[1] - e[1] * d[0]]; const L = Math.hypot(...n) || 1; n = n.map((v) => v / L); const r = near ? Math.abs(Math.sin((i % around) * 127.1 + j * 311.7 + seed * 17.3) * 43758.5) % 1 : 0.5, v = near ? (r > 0.78 ? 1.3 : r < 0.28 ? 0.6 : 0.88 + 0.22 * r) : 1;
+    P.push(p.map((q, k) => q + n[k] * (r - 0.5) * 2 * rough)); N.push(n); C.push(tone.map((q) => Math.min(255, q * v))); U.push([p[0] + p[2] * 0.6, p[1] + p[2] * 0.4]);
+  }
+  for (let j = 0; j < up; j++) for (let i = 0; i < around; i++) { const a = j * (around + 1) + i, b = a + around + 1; T.push(a, b, a + 1, a + 1, b, b + 1); }
+  M.patch(P, N, C, U, T, LAYER.concrete);
+}
+const turnedFrame = (f, x, z, t) => { const c = Math.cos(t), s = Math.sin(t); return new Frame(x, z, f.t[0] * c - f.n[0] * s, f.t[1] * c - f.n[1] * s); };

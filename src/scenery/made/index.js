@@ -38,6 +38,8 @@ import { GARRISON_HOUSES } from './garrisonhouses.js';
 import { POLREATH } from './polreath.js';
 import { ISLAND_BAKERY } from './islandbakery.js';
 import { PHONE_BOX_HOUSES } from './phoneboxhouses.js';
+import { LANE_COTTAGES } from './lanecottages.js';
+import { CONNEMARA_COTTAGE } from './connemaracottage.js';
 import { PINE_SHEDS } from './pinesheds.js';
 import { VALLEY_HOUSE } from './valleyhouse.js';
 import { PARADE } from './parade.js';
@@ -440,6 +442,8 @@ export const MADE = {
   ...VERONICA_LODGE,
   ...OLD_LANE,
   ...PERIGLIS_COTTAGE,
+  ...LANE_COTTAGES,
+  ...CONNEMARA_COTTAGE,
   ...MASONIC_HALL,
   ...LEMON_HALL,
 };

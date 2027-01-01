@@ -567,3 +567,8 @@ export function browLamp(m, f, u, o, y, { r = 0.15, look = gloss(0x2b2d2f, 'blac
   if (m.level < 2) return; const n = m.level > 2 ? 20 : 8, P = (q, t, d) => [u + q * Math.cos(t), o + d, y + q * Math.sin(t)], face = (a, b, q, d, l) => { const ring = []; for (let i = 0; i <= n; i++) ring.push(P(q, a + ((b - a) * i) / n, d)); m.flat(f, ring, [0, 1, 0], l); };
   face(0, 6.2832 * (1 - 1 / n), r, 0.05, look); for (let i = 0; i < n; i++) m.mesh.bar(f.at(...P(r - 0.015, (i / n) * 6.2832, 0.045)), f.at(...P(r - 0.015, ((i + 1) / n) * 6.2832, 0.045)), 0.03, look, m.level > 2 ? 6 : 3); face(3.35, 6.07, r * 0.78, 0.075, glass); face(-0.2, 3.34, r * 0.8, 0.1, look);
 }
+
+// A ladder of aluminium or wood, leaning or lying on its side: a and b are the two ends of one rail, `across` the way to its other rail, each [u, o, y]; n: how many rungs (P1442).
+export function leaningLadder(m, f, a, b, across, n = 12, look = gloss(0xa9adb0, 'grey')) {
+  if (m.level < 2) return; const near = m.level > 2, to = (p, t) => p.map((v, i) => v + across[i] * t), mid = (t, k) => to(a.map((v, i) => v + (b[i] - v) * t), k), bar = (p, q, r) => m.mesh.bar(f.at(...p), f.at(...q), r, look, near ? 8 : 4); bar(a, b, 0.032); bar(to(a, 1), to(b, 1), 0.032); if (near) for (let i = 0; i < n; i++) bar(mid((i + 0.5) / n, 0), mid((i + 0.5) / n, 1), 0.017);
+}
