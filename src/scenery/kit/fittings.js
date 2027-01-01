@@ -591,6 +591,18 @@ export function letterBoxOnPost(m, f, u, o, y, { foot, head, wide = 0.37, deep =
   B(u + 0.02, b - 0.05, p + 0.012, p + 0.02, foot + 0.1, foot + 0.32, gloss(0xe9e9e4), 0.002); writing(m, f, u + 0.03, b - 0.06, foot + 0.11, foot + 0.31, p + 0.022, POST_IRON, 0.028); m.box(f, a + 0.06, a + 0.085, p + 0.012, p + 0.024, foot + 0.2, foot + 0.24, gloss(0xb9a86a), { under: true });
 }
 
+// An old street lamp on a wall (by the Bishop & Wolf's sign, P114): an arm out from a plate, and on its end a black cup, a pale glass that widens upward and a broad flat hood. u: where its arm leaves the wall, at height y; out: how long the arm is; high: from the arm to the hood.
+export function hoodedWallLamp(m, f, u, y, { o = 0, out = 0.5, high = 0.5, hood = 0.26, look = gloss(0x24262a, 'black'), glass = gloss(0xe2dfd2, 'cream') } = {}) {
+  if (m.level < 2) return; const [x, , z] = f.at(u, o + out, 0), sides = m.level > 2 ? 14 : 7, turn = (rings, l) => m.mesh.lathe({ x, z, sides, rings: rings.map(([r, h]) => [r, y + h * (high / 0.5)]), ...l }); m.box(f, u - 0.05, u + 0.05, o, o + 0.03, y - 0.1, y + 0.1, look, { under: true });
+  m.mesh.bar(f.at(u, o, y), f.at(u, o + out, y), 0.018, look, 6); m.mesh.bar(f.at(u, o + 0.02, y + 0.08), f.at(u, o + out * 0.45, y), 0.01, look, 5);
+  turn([[0.02, -0.03], [0.05, 0], [0.045, 0.06], [0.09, 0.09], [0.095, 0.16], [0.06, 0.17]], look); turn([[0.085, 0.16], [0.12, 0.3], [0.125, 0.42]], glass); turn([[0.13, 0.405], [hood, 0.42], [hood, 0.432], [0.12, 0.47], [0.03, 0.49], [0.025, 0.53], [0.001, 0.535]], look);
+}
+
+// A plain white box under a window for flowers, on two small brackets (the Bishop & Wolf, P114): u0 to u1, its rim at y, full of earth.
+export function sillBox(m, f, u0, u1, y, { o = 0, out = 0.22, high = 0.2, look = gloss(0xe9eae6) } = {}) {
+  m.box(f, u0, u1, o, o + out, y - high, y, look, { under: true }); if (m.level < 3) return; m.box(f, u0 + 0.02, u1 - 0.02, o + 0.02, o + out - 0.02, y, y + 0.002, of('concrete', 0x3c3229)); for (const u of [u0 + 0.12, u1 - 0.16]) m.box(f, u, u + 0.04, o, o + out * 0.7, y - high - 0.05, y - high, look, { under: true });
+}
+
 const AWNING_CASE = gloss(0xeceeec), AWNING_STRIPES = [of('render', 0x2c6b4c), of('render', 0xe3e1d2)];
 // A shop's roller awning on a wall at o (the old Bryher Stores, P270, P1676): its roller in a white case along [from, to] at height y, an end plate each side; `out`: where its front bar is, one or more lengths of it
 // [[u, o, y], [u, o, y]], for it may hang askew with one arm out and the other folded; striped cloth runs from the case down to each length, with a scalloped valance along it, `drop` deep (a length may have its own: [a, b, [from u, to u] on the roller, deep]), and arms from the wall. stripes: two looks; pitch: how wide a stripe is.

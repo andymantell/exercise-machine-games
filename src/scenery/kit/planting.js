@@ -5,7 +5,7 @@ import { chance } from '../kit.js';
 import { Frame, lin } from '../parts.js';
 import { LAYER } from '../textures.js';
 import { of, xz } from './basics.js';
-import { frond, oval } from '../thicket.js';
+import { oval, frond } from '../thicket.js';
 
 // The plants of a place by its name in tools/scenery/own/: all of them close to, and from further off only those a metre or more across.
 export const grow = (m, name) => { const rows = own.gardens[name] ?? []; if (m.level > 0) plant(m.mesh, m.level > 1 ? rows : rows.filter((r) => r[4] >= (m.level < 1 ? 0.97 : 0.9) || r[0] === 'olearhead'), m.level); };
@@ -488,4 +488,11 @@ export function tallPine(m, f, { trunk, boughs, from = 0.55, many = 46, needle =
     for (let j = 0; j < n; j++) { const k = i * 97 + j * 5, z = j % parts, g = z * 2.4 + i, w = q(k + 1) * 6.2832, v = Math.sqrt(q(k)) * R * 0.46, far = z ? R * (0.42 + 0.16 * (z % 3)) : 0, h = deep * ((q(k + 2) - 0.4) * R * 0.34 + R * 0.2 * Math.sin(z * 1.9 + i)), p = [c[0] + Math.cos(g) * far + Math.cos(w) * v, c[1] + h, c[2] + Math.sin(g) * far + Math.sin(w) * v], d = [Math.cos(g) * 0.5 + Math.cos(w) * 0.3, 0.55 + 0.4 * q(k + 3), Math.sin(g) * 0.5 + Math.sin(w) * 0.3], look = looks[Math.floor(q(k + 4) * looks.length)], N = near ? 9 : 4, low = 0.5 + 0.5 * Math.min(1, Math.max(0, h / (R * 0.3 * deep) + 0.5));
       for (let e = 0; e < N; e++) { const a2 = (e / N) * 6.2832 + q(k + e), u = [d[0] + Math.cos(a2) * 0.7, d[1] + (q(k + e * 3) - 0.4) * 0.6, d[2] + Math.sin(a2) * 0.7], l = Math.hypot(...u), x = [-u[2] / l, 0, u[0] / l].map((t) => t * (near ? 0.011 : 0.03)), tip = p.map((t, y) => t + (u[y] / l) * L * (0.75 + 0.45 * q(k + e))); m.mesh.blade([p.map((t, y) => t - x[y]), p.map((t, y) => t + x[y]), tip], [(u[0] / l) * 0.4, 0.9, (u[2] / l) * 0.4], look, [0.45 * low, 0.45 * low, 1.2 * low]); } }
   });
+}
+
+// A young date palm in a tub: a short rough stem and feathered fronds that arch out, close to with every leaflet (the curved shop, Hugh Town, P45). It stands at u, o of f, its soil at y.
+export function tubPalm(m, f, u, o, y) {
+  const near = m.level > 2, n = near ? 32 : 8, stem = of('concrete', 0x6a5138), G = [0x56702f, 0x6a8238, 0x48612a, 0x7d8c45]; m.mesh.bar(f.at(u, o, y - 0.05), f.at(u, o, y + 0.3), 0.06, stem, 6);
+  for (let i = 0; i < n; i++) { const t = i * 2.39996, k = i / n, lean = 0.35 + 0.85 * k, L = 1.05 + 0.25 * Math.sin(i * 7.3), at = (s) => { const r = L * Math.sin(lean * (0.35 + 0.75 * s)) * s, h = L * Math.cos(lean * (0.35 + 0.9 * s)) * s; return f.at(u + Math.cos(t) * r, o + Math.max(-0.3, Math.sin(t) * r), y + 0.26 + h); }, look = of('concrete', G[i % 4]), q = near ? 18 : 3, side = [-Math.sin(t) * f.t[0] + Math.cos(t) * f.n[0], 0, -Math.sin(t) * f.t[1] + Math.cos(t) * f.n[1]];
+    for (let j = 0; j < q; j++) { const a = at(j / q), b = at((j + 1) / q); m.mesh.bar(a, b, 0.006, look, 3); if (j < (near ? 3 : 1)) continue; const w = (near ? 0.2 : 0.14) * Math.sin(Math.PI * (0.12 + 0.8 * (j / q))); for (const s of [-1, 1]) { const tip = b.map((v, c) => v + s * side[c] * w + (b[c] - a[c]) * 0.9 - (c === 1 ? 0.03 : 0)), e = near ? 0.34 : 0.9, root = a.map((v, c) => v + (b[c] - v) * e); for (const p of [[a, root, tip], [a, tip, root]]) m.mesh.poly(p, { ...look, whole: true }); } } }
 }
