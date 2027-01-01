@@ -31,6 +31,9 @@ import { LOWER_GANILLY } from './lowerganilly.js';
 import { SOLEIL_DOR } from './soleildor.js';
 import { SOLEIL_BEACH } from './soleilbeach.js';
 import { ALTAMIRA } from './altamira.js';
+import { CARNTOP } from './carntop.js';
+import { JASMINE } from './jasmine.js';
+import { NORTHWETHEL } from './northwethel.js';
 import { NEAP_TIDE } from './neaptide.js';
 import { PROSPECT } from './prospect.js';
 import { BAY_TREE } from './baytree.js';
@@ -163,6 +166,9 @@ export const MADE = {
   ...BELMONT,
   ...AVOCA,
   ...ALTAMIRA,
+  ...CARNTOP,
+  ...JASMINE,
+  ...NORTHWETHEL,
   ...NEAP_TIDE,
   ...PROSPECT,
   ...BAY_TREE,
