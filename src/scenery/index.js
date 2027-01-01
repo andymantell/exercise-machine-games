@@ -47,7 +47,7 @@ export async function createScenery(ctx, geography) {
   const rocks = await createRocks(file, stone), marks = makeTextures();
   const stuff = sceneryMaterial(ctx.env, marks, null, await lighten(marks, LAYER).catch((e) => { console.warn('scenery: walls and roofs stay as drawn', e); return null; }));
   const canvas = ctx.renderer?.domElement;
-  const built = new BuiltStream({ files: { buildings, quays: quayFile, walls }, material: stuff, group, tall: () => (canvas?.height || 1080) * (ctx.detail?.finer ?? 1), ...(ctx.query?.has('shot') && { many: Math.min(4, Math.max(1, (globalThis.navigator?.hardwareConcurrency ?? 2) - 1)) }) });
+  const built = new BuiltStream({ files: { buildings, quays: quayFile, walls }, material: stuff, group, tall: () => (canvas?.height || 1080) * (ctx.detail?.finer ?? 1) });
   await built.begin(ctx.year);
   const lamps = new Lamps({ env: ctx.env, ask: (year) => built.ask({ windows: year }), phone: globalThis.matchMedia?.('(pointer: coarse)').matches });
   plants.group.name = 'plants'; rocks.group.name = 'rocks';
