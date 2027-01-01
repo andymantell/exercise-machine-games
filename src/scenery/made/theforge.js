@@ -73,8 +73,6 @@ function walls(m) {
     for (const w of [WEST, EAST]) m.box(f, w.u0 - 0.01, w.u1 + 0.01, -0.14, 0.035, w.y0 - 0.028, w.y0 + 0.003, SLATE, { under: true });
     m.box(back, 5.95, 6.95, -0.14, 0.06, 11.59, 11.65, SLATE, { under: true });
   }
-  // what hangs high on the lane's gable: dark red slips a foot long over something yellow (P1707; too small there to say what it is)
-  if (fine) { for (let i = 0; i < 4; i++) m.mesh.bar(right.at(1.625 + 0.036 * i, 0.05, 13.78 + 0.02 * (i % 2)), right.at(1.64 + 0.028 * i, 0.04, 14.02 - 0.015 * i), 0.013, of('render', [0x6e3428, 0x85493a, 0x7a3a28, 0x8f5a42][i]), 6); m.mesh.bar(right.at(1.65, 0.05, 13.755), right.at(1.73, 0.05, 13.765), 0.026, of('render', 0x9c8636), 8); }
   if (fine) m.mesh.bar(f.at(6.69, 0, 12.63), f.at(6.78, 0.13, 12.68), 0.013, gloss(0x4a3026), 6); // an old iron peg over the wall's middle
 }
 

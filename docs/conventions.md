@@ -92,6 +92,9 @@ sea is running up each bit of shore: `src/sea/wash.js` turns them into white wat
   in m/s, and the metres of air gone by so far), and `gust(p)`, how strong it blows at a place (x, z) as a share of that speed: 1 on average, about 0.3 to 1.7.
 - In code: `env.wind.x`, `.z`, `.speed`, `.blown`, `.gust(x, z)`, the same numbers.
 - Move things by `uWind.w`, not by time multiplied by speed, or they jump when the wind changes. The speed is the forecast's, for 10 m up; shelter is not worked out.
+- Cloth on buildings: `clothOn(mesh)` in `src/scenery/cloth.js` marks points as they are made, and costs no script. `.staff(...)` is a flag on its staff, `.hung(p, n, u, d, free)`
+  anything hung by its top edge: bunting, pennants, washing. The parts `georgeFlag`, `scillonianFlag`, `unionFlag`, `bunting` and `pennants` already use it.
+- A boat's flags: name the material `ensign` or `flag` and have the hoist towards the bow. `src/boats/ensign.js` does the rest, in the wind less the boat's own speed.
 
 ## Boats
 
