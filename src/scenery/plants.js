@@ -44,7 +44,11 @@ function leafMaterial(env, noise, instanced, reach) {
 // photograph off Cruthers Hill (P226); which grows where is not known.
 // Bramble and bracken grown through each other in one low dark cover, a little rust in it: the banks round St Martin's campsite (P817, P987). x and z from, x and z to.
 const SCRUB = [[1740, -6070, 1897, -6004], [1897, -6075, 1969, -6052], [1986, -6074, 2018, -6019]];
+// Grey willow and bramble that stands brown all winter, a little olive in it: the thicket behind the white house at Porthloo (P948, P133, P125, P930). x and z from, x and z to.
+const CARR = [[936, -1158, 1004, -1088]];
 export function shrub(x, z, n) {
+  if (CARR.some(([x0, z0, x1, z1]) => x > x0 && x < x1 && z > z0 && z < z1)) { const k = 0.5 * rand(Math.floor(x / 8) * 2.3 + Math.floor(z / 8) * 5.1) + 0.5 * rand(n); return k < 0.6 ? [0.108, 0.088, 0.062] : k < 0.85 ? [0.084, 0.074, 0.047] : [0.056, 0.068, 0.036]; }
+  if (grown(x, z)) return scrubby(x, z, n);
   if (SCRUB.some(([x0, z0, x1, z1]) => x > x0 && x < x1 && z > z0 && z < z1)) { const k = rand(Math.floor(x / 7) * 2.3 + Math.floor(z / 7) * 5.1) * 0.7 + rand(n) * 0.3; return k < 0.62 ? [0.036, 0.054, 0.021] : k < 0.84 ? [0.047, 0.064, 0.024] : [0.066, 0.056, 0.026]; }
   const t = 0.6 * rand(Math.floor(x / 9) * 3.1 + Math.floor(z / 9) * 7.7) + 0.4 * rand(n);
   return t < 0.45 ? [0.092, 0.125, 0.076] : t < 0.7 ? [0.042, 0.072, 0.028] : [0.055, 0.092, 0.027];
@@ -64,6 +68,10 @@ function trim(x, z) {
 // Hedges nobody clips, silver-leaved bushes and dark ones grown together into a ragged bank, where photographs show it: x and z from, x and z to.
 const RAGGED = [[3006, -5352, 3042, -5298]]; // behind the boats and the pavilion on the cricket field by Par Beach (P807, P808)
 const mixed = (x, z, k) => { const t = 0.5 * rand(Math.floor(x / 5) * 3.1 + Math.floor(z / 5) * 7.7) + 0.5 * rand(k); return t < 0.62 ? [0.062, 0.083, 0.051] : t < 0.85 ? [0.031, 0.049, 0.022] : [0.044, 0.066, 0.023]; };
+// Field hedges let grow into scrub, dark and brown, no length of them level: the hillside above Porthloo's boat shed (P133, P930, P125). And the fields behind the boatyard, whose elm and willow stand bare and brown until May. x and z from, x and z to, how much of it is brown, and how much taller all of it stands (along the shore the tops keep close to the survey's). Cheaper than RAGGED: one bush after another, not three abreast.
+const GROWN = [[985, -1415, 1136, -1180, 0.35], [1000, -1345, 1330, -1090, 0.68], [822, -1184, 934, -1100, 0.5, 0.35]];
+const grown = (x, z) => GROWN.find(([x0, z0, x1, z1]) => x > x0 && x < x1 && z > z0 && z < z1);
+const scrubby = (x, z, k) => { const t = 0.55 * rand(Math.floor(x / 7) * 3.1 + Math.floor(z / 7) * 7.7) + 0.45 * rand(k), brown = grown(x, z)?.[4] ?? 0; return t < brown ? (t < brown * 0.5 ? [0.08, 0.066, 0.045] : [0.064, 0.056, 0.033]) : t < brown + (1 - brown) * 0.6 ? [0.036, 0.05, 0.024] : [0.05, 0.068, 0.037]; };
 const ragged = (x, z) => RAGGED.some(([x0, z0, x1, z1]) => x > x0 && x < x1 && z > z0 && z < z1);
 
 // Runs of hedge as one mesh a cell, that follows the ground and the measured height: clipped square for most of its length, and here and there let go, round and bulged.
@@ -78,10 +86,15 @@ export function hedgeCells(data) {
       for (let k = 0; k < many; k++) { const t = k / many, p = a.map((v, q) => v + (b[q] - v) * t); if (ragged(p[0], p[1])) { p[2] *= 0.7 + 0.28 * rand(run + i * 9 + k * 4); p[3] *= 0.78 + 0.3 * rand(run + i * 5 + k * 7); } more.push(p); }
       pts.splice(i - 1, 1, ...more);
     }
+    else if (pts.some(([x, z]) => grown(x, z))) for (let i = pts.length - 1; i > 0; i--) { // every three metres or so higher or lower, wider or narrower
+      const a = pts[i - 1], b = pts[i], many = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 2.6)), more = [];
+      for (let k = 0; k < many; k++) { const t = k / many, p = a.map((v, q) => v + (b[q] - v) * t), r = rand(run + i * 9 + k * 4); p[2] *= 0.5 + 0.62 * r + (grown(p[0], p[1])?.[5] ?? 0) * (1 - 0.7 * r); p[3] *= 0.6 + 0.6 * rand(run + i * 5 + k * 7); more.push(p); }
+      pts.splice(i - 1, 1, ...more);
+    }
     const key = `${Math.floor(pts[0][0] / CELL)},${Math.floor(pts[0][1] / CELL)}`;
     if (!cells.has(key)) cells.set(key, { p: [], n: [], c: [], i: [], bush: [], tint: [], wall: [], shade: [], bloom: [], dark: [] });
     const m = cells.get(key), at = m.p.length / 3; let gone = 0; const tone = rand(run), [hx, hz] = pts[0], n = pts.length, agnes = hz > 0, martins = hx > 300 && hz < -5500, grey = tone > (agnes ? 0.5 : martins ? 0.72 : 0.93), bank = hx < -1600 && hz < -2800 && pts[0][2] < 1.3; // greyer on St Agnes, some silver on St Martin's, low brown banks on Bryher
-    const loose = (x, z) => bank || !!flowering(x, z) || ragged(x, z) || rand(Math.floor(x / 11) * 5.3 + Math.floor(z / 11) * 2.9 + 17) < (agnes ? 0.7 : 0.28), hue = (x, z, k) => (flowering(x, z) ? [0.03, 0.05, 0.026] : ragged(x, z) ? mixed(x, z, k) : bank ? [0.13, 0.12, 0.06] : grey && !martins ? [0.095, 0.125, 0.07] : shrub(...(loose(x, z) ? [x, z] : [hx, hz]), k)); // a clipped hedge was planted as one kind, end to end
+    const loose = (x, z) => bank || !!grown(x, z) || !!flowering(x, z) || ragged(x, z) || rand(Math.floor(x / 11) * 5.3 + Math.floor(z / 11) * 2.9 + 17) < (agnes ? 0.7 : 0.28), hue = (x, z, k) => (flowering(x, z) ? [0.03, 0.05, 0.026] : ragged(x, z) ? mixed(x, z, k) : grown(x, z) ? scrubby(x, z, k) : bank ? [0.13, 0.12, 0.06] : grey && !martins ? [0.095, 0.125, 0.07] : shrub(...(loose(x, z) ? [x, z] : [hx, hz]), k)); // a clipped hedge was planted as one kind, end to end
     for (let i = 0; i < n; i++) {
       const [x, z, h, w, y] = pts[i], free = loose(x, z), ring = free ? round : square, a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
       const nx = -(b[1] - a[1]) / L, nz = (b[0] - a[0]) / L, end = i === 0 || i === n - 1 ? 0.55 : 1;

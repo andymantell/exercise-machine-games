@@ -103,6 +103,7 @@ function addQuay(m, q) {
     for (const p of parts) ribbed(m, p, q, look, { ...look, color: low });
   }
   for (let i = 0; i < n; i++) {
+    if (q.drawn?.includes(i)) continue; // its wall has a shape of its own, in a file of its own (made/quayseawall.js)
     const a = P(i), b = P((i + 1) % n), L = Math.hypot(b[0] - a[0], b[2] - a[2]), dx = (b[0] - a[0]) / L, dz = (b[2] - a[2]) / L, ox = dz * way, oz = -dx * way; // outwards
     const upright = q.upright?.includes(i); // its stones stand on end, as the old quay's do (P1161)
     const slope = (j) => (q.batter?.includes((j + n) % n) ? 0.3 : 0.03), lean = slope(i);

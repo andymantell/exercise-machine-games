@@ -66,7 +66,9 @@ Outlines traced on the LiDAR, deck heights measured from it. St Mary's Quay is a
 (the Harbour works of 2014 to 2015); its harbour face is the line the Scillonians berth on (`QUAY` in `src/boats/scillonians/passage.js`).
 Anneka's Quay on Bryher was built in 1990. Its deck is the same pale ribbed concrete as Lower Town Quay's (P152 shows the head of it, pale with faint ribs; their spacing and slant are borrowed). The others have no date here and always stand. Bollards on
 St Mary's Quay are placed **by eye**; its lamps stand where P1694 has them, its containers where P1137, P1694 and P234 do from 2015 on, to a few metres (`harbourside.js`). The land's own lump at each quay is drawn
-sunk, by `carver`; the heights that boats meet are not changed. The lifeboat lies on her mooring off it: [lifeboat.md](lifeboat.md).
+sunk, by `carver`; the heights that boats meet are not changed.
+St Mary's Quay has its sea wall made by hand (`src/scenery/made/quayseawall.js`), from the head of 2015 to The Mermaid's gate: cross-sections measured on the laser survey and set
+against P1118, P184, P108 and P1138. quays.js leaves those edges out (`drawn` in quays.json). How the wall goes on under water, the back of the steps at the head and each stone's place are **judged**. The setts on the road and the old quay (`quaypaving.js`) have their size and lie from P184 and P108, their places **by eye**. The lifeboat lies on her mooring off it: [lifeboat.md](lifeboat.md).
 
 Lower Town Quay is made from photographs of its deck and its sides: pale concrete, grooved crosswise with a crease part way out
 (`ribs` in quays.json), mooring rings in rusty pockets along the west edge and a post with black cones at the end. How far apart the
@@ -179,8 +181,8 @@ blocks in rows of uneven height, cut once for the whole tile (`textures.js`).
 
 **The corner of Hugh Street and The Bank by hand** (`src/scenery/made/hughstreet.js`): the street end of the Atlantic Hotel with its bar, the Atlantic Inn, the front of Kavorna, the post
 office's barge boards, the pavements, kerbs, yellow lines, garden wall and its planting, off two photographs of 2011, one from each end (P214, P190). Its granite is laid block by block
-(`granite`), each its own shade. Judged, not seen: the backs, the gable's second window, the pictures on the hanging signs, and the words on Kavorna's two other boards, which are left
-blank. Kavorna's lettering is too small on the photograph to match closely. The post office's windows are still by rule.
+(`granite`), each its own shade. Judged, not seen: the backs, the gable's second window, the pictures on the hanging signs. Kavorna's
+front and the bank's porch beside it are as about 2010 (P117, P191, solved together): read off the photos to about 10 cm. Judged there: the small writing on the menus and the poster, and the length of the bank's flagpole, good to half a metre. The post office's windows are still by rule.
 
 **The Harbourside by hand** (`src/scenery/made/harbourside.js`), with the store, rails, ladders, steps, benches and signs on the quay before it, off two photographs of 2011 (P199, P221); from 2015 on with the deck on blue columns along its front (P717, P1694, P1137), whose exact year isn't known
 fitted together on 13 windows to about a pixel; roofs off the survey. A photograph of 2018 and the survey show a shallow flat-topped strip built along the front since: it is **not** drawn, for want of a
