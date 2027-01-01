@@ -1,0 +1,199 @@
+{
+  "id": "customs-slip",
+  "name": "The Customs slip",
+  "island": "St Mary's",
+  "about": "Three custom houses, and what people tried to get past them",
+  "at": [197, -648],
+  "up": 6,
+  "view": [239, 18, -671, 2.059, -0.264],
+  "sections": [
+    {
+      "title": "Three custom houses",
+      "parts": [
+        {
+          "says": "Scilly has had three custom houses. The first was in Well Lane.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 102"
+            },
+            {
+              "source": "conservation-2024",
+              "where": "page 55"
+            }
+          ]
+        },
+        {
+          "differ": "How old was the first one?",
+          "versions": [
+            {
+              "says": "From the 1680s.",
+              "from": [
+                {
+                  "source": "conservation-2024",
+                  "where": "page 55"
+                }
+              ]
+            },
+            {
+              "says": "From 1696.",
+              "from": [
+                {
+                  "source": "framework-2019",
+                  "where": "page 223, citing Johns and others 2004"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "says": "In 1750 it had a collector, a surveyor and four other officers.",
+          "from": [
+            {
+              "source": "heath-1750",
+              "where": "page 54"
+            }
+          ]
+        },
+        {
+          "differ": "When was the second built, beside this slip?",
+          "versions": [
+            {
+              "says": "In 1841, at the very edge of the sea, in sight of every ship that came into the Pool.",
+              "from": [
+                {
+                  "source": "north-1850",
+                  "where": "page 71"
+                }
+              ]
+            },
+            {
+              "says": "About 1840.",
+              "from": [
+                {
+                  "source": "framework-2019",
+                  "where": "page 223, citing Johns and others 2004"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "says": "By 1850 the old custom house had become a school for fifty or sixty small children.",
+          "from": [
+            {
+              "source": "north-1850",
+              "where": "pages 70 and 71"
+            }
+          ]
+        },
+        {
+          "says": "In the 1920s the second one was made part of the Atlantic Hotel. The customs moved to a house on the Strand.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 55"
+            },
+            {
+              "source": "conservation-2024",
+              "where": "page 95"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The slip",
+      "parts": [
+        {
+          "says": "This was the Custom House slip. It is paved, with lines of smoother stone for cart wheels.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 76"
+            }
+          ]
+        },
+        {
+          "says": "It is called the Atlantic Slip now. The name came from a pilot cutter that was kept here.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 76"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Smuggling",
+      "parts": [
+        {
+          "says": "In one month of 1756 the officers sent away goods worth £3,000 that they had seized in Scilly, mostly tea and brandy.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 70, citing the Coventry Standard"
+            }
+          ]
+        },
+        {
+          "says": "Smuggling fell away after 1784, when a guard ship was stationed here and the law became harder on it.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 223"
+            }
+          ]
+        },
+        {
+          "says": "In 1910 cargo from the wreck of the Minnehaha poured into the town. One letter from the islands said that with so many officers about, the writer had only managed to smuggle a pencil.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "page 103",
+              "quote": "not from lack of zeal but from lack of opportunity"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "to": "story-living-by-the-sea",
+      "says": "More about the smugglers.",
+      "from": [
+        {
+          "source": "framework-2019",
+          "where": "page 223"
+        }
+      ]
+    },
+    {
+      "to": "hugh-town-quay",
+      "says": "The quay these officers watched.",
+      "from": [
+        {
+          "source": "north-1850",
+          "where": "page 70"
+        }
+      ]
+    },
+    {
+      "to": "telegraph-tower",
+      "says": "Where coastguards kept a lookout.",
+      "from": [
+        {
+          "source": "framework-2019",
+          "where": "page 223"
+        },
+        {
+          "source": "framework-2019",
+          "where": "page 217"
+        }
+      ]
+    }
+  ],
+  "missing": []
+}

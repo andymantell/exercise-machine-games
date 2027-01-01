@@ -1,0 +1,165 @@
+{
+  "id": "st-marys-methodist",
+  "name": "St Mary's Methodist Church",
+  "island": "St Mary's",
+  "about": "The chapel of 1899, and the one before it",
+  "at": [544, -560],
+  "up": 15,
+  "view": [505, 18, -532, -0.96, -0.145],
+  "sections": [
+    {
+      "title": "The chapel of 1836",
+      "parts": [
+        {
+          "says": "The Bible Christians, a group of Methodists, preached at first in an inn, the Bishop and Wolf.",
+          "from": [
+            {
+              "source": "wiki-methodist"
+            }
+          ]
+        },
+        {
+          "says": "They built their first chapel lower down this street in about 1836. The street was called Chapel Street after it. It is now a Masonic hall.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 95, citing Easton 2010"
+            },
+            {
+              "source": "framework-2019",
+              "where": "page 203"
+            },
+            {
+              "source": "wiki-methodist"
+            }
+          ]
+        },
+        {
+          "differ": "When was the infants' school built against it?",
+          "versions": [
+            {
+              "says": "In 1850. The chapel door had to be moved to the street side.",
+              "from": [
+                {
+                  "source": "conservation-2024",
+                  "where": "page 95, citing Easton 2010"
+                }
+              ]
+            },
+            {
+              "says": "In 1854. Augustus Smith added it.",
+              "from": [
+                {
+                  "source": "framework-2019",
+                  "where": "page 203"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The new chapel",
+      "parts": [
+        {
+          "says": "The foundation stone of this one was laid on 20 April 1899. A. J. Trenear designed it.",
+          "from": [
+            {
+              "source": "wiki-methodist"
+            }
+          ]
+        },
+        {
+          "says": "It cost about £1,300. Farmers carted the stone from the quarry for nothing.",
+          "from": [
+            {
+              "source": "wiki-methodist"
+            }
+          ]
+        },
+        {
+          "says": "It had seats for 350 people, 152 of them in the gallery.",
+          "from": [
+            {
+              "source": "wiki-methodist"
+            }
+          ]
+        },
+        {
+          "says": "Before it was built there was only open ground on this side of the street, used for shipbuilders' timber and then for gardens.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 203"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "One church from several",
+      "parts": [
+        {
+          "says": "The Bible Christians joined with others as the United Methodists in 1907. The words on the front were recut.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 95"
+            }
+          ]
+        },
+        {
+          "says": "The chapel joined with the Wesleyans of Garrison Lane in the 1930s. Their communion rail was moved here.",
+          "from": [
+            {
+              "source": "wiki-methodist"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "to": "garrison-lane-chapel",
+      "says": "The Wesleyans' chapel.",
+      "from": [
+        {
+          "source": "wiki-methodist"
+        }
+      ]
+    },
+    {
+      "to": "st-martins-chapel",
+      "says": "The Bible Christians' first chapel in Scilly.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 81"
+        }
+      ]
+    },
+    {
+      "to": "st-agnes-chapel",
+      "says": "Another of their chapels.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 114"
+        }
+      ]
+    },
+    {
+      "to": "bryher-chapel",
+      "says": "The chapel on Bryher.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 114"
+        }
+      ]
+    }
+  ],
+  "missing": []
+}

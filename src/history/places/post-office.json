@@ -1,0 +1,172 @@
+{
+  "id": "post-office",
+  "name": "The Post Office, Hugh Town",
+  "island": "St Mary's",
+  "about": "Boulders and crossed boards, in the estate's own style",
+  "building": "w992434183",
+  "at": [201.5, -591],
+  "up": 9,
+  "view": [212, 10, -602, 2.409, -0.067],
+  "sections": [
+    {
+      "title": "The building",
+      "parts": [
+        {
+          "differ": "When was it built?",
+          "versions": [
+            {
+              "says": "1897.",
+              "from": [
+                {
+                  "source": "conservation-2024",
+                  "where": "page 94"
+                },
+                {
+                  "source": "framework-2019",
+                  "where": "page 193"
+                },
+                {
+                  "source": "framework-2019",
+                  "where": "page 203, citing Madden 1996"
+                }
+              ]
+            },
+            {
+              "says": "1879. The same report gives this date on another page, so one of the two may be a slip.",
+              "from": [
+                {
+                  "source": "conservation-2024",
+                  "where": "page 114"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "says": "It was probably designed by T. A. Dorrien-Smith, who held the islands and was an amateur architect.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 193"
+            }
+          ]
+        },
+        {
+          "says": "It has walls of rough stone like boulders and a low roof that hangs well over them. Pentle House on Tresco looks much the same.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 94"
+            },
+            {
+              "source": "conservation-2024",
+              "where": "page 109"
+            }
+          ]
+        },
+        {
+          "says": "An archway goes through it to Well Lane. Valhalla on Tresco has a passage like it.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 94"
+            }
+          ]
+        },
+        {
+          "says": "The inside still has fittings from the years when the Post Office belonged to the state. They are getting rare elsewhere.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 94"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Messages",
+      "parts": [
+        {
+          "says": "There was a post office near here by 1822.",
+          "from": [
+            {
+              "source": "woodley-1822",
+              "where": "page 170"
+            }
+          ]
+        },
+        {
+          "says": "The first telegraph cable from the mainland was laid in 1868. It came five miles short, and was laid again the next year.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 218"
+            }
+          ]
+        },
+        {
+          "says": "Cables joined the islands to each other by 1883, at first only for the coastguard. In 1894 the public could use them.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 218"
+            }
+          ]
+        },
+        {
+          "says": "In 1910 carts loaded with cargo from the wreck of the Minnehaha stood in a line from here to the quay.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "page 104"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "to": "valhalla",
+      "says": "Another building in the same style.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 94"
+        }
+      ]
+    },
+    {
+      "to": "tresco-abbey",
+      "says": "The home of its probable designer.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 109"
+        }
+      ]
+    },
+    {
+      "to": "town-hall",
+      "says": "The other public building of those years.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 94"
+        }
+      ]
+    },
+    {
+      "to": "st-nicholas-tresco",
+      "says": "The church T. A. Dorrien-Smith built.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 114"
+        }
+      ]
+    }
+  ],
+  "missing": []
+}

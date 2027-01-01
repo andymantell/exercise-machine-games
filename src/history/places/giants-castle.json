@@ -129,6 +129,26 @@
           "where": "page 134"
         }
       ]
+    },
+    {
+      "to": "shipman-head",
+      "says": "The other cliff castle.",
+      "from": [
+        {
+          "source": "framework-2019",
+          "where": "page 122"
+        }
+      ]
+    },
+    {
+      "to": "giants-punchbowl",
+      "says": "Another stone that used to rock.",
+      "from": [
+        {
+          "source": "woodley-1822",
+          "where": "page 330"
+        }
+      ]
     }
   ],
   "missing": [

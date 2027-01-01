@@ -296,5 +296,41 @@
     "short": "Geograph, Troy Town Maze",
     "url": "https://www.geograph.org.uk/photo/567273",
     "rights": "CC BY-SA 2.0. Told here in our own words."
+  },
+  "wiki-town-hall": {
+    "title": "Isles of Scilly Town Hall",
+    "by": "Wikipedia contributors",
+    "short": "Wikipedia, Town Hall",
+    "url": "https://en.wikipedia.org/wiki/Isles_of_Scilly_Town_Hall",
+    "rights": "CC BY-SA 4.0"
+  },
+  "wiki-marys-lifeboat": {
+    "title": "St Mary's Lifeboat Station",
+    "by": "Wikipedia contributors",
+    "short": "Wikipedia, St Mary's Lifeboat Station",
+    "url": "https://en.wikipedia.org/wiki/St_Mary%27s_Lifeboat_Station",
+    "rights": "CC BY-SA 4.0"
+  },
+  "wiki-agnes-lifeboat": {
+    "title": "St Agnes Lifeboat Station, Isles of Scilly",
+    "by": "Wikipedia contributors",
+    "short": "Wikipedia, St Agnes Lifeboat Station",
+    "url": "https://en.wikipedia.org/wiki/St_Agnes_Lifeboat_Station,_Isles_of_Scilly",
+    "rights": "CC BY-SA 4.0"
+  },
+  "wiki-methodist": {
+    "title": "St Mary's Methodist Church, Isles of Scilly",
+    "by": "Wikipedia contributors",
+    "short": "Wikipedia, St Mary's Methodist Church",
+    "url": "https://en.wikipedia.org/wiki/St_Mary%27s_Methodist_Church,_Isles_of_Scilly",
+    "rights": "CC BY-SA 4.0"
+  },
+  "flickr-20975324095": {
+    "title": "The Town Hall, Hugh Town",
+    "by": "Ashley Middleton",
+    "year": 2015,
+    "short": "photograph of 2015, Flickr",
+    "url": "https://www.flickr.com/photos/traumahawk/20975324095/",
+    "rights": "Only linked. The photograph is not shown here"
   }
 }

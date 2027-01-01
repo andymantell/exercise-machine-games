@@ -1,0 +1,157 @@
+{
+  "id": "giants-punchbowl",
+  "name": "The Giant's Punchbowl",
+  "island": "St Agnes",
+  "about": "A rocking stone that stopped rocking",
+  "at": [-1729, 2387],
+  "up": 7,
+  "view": [-1745, 29, 2421, -0.436, -0.257],
+  "sections": [
+    {
+      "title": "The stone",
+      "parts": [
+        {
+          "says": "One huge rock sits on top of another. The top of it is about 20 feet from the ground.",
+          "from": [
+            {
+              "source": "woodley-1822",
+              "where": "pages 330 and 331"
+            },
+            {
+              "source": "mothersole-1910",
+              "where": "page 65"
+            }
+          ]
+        },
+        {
+          "says": "In the hollow on top there is room for a hogshead of water, a big barrel. That would be the giant's punch.",
+          "from": [
+            {
+              "source": "woodley-1822",
+              "where": "page 331"
+            },
+            {
+              "source": "mothersole-1910",
+              "where": "page 65"
+            }
+          ]
+        },
+        {
+          "says": "It was a logan stone once: push it with a pole and it rocked.",
+          "from": [
+            {
+              "source": "woodley-1822",
+              "where": "page 330"
+            },
+            {
+              "source": "mothersole-1910",
+              "where": "page 65"
+            }
+          ]
+        },
+        {
+          "says": "By 1822 it had stopped. Woodley went looking for it specially. He thought storms had pushed it against a bump in the rock below.",
+          "from": [
+            {
+              "source": "woodley-1822",
+              "where": "pages 330 and 331"
+            }
+          ]
+        },
+        {
+          "says": "Borlase thought people had rounded the stone, and perhaps put it there.",
+          "from": [
+            {
+              "source": "woodley-1822",
+              "where": "page 330"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The down",
+      "parts": [
+        {
+          "says": "This is Wingletang Down. Forty-three small mounds of stones from the Bronze Age have been counted on it.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 93"
+            }
+          ]
+        },
+        {
+          "says": "One of them was built round a great boulder full of hollows.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 94"
+            }
+          ]
+        },
+        {
+          "says": "Granite was split here. Men drilled a row of holes, drove in wooden pegs and wetted them until they swelled.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "page 164"
+            }
+          ]
+        },
+        {
+          "says": "Beady Pool, on the shore, is named after beads from a wreck more than two hundred years before Mothersole's time. People looked for them in the sand.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "page 164"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "to": "giants-castle",
+      "says": "Another rocking stone, pushed off its seat for a bet.",
+      "from": [
+        {
+          "source": "woodley-1822",
+          "where": "page 203"
+        }
+      ]
+    },
+    {
+      "to": "peninnis",
+      "says": "More strange rocks, and the largest rocking stone.",
+      "from": [
+        {
+          "source": "mothersole-1910",
+          "where": "page 134"
+        }
+      ]
+    },
+    {
+      "to": "troy-town",
+      "says": "The maze on the other side of St Agnes.",
+      "from": [
+        {
+          "source": "framework-2019",
+          "where": "page 218"
+        }
+      ]
+    },
+    {
+      "to": "st-warnas-well",
+      "says": "The holy well below the down.",
+      "from": [
+        {
+          "source": "mothersole-1910",
+          "where": "page 164"
+        }
+      ]
+    }
+  ],
+  "missing": []
+}
