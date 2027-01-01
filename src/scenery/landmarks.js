@@ -5,6 +5,7 @@ import { Maker } from './parts.js';
 import { oldBlockhouse } from './made/oldblockhouse.js';
 import { BLOCKHOUSE_CABIN, blockhouseCabin } from './made/blockhousecabin.js';
 import { FIELD_GATE, fieldGate } from './made/oldtownfieldgate.js';
+import { GREAT_PORTH_BOULDERS, greatPorthBoulders } from './made/greatporthboulders.js';
 import { ISLAND_THRIFT, islandThrift } from './made/roundisland.js';
 import { starCastle as MADE_STAR } from './made/starcastle.js';
 import { stAgnesChurch as MADE_CHURCH } from './made/stagneschurch.js';
@@ -314,6 +315,7 @@ export const LANDMARKS = [
   { name: 'Boat yard, Porthloo', from: 0, at: [923, -1257], make: (m) => porthlooYard(m, 0.5, null, Maker), near: porthlooYard },
   { name: 'Thrift on Round Island', from: 0, at: ISLAND_THRIFT, make: (m) => islandThrift(new Maker(m, 0.5)), near: (mesh, level, b, Make) => islandThrift(new Make(mesh, level)) },
   { name: 'Cabin behind Blockhouse Cottages', from: 0, at: BLOCKHOUSE_CABIN, make: (m) => blockhouseCabin(m, 0.5, null, Maker), near: blockhouseCabin },
+  { name: 'Boulders, Great Porth', from: 0, at: GREAT_PORTH_BOULDERS, make: (m) => greatPorthBoulders(m, 0.5, null, Maker), near: greatPorthBoulders },
   { name: 'Field gate, Old Town', from: 0, at: FIELD_GATE, make: (m) => fieldGate(m, 0.5, null, Maker), near: fieldGate },
   { name: 'Wall and post box, Old Town', from: 0, at: [1422.5, -247.5], make: (m) => postBoxLane(m, 0.5, null, Maker), near: postBoxLane },
   { name: 'Gateway, Gugh', from: 0, at: GUGH_GATE, make: (m) => gughGate(m, 0.5, null, Maker), near: gughGate },

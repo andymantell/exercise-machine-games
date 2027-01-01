@@ -10,7 +10,7 @@ import { built, gloss, hexes, of } from '../kit/basics.js';
 import { cappedStack } from '../kit/chimneys.js';
 import { cantedParasol, slatTable, teakChair } from '../kit/furniture.js';
 import { flags } from '../kit/ground.js';
-import { archedLights, archedShelter, filmTunnel } from '../kit/porches.js';
+import { archedLights, archedShelter, polytunnel } from '../kit/porches.js';
 import { bulkBag, laidUpBoat, sheetedHeap } from '../kit/quayside.js';
 import { oldSheets } from '../kit/roofs.js';
 import { FAWN_RUBBLE, gabledBlock, gabledCross, pentBlock, uprightBoards } from '../kit/walls.js';
@@ -20,7 +20,7 @@ import OWN from './own.gen.js';
 
 const A = new Frame(-2421.92, -4716.47, -0.6668, 0.7452), B = new Frame(-2423.58, -4700.35, 0.7078, 0.7065), C = new Frame(-2398.91, -4681.24, 0.9343, 0.3565), T = new Frame(-2404.0, -4690.0, -0.2457, 0.9693), E = new Frame(-2408.37, -4674.33, -0.7113, 0.7029), HUT = new Frame(-2408.6, -4712.9, 0.741, 0.671);
 const WHITE = gloss(0xefefeb), BLACK = gloss(0x25272a, 'black'), CREAM = of('render', 0xc9c5ba), CEMENT = of('concrete', 0x9a958b), TIMBER = of('boards', 0x8d877d), NIGHT = of('render', 0x1d1b1a), GREY = of('render', 0x8f929a), DARK = gloss(0x3a4046, 'varnish');
-const SLATE = { slate: [0x8b9296, 0x848b90, 0x939a9d, 0x8e9391], growth: [0x9ba39b, 0xa4a594] }, PALE = { slate: [0xb9c8c6, 0xb0c0bf, 0xc2d0cd, 0xb6c4c0], growth: [0xc4cdc2, 0xaebab4] }, LOW = { slate: [0x8f8c92, 0x88858c, 0x97949a, 0x928e93], growth: [0x9a948c, 0xa39a8e] };
+const SLATE = { slate: [0x8b9296, 0x848b90, 0x939a9d, 0x8e9391], growth: [0x9ba39b, 0xa4a594] }, PALE = { slate: [0xc2d6d1, 0xb9cdc9, 0xcbddd8, 0xbfd1cc], growth: [0xc4cdc2, 0xaebab4] }, LOW = { slate: [0x8f8c92, 0x88858c, 0x97949a, 0x928e93], growth: [0x9a948c, 0xa39a8e] };
 const laid = (k, all, ridge, seed) => ({ ...k, wide: 0.27, gauge: 0.2, thick: 0.015, vary: 0.08, grown: lichen({ ridge, all, seed }) }), cover = (k) => of('slate', k.slate[0]), some = (m, list) => (m.level > 0.5 ? list : []);
 const light = (u0, u1, y0, y1, split = [0.5], more = {}) => casement(u0, u1, y0, y1, { split, ...more }, { paint: WHITE, frame: 0.07, deep: 0.1 }), door = (u0, u1, y0, y1, paint, leaf = 'boards') => ({ u0, u1, y0, y1, style: 'door', leaf, paint, frame: paint, sill: false, step: false, straps: false, deep: 0.1 });
 const STONE = { ...FAWN_RUBBLE, tones: hexes([0x7d7c7e, 0x727175, 0x88868a, 0x69696e, 0x807b78, 0x767479, 0x8e8b8c]), mortar: of('concrete', 0x77767a), far: of('rubble', 0x7b7a7d) }, LINTEL = of('squared', 0x9a958d), SLATEBLUE = of('boards', 0x66707c), SILVERED = [0x9a948c, 0x8f8a83, 0xa59f97, 0x948e88, 0xa09992];
@@ -28,13 +28,13 @@ const STONE = { ...FAWN_RUBBLE, tones: hexes([0x7d7c7e, 0x727175, 0x88868a, 0x69
 // --- the house: one ridge, a little gabled wing to the sea, a boarded end beside it ---------------------------------------------------------------
 const L = 13.24, EAVE = 7.86, TOP = 9.37, IN = -2.13, REAR = -4.3, W0 = 6.72, W1 = 9.82, OUT = 1.97;
 function house(m) {
-  const near = [light(2.1, 3.1, 7.05, 7.5, [0.5]), light(4.0, 4.9, 6.45, 7.4)], glass = casement(9.92, 10.62, 5.5, 7.5, { split: [], grid: [1, 2] }, { paint: DARK, frame: 0.05, deep: 0.16 });
-  const rear = [light(-12.1, -10.9, 6.45, 7.5), door(-9.6, -8.7, 5.6, 7.55, WHITE, 'half'), light(-7.6, -6.3, 6.45, 7.5), light(-4.6, -3.6, 6.45, 7.5), light(-2.3, -1.2, 6.45, 7.5)], gable = [casement(-3.1, -1.1, 5.55, 7.6, { split: [0.5], grid: [1, 2] }, { paint: WHITE, frame: 0.07, deep: 0.1 })];
-  gabledBlock(m, A, { u0: 0, u1: L, ridge: [IN, TOP], front: { o: 0, eave: [0.14, EAVE] }, back: { o: REAR, eave: [-4.42, EAVE] }, foot: 4.5, cover: cover(SLATE), slates: laid(SLATE, 0.05, 0.12, 11), crest: of('concrete', 0x99978f), over: [0.1, 0.12], barge: { look: of('boards', 0xc9ccc6), high: 0.13 }, fascia: WHITE, spout: BLACK, seed: 11, walls: { front: { worn: STONE, holes: some(m, [...near, glass]) }, back: { look: CREAM, holes: some(m, rear) }, left: { worn: STONE, holes: [] }, right: { look: CREAM, holes: some(m, gable) } } });
+  const dull = { paint: of('boards', 0x8b8d8e), frame: 0.05, deep: 0.12 }, near = [casement(2.2, 3.0, 7.05, 7.5, { split: [0.5] }, dull), casement(4.0, 4.7, 6.5, 7.35, { split: [0.5] }, dull)], glass = casement(9.92, 10.62, 5.5, 7.5, { split: [], grid: [1, 2] }, { paint: DARK, frame: 0.05, deep: 0.16 });
+  const rear = [light(1.2, 2.3, 6.45, 7.5), light(3.6, 4.6, 6.45, 7.5), light(6.3, 7.6, 6.45, 7.5), door(8.7, 9.6, 5.6, 7.55, WHITE, 'half'), light(10.9, 12.1, 6.45, 7.5)], gable = [casement(-3.1, -1.1, 5.55, 7.6, { split: [0.5], grid: [1, 2] }, { paint: WHITE, frame: 0.07, deep: 0.1 })];
+  gabledBlock(m, A, { u0: 0, u1: L, ridge: [IN, TOP], front: { o: 0, eave: [0.14, EAVE] }, back: { o: REAR, eave: [-4.42, EAVE] }, foot: 4.5, cover: cover(SLATE), slates: laid(SLATE, 0.05, 0.12, 11), crest: of('concrete', 0x99978f), over: [0.1, 0.12], barge: { look: of('boards', 0xc9ccc6), high: 0.13 }, fascia: of('boards', 0xa9aca9), spout: gloss(0x7d8285), seed: 11, walls: { front: { worn: STONE, holes: some(m, [...near, glass]) }, back: { look: CREAM, holes: some(m, rear) }, left: { worn: STONE, holes: [] }, right: { look: CREAM, holes: some(m, gable) } } });
   sillsAt(m, A, 0, near, LINTEL, 0.06);
   gabledCross(m, A, { way: 1, mid: (W0 + W1) / 2, half: (W1 - W0) / 2, from: -1.25, to: OUT, top: 8.74, eave: [(W1 - W0) / 2 + 0.12, 7.62], over: 0.12, foot: 4.5, cover: cover(PALE), slates: laid(PALE, 0.05, 0.1, 15), crest: of('concrete', 0xb4bcb6), barge: { look: of('boards', 0xc2c6c8), high: 0.15 }, spout: BLACK, seed: 15, walls: { low: { look: SLATEBLUE, holes: [] }, high: { look: SLATEBLUE, holes: some(m, [door(0.55, 1.45, 5.4, 7.4, WHITE, 'half')]) }, end: { look: SLATEBLUE, holes: some(m, [casement(7.45, 9.05, 6.05, 7.25, { split: [0.5] }, { paint: of('boards', 0x8d98a6), frame: 0.07, deep: 0.1 })]) } } });
   // the end beside the wing: silver boards on the same wall
-  uprightBoards(m, A, { u0: 10.7, u1: L, o: 0.03, y0: 5.2, top: [[10.7, EAVE - 0.06], [L, EAVE - 0.06]], tones: SILVERED, look: TIMBER, wide: 0.17, seed: 5, from: 2 }); if (m.level > 1) m.box(A, 12.25, 12.33, 0.02, 0.1, 5.3, EAVE - 0.1, BLACK);
+  uprightBoards(m, A, { u0: 10.7, u1: L, o: 0.03, y0: 5.2, top: [[10.7, EAVE - 0.06], [L, EAVE - 0.06]], tones: SILVERED, look: TIMBER, wide: 0.17, seed: 5, from: 2 }); if (m.level <= 1) m.flat(A, [[10.7, 0.06, 5.2], [L, 0.06, 5.2], [L, 0.06, EAVE - 0.06], [10.7, 0.06, EAVE - 0.06]], [0, 1, 0], TIMBER); if (m.level > 1) m.box(A, 12.25, 12.33, 0.02, 0.1, 5.3, EAVE - 0.1, BLACK);
   cappedStack(m, A, { u: L + 0.24, o: -2.95, l: 0.42, w: 0.46, y0: 4.9, y1: 9.12, look: CREAM });
   terrace(m);
 }
@@ -58,7 +58,7 @@ function terrace(m) {
 // --- the long low shed, its ridge of red clay ---------------------------------------------------------------------------------------------------------
 function lowShed(m) {
   const dark = { look: of('boards', 0x5d463f), holes: some(m, [{ u0: -2.5, u1: -0.8, y0: 4.7, y1: 6.7, style: 'door', leaf: 'boards', paint: NIGHT, frame: of('boards', 0x4b3a34), sill: false, step: false, straps: false, deep: 0.2 }]) };
-  gabledBlock(m, B, { u0: 0, u1: 10.06, ridge: [-1.62, 8.31], front: { o: 0, eave: [0.14, 6.75] }, back: { o: -3.24, eave: [-3.38, 6.75] }, foot: 3.9, cover: cover(LOW), slates: laid(LOW, 0.06, 0.1, 23), crest: of('concrete', 0xb08a74), over: [0.12, 0.1], barge: { look: of('boards', 0x8c8078), high: 0.12 }, fascia: TIMBER, spout: null, seed: 23, walls: { front: { worn: STONE, holes: some(m, [light(3.0, 3.9, 5.5, 6.3), light(6.8, 7.7, 5.5, 6.3)]) }, back: { worn: STONE, holes: some(m, [door(-6.1, -4.9, 4.6, 6.5, of('boards', 0x6d6a62)), light(-3.6, -2.6, 5.5, 6.3)]) }, left: dark, right: { worn: STONE, holes: [] } } });
+  gabledBlock(m, B, { u0: 0, u1: 10.06, ridge: [-1.62, 8.31], front: { o: 0, eave: [0.14, 6.75] }, back: { o: -3.24, eave: [-3.38, 6.75] }, foot: 3.9, cover: cover(LOW), slates: laid(LOW, 0.06, 0.1, 23), crest: of('concrete', 0xb08a74), over: [0.12, 0.1], barge: { look: of('boards', 0x8c8078), high: 0.12 }, fascia: TIMBER, spout: null, seed: 23, walls: { front: { worn: STONE, holes: some(m, [light(3.0, 3.9, 5.5, 6.3), light(6.8, 7.7, 5.5, 6.3)]) }, back: { worn: STONE, holes: some(m, [light(2.6, 3.6, 5.5, 6.3), door(4.9, 6.1, 4.6, 6.5, of('boards', 0x6d6a62))]) }, left: dark, right: { worn: STONE, holes: [] } } });
 }
 // The small shed in the hedge's lee beyond it, and the little boat under a pale blue cover
 function smallShed(m) {
@@ -70,12 +70,12 @@ function smallShed(m) {
 const WAVES = { pitch: 0.146, deep: 0.045, hollow: 0.35 }, DULL = [0x83868f, 0x7b7e87, 0x8a8c93, 0x80828a], BRIGHT = [0xa9b7c8, 0x9fb0c4, 0xb3bfcc, 0xa4aebb];
 function greyShed(m) {
   const ridge = [-2.79, 8.64], low = [1.1, 6.69], high = [-5.03, 7.42], lay = (m2, f, { u0, u1, top, foot, seed }) => oldSheets(m2, f, { u0, u1, rows: [top, [(top[0] + foot[0]) / 2, (top[1] + foot[1]) / 2], foot], wide: 1.05, tones: foot[0] > top[0] ? BRIGHT : DULL, seed }, WAVES);
-  gabledBlock(m, C, { u0: 0, u1: 9.07, ridge, front: { o: 0.98, eave: low }, back: { o: -4.9, eave: high }, foot: 4.2, cover: of('sheet', DULL[0]), lay, crest: of('concrete', 0x94877f), over: [0.1, 0.1], barge: { look: of('boards', 0x8d9098), high: 0.14 }, fascia: of('boards', 0xb9b9b0), spout: null, seed: 31, walls: { front: { look: GREY, holes: some(m, [light(1.6, 2.8, 5.45, 6.3), door(5.4, 7.6, 4.9, 6.45, of('boards', 0x6f747b))]) }, back: { look: GREY, holes: some(m, [light(-7.4, -6.3, 5.9, 6.9), light(-3.2, -2.1, 5.9, 6.9)]) }, left: { look: GREY, holes: some(m, [light(-1.1, -0.3, 5.45, 6.75, [], { grid: [1, 2] })]) }, right: { look: GREY, holes: some(m, [door(-3.4, -1.9, 5.15, 7.3, of('boards', 0x6f747b))]) } } });
+  gabledBlock(m, C, { u0: 0, u1: 9.07, ridge, front: { o: 0.98, eave: low }, back: { o: -4.9, eave: high }, foot: 4.2, cover: of('sheet', DULL[0]), lay, crest: of('concrete', 0x94877f), over: [0.1, 0.1], barge: { look: of('boards', 0x8d9098), high: 0.14 }, fascia: of('boards', 0xb9b9b0), spout: null, seed: 31, walls: { front: { look: GREY, holes: some(m, [light(1.6, 2.8, 5.45, 6.3), door(5.4, 7.6, 4.9, 6.45, of('boards', 0x6f747b))]) }, back: { look: GREY, holes: some(m, [light(2.1, 3.2, 5.9, 6.9), light(6.3, 7.4, 5.9, 6.9)]) }, left: { look: GREY, holes: some(m, [light(-1.1, -0.3, 5.45, 6.75, [], { grid: [1, 2] })]) }, right: { look: GREY, holes: some(m, [door(-3.4, -1.9, 5.15, 7.3, of('boards', 0x6f747b))]) } } });
   if (m.level < 3) m.flat(C, [[-0.1, -2.79, 8.68], [9.17, -2.79, 8.68], [9.17, low[0], low[1] + 0.04], [-0.1, low[0], low[1] + 0.04]], [0, 0.5, 1], of('sheet', BRIGHT[0])); // below the closest level one roof has one look
-  for (const [u, o, l, w, high, t, s] of [[-1.15, 1.15, 2.5, 1.7, 1.9, 0.5, 2], [10.6, 0.2, 2.2, 1.5, 1.3, 1.1, 5], [12.2, -0.9, 1.9, 1.6, 1.1, 0.3, 8]]) sheetedHeap(m, C, u, o, 4.95, { l, w, high, turn: t, look: of('render', 0x2b2e35), seed: s });
-  if (m.level > 0.5) for (const [u, o, k] of [[-1.5, -0.3, 1], [-0.75, 2.2, 2], [-1.7, 2.35, 3], [11.5, 1.2, 4]]) bulkBag(m, C, u, o, 4.9, { size: 0.7, high: 0.7, turn: k, seed: k });
+  for (const [u, o, l, w, high, t, s] of [[-1.2, 0.9, 2.3, 1.6, 2.0, 0.5, 2], [-1.5, 2.5, 1.7, 1.3, 1.3, 1.3, 3], [-0.9, -0.9, 1.5, 1.1, 1.1, 0.1, 4], [10.6, 0.2, 2.2, 1.5, 1.3, 1.1, 5], [12.2, -0.9, 1.9, 1.6, 1.1, 0.3, 8]]) { if (m.level > 0.5) sheetedHeap(m, C, u, o, 4.95, { l, w, high, turn: t, look: of('render', 0x2b2e35), seed: s }); else m.box(C, u - l * 0.36, u + l * 0.36, o - w * 0.36, o + w * 0.36, 4.2, 4.95 + high * 0.8, of('render', 0x2b2e35), { back: true }); }
+  if (m.level > 0.5) for (const [u, o, k] of [[-2.5, 0.1, 1], [-2.65, 1.2, 2], [-2.7, 2.6, 3], [-2.3, -1.0, 5], [11.5, 1.2, 4]]) bulkBag(m, C, u, o, 4.9, { size: 0.7, high: 0.7, turn: k, seed: k });
 }
-function tunnel(m) { filmTunnel(m, T, { u0: -0.05, u1: 7.45, o: -1.93, half: 1.93, y: [4.95, 4.5], high: 2.25, hoops: 8, patch: [5.1, 7.5], seed: 3 }); }
+function tunnel(m) { polytunnel(m, T, { u0: -0.05, u1: 7.45, o: -1.93, half: 1.93, y: [4.95, 4.5], high: 2.25, hoops: 8, ends: ['shut', 'shut'], skirt: 0.45, patch: [5.1, 7.5], seed: 3 }); }
 
 // --- the boat shed on the beach: half a barrel of rusty sheets on low walls, glass along its crown --------------------------------------------------------
 const MID = -1.65, R = 1.65, SPRING = 6.07, RUST = [0xa5776a, 0x9a6f63, 0xb07d6c, 0xb8806d, 0xa87464, 0x92705f], U0 = -0.1, U1 = 10.45;
@@ -92,7 +92,7 @@ function boatShed(m) {
 
 // --- the white-roofed hut in the garden above ---------------------------------------------------------------------------------------------------------------
 function hut(m) {
-  const wall = (holes = []) => ({ look: TIMBER, holes: some(m, holes) }); pentBlock(m, HUT, { u0: -1.6, u1: 1.6, high: [-1.5, 7.85], low: [0.05, 7.35], foot: 5.2, over: [0.08, 0.08, 0.05, 0.1], cover: of('sheet', 0xe4e0d8), verge: of('boards', 0xc9c3b6), seed: 41, walls: { front: wall([light(-0.9, 0.1, 6.5, 7.1)]), back: wall(), left: wall(), right: wall() } });
+  const wall = (holes = []) => ({ look: TIMBER, holes: some(m, holes) }); pentBlock(m, HUT, { u0: -1.6, u1: 1.6, high: [-1.5, 7.85], low: [0.05, 7.35], foot: 5.2, over: [0.08, 0.08, 0.05, 0.1], cover: of('sheet', 0xe4e0d8), verge: of('boards', 0xc9c3b6), seed: 41, walls: { front: wall(), back: wall(), left: wall(), right: wall() } });
 }
 
 export const GREAT_PORTH_SHORE = { 232451393: built(house, hut), 232451395: built(lowShed, smallShed), 232451399: built(greyShed), 232451402: built(tunnel), 232541684: built(boatShed) };
