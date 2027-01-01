@@ -54,6 +54,14 @@ const PARKED = [['cloaked', 3034.68, -5308.30, -0.62, 6.2, 0x7ba4d8, -0.1, 1.5],
 // By the Flying Boat slip at New Grimsby: inflatables and a kayak along the foot of the trunks and at the slip's head (P1228), more beside the yard (P1210), two paddle boards under the boulders (P1222). The stern of each, as in LAID.
 const FLYING_BOATS = [['inflatable', -1079.66, -4966.92, 0.44, 2.3], ['inflatable', -1080.27, -4964.85, 0.22, 2.3], ['kayak', -1081.23, -4963.89, 0.79, 3.4, 0x5fd02c], ['inflatable', -1081.73, -4961.00, 0.29, 2.3], ['inflatable', -1082.90, -4956.41, -0.89, 2.3], ['inflatable', -1083.74, -4952.66, 2.41, 2.3, 0x3c5a44],
   ['inflatable', -1068.89, -4974.62, 0.59, 2.3], ['kayak', -1061.75, -4973.15, 0.22, 3.4, 0x39b3ad], ['inflatable', -1059.27, -4971.19, 0.04, 2.3], ['inflatable', -1056.81, -4970.49, 0.44, 2.3], ['board', -1063.52, -5002.47, 1.96, 3.2, 0xc8323a], ['board', -1064.63, -4999.56, 2.03, 3.2, 0xf0efe9]];
+// On the sand before the boat sheds at Porthmellon as P456 and P457 have them (August 2015), sterns to the sea: the hire kayaks and boards heaped at the foot of the dune, covered dinghies to each side; what has a mast gets it in made/porthmellonsheds.js. The stern of each, as in LAID; the last: how far it is off the ground, on those below.
+const PORTHMELLON = [
+  ['kayak', 828.06, -755.35, 1.08, 3.4, 0x24272b], ['kayak', 828.64, -755.74, 1.03, 3.4, 0xc8202c], ['kayak', 829.23, -756.14, 1.08, 3.4, 0xee7a28], ['kayak', 829.68, -756.68, 1.13, 3.4, 0x1c9a86], ['kayak', 830.13, -757.22, 1.08, 3.4, 0x6cae34],
+  ['kayak', 830.59, -757.77, 1.03, 3.4, 0xc8202c], ['kayak', 829.86, -756.03, 1.13, 3.4, 0xe2391f, 0.36], ['kayak', 830.68, -756.77, 1.05, 3.4, 0x2a98cc, 0.38], ['board', 830.99, -758.67, 1.03, 3.4, 0xefeade], ['board', 831.44, -759.21, 1.05, 3.4, 0xefeade],
+  ['board', 831.89, -759.75, 1.03, 3.4, 0xe9e6dc], ['board', 831.65, -759.27, 1.08, 3.4, 0xefeade, 0.16], ['cloaked', 832.74, -761.20, 1.03, 5.0, 0x26397c], ['cloaked', 834.03, -762.90, 1.05, 4.8, 0x2c4286], ['drawnpunt', 835.25, -764.54, 0.98, 3.6, 0xe6dcc0],
+  ['cloaked', 837.86, -767.17, -0.47, 4.5, 0x22356f], ['board', 837.39, -769.03, -0.36, 3.0, 0x35b0c4], ['rowdinghy', 826.24, -754.38, 1.11, 4.2, undefined], ['cloaked', 821.63, -752.91, 0.94, 4.6, 0xa52a34], ['board', 819.59, -748.91, 3.02, 3.0, 0xf0efe9],
+  ['cloaked', 797.98, -723.45, 0.89, 5.0, 0x1f5fb0], ['cloaked', 792.79, -718.90, 0.79, 4.6, 0x7a3026], ['cloaked', 790.98, -716.73, 0.89, 4.6, 0x2f9a80], ['cloaked', 786.71, -713.40, 0.86, 4.8, 0x1f4fa8], ['cloaked', 784.56, -711.60, 0.89, 4.5, 0x2a62b8],
+];
 const BLUE = 0x2272b4, ORANGE = 0xee7a3c, RED = 0xd4574e, PALE = 0xf2ece0, RUSTY = 0xa07a62;
 const GEAR = [ // fishing gear behind the boats, solved from the same photograph: name, x, z, which way it points, how far off the ground, its size, its colour
   ['block', 2996.3, -5248.95, 0.12], ['block', 2996.25, -5248.28, 0.16, -0.08], ['block', 2996.05, -5247.58, 0.14, -0.05], ['block', 2997.35, -5247.75, 0.95, -0.12, 1, RUSTY], ['block', 2997.98, -5246.87, 0.95, -0.12, 1, RUSTY],
@@ -158,6 +166,7 @@ export const PLACES = [
   ...TENDERS.map(([x, z, turn]) => ({ name: 'tender', turn, long: 3, pale: 0.35, x: x - Math.cos(turn) * 1.5, z: z - Math.sin(turn) * 1.5 })),
   ...[...LAID, ...PARKED].map(([name, x, z, turn, long, dye, up, size]) => ({ name, x, z, turn, long, dye, pale: 0.35, ...(name === 'drawnpunt' ? { size: long / 4.25 } : {}), ...(size && { up, size }) })),
   ...BEACHED.map(([name, x, z, turn, long, dye]) => ({ name, turn, long, dye, pale: 0.35, x: x - Math.cos(turn) * long / 2, z: z - Math.sin(turn) * long / 2 })),
+  ...PORTHMELLON.map(([name, x, z, turn, long, dye, up = 0]) => ({ name, x, z, turn, long, up, dye, tint: name === 'kayak' ? dye : undefined, pale: 0.35, ...(name === 'drawnpunt' ? { size: long / 4.25 } : name === 'rowdinghy' ? { size: long / 3.2 } : {}) })),
   ...FLYING_BOATS.map(([name, x, z, turn, long, tint]) => ({ name, x, z, turn, long, ...(name === 'inflatable' ? { drab: tint ?? 0xc4c6c4 } : { tint, dye: tint, pale: 0.35 }) })),
   ...CLIFF,
   { name: 'lumber', x: 1951.0, z: -6026.4, turn: 1.2 }, { name: 'groundsheet', x: 1954.6, z: -6034.1, turn: 0.5, size: 1.35 }, { name: 'kayak', tint: 0x4f8fd8, x: 1966.0, z: -6030.2, turn: 0.4, long: 3.4 },
@@ -191,6 +200,7 @@ export const PLACES = [
   { name: 'slatehouse', x: 2078.5, z: -6161.4, turn: 0, y: 8.7 }, // the slate house below them, as it was in 1993
   { name: 'longbarn', x: 2090.4, z: -6155.6, turn: 1.1866, y: 10 }, // the long slate barn beside the lane, with its white wing
   { name: 'glasshouse', x: 2096.21, z: -6163.84, turn: 1.3245, y: 12.2 },
+  { name: 'k6', x: 3023.14, z: -5540.15, turn: -0.487, y: 27.8, lit: 'always' }, // Higher Town, St Martin's, by the slate house (P710, P831; the map has it 2.5 m to the east)
   { name: 'k6', x: 2096.25, z: -6152.6, turn: -1.83, y: 11.75, lit: 'always' },
   { name: 'k6', x: -1897.35, z: 1847.6, turn: 3.18, y: 23.97, lit: 'always' }, // Middle Town, St Agnes (P1638, P1665; the height survey has it 2 m from the map's place)
   { name: 'k6', x: -1944.4, z: -5405.35, turn: -0.37, y: 5.3, lit: 'always' }, // Bryher's, on the grass above Fraggle Rock (P269; the laser survey has its roof on the same spot)

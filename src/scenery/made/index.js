@@ -1,10 +1,16 @@
 // Buildings made by hand from photographs, by OpenStreetMap id: (mesh, level) => adds it. They stand in for what buildings.json gives by rule, except far off.
 import { AGNES_NEW_HOUSES } from './agnesnewhouses.js';
+import { THE_BARN } from './thebarn.js';
+import { THE_LOOKOUT } from './thelookout.js';
 import { AGNES_STORES } from './agnesstores.js';
 import { BESIDE_BAY_TREE } from './besidebaytree.js';
 import { OLD_TOWN_CAFE } from './oldtowncafe.js';
 import { OLD_TOWN_INN } from './oldtowninn.js';
+import { PORTHMELLON_SHEDS } from './porthmellonsheds.js';
 import { OLD_TOWN_STREET } from './oldtownstreet.js';
+import { SCHOOL_HOUSE } from './schoolhouse.js';
+import { GREENSIDE_HOUSE } from './greenside.js';
+import { BEACH_COTTAGE } from './beachcottage.js';
 import { BAY_VIEW } from './bayview.js';
 import { ABBEY_FARM } from './abbeyfarm.js';
 import { ABBEY_ROW } from './abbeyrow.js';
@@ -19,6 +25,7 @@ import { GATEHOUSE_COTTAGE } from './gatehousecottage.js';
 import { GARRISON_HOUSES } from './garrisonhouses.js';
 import { POLREATH } from './polreath.js';
 import { ISLAND_BAKERY } from './islandbakery.js';
+import { PHONE_BOX_HOUSES } from './phoneboxhouses.js';
 import { PARADE } from './parade.js';
 import { ALDERSYDE } from './aldersyde.js';
 import { STRAND_ROW } from './strandrow.js';
@@ -33,6 +40,9 @@ import { LEUMEAH } from './leumeah.js';
 import { SANTAMANA } from './santamana.js';
 import { LOWER_GANILLY } from './lowerganilly.js';
 import { SOLEIL_DOR } from './soleildor.js';
+import { MOONROCK } from './moonrock.js';
+import { BRYHER_POST } from './bryherpost.js';
+import { MOONROCK_HOUSES } from './moonrockhouses.js';
 import { SOLEIL_BEACH } from './soleilbeach.js';
 import { ALTAMIRA } from './altamira.js';
 import { CARNTOP } from './carntop.js';
@@ -83,6 +93,7 @@ import { SEA_SPRAY } from './seaspray.js';
 import { APPLETREE } from './appletree.js';
 import { ASHVALE } from './ashvale.js';
 import { AVOCA } from './avoca.js';
+import { DIAL_ROCKS } from './dialrocks.js';
 import { IVY_ROSE } from './ivyrose.js';
 import { DOLPHIN_COTTAGE } from './dolphincottage.js';
 import { DOLPHIN_TOWN } from './dolphintown.js';
@@ -102,6 +113,8 @@ import { MIDDLE_TOWN } from './middletown.js';
 import { MIDDLETOWN_HOUSE } from './middletownhouse.js';
 import { MIDDLETOWN_SHEDS } from './middletownsheds.js';
 import { SEVEN_STONES } from './sevenstones.js';
+import { HIGH_BARN } from './highbarn.js';
+import { TILED_HOUSE } from './tiledhouse.js';
 import { TURF_HOUSE } from './turfhouse.js';
 import { NEW_GRIMSBY } from './newgrimsby.js';
 import { RED_ROOFS } from './redroofs.js';
@@ -131,6 +144,8 @@ import { ROCKY_HILL } from './rockyhill.js';
 import { GARDEN_HOUSE } from './gardenhouse.js';
 import { STEVAL } from './steval.js';
 import { SUNNYSIDE } from './sunnyside.js';
+import { PORTHCRESSA_GLASS } from './porthcressaglass.js';
+import { PORTHCRESSA_FLATS } from './porthcressaflats.js';
 import { NEW_INN } from './newinn.js';
 import { COBBLERS } from './cobblers.js';
 import { PORTHCRESSA_BEACH } from './porthcressabeach.js';
@@ -143,6 +158,7 @@ import { QUAY_HUT } from './quayhut.js';
 export const MADE = {
   233546431: karma,
   ...TOWN_BEACH,
+  ...DIAL_ROCKS,
   ...IVY_ROSE,
   ...DOLPHIN_COTTAGE,
   ...DOLPHIN_TOWN,
@@ -207,6 +223,8 @@ export const MADE = {
   ...MIDDLETOWN_SHEDS,
   ...TURF_HOUSE,
   ...SEVEN_STONES,
+  ...HIGH_BARN,
+  ...TILED_HOUSE,
   ...ASHVALE,
   ...SILVER_STREET,
   ...GRENOFEN,
@@ -250,10 +268,14 @@ export const MADE = {
   ...STEVAL,
   ...SUNNYSIDE,
   ...ISLAND_BAKERY,
+  ...PHONE_BOX_HOUSES,
   ...PARADE,
   ...RIVIERA_HOUSE,
   ...SHEARWATER,
   ...OLD_TOWN_STREET,
+  ...SCHOOL_HOUSE,
+  ...GREENSIDE_HOUSE,
+  ...BEACH_COTTAGE,
   ...OLD_TOWN_INN,
   ...BESIDE_BAY_TREE,
   ...OLD_TOWN_CAFE,
@@ -267,13 +289,21 @@ export const MADE = {
   ...ALDERSYDE,
   ...ABBEY_FARM,
   ...ABBEY_ROW,
+  ...THE_BARN,
+  ...THE_LOOKOUT,
   ...CARNWETHERS,
   ...COUNTRY_HOUSE,
   ...BARNS,
   ...LOWER_GANILLY,
+  ...MOONROCK,
+  ...BRYHER_POST,
+  ...MOONROCK_HOUSES,
   ...LEUMEAH,
   ...SANTAMANA,
   ...PORTHMELLON_LANE,
+  ...PORTHMELLON_SHEDS,
+  ...PORTHCRESSA_GLASS,
+  ...PORTHCRESSA_FLATS,
   ...NEW_INN,
   ...COBBLERS,
   ...GIG_SHED,
