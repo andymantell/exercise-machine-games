@@ -3,11 +3,11 @@
 // it to the gardens, heights over mean sea. Judged: everything behind (the survey's shapes, P84 far off; openings made up), the doors' make, the glass of the lean-to (P331; later it is white), and the other gardens' plants.
 import { PAINTS, block, chance, faced } from '../kit.js';
 import { Frame, LOOK, lin } from '../parts.js';
-import { LAYER } from '../textures.js';
 import { plant } from '../garden.js';
 import own from './own.gen.js';
+import { mirrored as turned, of } from '../kit/basics.js';
 
-const of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) }), F = new Frame(926.978, -825.254, 0.7459, 0.666);
+const F = new Frame(926.978, -825.254, 0.7459, 0.666);
 const L = 6.12, R = 54.5, CUTS = [L, 16.9, 27.5, 34.6, 41.25, 47.8, R], EAVE = 13.5, TOP = 15.75, MID = -3.41, REAR = -6.68, FOOT = 7.3, FLOOR = 7.98, K = (TOP - EAVE) / -MID;
 const WHITE = of('render', 0xf0f0ed), TILES = of('slate', 0x403c3b), RIDGE = of('concrete', 0x3f4247), PLASTIC = PAINTS.white, GUTTER = { ...PAINTS.white, color: lin(0xe6e7e6) }, BLACK = LOOK.black, CEMENT = of('concrete', 0x77736c), GREY = of('slate', 0x50555b), FELT = of('concrete', 0x85888a), ROUGH = of('render', 0xb7b2a6);
 const IRON = { ...PAINTS.black, color: lin(0x3c3a38) }, WOOD = of('boards', 0x6f6455), POLE = of('boards', 0x958d80), WIRE = of('render', 0x26282a);
@@ -53,7 +53,7 @@ function aerial(m, u, o, y, high, way = 0.5) {
 }
 
 // Behind. B looks at the back: its u is -u here.
-const B = F.back(0, 0), turned = (holes) => holes.map((h) => ({ ...h, u0: -h.u1, u1: -h.u0 })), pane = (u0, u1, y0, y1) => ({ ...sash(u0, u1, y0, y1), style: 'pair', make: 'casement', deep: 0.08 }), back = (u0, u1, y1 = 10.05) => ({ u0, u1, y0: 8.1, y1, style: 'door', leaf: 'half', paint: PLASTIC, frame: PLASTIC, deep: 0.08, sill: false });
+const B = F.back(0, 0), pane = (u0, u1, y0, y1) => ({ ...sash(u0, u1, y0, y1), style: 'pair', make: 'casement', deep: 0.08 }), back = (u0, u1, y1 = 10.05) => ({ u0, u1, y0: 8.1, y1, style: 'door', leaf: 'half', paint: PLASTIC, frame: PLASTIC, deep: 0.08, sill: false });
 const wallB = (m, a, b, o, top, look, holes = []) => m.wall(B, { u0: -b, u1: -a, o: -o, y0: FOOT, top: Array.isArray(top) ? top.map(([u, y]) => [-u, y]).sort((p, q) => p[0] - q[0]) : [[-b, top], [-a, top]], look, holes: turned(holes) });
 const sideOf = (m, u, o0, o1, y0, y1, out, look, foot = FOOT) => m.flat(F, [[u, o0, foot], [u, o1, foot], [u, o1, y1], [u, o0, y0]], [out, 0, 0], look); // y0 at o0
 function flatRoof(m, a, b, o0, o1, h, look, holes, sides = [1, 1]) { // a block under felt, from o0 (far) to o1

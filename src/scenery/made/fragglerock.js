@@ -5,14 +5,13 @@
 // Judged, for no photograph shows them near to: every west and north side, the stone end's windows, the low sheds behind (their height is the survey's), the paving under the tables.
 import { PAINTS, block, chance, glazing as glaze, gutter, pipe, shiplap } from '../kit.js';
 import { boulderWall } from '../drywall.js';
-import { Frame, Maker, lin } from '../parts.js';
-import { LAYER } from '../textures.js';
+import { Frame, lin } from '../parts.js';
 import { plant } from '../garden.js';
 import { granite, lichen, pantiles } from '../recipes.js';
-import { lettering } from './lettering.js';
 import own from './own.gen.js';
+import { built as by, gloss, of } from '../kit/basics.js';
+import { lettering } from '../kit/lettering.js';
 
-const of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) }), gloss = (hex, like = 'white') => ({ ...PAINTS[like], color: lin(hex) });
 const S = new Frame(-1951.58, -5421.165, 0.92717, -0.37464), Q = new Frame(-1949.483, -5430.05, -0.019, -0.99982), B = new Frame(...((p) => [p[0], p[2]])(S.at(-2.538, 0, 0)), -0.37464, -0.92717); // B: along the bar's ridge, inland
 const WHITE = PAINTS.white, LIME = of('render', 0xeeebe4), SLATE = of('slate', 0x4a4d54), RIDGE = of('concrete', 0x8a6f3e), DARK = gloss(0x17191a, 'black'), LID = of('concrete', 0x5d6163), WOOD = of('boards', 0x837b6e), PALEWOOD = of('boards', 0x9b9385), STEEL = gloss(0xb9bcbd, 'grey'), GREY = gloss(0x8e9294, 'grey'), CAP = of('concrete', 0x77705f), SALMON = gloss(0xd9a98c), LINTEL = of('concrete', 0x8f8b7e), SILL = of('slate', 0x4d5054), PANE = gloss(0x9fb0b8, 'grey');
 const TAN = { tones: [0x857660, 0x918069, 0x776a57, 0x9b8b73, 0x86735d, 0x7f705c, 0x767062, 0xa29884].map(lin), look: of('coursed', 0x887962), mortar: of('concrete', 0x857963), high: [0.11, 0.29], long: [0.16, 0.6], rag: 0.055, joint: 0.006, swell: 0.02, rough: 0.012, split: 0.3, vary: 0.26 };
@@ -180,5 +179,4 @@ function lutyens(m, x, y, z) { // the bench by the bar's door, its back in a tal
   const top = (u) => 0.72 + 0.42 * Math.max(0, 1 - (Math.abs(u) / 0.42) ** 2) ** 0.6; for (let i = 0; i < 20; i++) { const u = -0.72 + i * 0.072, v = u + 0.072; b(u, v, -0.26, -0.21, Math.min(top(u), top(v)), Math.max(top(u), top(v)) + 0.05); } for (const h of [0.52, 0.61, 0.7, 0.79, 0.88, 0.97]) { let r = 0.72; while (r > 0.05 && top(r) < h) r -= 0.03; b(-r, r, -0.25, -0.22, h, h + 0.03); } for (let u = -0.36; u < 0.4; u += 0.12) b(u, u + 0.03, -0.25, -0.22, 0.46, top(u));
 }
 
-const by = (build) => (mesh, level) => build(new Maker(mesh, level));
 export const FRAGGLE_ROCK = { 232244111: by(bar), 232244081: by(white), 1025182583: by(stone) };

@@ -7,10 +7,13 @@ import { bicycle } from '../kit-bicycle.js';
 import { blunt, hewn, noise, oldwall, stump } from '../hewn.js';
 import { Frame, lin } from '../parts.js';
 import { lichen, slated } from '../recipes.js';
-import { lettering } from './lettering.js';
 import OWN from './own.gen.js';
 import { plant } from '../garden.js';
-import { behind, gloss, of, pot, sash, sills, WHITE } from './parade.js';
+import { behind, WHITE } from './parade.js';
+import { boxSash as sash, sills } from '../kit/windows.js';
+import { chimneyPot as pot } from '../kit/chimneys.js';
+import { gloss, of } from '../kit/basics.js';
+import { lettering } from '../kit/lettering.js';
 
 const L = new Frame(506.41, -586.29, 0.5191, 0.8547), A = new Frame(513.94, -573.69, 0.5086, 0.861), W = new Frame(521.83, -560.44, 0.8592, -0.5116), FOOT = 3.7;
 const BLACK = gloss(0x1b1c1e, 'black'), PLASTIC = gloss(0xe9eae8), VARNISHED = gloss(0x6b4425, 'varnish'), CEDAR = gloss(0x7a5230, 'varnish'), PLUM = gloss(0x55303a, 'red'), CREAMPOT = of('concrete', 0xc9bda2), BRASS = gloss(0xb98c3a, 'varnish'), IRON = gloss(0x26282b, 'black'), PEWTER = gloss(0x8f9295, 'grey');

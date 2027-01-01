@@ -5,14 +5,14 @@
 // u runs along the front from its left corner as seen from the drive, o out from it; heights are above mean sea level.
 import { buggy } from '../buggy.js';
 import { plant } from '../garden.js';
-import { PAINTS, block, chance, faced, outset, ridge, segment } from '../kit.js';
+import { block, chance, faced, outset, ridge, segment } from '../kit.js';
 import { cantedBay, raised } from '../kit-villa.js';
 import { Frame, lin } from '../parts.js';
 import { LAYER } from '../textures.js';
-import { lettering } from './lettering.js';
+import { gloss, of } from '../kit/basics.js';
+import { lettering } from '../kit/lettering.js';
 
 const F = new Frame(790.833, -395.735, -0.558523, -0.829489), L = 10.27, G = 24.55, BAND = 24.95, WALL = 30.88, LOW = 30.87, EAVE = 31.0, TOP = 33.9, BACK = -8.34, MID = BACK / 2, OUT = 0.29;
-const of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) }), gloss = (hex, as = 'white', rough) => ({ ...PAINTS[as], color: lin(hex), ...(rough && { door: rough }) });
 const YELLOW = gloss(0xf0e8c4, 'white', 225), RAISED = gloss(0xf4edcd, 'white', 225), FOOT = gloss(0x3d434b, 'white', 205), PAINT = gloss(0xf4f4f1), DOOR = gloss(0x34392f, 'green', 110), LEAD = of('concrete', 0x8f8f86), FLAT = of('concrete', 0x6b6b68), RED = of('concrete', 0x874c3e), DARK = of('concrete', 0x15130f), IRON = gloss(0x2b2f31, 'black', 150);
 const STEP = of('concrete', 0x7b4a3a), SLAB = of('concrete', 0x97928a), BRICKS = [0x94694f, 0x84594a, 0xa37a5e, 0x76503f].map((c) => of('concrete', c)), POT = of('concrete', 0x8c523d), BOARDS = of('boards', 0x8d8575), STONES = [0x6f6b5c, 0x5f5b4c, 0x8b877a, 0x56543f, 0x716a55].map((c) => of('concrete', c)), EARTH = of('concrete', 0x2b2519);
 const fall = (TOP - EAVE) / (OUT - MID), HIPS = { left: 4.65, right: 4.38 };

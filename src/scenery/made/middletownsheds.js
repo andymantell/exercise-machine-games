@@ -1,15 +1,14 @@
 // The small slate shed across the slate house's garden at Middle Town, St Martin's, and the sky-blue hut beyond the hedge.
 // Read from P370 (2012), its camera solved with the laser survey. Judged: the sides turned away from it; no door of either can be seen, so none is drawn.
 // S: the shed's north wall, u from its east end, o out. H: the hut's east wall, u from its south end, o out.
-import { PAINTS, block, boulder, chance, shiplap } from '../kit.js';
+import { block, boulder, chance, shiplap } from '../kit.js';
 import { plant } from '../garden.js';
 import { Frame, lin } from '../parts.js';
 import { airy } from '../thicket.js';
 import { POINTING, granite, lichen, oldBoards, slated } from '../recipes.js';
-import { LAYER } from '../textures.js';
 import own from './own.gen.js';
+import { gloss, of } from '../kit/basics.js';
 
-const of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) }), gloss = (hex, like = 'white') => ({ ...PAINTS[like], color: lin(hex) });
 const box = (m, f, ...q) => (m.level > 2 ? block(m, f, ...q, { c: 0.006, back: true }) : m.box(f, ...q, { under: true, back: true }));
 // An end wall at u looking along `way`: its frame, and o there turned into the frame's own u.
 const end = (f, u, way) => [f.across(u, 0, way), (o) => -way * o], sorted = (list) => list.sort((a, b) => a[0] - b[0]);

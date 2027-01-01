@@ -5,10 +5,14 @@
 import { block, ridge } from '../kit.js';
 import { Frame } from '../parts.js';
 import { lichen } from '../recipes.js';
-import { flank, face, rear, pot } from './abbeyfarm.js';
-import { gloss, hexes, of } from './seagarden.js';
-import { BLACK, PAINTED, WHITE, doorway, gap, light, meter, nameplate, slope } from './ivyrose.js';
+import { BLACK, PAINTED, WHITE } from './ivyrose.js';
 import { aroundDolphin } from './dolphintowngarden.js';
+import { gloss, hexes, of } from '../kit/basics.js';
+import { meterBox as meter, nameplate } from '../kit/fittings.js';
+import { paintedGap as gap, paintedSash as light, twinDoor as doorway } from '../kit/windows.js';
+import { plainPot as pot } from '../kit/chimneys.js';
+import { slatePitch as slope } from '../kit/roofs.js';
+import { wallFace as face, wallFlank as flank, wallRear as rear } from '../kit/walls.js';
 
 export const D = new Frame(-823.12, -5385.18, -0.3499, 0.9368);
 const BLUE = gloss(0x7fa6c4, 'blue'), PALE = gloss(0x9bbccb), SMOOTH = { ...PAINTED, high: [0.2, 0.42], long: [0.3, 1.0], swell: 0.01, rough: 0.006, rag: 0.06, split: 0.35 }, MORTAR = of('concrete', 0xc9c5b8), CEMENT = of('concrete', 0x8a857b), BAND = of('concrete', 0x8d8474), STEEL = of('render', 0xa6acae);

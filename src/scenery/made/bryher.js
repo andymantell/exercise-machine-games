@@ -6,8 +6,8 @@ import { PAINTS, block, chance, glazing, gutter, ridge } from '../kit.js';
 import { house } from '../kit-house.js';
 import { LAYER } from '../textures.js';
 import { Frame, LOOK, lin } from '../parts.js';
+import { built as by, gloss, mix, paint } from '../kit/basics.js';
 
-const by = (build) => (mesh, level, b, Maker) => build(new Maker(mesh, level)), paint = (hex, layer = LAYER.render) => ({ layer, color: lin(hex) }), gloss = (hex) => ({ ...PAINTS.white, color: lin(hex) }), mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
 
 // Chafford (P1457 from its lawn, P1456 from the water): a white house of rough painted stone under slates and red ridge tiles; against its south end a garden room, blue framed, glass on two sides
 // over a low stone wall, whose roof runs on down over a side door; a brick porch glazed on its south side. The west and north sides, and the porch's front close to, are judged.

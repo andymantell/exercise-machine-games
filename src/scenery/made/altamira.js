@@ -4,12 +4,11 @@
 // Not in the photographs, so judged: everything behind (its shape is the survey's: a wing under a gable at the right, a long lean-to, the range), all windows there, and the door.
 // u runs along the front from its left corner as seen from the lane, o out to the lane; heights are above mean sea level.
 import { clippedHedge, plant } from '../garden.js';
-import { PAINTS, ashlar, block, chance, gutter, moulding, outset, shiplap } from '../kit.js';
+import { ashlar, block, chance, gutter, moulding, outset, shiplap } from '../kit.js';
 import { Frame, lin } from '../parts.js';
-import { LAYER } from '../textures.js';
+import { gloss, of } from '../kit/basics.js';
 
 const F = new Frame(1023.36, -1421.03, 0.77930, 0.62665), L = 12.26, FOOT = 19.4, SOFFIT = 25.97, EAVE = 26.1, OUT = 0.29, RIDGE = 28.35, MID = -3.45, BACK = -6.9, Z = -12.5, W = 5.95;
-const of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) }), gloss = (hex, as = 'white', rough) => ({ ...PAINTS[as], color: lin(hex), ...(rough && { door: rough }) });
 const STONES = [0x98806a, 0xa18a70, 0x8f7a63, 0xa7927a, 0x957c60, 0x9b8a74, 0x8b765c].map(lin), GRANITE = of('squared', 0xa08763), POINTING = of('concrete', 0xa3967f), SILL = of('concrete', 0xa89778), PLINTH = of('concrete', 0x8b8375);
 const RED = gloss(0x4d1a16, 'varnish', 80), DARK = gloss(0x2f1413, 'varnish', 80), CREAM = gloss(0xe6dcc4), WHITE = gloss(0xf0efea), SLATE = of('slate', 0x6c6b70), TILES = of('concrete', 0x77767a), LID = of('concrete', 0x5b4a46), IRON = gloss(0x24272a, 'black', 130), FELT = of('concrete', 0x77787a);
 const BLOCKS = { look: GRANITE, mortar: POINTING, tones: STONES, high: [0.25, 0.27], long: [0.28, 0.56], joint: 0.007, rag: 0.012, vary: 0.13, swell: 0.012 };

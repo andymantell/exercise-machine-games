@@ -2,13 +2,12 @@
 // P188, P122, solved together within about 3 pixels); to the street, the white house over the Sandpiper shop, with its bays, pillared porch and two dormers (P1123, with P312 and P213). The two sides were solved apart and meet over the flat roof.
 // Not in the photographs, so judged: how far back the court's rooms run, the left side wall's door, the house's rear behind the flat roof below its eaves on the left, all rooms, what stands in the lobby behind the porch.
 // A: the sea front, u from the flats' rain pipe (south) to the grey house, o out to sea. B: the street front, u from the grey house's end (north) to the granite house, o out to the street. Heights are above mean sea level.
-import { PAINTS, ashlar, block, chance, dentils, glazing, gutter, moulding, outset, pipe, ridge, sashBay, slateEdge } from '../kit.js';
-import { LAYER } from '../textures.js';
+import { ashlar, block, chance, dentils, glazing, gutter, moulding, outset, pipe, ridge, sashBay, slateEdge } from '../kit.js';
 import { Frame, lin } from '../parts.js';
-import { lettering } from './lettering.js';
+import { gloss, of } from '../kit/basics.js';
+import { lettering } from '../kit/lettering.js';
 
 const A = new Frame(191.0, -661.0, -4.28, -9.5), B = new Frame(172.7, -664.9, 4.3, 10.4);
-const of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) }), gloss = (hex, as = 'white', rough) => ({ ...PAINTS[as], color: lin(hex), ...(rough && { door: rough }) });
 const STONES = [0xb5a282, 0xa69075, 0xc2b193, 0x9b8a72, 0xb39a7e, 0xa99d88, 0xc8b999, 0x92806a].map(lin), RUBBLE = of('rubble', 0xb3a28b), MORTAR = of('concrete', 0xc3b49b), CEMENT = of('concrete', 0x8e8879), WET = of('rubble', 0x6b6252);
 const WHITE = of('render', 0xf1f1ef), PAINT = gloss(0xf3f3f1), WOOD = gloss(0x4f2015, 'brown', 95), OAK = of('boards', 0x3a2e26), PALE = of('boards', 0x8d7a64), IRON = gloss(0x3d4652, 'grey', 110), STEEL = gloss(0x7f868d, 'grey', 70), FELT = of('concrete', 0x5d6064), LEAD = of('concrete', 0x767b82), SILL = of('concrete', 0x5b5f64), LEDGE = of('concrete', 0xb3a68f), PAVING = of('concrete', 0x9d968a), DARK = of('render', 0x1b1c1e);
 const SLATE = of('slate', 0x55565c), RIDGES = of('concrete', 0x4a4c51), DECK = of('render', 0xdde0d8), PANE = gloss(0xb9cccd, 'white', 40);
