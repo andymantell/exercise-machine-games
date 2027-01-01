@@ -75,6 +75,7 @@ Chimneys: shafts, pots and cowls.
 - `ridgeStack(f, S, u0, u1, look, pot = CLAY_RIDGESTACK)`: A stack on a ridge from u0 to u1, S its { o, y }: a slate cap and one ringed pot.
 - `pipeStem(f, u, o, y0, y1, r, look, cap)`: A round upright pipe from y0 to y1, r its radius, with a small hood if `cap`.
 - `drumCowl(f, u, o, y, pot, { look = STEEL, wide = 0.5 } = {})`: A short clay pot with a steel cowl on it: a pipe across, an upright open drum at each end, in the shape of an H (P1190). y: the top of the stack; the drums stand `wide` apart along u.
+- `tiledPot(f, u, o, y, { high = 0.42, r = 0.12, look = of('concrete', 0x8c4332), way = 'o' } = {})`: A clay pot with a half-round ridge tile laid over its mouth on two bits of brick to keep the rain out (P710). way: the way the tile runs, 'u' or 'o'.
 
 ### kit/fittings.js
 What is fixed to a house: aerials, lamps, name slates, meters, pipes.
@@ -87,7 +88,7 @@ What is fixed to a house: aerials, lamps, name slates, meters, pipes.
 - `meterBox(f, u0, u1, y0, y1, stripe)`: A white plastic meter box on a wall; stripe: a grey band across its door in place of a lock.
 - `fairyLights(f, line, seed = 1)`: Small white lamps on a dark wire, hung in shallow loops from one point [u, o, y] of a frame to another.
 - `bentPipe(f, places, look = white, r = 0.034)`: A thin round pipe through places [u, o, y], for a rain pipe that turns aside or runs out over a roof.
-- `telegraphPole([x, z], y0, y1, { turn = 0.2, look = TARRED } = {})`: A telegraph pole at [x, z], from y0 to y1, with two short irons at its head; turn: which way those point.
+- `telegraphPole([x, z], y0, y1, { turn = 0.2, look = TARRED, r = 0.13 } = {})`: A telegraph pole at [x, z], from y0 to y1, with two short irons at its head; turn: which way those point.
 - `basketBracket(f, u, o, y, look = ENAMEL)`: A bracket on a wall with a hanging basket on it, the basket's earth at y; its plants are the house's own.
 - `hoseCoil(f, u, y, look = HOSE)`: A garden hose hung in a coil on a wall, its middle at u, y.
 - `wire(f, points, look = WHITE, r = 0.007)`: A wire or thin pipe through points [u, o, y].
@@ -179,6 +180,7 @@ What stands in a garden or on a terrace: chairs, tables, parasols, barbecues, po
 - `ovalBody(f, u, rings, look, n = m.level > 2 ? 22 : 8)`: Rings of an ellipse, [half its width, half its depth, height, out from the wall], joined into a body.
 - `bowBench(f, a, b, o, y, woods = TEAKS)`: A teak garden bench from u = a to b, its back at o and its front half a metre out, with a bowed top rail over upright slats (P1535). Close to only.
 - `ovalTrestle(f, u, o, y, { long = 0.68, wide = 0.48, high = 0.72, woods = OILED } = {})`: An oval table of teak slats in a rim, on two pairs of splayed legs (P1535): half its length and width, its height. Close to only.
+- `pedestalTable(f, u, o, y, { long = 1.5, wide = 0.75, high = 0.72, look = of('boards', 0x7a4520) } = {})`: An old oak table on two carved slabs for legs, a bar between them (P831): its middle at u, o, its top `long` along u and `wide` across, `high` over y.
 
 ### kit/ground.js
 What is underfoot: paving, flags, brick.
@@ -246,6 +248,7 @@ Plants of a place, from its rows in tools/scenery/own/ or given in the house's o
 - `agave(f, u, o, y, size)`: Variegated agaves, a dozen stiff blades edged with cream.
 - `seedHead(f, a, b, seed = 1)`: An agapanthus gone to seed: a tall bare stem from a to b ([u, o, y]) and a round green head of pods on it (P1080)
 - `climber(f, [u, o, y], [u1, y1], n = 24, seed = 1, tones = [0x4e6a34, 0x5d7a3c, 0x3f5a2c])`: One shoot of bramble or another climber up a wall, from its foot [u, o, y] to its tip [u, y], with n pairs of leaves (P1080)
+- `flowerTray(f, [u0, u1], [o0, o1], y, kinds, { high = 0.26, seed = 1 } = {})`: A nursery tray of bedding plants in flower, for sale or waiting to be planted (P831): a shallow black tray from u0 to u1, o0 to o1, its foot at y; kinds: plants of garden.js, one tuft every 20 cm of whichever comes up.
 
 ### kit/porches.js
 What is built on to a house: porches, hoods, balconies, garden rooms, flat-roofed rooms, and sheds.
@@ -294,11 +297,13 @@ Roofs: slopes of slates and tiles with their undersides, edges, hips and boards.
 - `slateLines(f, a, b, o0, y0, o1, y1, look, dark, n = 0.21)`: The edges of slates in courses on a slope from (o0, y0) down to (o1, y1), close to: n metres to a course.
 - `hippedRoof(f, { u0, u1, o0, o1, R, top, eave, over = 0.16, slate, growth, grown, wide = 0.34, gauge = 0.24, seed = 1, sides = ['front', 'right', 'back', 'left'], fascia, hips = MORTAR })`: A hipped roof over a plain block from (u0, o0) to (u1, o1). R: its ridge from one end to the other as [u, o]; hips: what lies along the hips; sides: those to be drawn, each with the eave it may have of its own.
 - `pitchedRoof([a, b, c, d], { eave, ridge, clip = [ridge, ridge], back = 1.5, cover, over = 0.16 })`: A pitched roof over a plan of four corners that need not be square: the eave from a to b on one side, d to c on the other. At each end the gable is cut off at `clip` by a hip that starts `back` metres along the ridge.
-- `vergeSlates(g, [a, ya], [b, yb], seed)`: Slates hung flat on a gable under the verge, one here and there longer (P1081, P143): from (a, ya) up or down to (b, yb).
+- `vergeSlates(g, [a, ya], [b, yb], seed, { looks = VERGES, wide = 0.33, deep = 0.235 } = {})`: Slates hung flat on a gable under the verge, one here and there longer (P1081, P143): from (a, ya) up or down to (b, yb), `wide` along and `deep` down.
 - `leanRoof(f, s0, s1, [d0, y0], [d1, y1], cover, board = BLUE)`: A roof of one slope between s0 and s1 falling from [d0, y0] to [d1, y1] as one goes back, with its boards under and round it.
 - `roofVents(f, list, { mid, R, k })`: Square black vents [s, d] on a roof whose ridge stands at `mid`, R high, and falls k a metre.
 - `glassHips(f, { u0, u1, o0, o1, y, top, ridge: [r0, r1], bars = [], glass = TINTED, look = UPVC, vent = true, crested = true })`: The glass roof of a garden room, hipped all round up to a short ridge (P1535): dark tinted glass between white bars, an opening light in the slope toward +o, finials and a little cresting along the ridge. u0..u1, o0..o1: its eaves, at y; top: the ridge's height; ridge: [from, to] along u; bars: more bars, at these u, in the two long slopes; vent, crested: false for none.
 - `proppedLight(f, { mid, ridge: top, o, y }, u0, u1, a, b, lift = 0.15, lid = gloss(0xa3adb2, 'grey', 120), kerb = gloss(0x9aa0a3, 'grey', 150))`: A skylight's kerb and glass on the slope, and its ribbed metal cover propped up off it, hinged at the top. The slope runs from its eave at o, y to its ridge at `mid`, `ridge`; a, b: from and to, up it from the eave; lift: how far its foot is propped
+- `oldSheets(f, { u0, u1, rows, wide = 1.0, tones, slips = {}, seed = 1, lap = 0.09 }, more = {})`: A slope of old corrugated sheets, no two of one shade, each row lapping the one below (the long shed by St Martin's phone box, P1709). rows: [o, y] places from the top to the foot, a row between each two; wide: a sheet's width; slips: { 'row,sheet': [how far it has slid down, how far its foot has swung along, its own colour if it has one] }; more: as in `corrugated` (pitch 0.146 and deep 0.05 are the big waves of asbestos). From further off a flat sheet each, then one slope.
+- `mossClumps(f, list, y, { looks = MOSSES, seed = 1 } = {})`: Cushions of moss on a slope of slates (P710): each of `list` is [u, o, across, how many]; y: o => the slope's height there, fall: how much it falls a metre. Close to only.
 
 ### kit/walls.js
 Walls of a house: stone, boards, hung slates, piers, and plain ones with their openings; lower blocks and wings.
@@ -351,6 +356,7 @@ Walls of a house: stone, boards, hung slates, piers, and plain ones with their o
 - `gabledBlock(f, { u0, u1, ridge: [om, ym], front, back, foot, walls, over = [0, 0], gaps, barge, fascia, cover, slates, crest, spout = BLACK, seed = 1 })`: A whole block under one ridge: walls by `laidWall`, roof, gables and gutters. ridge: [o, y]; front, back: where each side ends, { eave: [o, y], ... }; over: how far its slates stand out at each end; barge: { look, high } boards there; slates: settings of `slated`, for a roof seen from near; cover: the plain one.
 - `gabledCross(f, { way, mid, half, from, to, top, eave, walls, over = 0.1, ...more })`: The same for a wing that runs out from a house, `way` along o. walls: { low, high, end }: the sides towards less and more u (holes in o), and its gable (holes in u).
 - `lappedBoards(f, { u0, u1, o = 0, y0, top: line, holes = [], look = BOARDS, wide = 0.19, out = 0.024, tones = [0xa09a92, 0x938c84, 0xaaa49c, 0x8b857e], seed = 1 })`: Upright boards, every other one laid over its neighbours' edges, on a wall from u0 to u1, cut to the line `top` ([u, y], left to right) and round `holes`; one flat wall from further off. wide: how much of each shows; out: how far the outer ones stand off the inner; tones: hex colours, a board each; fade: how much paler or darker a board is at its foot.
+- `rubbleFace(f, { o = 0, ...wall }, { far, ...how }, seed = 1)`: Old rubble with no courses (`oldwall` with `lay: fitted`, or whatever else `how` says) on a wall that may stand at o; how.far: the one look it has from further off than the stones can be told apart.
 
 ### kit/windows.js
 Windows, doors and what goes with them, more than kit.js has: what a wall leaves open (for the `holes` of a wall), sills, and windows with a shape of their own.
@@ -425,6 +431,7 @@ Walls, boulders and fences of gardens and yards, along a line of places.
 - `boardScreen(f, u, o0, o1, y0, y1)`: A tall grey screen of level boards between two gardens.
 - `lattice(f, u0, u1, y0, y1, o, step = 0.115)`: Painted lattice, bars laid cornerwise in a frame, over a place of a wall's frame. Further off a paler board.
 - `castPanels(f, { u0, u1, o = 0, top, foot = 0.4, joints = [], beds = [0.5, 1.05], gap = 0.035, out = 0.035, tone = 0xb9b6ab, wet = 2.35, seed = 1 })`: The panels a quay's wall was cast in, standing a little proud of it, with open joints between. f: along the wall, o out to the water; top: u => y of the deck; joints: where the upright joints are; beds: how far the level ones lie under the deck; wet: below this height the tide has darkened them
+- `looseStone(f, y0, { l, w, h, lean = 0 }, look, seed = 1)`: A field stone lying loose at the middle of its own frame (`turnedAt`), its underside at y0: l long, w across, h thick, its seven or eight sides rough and its top a little domed; lean: how much higher its far end (more u) lies. For a pile of slabs or a boulder that is no ball (P831, P710).
 
 ## kit.js: `window(m, f, ...)`
 - `chance(n)`

@@ -377,3 +377,11 @@ export function ovalTrestle(m, f, u, o, y, { long = 0.68, wide = 0.48, high = 0.
   const n = near ? 28 : 12, on = (i, r, t) => { const a = (i * 6.2832) / n; return [u + r * long * Math.cos(a), o + r * wide * Math.sin(a), t]; }; for (let i = 0; i < n; i++) { const a = ((i + 0.5) * 6.2832) / n; m.flat(f, [on(i, 1.02, h - 0.055), on(i + 1, 1.02, h - 0.055), on(i + 1, 1.02, h + 0.004), on(i, 1.02, h + 0.004)], [Math.cos(a), Math.sin(a), 0], wood(1)); m.flat(f, [on(i, 1.02, h + 0.004), on(i + 1, 1.02, h + 0.004), on(i + 1, 0.9, h + 0.004), on(i, 0.9, h + 0.004)], [0, 0, 1], wood(0)); }
   for (const s of [-1, 1]) { for (const t of [-1, 1]) for (const g of [-0.035, 0.035]) bar([u + s * long * 0.35 + g, o + t * 0.12, h - 0.04], [u + s * long * 0.62 + g, o + t * 0.34, y - 0.05], 0.032, wood(2)); bar([u + s * long * 0.5, o - 0.24, y + 0.3], [u + s * long * 0.5, o + 0.24, y + 0.3], 0.025, wood(1)); } bar([u - long * 0.5, o, y + 0.3], [u + long * 0.5, o, y + 0.3], 0.025, wood(0));
 }
+
+// An old oak table on two carved slabs for legs, a bar between them (P831): its middle at u, o, its top `long` along u and `wide` across, `high` over y.
+export function pedestalTable(m, f, u, o, y, { long = 1.5, wide = 0.75, high = 0.72, look = of('boards', 0x7a4520) } = {}) {
+  const box = (...q) => block(m, f, ...q, look, { c: 0.008, back: true }), h = y + high; box(u - long / 2, u + long / 2, o - wide / 2, o + wide / 2, h - 0.035, h); if (m.level < 2) return;
+  const half = [[0, 0.3], [0.05, 0.3], [0.09, 0.15], [0.2, 0.11], [0.32, 0.2], [0.42, 0.22], [0.52, 0.12], [0.6, 0.14], [0.685, 0.26]], scale = high / 0.72;
+  for (const s of [-1, 1]) { const U = u + s * long * 0.36; for (let i = 1; i < half.length; i++) { const [a, p] = half[i - 1], [b, q] = half[i], A = y + a * scale, B = y + b * scale; for (const w of [-1, 1]) m.flat(f, [[U + w * 0.025, o - p, A], [U + w * 0.025, o + p, A], [U + w * 0.025, o + q, B], [U + w * 0.025, o - q, B]], [w, 0, 0], look); for (const w of [-1, 1]) m.flat(f, [[U - 0.025, o + w * p, A], [U + 0.025, o + w * p, A], [U + 0.025, o + w * q, B], [U - 0.025, o + w * q, B]], [0, w, 0], look); } box(U - 0.04, U + 0.04, o - 0.34, o + 0.34, y, y + 0.05); }
+  box(u - long * 0.36, u + long * 0.36, o - 0.02, o + 0.02, y + 0.22 * scale, y + 0.3 * scale);
+}

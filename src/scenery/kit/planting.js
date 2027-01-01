@@ -221,3 +221,10 @@ export function climber(m, f, [u, o, y], [u1, y1], n = 24, seed = 1, tones = [0x
   if (m.level < 3) return; const stem = of('render', 0x7f8f4a), looks = tones.map((c) => of('render', c));
   for (let i = 0; i < n; i++) { const at = (k) => [u + (u1 - u) * k + 0.05 * Math.sin(k * 9 + seed), o + 0.06 + 0.02 * Math.sin(k * 14), y + (y1 - y) * k], p = at(i / n); m.mesh.bar(f.at(...p), f.at(...at((i + 1) / n)), 0.004, stem, 4); for (const w of [-1, 1]) oval(m, f, [p[0] + w * (0.03 + 0.05 * chance(i * 3 + seed)), p[1] + 0.02, p[2] + 0.02], [0.5 * w, 1, 0.5], 0.035 + 0.03 * chance(i * 5 + seed), looks[i % looks.length], 0.9, i + seed); }
 }
+
+// A nursery tray of bedding plants in flower, for sale or waiting to be planted (P831): a shallow black tray from u0 to u1, o0 to o1, its foot at y; kinds: plants of garden.js, one tuft every 20 cm of whichever comes up.
+export function flowerTray(m, f, [u0, u1], [o0, o1], y, kinds, { high = 0.26, seed = 1 } = {}) {
+  if (m.level < 1) return; m.box(f, u0, u1, o0, o1, y, y + 0.07, of('render', 0x1d1e1f), { back: true }); const rows = [], nu = Math.max(1, Math.round((u1 - u0) / (m.level > 2 ? 0.2 : 0.4))), no = Math.max(1, Math.round((o1 - o0) / (m.level > 2 ? 0.22 : 0.45)));
+  for (let i = 0; i < nu; i++) for (let k = 0; k < no; k++) { const c = (n) => chance(seed + i * 3.3 + k * 11.7 + n * 5.1), u = u0 + ((u1 - u0) * (i + 0.3 + 0.4 * c(1))) / nu, o = o0 + ((o1 - o0) * (k + 0.3 + 0.4 * c(2))) / no, s = high * (0.85 + 0.5 * c(3)) * (m.level > 2 ? 1 : 1.5); rows.push(['leafy', u, o, y + 0.05, s, c(4) * 6]); if (m.level > 2) rows.push([kinds[Math.floor(c(5) * kinds.length)], u, o, y + 0.07, s * 1.12, c(6) * 6]); }
+  set(m, f, rows);
+}

@@ -1,5 +1,5 @@
 // Walls of a house: stone, boards, hung slates, piers, and plain ones with their openings; lower blocks and wings.
-import { blunt, hewn } from '../hewn.js';
+import { blunt, hewn, oldwall } from '../hewn.js';
 import { ashlar, block, boulder, chance, ridge, shiplap, timber } from '../kit.js';
 import { Frame, lin, LOOK } from '../parts.js';
 import { granite, POINTING, slated } from '../recipes.js';
@@ -403,4 +403,9 @@ export function lappedBoards(m, f, { u0, u1, o = 0, y0, top: line, holes = [], l
       m.flat(f, [[l, p, y], [r, p, y], [r, p, e], [l, p, s]], [0, 1, 0], wood); if (over) for (const [u, k, g] of [[l, -1, s], [r, 1, e]]) m.flat(f, [[u, o, y], [u, p, y], [u, p, g], [u, o, g]], [k, 0, 0], { ...wood, color: wood.color.map((v) => v * 0.7) }); m.flat(f, [[l, o, y], [r, o, y], [r, p, y], [l, p, y]], [0, 0, -1], wood);
       if (m.level > 2 && over && r - l > 0.1) for (let k = y + 0.08; k < Math.min(s, e) - 0.05; k += 0.62) for (const q of [0.3, 0.7]) { const u = l + (r - l) * q, z = 0.004; m.flat(f, [[u - z, p + 0.001, k - z], [u + z, p + 0.001, k - z], [u + z, p + 0.001, k + z], [u - z, p + 0.001, k + z]], [0, 1, 0], of('concrete', 0x4b443d)); } } // nails
   }
+}
+
+// Old rubble with no courses (`oldwall` with `lay: fitted`, or whatever else `how` says) on a wall that may stand at o; how.far: the one look it has from further off than the stones can be told apart.
+export function rubbleFace(m, f, { o = 0, ...wall }, { far, ...how }, seed = 1) {
+  const c = f.at(0, o, 0), g = new Frame(c[0], c[2], ...f.t); if (m.level > 2) oldwall(m, g, wall, { ...how, seed }); else m.wall(g, { ...wall, look: far });
 }

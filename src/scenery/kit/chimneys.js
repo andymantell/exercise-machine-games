@@ -146,3 +146,10 @@ export function drumCowl(m, f, u, o, y, pot, { look = STEEL, wide = 0.5 } = {}) 
   const near = m.level > 2, n = near ? 18 : 8, h = y + 0.55, turn = (U, rings, l) => { const [x, , z] = f.at(U, o, 0); m.mesh.lathe({ x, z, sides: n, rings, ...l }); }, bar = (a, b, p, q) => m.mesh.bar(f.at(a, o, p), f.at(b, o, q), 0.085, look, near ? 14 : 7);
   turn(u, [[0.13, y], [0.12, y + 0.34], [0.14, y + 0.36], [0.14, y + 0.42], [0.1, y + 0.42]], pot); bar(u, u, y + 0.38, h); bar(u - wide / 2, u + wide / 2, h, h); for (const s of [-1, 1]) turn(u + (s * wide) / 2, [[0.075, h - 0.22], [0.1, h - 0.22], [0.1, h + 0.24], [0.075, h + 0.24], [0.07, h - 0.2]], look);
 }
+
+// A clay pot with a half-round ridge tile laid over its mouth on two bits of brick to keep the rain out (P710). way: the way the tile runs, 'u' or 'o'.
+export function tiledPot(m, f, u, o, y, { high = 0.42, r = 0.12, look = of('concrete', 0x8c4332), way = 'o' } = {}) {
+  chimneyPot(m, f, u, o, y, high, look, r); if (m.level < 2) return; const n = m.level > 2 ? 9 : 4, R = r * 1.3, l = r * 1.25, h = y + high + 0.01, P = (a, e, k = R) => { const c = Math.cos(a) * k, s = h + Math.sin(a) * k * 0.95; return way === 'o' ? [u + c, o + e, s] : [u + e, o + c, s]; };
+  for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI, b = ((i + 1) / n) * Math.PI, t = (a + b) / 2, out = way === 'o' ? [Math.cos(t), 0, Math.sin(t)] : [0, Math.cos(t), Math.sin(t)], k = R - 0.018; m.flat(f, [P(a, -l), P(b, -l), P(b, l), P(a, l)], out, look); m.flat(f, [P(a, -l, k), P(b, -l, k), P(b, l, k), P(a, l, k)], out.map((v) => -v), { ...look, color: look.color.map((v) => v * 0.5) });
+    for (const e of [-l, l]) m.flat(f, [P(a, e), P(b, e), P(b, e, k), P(a, e, k)], way === 'o' ? [0, Math.sign(e), 0] : [Math.sign(e), 0, 0], look); }
+}

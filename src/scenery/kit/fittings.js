@@ -40,8 +40,8 @@ export const bentPipe = (m, f, places, look = LOOK.white, r = 0.034) => { if (m.
 const TARRED = of('concrete', 0x5d5346);
 const STEPS = of('concrete', 0x3a3836);
 // A telegraph pole at [x, z], from y0 to y1, with two short irons at its head; turn: which way those point.
-export function telegraphPole(m, [x, z], y0, y1, { turn = 0.2, look = TARRED } = {}) {
-  if (m.level < 1) return; m.mesh.bar([x, y0, z], [x, y1, z], 0.13, look, m.level > 2 ? 12 : 5); const c = 0.28 * Math.cos(turn), s = 0.28 * Math.sin(turn);
+export function telegraphPole(m, [x, z], y0, y1, { turn = 0.2, look = TARRED, r = 0.13 } = {}) {
+  m.mesh.bar([x, y0, z], [x, y1, z], r, look, m.level > 2 ? 12 : m.level < 1 ? 4 : 5); if (m.level < 1) return; const c = 0.28 * Math.cos(turn), s = 0.28 * Math.sin(turn);
   if (m.level > 1) for (const d of [0.5, 0.9]) m.mesh.bar([x - c, y1 - d, z - s], [x + c, y1 - d, z + s], 0.025, STEPS, 5);
 }
 
