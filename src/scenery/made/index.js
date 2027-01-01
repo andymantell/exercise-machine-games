@@ -403,6 +403,8 @@ import { CAMBERDOWN } from './camberdown.js';
 import { AIRPORT } from './airport.js';
 import { AIRPORTFIRE } from './airportfire.js';
 import { HILLFOOT } from './hillfootcottage.js';
+import { PLASTIC_TUNNELS } from './plastictunnels.js';
+import { CREAM_BAY_HOUSE } from './creambayhouse.js';
 import { HIGHER_TRENOWETH } from './highertrenoweth.js';
 import { PORTH_HELLICK_HOUSE } from './porthhellickhouse.js';
 import { BELOW_HIGHER_TOWN } from './belowhighertown.js';
@@ -788,6 +790,8 @@ export const MADE = {
   ...AIRPORT,
   ...AIRPORTFIRE,
   ...HILLFOOT,
+  ...CREAM_BAY_HOUSE,
+  ...PLASTIC_TUNNELS,
   ...MUSEUM,
   ...SEASPRAY_TRESCO,
   ...WHITE_TERRACE_NEW_GRIMSBY, ...STONE_HOUSE_NEW_GRIMSBY, ...TEANIA, ...MIDDLE_FORK, ...NEW_GRIMSBY_SHEDS,
