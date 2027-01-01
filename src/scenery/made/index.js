@@ -127,6 +127,9 @@ import { ROCKY_HILL } from './rockyhill.js';
 import { GARDEN_HOUSE } from './gardenhouse.js';
 import { STEVAL } from './steval.js';
 import { SUNNYSIDE } from './sunnyside.js';
+import { PORTHCRESSA_BEACH } from './porthcressabeach.js';
+import { PORTHCRESSA_GREEN } from './porthcressagreen.js';
+import { PENNLYON_WEST } from './pennlyonwest.js';
 
 // A line each, so that two branches adding a place do not clash (.gitattributes).
 import { GIG_SHED } from './gigshed.js';
@@ -263,4 +266,7 @@ export const MADE = {
   ...PORTHMELLON_LANE,
   ...GIG_SHED,
   ...QUAY_HUT,
+  ...PORTHCRESSA_BEACH,
+  ...PORTHCRESSA_GREEN,
+  ...PENNLYON_WEST,
 };
