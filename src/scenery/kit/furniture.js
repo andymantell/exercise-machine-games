@@ -1,7 +1,7 @@
 // What stands in a garden or on a terrace: chairs, tables, parasols, barbecues, pots. Most of it stands at u, o of a frame, at height y; `turn` is round from the way the frame looks.
 import { block, timber, chance, tub } from '../kit.js';
 import { Frame, lin } from '../parts.js';
-import { gloss, of, edged, facing, paint, stretch, turnedAt, xz } from './basics.js';
+import { gloss, of, edged, facing, paint, turnedAt, xz, stretch } from './basics.js';
 import { lettering } from './lettering.js';
 import { LAYER } from '../textures.js';
 import { bulbs, writing } from './fittings.js';
@@ -55,9 +55,9 @@ export function sunshade(m, f, u, o, y, { top = 2.5, r = 1.6, turn = 0.2, canvas
 const TEAL = of('render', 0x1f4d45);
 const WOOD = [0xa89c8a, 0x9a8e7c, 0xb3a896];
 // A steamer chair of teak gone grey with a green cushion on it: head at u, o, its feet `turn` round from +o.
-export function steamer(m, f, u, o, y, turn = 0, bare = false) { // bare: its slats, no cushion on them
+export function steamer(m, f, u, o, y, turn = 0, bare = false, cloth = TEAL) { // bare: its slats, no cushion on them; cloth: the cushion's look, if not green
   if (m.level < 2) return; const [x, , z] = f.at(u, o, 0), c = Math.cos(turn), s = Math.sin(turn), g = new Frame(x, z, f.t[0] * c - f.n[0] * s, f.t[1] * c - f.n[1] * s), W = timber(g, WOOD[0], 'o', u), line = [[-0.1, 1.0], [0.68, 0.36], [1.12, 0.4], [1.9, 0.28]];
-  for (let i = 1; i < 4; i++) { const [a, p] = line[i - 1], [b, q] = line[i], w = 0.27; if (bare) { for (let k = -3; k < 4; k++) { const x = k * 0.085; m.flat(g, [[x - 0.033, a, y + p], [x + 0.033, a, y + p], [x + 0.033, b, y + q], [x - 0.033, b, y + q]], [0, i === 1 ? 1 : 0, 1], W); m.flat(g, [[x - 0.033, a, y + p - 0.015], [x + 0.033, a, y + p - 0.015], [x + 0.033, b, y + q - 0.015], [x - 0.033, b, y + q - 0.015]], [0, 0, -1], W); } for (const k of [-1, 1]) m.mesh.bar(g.at(k * 0.31, a, y + p), g.at(k * 0.31, b, y + q), 0.025, W, 4); continue; } m.flat(g, [[-w, a, y + p + 0.07], [w, a, y + p + 0.07], [w, b, y + q + 0.07], [-w, b, y + q + 0.07]], [0, i === 1 ? 1 : 0, 1], TEAL); m.flat(g, [[-w, a, y + p], [w, a, y + p], [w, b, y + q], [-w, b, y + q]], [0, 0, -1], TEAL); for (const k of [-1, 1]) { m.flat(g, [[k * w, a, y + p], [k * w, b, y + q], [k * w, b, y + q + 0.07], [k * w, a, y + p + 0.07]], [k, 0, 0], TEAL); m.mesh.bar(g.at(k * 0.31, a, y + p), g.at(k * 0.31, b, y + q), 0.025, W, 4); } }
+  for (let i = 1; i < 4; i++) { const [a, p] = line[i - 1], [b, q] = line[i], w = 0.27; if (bare) { for (let k = -3; k < 4; k++) { const x = k * 0.085; m.flat(g, [[x - 0.033, a, y + p], [x + 0.033, a, y + p], [x + 0.033, b, y + q], [x - 0.033, b, y + q]], [0, i === 1 ? 1 : 0, 1], W); m.flat(g, [[x - 0.033, a, y + p - 0.015], [x + 0.033, a, y + p - 0.015], [x + 0.033, b, y + q - 0.015], [x - 0.033, b, y + q - 0.015]], [0, 0, -1], W); } for (const k of [-1, 1]) m.mesh.bar(g.at(k * 0.31, a, y + p), g.at(k * 0.31, b, y + q), 0.025, W, 4); continue; } m.flat(g, [[-w, a, y + p + 0.07], [w, a, y + p + 0.07], [w, b, y + q + 0.07], [-w, b, y + q + 0.07]], [0, i === 1 ? 1 : 0, 1], cloth); m.flat(g, [[-w, a, y + p], [w, a, y + p], [w, b, y + q], [-w, b, y + q]], [0, 0, -1], cloth); for (const k of [-1, 1]) { m.flat(g, [[k * w, a, y + p], [k * w, b, y + q], [k * w, b, y + q + 0.07], [k * w, a, y + p + 0.07]], [k, 0, 0], cloth); m.mesh.bar(g.at(k * 0.31, a, y + p), g.at(k * 0.31, b, y + q), 0.025, W, 4); } }
   for (const k of [-1, 1]) { m.mesh.bar(g.at(k * 0.31, 0.25, y), g.at(k * 0.31, 1.1, y + 0.62), 0.022, W, 4); m.mesh.bar(g.at(k * 0.31, 1.25, y), g.at(k * 0.31, 0.45, y + 0.6), 0.022, W, 4); m.mesh.bar(g.at(k * 0.31, 1.75, y), g.at(k * 0.31, 1.7, y + 0.3), 0.022, W, 4); m.box(g, k * 0.33 - 0.035, k * 0.33 + 0.035, 0.42, 1.12, y + 0.6, y + 0.63, W, { under: true, back: true }); }
 }
 
@@ -235,8 +235,8 @@ export function castTableSet(m, f, u, o, y) {
 
 const CHEST = of('render', 0x8a979b);
 const LID = of('render', 0xa9b4b6);
-// A box for cushions.
-export const cushionBox = (m, f, u0, u1, o0, o1, y) => { if (m.level < 2) return; m.box(f, u0, u1, o0, o1, y, y + 0.58, CHEST, { back: true }); m.box(f, u0 - 0.03, u1 + 0.03, o0 - 0.03, o1 + 0.03, y + 0.58, y + 0.64, LID, { back: true, under: true }); };
+// A box for cushions; look: its sides, lid: its lid, if not the usual.
+export const cushionBox = (m, f, u0, u1, o0, o1, y, { look = CHEST, lid = LID } = {}) => { if (m.level < 2) return; m.box(f, u0, u1, o0, o1, y, y + 0.58, look, { back: true }); m.box(f, u0 - 0.03, u1 + 0.03, o0 - 0.03, o1 + 0.03, y + 0.58, y + 0.64, lid, { back: true, under: true }); };
 
 const PI = Math.PI;
 // A table for so many a side, a chair at each end, with a parasol shut over it.
@@ -260,10 +260,10 @@ export function weatheredChair(m, f, y) { // weathered teak with arms, sat in lo
 }
 
 const RED = [0x45292a, 0x4e2f2e, 0x3b2424];
-// A store for bins: dark red boards with gaps between them, under a sloping lid of the same. Its front is at o.
-export function binStore(m, f, u0, u1, o, y, high, doors) {
-  const d = 0.85, W = (i, way = 'y') => timber(f, RED[i % 3], way, i); if (m.level < 2) { m.box(f, u0, u1, o - d, o, y, y + high, of('boards', RED[0]), { back: true }); return; } m.box(f, u0 + 0.03, u1 - 0.03, o - d + 0.03, o - 0.03, y, y + high - 0.06, of('boards', 0x2a1514), { back: true });
-  const n = Math.round((u1 - u0) / 0.115); for (let i = 0; i < n; i++) m.box(f, u0 + ((u1 - u0) * i) / n + 0.008, u0 + ((u1 - u0) * (i + 1)) / n - 0.008, o - 0.03, o, y + 0.04, y + high - 0.05, W(i), { back: true }); for (let i = 0; i < 7; i++) for (const [a, b] of [[u0 - 0.02, u0 + 0.03], [u1 - 0.03, u1 + 0.02]]) m.box(f, a, b, o - d + i * 0.122 + 0.006, o - d + (i + 1) * 0.122 - 0.006, y + 0.04, y + high - 0.05, W(i + 3), { back: true });
+// A store for bins: boards with gaps between them, under a sloping lid of the same. Its front is at o. wood: the boards' three colours, dark red if none are said; deep: from its front to its back.
+export function binStore(m, f, u0, u1, o, y, high, doors, { wood = RED, deep: d = 0.85 } = {}) {
+  const W = (i, way = 'y') => timber(f, wood[i % 3], way, i); if (m.level < 2) { m.box(f, u0, u1, o - d, o, y, y + high, of('boards', wood[0]), { back: true }); return; } m.box(f, u0 + 0.03, u1 - 0.03, o - d + 0.03, o - 0.03, y, y + high - 0.06, of('boards', 0x2a1514), { back: true });
+  const n = Math.round((u1 - u0) / 0.115); for (let i = 0; i < n; i++) m.box(f, u0 + ((u1 - u0) * i) / n + 0.008, u0 + ((u1 - u0) * (i + 1)) / n - 0.008, o - 0.03, o, y + 0.04, y + high - 0.05, W(i), { back: true }); for (let i = 0; i < 7; i++) for (const [a, b] of [[u0 - 0.02, u0 + 0.03], [u1 - 0.03, u1 + 0.02]]) m.box(f, a, b, o - d + (i * d) / 7 + 0.006, o - d + ((i + 1) * d) / 7 - 0.006, y + 0.04, y + high - 0.05, W(i + 3), { back: true });
   const g = [[u0 - 0.06, o + 0.06, y + high - 0.04], [u1 + 0.06, o + 0.06, y + high - 0.04], [u1 + 0.06, o - d - 0.05, y + high + 0.1], [u0 - 0.06, o - d - 0.05, y + high + 0.1]]; m.flat(f, g, [0, 0.2, 1], W(1, 'u')); m.box(f, u0 - 0.06, u1 + 0.06, o + 0.03, o + 0.06, y + high - 0.12, y + high - 0.035, W(2, 'u'), { under: true });
   for (const [a, b, pane] of doors) { for (const [p, q, r, s] of [[a, a + 0.07, 0.06, high - 0.16], [b - 0.07, b, 0.06, high - 0.16], [a, b, 0.06, 0.15], [a, b, high - 0.25, high - 0.16]]) m.box(f, p, q, o, o + 0.025, y + r, y + s, W(5), { back: true }); for (const h of [0.25, high - 0.35]) m.box(f, a, a + 0.3, o + 0.025, o + 0.035, y + h, y + h + 0.04, of('render', 0xb9bcbc)); if (pane) m.box(f, (a + b) / 2 - 0.12, (a + b) / 2 + 0.12, o, o + 0.03, y + high * 0.52, y + high * 0.52 + 0.3, of('render', 0xcfd3d2)); }
 }
@@ -575,4 +575,17 @@ export function gardenSofa(m, f, line, y, { deep = 0.75, seat = 0.36, high = 0.6
     const [g, L] = stretch(f, line[i - 1], line[i]), k = n[i - 1] ?? 2; m.box(g, 0, L, 0, deep, y, y + seat * 0.6, base, { back: true }); if (m.level < 2) { m.box(g, 0, L, 0, deep, y + seat * 0.6, y + seat, cloth, { back: true }); m.box(g, 0, L, 0, 0.2, y + seat, y + high, cloth, { back: true }); continue; }
     for (let j = 0; j < k; j++) { const a = (L * j) / k + 0.012, b = (L * (j + 1)) / k - 0.012, t = 0.05 * (j % 2 ? 1 : -1), slump = ([u, o, h]) => [u + t * (h - y - seat) * 0.5, o - 0.35 * Math.max(0, h - y - seat) + 0.1, h]; block(m, g, a, b, 0.02, deep, y + seat * 0.62, y + seat, cloth, { c: 0.045, back: true }); block(m, g, a + 0.02, b - 0.02, 0.06, 0.24, y + seat - 0.02, y + high, cloth, { c: 0.06, back: true, way: slump }); }
   }
+}
+
+// A bench cut like a boat's ribs: two thick rounded ends, each a quarter of a wheel, a broad plank to sit on and a bowed board along the top of its back (P1101, P1207). Its middle is at u, o, and it looks along +o turned by `turn`; l: how long it is.
+export function boatBench(m, f, u, o, y, turn = 0, { l = 1.45, tones = [0x8d877d, 0x9b958a, 0x7b756c] } = {}) {
+  const g = turnedAt(f, u, o, turn), [A, B, C] = tones.map((h) => of('boards', h)), n = m.level > 2 ? 9 : 4, h = l / 2;
+  if (m.level < 2) { m.box(g, -h, h, -0.3, 0.3, y, y + 0.45, A, { back: true }); return; }
+  for (const s of [-1, 1]) { // an end: its outline from the front foot round over the arm to the back
+    const line = [[0.42, 0], ...Array.from({ length: n + 1 }, (_, i) => { const t = (i / n) * 1.45; return [-0.34 + 0.76 * Math.cos(t), 0.78 * Math.sin(t)]; }), [-0.42, 0.76], [-0.42, 0]], a = s * h - 0.045, b = s * h + 0.045, mid = [-0.3, 0.02];
+    for (const [q, way] of [[a, -1], [b, 1]]) for (let i = 1; i < line.length; i++) m.flat(g, [[q, mid[0], y + mid[1]], [q, line[i - 1][0], y + line[i - 1][1]], [q, line[i][0], y + line[i][1]]], [way, 0, 0], s > 0 ? A : B);
+    for (let i = 1; i < line.length; i++) { const [p, c] = line[i - 1], [r, d] = line[i]; m.flat(g, [[a, p, y + c], [b, p, y + c], [b, r, y + d], [a, r, y + d]], [0, (p + r) / 2 + 0.3, (c + d) / 2], C); }
+  }
+  m.box(g, -h, h, -0.3, 0.16, y + 0.37, y + 0.42, C, { under: true, back: true }); const k = m.level > 2 ? 8 : 3; // the back's board, its top a low bow
+  for (let i = 0; i < k; i++) { const c = (v) => -h - 0.1 + ((l + 0.2) * v) / k, top = (v) => y + 0.86 + 0.16 * (1 - ((2 * v) / k - 1) ** 2), p = c(i), q = c(i + 1); for (const [e, way] of [[-0.34, 1], [-0.4, -1]]) m.flat(g, [[p, e, y + 0.66], [q, e, y + 0.66], [q, e, top(i + 1)], [p, e, top(i)]], [0, way, 0], B); m.flat(g, [[p, -0.34, top(i)], [q, -0.34, top(i + 1)], [q, -0.4, top(i + 1)], [p, -0.4, top(i)]], [0, 0, 1], A); m.flat(g, [[p, -0.34, y + 0.66], [q, -0.34, y + 0.66], [q, -0.4, y + 0.66], [p, -0.4, y + 0.66]], [0, 0, -1], C); }
 }
