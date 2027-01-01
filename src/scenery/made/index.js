@@ -82,6 +82,7 @@ import { AGNES_MIDDLE_TOWN } from './agnesmiddletown.js';
 import { AGNES_PARSONAGE } from './agnesparsonage.js';
 import { AGNES_SCHOOL } from './agnesschool.js';
 import { AGNES_PHONE_BOX_STORES } from './agnesphoneboxstores.js';
+import { PORTHMELLON_INLAND } from './porthmelloninland.js';
 import { AGNES_LIGHT_SHEDS } from './agneslightsheds.js';
 import { GARRISON_GATE } from './garrisongate.js';
 import { GATEHOUSE_COTTAGE } from './gatehousecottage.js';
@@ -97,6 +98,8 @@ import { PARADE } from './parade.js';
 import { ALDERSYDE } from './aldersyde.js';
 import { STRAND_ROW } from './strandrow.js';
 import { RIVIERA_HOUSE } from './riviera.js';
+import { PARK_BEHIND } from './parkbehind.js';
+import { BEHIND_PORTHCRESSA } from './behindporthcressa.js';
 import { SHEARWATER } from './shearwater.js';
 import { CHURCH_TERRACE } from './churchterrace.js';
 import { DORMER_ROW } from './dormerrow.js';
@@ -539,6 +542,7 @@ export const MADE = {
   ...AGNES_PARSONAGE,
   ...AGNES_SCHOOL,
   ...AGNES_PHONE_BOX_STORES,
+  ...PORTHMELLON_INLAND,
   ...AGNES_LIGHT_SHEDS,
   ...GARRISON_GATE,
   ...GATEHOUSE_COTTAGE,
@@ -554,6 +558,8 @@ export const MADE = {
   ...VALLEY_HOUSE,
   ...PARADE,
   ...RIVIERA_HOUSE,
+  ...PARK_BEHIND,
+  ...BEHIND_PORTHCRESSA,
   ...SHEARWATER,
   ...CHURCH_TERRACE,
   ...DORMER_ROW, ...INFORMATION_HOUSES,
