@@ -17,6 +17,7 @@ import { GARABEARA } from './garabeara.js';
 import { PERIGLIS_COTTAGE } from './perigliscottage.js';
 import { BULBSHOP } from './bulbshop.js';
 import { NETTED_BARN } from './nettedbarn.js';
+import { VICARAGE } from './vicarage.js';
 import { WESTERLY_HOUSE } from './westerlyhouse.js';
 import { COVEAN_COTTAGE } from './coveancottage.js';
 import { THE_BARN } from './thebarn.js';
@@ -158,6 +159,7 @@ import { BELOW_BUZZA_TOWER } from './belowbuzzatower.js';
 import { BUZZA_STREET } from './buzzastreet.js';
 import { BUZZA_TANK } from './buzzahill.js';
 import { GARRISON_PAVILION } from './garrisonpavilion.js';
+import { CROMWELLS_CASTLE } from './cromwellscastle.js'; // w232576709 has no row in buildings.json: landmarks.js draws it
 import { GARRISON_TOWER, GARRISON_TOWER_HOUSES } from './garrisontower.js'; // w233008125 has no row in buildings.json: landmarks.js draws it
 import { BUZZA_TOWER } from './buzzatower.js'; // w241992149 has no row in buildings.json: landmarks.js draws it
 import { CLAREMONT } from './claremont.js';
@@ -187,6 +189,9 @@ import { TOWNSHILL_HOUSE } from './townshill.js';
 import { GLEN_HOUSE } from './glen.js';
 import { COMMUNITY_CENTRE } from './communitycentre.js';
 import { SEASPRAY_TRESCO } from './seaspraytresco.js';
+import { NEW_GRIMSBY_SHEDS } from './newgrimsbysheds.js';
+import { STONE_HOUSE_NEW_GRIMSBY } from './stonehousenewgrimsby.js';
+import { WHITE_TERRACE_NEW_GRIMSBY } from './whiteterracenewgrimsby.js';
 import { IVY_ROSE } from './ivyrose.js';
 import { DOLPHIN_COTTAGE } from './dolphincottage.js';
 import { DOLPHIN_TOWN } from './dolphintown.js';
@@ -224,6 +229,7 @@ import { JUST_HOME, PORTH, TERRACE_GARDEN } from './justhome.js';
 import { OCEAN_VIEW } from './oceanview.js';
 import { THE_MOORINGS } from './themoorings.js';
 import { SEA_GARDEN, by } from './seagarden.js';
+import { SEA_GARDEN_BARN } from './seagardenbarn.js';
 import { SEA_GARDEN_SLATE } from './seagardenslate.js';
 import { CORAL_PEARL } from './coralpearl.js';
 import { PEBBLE_ROW } from './pebblerow.js';
@@ -350,6 +356,7 @@ export const MADE = {
   ...BUZZA_STREET,
   ...BUZZA_TANK,
   ...GARRISON_PAVILION,
+  ...CROMWELLS_CASTLE,
   ...GARRISON_TOWER,
   ...WOOLPACK_GUN,
   ...WOOLPACK_LOOKOUT,
@@ -428,6 +435,8 @@ export const MADE = {
   493959657: by(PORTH),
   493959658: by(JUST_HOME, TERRACE_GARDEN),
   ...SEA_GARDEN,
+  ...SEA_GARDEN_BARN,
+  ...VICARAGE,
   ...SEA_GARDEN_SLATE,
   ...CORAL_PEARL,
   ...PEBBLE_ROW,
@@ -611,5 +620,6 @@ export const MADE = {
   ...AIRPORTFIRE,
   ...HILLFOOT,
   ...SEASPRAY_TRESCO,
+  ...WHITE_TERRACE_NEW_GRIMSBY, ...STONE_HOUSE_NEW_GRIMSBY, ...NEW_GRIMSBY_SHEDS,
   ...GLEN_HOUSE, ...COMMUNITY_CENTRE,
 };
