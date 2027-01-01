@@ -14,7 +14,7 @@ import { liveryFor } from '../boats/schema.js';
 import { DYE, mirror } from './close.js';
 import { VISITORS, steady } from './lifeboat.js';
 import MADE from './made/harbours.gen.js';
-import { HARBOURS, KINDS, atHome, lying } from './moorings.js';
+import { HARBOURS, KINDS, LEAD, atHome, lying } from './moorings.js';
 import { Risers } from './risers.js';
 import { companies, settle as lean, swing } from './swing.js';
 import GUESTS from './made/guests.gen.js';
@@ -95,8 +95,8 @@ export async function createHarbour(ctx, heightAt) {
   // A launch's strop, from her stem head down to the float ahead of her.
   const rope = new THREE.MeshStandardMaterial({ color: 0x8d8468, roughness: 0.9 }), floats = [0xe06a86, 0xe0621a].map((k) => mirror(new THREE.MeshStandardMaterial({ color: k, roughness: 0.4 }), ctx.env));
   const tether = (g, back) => {
-    const a = g.attributes.position, stem = new THREE.Vector3(0, 0, -99), o = new THREE.Group(); for (let i = 0; i < a.count; i++) if (Math.abs(a.getX(i)) < 0.35 && a.getZ(i) > stem.z) stem.z = a.getZ(i);
-    for (let i = 0; i < a.count; i++) if (Math.abs(a.getX(i)) < 0.35 && a.getZ(i) > stem.z - 0.4) stem.y = Math.max(stem.y, Math.min(2.2, a.getY(i)));
+    const a = g.attributes.position, stem = new THREE.Vector3(0, 0, -99), o = new THREE.Group(); for (let i = 0; i < a.count; i++) if (Math.abs(a.getX(i)) < 0.35 && a.getZ(i) > stem.z && a.getZ(i) < back - LEAD + 0.3) stem.z = a.getZ(i); // her hull's end, not a bowsprit's
+    for (let i = 0; i < a.count; i++) if (Math.abs(a.getX(i)) < 0.35 && Math.abs(a.getZ(i) - stem.z + 0.2) < 0.2) stem.y = Math.max(stem.y, Math.min(2.2, a.getY(i)));
     for (const side of [0.06, -0.06]) o.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[stem.y - 0.02, stem.z - 0.25, 1.6], [stem.y - 0.04, stem.z, 1], [stem.y * 0.55, stem.z + (back - stem.z) * 0.3, 0.6], [stem.y * 0.2, stem.z + (back - stem.z) * 0.68, 0.3], [0.1, back - 0.2, 0]].map(([y, z, k]) => new THREE.Vector3(side * k, y, z))), 14, 0.016, 6), rope));
     const ball = new THREE.Mesh(new THREE.LatheGeometry([[0, -0.3], [0.17, -0.25], [0.29, -0.09], [0.3, 0.04], [0.24, 0.2], [0.12, 0.31], [0.06, 0.36], [0.05, 0.44], [0, 0.45]].map(([x, y]) => new THREE.Vector2(x, y)), 18), floats[Math.round(back * 10) % 2]); ball.position.set(0, 0.08, back); ball.rotation.x = -0.5; o.add(ball); return o;
   };
