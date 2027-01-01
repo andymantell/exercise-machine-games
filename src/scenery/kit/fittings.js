@@ -506,3 +506,52 @@ export function armMast(m, f, { foot, head, o = 0, arm, r = 0.028, look = gloss(
   const w = { ...look, whole: true }, near = m.level > 1; m.mesh.bar(f.at(foot[0], o, foot[1]), f.at(head[0], o, head[1]), near ? r : r * 1.5, w, m.level > 2 ? 10 : 3); if (!near) return;
   if (arm) m.mesh.bar(f.at(arm[0], o, arm[2]), f.at(arm[1], o, arm[2]), r * 0.5, w, 6);
 }
+
+// A stone shield on a wall with a pointed foot, as Victorian fronts have for a date (the Town Hall, P465): its middle at u, from y0 (its point) to y1, `wide` across, `deep` proud of the wall at o. words: [name in lettering.py, foot, capitals' height, how wide] cut in it.
+export function dateShield(m, f, u, y0, y1, wide, { o = 0, deep = 0.12, look = of('concrete', 0x9a8c77), ink = of('concrete', 0x5c5142), words = [] } = {}) {
+  const w = wide / 2, h = y1 - y0, line = [[u - w, y1], [u - w, y0 + h * 0.3], [u - w * 0.72, y0 + h * 0.17], [u - w * 0.2, y0 + h * 0.11], [u, y0], [u + w * 0.2, y0 + h * 0.11], [u + w * 0.72, y0 + h * 0.17], [u + w, y0 + h * 0.3], [u + w, y1]], q = o + deep;
+  m.flat(f, line.map(([a, y]) => [a, q, y]), [0, 1, 0], look); line.forEach(([a, y], i) => { const [b, z] = line[(i + 1) % line.length]; m.flat(f, [[a, o, y], [b, o, z], [b, q, z], [a, q, y]], [(a + b) / 2 - u, 0, (y + z) / 2 - (y0 + h * 0.5)], look); });
+  for (const [name, foot, high, across] of words) lettering(m, f, name, { mid: u, o: q + 0.004, y: foot, high, wide: across, look: ink });
+}
+
+// A small square sign on a grey steel post (P465, P1598), looking along the street both ways of o: its post from y up `high`; size: [wide, high] of the plate at its head.
+export function postSign(m, f, u, o, y, { high = 1.6, size = [0.24, 0.24], face = gloss(0xe0b020, 'cream'), look = gloss(0x7c8286, 'grey'), r = 0.032 } = {}) {
+  if (m.level < 1) return; m.mesh.bar(f.at(u, o, y - 0.2), f.at(u, o, y + high), r, look, m.level > 2 ? 10 : 5); m.box(f, u - size[0] / 2, u + size[0] / 2, o + r, o + r + 0.012, y + high - size[1] - 0.04, y + high - 0.04, face, { under: true, back: true });
+}
+
+// A black bollard with a ring of white near its head, as car parks have (P1599), at [u, o, y].
+export function plainBollard(m, f, u, o, y, { high = 0.95, r = 0.055, look = gloss(0x1f2123, 'black'), band = gloss(0xe6e7e4) } = {}) {
+  if (m.level < 1) return; const [x, , z] = f.at(u, o, 0), sides = m.level > 2 ? 12 : 5; m.mesh.lathe({ x, z, sides, rings: [[r, y - 0.2], [r, y + high - 0.03], [r * 0.8, y + high], [0.005, y + high + 0.005]], ...look }); if (m.level > 1) m.mesh.lathe({ x, z, sides, rings: [[r + 0.003, y + high * 0.8], [r + 0.003, y + high * 0.88]], ...band });
+}
+
+// A street litter bin: a fat black drum with a domed lid and an opening under it (by the Town Hall, P1598), at [u, o, y].
+export function drumBin(m, f, u, o, y, { high = 1.15, r = 0.27, look = gloss(0x232b28, 'black'), lid = gloss(0x1d3b2e, 'black'), line = gloss(0xb99a3c, 'cream') } = {}) {
+  if (m.level < 1) return; const [x, , z] = f.at(u, o, 0), sides = m.level > 2 ? 18 : 7, L = (rings, k) => m.mesh.lathe({ x, z, sides, rings, ...k }); L([[r * 0.94, y], [r, y + 0.06], [r, y + high * 0.72]], look); L([[r * 0.72, y + high * 0.72], [r * 0.72, y + high * 0.84]], of('render', 0x0f1110)); L([[r, y + high * 0.68], [r * 1.02, y + high * 0.72], [r * 0.7, y + high * 0.72]], look); L([[r * 1.02, y + high * 0.83], [r * 1.02, y + high * 0.88], [r * 0.8, y + high * 0.96], [r * 0.3, y + high], [0.01, y + high * 1.003]], lid); if (m.level > 2) { L([[r + 0.004, y + high * 0.3], [r + 0.004, y + high * 0.315]], line); for (const t of [0, 1.57, 3.14, 4.71]) m.mesh.bar([x + Math.cos(t) * r * 0.86, y + high * 0.7, z + Math.sin(t) * r * 0.86], [x + Math.cos(t) * r * 0.86, y + high * 0.85, z + Math.sin(t) * r * 0.86], 0.018, look, 5); }
+}
+
+const BLIND = of('boards', 0x2f5f4a);
+// A shop's folding blind of cloth over hoops (The Foredeck, P219): it swells out from the wall at y1 in three bends to `out` and falls to y0 in a scalloped, white-edged valance; its ends close like a fan from a hinge low on the wall. look: the cloth, top: the same where the sky has bleached it; words: [name in lettering.py, capitals' height, how wide], faded on its front.
+export function hoopedBlind(m, f, { u0, u1, y0, y1, o = 0.03, out = 0.45, fall = 0.14, look = BLIND, top = { ...look, color: look.color.map((v) => Math.min(255, v * 1.35)) }, edge = gloss(0xe6e8e2), words = null, ink = of('render', 0xaebfb4) }) {
+  const h = y1 - y0 - fall, low = y0 + fall, L = [[0, y1], [out * 0.55, y1 - h * 0.16], [out * 0.9, y1 - h * 0.48], [out, low]].map(([p, y]) => [o + p, y]), near = m.level > 2, both = (pts, dir, k) => { m.flat(f, pts, dir, k); if (m.level > 1) m.flat(f, pts.map(([u, p, y]) => [u, p - 0.006 * (dir[1] || 0), y - 0.006 * (dir[2] || 0)]), dir.map((v) => -v), { ...look, color: look.color.map((v) => v * 0.7) }); };
+  for (let i = 1; i < 4; i++) { const [a, y] = L[i - 1], [b, z] = L[i]; both([[u0, a, y], [u1, a, y], [u1, b, z], [u0, b, z]], [0, y - z, b - a], i < 3 ? top : look); for (const [s, u] of [[-1, u0], [1, u1]]) both([[u, o, low], [u, a, y], [u, b, z]], [s, 0, 0], look); }
+  if (near) { for (const u of [u0, u1]) for (const [p, y] of L) m.mesh.bar(f.at(u, o, low), f.at(u, p, y), 0.008, edge, 4); for (const [p, y] of L.slice(1)) m.mesh.bar(f.at(u0, p, y), f.at(u1, p, y), 0.006, edge, 4); }
+  m.box(f, u0, u1, o - 0.03, o + 0.05, y1, y1 + 0.06, edge, { under: true });
+  const hem = (g, a, b, q) => { if (!near) { m.flat(g, [[a, q, y0 + 0.03], [b, q, y0 + 0.03], [b, q, low], [a, q, low]], [0, 1, 0], look); return; } const n = Math.max(1, Math.round((b - a) / 0.19)), w = (b - a) / n; for (let i = 0; i < n; i++) { const P = Array.from({ length: 7 }, (_, k) => { const t = (Math.PI * k) / 6; return [a + w * (i + 0.5) - (Math.cos(t) * w) / 2, q, y0 + 0.055 - Math.sin(t) * 0.055]; }); for (const d of [1, -1]) m.flat(g, [[a + w * i, q, low], ...P, [a + w * (i + 1), q, low]], [0, d, 0], look); for (let k = 1; k < 7; k++) m.mesh.bar(g.at(...P[k - 1]), g.at(...P[k]), 0.009, edge, 4); } };
+  hem(f, u0, u1, o + out); for (const way of [-1, 1]) { const g = f.across(way > 0 ? u1 : u0, 0, way), s = way > 0 ? -1 : 1; hem(g, Math.min(s * o, s * (o + out)), Math.max(s * o, s * (o + out)), 0); }
+  if (words && near) { const [b, z] = L[2], [c, w] = L[3], g = f.at(0, c, 0), t = (c - b) / (z - w); const G = { at: (u, p, y) => f.at(u, c + p - (y - w) * t, y), t: f.t, n: f.n, x: g[0], z: g[2] }; lettering(m, G, words[0], { mid: (u0 + u1) / 2, o: 0.014, y: w + (z - w) * 0.3, high: words[1], wide: words[2], look: ink }); }
+}
+
+// A flat board hung out across the street from an iron arm, lettered on both faces: o0..o1 from the wall, y0..y1. words: [name in lettering.py, foot over y0, capitals' height, how wide, its look, how far off the middle]; draw(g, mid): anything else on a face, g its frame, `mid` the board's middle; arm: the height of the bar it hangs from, null for none.
+export function hungBoard(m, f, u, { o0, o1, y0, y1, thick = 0.035, face = of('boards', 0x3a2a22), edge = face, words = [], draw = null, arm = y1 + 0.12, iron = gloss(0x8b9092, 'grey'), ink = gloss(0xeeeee8) }) {
+  if (m.level < 1) return; m.box(f, u - thick / 2, u + thick / 2, o0, o1, y0, y1, edge, { under: true, back: true }); if (m.level < 2) return;
+  for (const way of [1, -1]) { const g = f.across(u, 0, way), s = way > 0 ? -1 : 1, a = Math.min(s * o0, s * o1), b = Math.max(s * o0, s * o1), q = thick / 2 + 0.003, mid = (a + b) / 2, e = 0.012; m.flat(g, [[a + e, q, y0 + e], [b - e, q, y0 + e], [b - e, q, y1 - e], [a + e, q, y1 - e]], [0, 1, 0], face); for (const [name, foot, high, wide, look = ink, off = 0] of words) lettering(m, g, name, { mid: mid + off, o: q + 0.003, y: y0 + foot, high, wide, look }); draw?.({ at: (x, o, y) => g.at(x, o + q + 0.003, y), t: g.t, n: g.n, x: g.x, z: g.z }, mid); }
+  if (arm !== null) { m.mesh.bar(f.at(u, 0, arm), f.at(u, o1 + 0.03, arm), 0.018, iron, 6); for (const o of [o0 + 0.08, o1 - 0.08]) m.mesh.bar(f.at(u, o, arm), f.at(u, o, y1), 0.006, iron, 4); }
+}
+
+// An old iron hand pump against a wall at u, its foot on y: a fluted stem under a domed cap, the spout towards you, the long handle bent down at its side (the Park's gateway, P401).
+export function handPump(m, f, u, o, y, { high = 0.98, iron = gloss(0x25282a, 'black') } = {}) {
+  const [x, , z] = f.at(u, o, 0), near = m.level > 2, k = high / 0.98; if (m.level < 2) return;
+  m.mesh.lathe({ x, z, sides: near ? 12 : 6, rings: [[0.14, 0], [0.14, 0.05], [0.07, 0.1], [0.065, 0.55], [0.09, 0.58], [0.09, 0.78], [0.1, 0.8], [0.06, 0.9], [0.015, 0.98]].map(([r, h]) => [r * k, y + h * k]), ...iron });
+  const line = (pts, r) => { for (let i = 1; i < pts.length; i++) m.mesh.bar(f.at(u + pts[i - 1][0] * k, o + pts[i - 1][1] * k, y + pts[i - 1][2] * k), f.at(u + pts[i][0] * k, o + pts[i][1] * k, y + pts[i][2] * k), r, iron, near ? 7 : 4); };
+  line([[0, 0.05, 0.68], [0, 0.2, 0.67], [0, 0.25, 0.58]], 0.03); line([[-0.04, 0, 0.88], [0.14, 0.02, 0.93], [0.25, 0.03, 0.82], [0.28, 0.04, 0.45]], 0.014);
+}

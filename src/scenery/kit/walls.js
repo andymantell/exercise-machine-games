@@ -1,12 +1,12 @@
 // Walls of a house: stone, boards, hung slates, piers, and plain ones with their openings; lower blocks and wings.
 import { blunt, hewn, fitted, oldwall } from '../hewn.js';
-import { ashlar, block, boulder, chance, ridge, shiplap, timber, corrugated, gutter } from '../kit.js';
+import { ashlar, block, boulder, chance, corrugated, ridge, shiplap, timber, gutter } from '../kit.js';
 import { Frame, lin, LOOK } from '../parts.js';
-import { granite, lichen, POINTING, slated } from '../recipes.js';
+import { granite, POINTING, slated, lichen } from '../recipes.js';
 import { LAYER } from '../textures.js';
-import { between, edged, flipped, gloss, hexes, lineAt, mirrored, of, outward, paint, tint } from './basics.js';
-import { crossSlope, lichenSlate, slatePitch } from './roofs.js';
-import { boardTrim, ledgesAndHeads } from './windows.js';
+import { between, flipped, gloss, hexes, lineAt, mirrored, of, outward, edged, paint, tint } from './basics.js';
+import { lichenSlate, slatePitch, crossSlope } from './roofs.js';
+import { ledgesAndHeads, boardTrim } from './windows.js';
 
 const BARE = hexes([0x8f8371, 0x7d7264, 0xa0917b, 0x857a6c, 0x9a8a72]);
 // A wall in a frame, of granite, of old masonry (`worn`, settings of `rubbleFace`) or one finish; `top` is [[u, y], ...] from left to right.
@@ -588,4 +588,32 @@ export function shieldStone(m, f, { u0, u1, y0, y1, numerals = '', look = of('co
 export function steppedCornice(m, f, { u0, u1, y0, y1, steps = [[0.08, 0], [0.2, 0.3], [0.3, 0.52], [0.42, 0.68]], breaks = [], proud = 0.12, turn = 0.4, look, looks = null, cope = look }) {
   const S = m.level > 1 ? steps : [[steps.at(-1)[0], 0.35]], H = y1 - y0, lay = (a, b, more) => S.forEach(([d, t], i) => { const top = y0 + H * (S[i + 1]?.[1] ?? 1), o = d + more; m.box(f, a - d, b + d, -turn, o, y0 + H * t, top, looks ? looks[i % looks.length] : look, { under: true, back: true }); });
   lay(u0, u1, 0); if (m.level > 0.5) for (const [a, b] of breaks) lay(a, b, proud); const d = S.at(-1)[0]; m.flat(f, [[u0 - d, d, y1 + 0.004], [u1 + d, d, y1 + 0.004], [u1 + d, -turn, y1 + 0.05], [u0 - d, -turn, y1 + 0.05]], [0, 0.1, 1], cope); if (m.level > 1) for (const [a, b] of breaks) m.flat(f, [[a - d, d + proud, y1 + 0.006], [b + d, d + proud, y1 + 0.006], [b + d, 0, y1 + 0.05], [a - d, 0, y1 + 0.05]], [0, 0.1, 1], cope);
+}
+
+const DRESSED = hexes([0x8f806b, 0x82745f, 0x9a8b76, 0x776a58, 0x8a7a64]);
+const ofTone = (tones, n) => ({ layer: LAYER.concrete, color: tones[Math.floor(chance(n * 3.1) * tones.length)].map((v) => v * (0.86 + 0.24 * chance(n * 1.7))) });
+// A broken face laid on a dressed stone, close to: a..b by y..z of frame g, its foot at o.
+const brokenFace = (m, g, a, b, o, y, z, look, seed) => { if (m.level < 3 || b - a < 0.05) return; const [x, , w] = g.at(0, o, 0); hewn(m, new Frame(x, w, ...g.t), blunt(a, b, y, z, seed, 0.55), look, { seed, out: 0.024, rough: 2, pale: 0.05, grow: 0, cell: 0.095 }); };
+// Dressed corner stones with broken faces, in even courses, long and short by turns, standing proud of both walls (the Town Hall, P465). The corner is at u on the face o = 0 of f, its front running `su` along, its side running back. high: a course; long, short: how far they reach; out: how proud.
+export function rockQuoins(m, f, u, su, { y0, y1, high = 0.35, long = 0.66, short = 0.36, out = 0.045, tones = DRESSED, seed = 1 }) {
+  if (m.level < 2) return; const n = Math.max(1, Math.round((y1 - y0) / high)), H = (y1 - y0) / n, { g, s } = outward(f, u, -su);
+  for (let i = 0; i < n; i++) {
+    const a = (i % 2 ? short : long) * (0.94 + 0.12 * chance(i * 3 + seed)), b = (i % 2 ? long : short) * (0.94 + 0.12 * chance(i * 7 + seed)), y = y0 + i * H + 0.005, z = y0 + (i + 1) * H - 0.005, look = ofTone(tones, i * 5.3 + seed), e = m.level > 2 ? out - 0.022 : out, p = u - su * e, q = u + su * a;
+    block(m, f, Math.min(p, q), Math.max(p, q), -b, e, y, z, look, { c: 0.016, back: true });
+    for (const [h, r, t] of [[f, p, q], [g, s * e, -s * b]]) brokenFace(m, h, Math.min(r, t) + 0.014, Math.max(r, t) - 0.014, e - 0.004, y + 0.014, z - 0.014, look, i * 3 + seed + (h === g ? 50 : 0));
+  }
+}
+
+// A band of long stones with broken faces across a wall from u0 to u1 (a string course, or a plinth): y0 to y1, `out` proud of the wall at o = 0; long: [shortest, longest] stone.
+export function rockCourse(m, f, u0, u1, y0, y1, { out = 0.07, long = [0.4, 0.95], tones = DRESSED, seed = 1, skip = [] } = {}) {
+  const spans = []; let a = u0; for (const [p, q] of [...skip].sort((x, y) => x[0] - y[0])) { if (p > a) spans.push([a, p]); a = Math.max(a, q); } if (a < u1) spans.push([a, u1]);
+  for (const [p, q] of spans) { if (m.level < 3) { m.box(f, p, q, -0.02, out, y0, y1, ofTone(tones, 1), { under: true }); continue; } for (let u = p, i = 0; u < q - 0.02; i++) { let w = long[0] + (long[1] - long[0]) * chance(i * 2.9 + seed + p); if (q - u - w < long[0] * 0.6) w = q - u; const look = ofTone(tones, i * 4.7 + seed); block(m, f, u + 0.003, u + w - 0.003, -0.02, out - 0.024, y0, y1, look, { c: 0.014 }); brokenFace(m, f, u + 0.016, u + w - 0.016, out - 0.028, y0 + 0.014, y1 - 0.014, look, i * 7 + seed * 3); u += w; } }
+}
+
+// A moulded cornice across a front from u0 to u1: a fillet, a sloping bed and a deep upper slab, `out` proud at its top, lichen on what the rain reaches. It returns a little round both ends.
+export function stoneCornice(m, f, u0, u1, y0, y1, { out = 0.3, look = of('concrete', 0x8c7e69), grown = of('concrete', 0x9a906f), seed = 1 } = {}) {
+  const h = y1 - y0, a = y0 + h * 0.28, b = y0 + h * 0.56, c = y0 + h * 0.9, in1 = out * 0.3;
+  m.box(f, u0, u1, 0, in1, y0, a, look, { under: true }); m.flat(f, [[u0, in1, a], [u1, in1, a], [u1, out * 0.9, b], [u0, out * 0.9, b]], [0, 1, -1], look); for (const [s, u] of [[-1, u0], [1, u1]]) m.flat(f, [[u, 0, a], [u, in1, a], [u, out * 0.9, b], [u, 0, b]], [s, 0, 0], look);
+  const n = m.level > 2 ? Math.max(1, Math.round((u1 - u0) / 1.15)) : 1; for (let i = 0; i < n; i++) { const p = u0 + ((u1 - u0) * i) / n, q = u0 + ((u1 - u0) * (i + 1)) / n, t = n > 1 ? 0.9 + 0.16 * chance(i * 5.3 + seed) : 1; block(m, f, p + 0.002, q - 0.002, 0, out, b, c, { ...look, color: look.color.map((v) => v * t) }, { c: 0.014, back: true }); }
+  m.flat(f, [[u0, out, c - 0.002], [u1, out, c - 0.002], [u1, 0, y1], [u0, 0, y1]], [0, 0.3, 1], grown);
 }
