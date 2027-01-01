@@ -562,8 +562,8 @@ export function blockedJambs(m, f, { u0, u1, y0, y1, tones, lintel, high = 0.36,
 }
 
 // A white sash at the back of a deep opening in a rendered wall, whose sides, head and ledge are painted `look` (the pink house on the Strand, P668, P207). h: the hole, left bare by its wall; deep: how far back the sash stands.
-export function paintedReveal(m, f, { u0, u1, y0, y1 }, look, { deep = 0.16, sash = gloss(0xeeefec) } = {}) {
-  const D = -deep; m.window(f, D, boxSash(u0 + 0.05, u1 - 0.02, y0 + 0.12, y1 - 0.01, 2, { paint: sash, frame: 0.085 })); if (m.level < 1) return;
+export function paintedReveal(m, f, { u0, u1, y0, y1 }, look, { deep = 0.16, sash = gloss(0xeeefec), across = 2, style } = {}) {
+  const D = -deep; m.window(f, D, boxSash(u0 + 0.05, u1 - 0.02, y0 + 0.12, y1 - 0.01, across, { paint: sash, frame: 0.085, style })); if (m.level < 1) return;
   for (const [u, s] of [[u0 + 0.004, 1], [u1 - 0.004, -1]]) m.flat(f, [[u, 0.01, y0], [u, D - 0.01, y0], [u, D - 0.01, y1], [u, 0.01, y1]], [s, 0, 0], look); m.box(f, u0, u0 + 0.06, D - 0.05, D + 0.02, y0, y1, look); m.flat(f, [[u0, 0, y1 - 0.004], [u1, 0, y1 - 0.004], [u1, D, y1 - 0.004], [u0, D, y1 - 0.004]], [0, 0, -1], look);
   m.box(f, u0, u1, D - 0.05, D + 0.03, y0, y0 + 0.13, look); m.box(f, u0 - 0.07, u1 + 0.07, D, 0.07, y0 - 0.06, y0 + 0.01, look, { under: true });
 }
@@ -593,6 +593,37 @@ export function plankDoors(m, f, { u0, u1, y0, y1, o = 0, deep = 0.08, leaves = 
   if (trim && m.level > 1) { const w = trim.w; for (const [a, b, p, q] of [[u0 - w, u0, y0, y1 + w], [u1, u1 + w, y0, y1 + w], [u0, u1, y1, y1 + w]]) block(m, f, a, b, o, o + 0.045, p, q, trim.look, { c: 0.004 }); }
   if (near && bolt) { const [a, b, y] = bolt; m.mesh.bar(f.at(a, d + T + 0.02, y), f.at(b, d + T + 0.02, y), 0.011, DOORIRON, 8); for (const u of [a + 0.06, b - 0.06]) block(m, f, u - 0.02, u + 0.02, d + T, d + T + 0.034, y - 0.025, y + 0.025, DOORIRON, { c: 0.003 }); } if (near && pull) block(m, f, pull[0] - 0.018, pull[0] + 0.018, d + T, d + T + 0.035, pull[1] - 0.07, pull[1] + 0.07, DOORIRON, { c: 0.006 });
 }
+
+// A smooth band of cut stone round a square opening h ({ u0, u1, y0, y1 }) in a rough wall: one long lintel, one sill, a tall stone each side, their inner edges cut back at a slant, and their sides going `deep` into the wall (the Masonic Hall, P1144).
+// Give the wall the hole `bandHole(h, how)` and set the window at -deep yourself. over, side, foot: how broad the band is; chamfer: the slant's width; out: how far it stands from the wall.
+export function stoneBand(m, f, h, { over = 0.24, side = 0.24, foot = 0.24, deep = 0.3, out = 0.022, chamfer = 0.05, tones = [0xb3a68f, 0xaa9d87, 0xbaad97], seed = 1 } = {}) {
+  const { u0, u1, y0, y1 } = h, T = shades(tones), look = (i) => ({ layer: LAYER.concrete, color: T[Math.floor(chance(seed + i * 2.3) * T.length)].map((v) => v * (0.94 + 0.12 * chance(seed + i))) }), c = m.level > 1 ? chamfer : 0, q = (p, n, k) => m.flat(f, p, n, k), e = m.level > 2 ? 0.004 : 0;
+  [[u0, -1], [u1, 1]].forEach(([u, s], i) => { const a = u + s * c, b = u + s * side, k = look(i); q([[a, out, y0 + e], [b, out, y0 + e], [b, out, y1 - e], [a, out, y1 - e]], [0, 1, 0], k); if (c) q([[a, out, y0 - c], [u, out - c, y0], [u, out - c, y1], [a, out, y1 + c]], [-s, 1, 0], k); q([[u, out - c, y0], [u, -deep, y0], [u, -deep, y1], [u, out - c, y1]], [-s, 0, 0], k); if (c) q([[b, 0, y0], [b, out, y0], [b, out, y1], [b, 0, y1]], [s, 0, 0], k); });
+  [[y1, 1, over, look(3)], [y0, -1, foot, look(4)]].forEach(([y, s, w, k]) => { const a = y + s * c, b = y + s * w, l = u0 - side, r = u1 + side, L = u0 - c, R = u1 + c; q([[l, out, b], [r, out, b], [r, out, a], [l, out, a]], [0, 1, 0], k); if (c) for (const [x, z] of [[l, L], [R, r]]) q([[x, out, y], [z, out, y], [z, out, a], [x, out, a]], [0, 1, 0], k); if (c) q([[L, out, a], [R, out, a], [u1, out - c, y], [u0, out - c, y]], [0, 1, -s], k); q([[u0, out - c, y], [u1, out - c, y], [u1, -deep, y], [u0, -deep, y]], [0, 0, -s], k); if (c) q([[l, 0, b], [r, 0, b], [r, out, b], [l, out, b]], [0, 0, s], k); });
+}
+// The hole in the wall for a `stoneBand` round h, with the same settings.
+export const bandHole = (h, { over = 0.24, side = 0.24, foot = 0.24, deep = 0.3 } = {}) => ({ u0: h.u0 - side, u1: h.u1 + side, y0: h.y0 - foot, y1: h.y1 + over, style: null, sill: false, deep });
+
+// The same band round a doorway with an arched head p (`roundArch`, its `holes` the wall's): a tall smooth stone up each side on a foot that stands out, and a few long ones round the head (the Masonic Hall, P1144). ring: how broad; feet: { high, out, wide, look } or null.
+export function stoneArch(m, f, p, { ring = 0.26, deep = 0.35, out = 0.03, chamfer = 0.06, tones = [0xb3a68f, 0xaa9d87, 0xbaad97], stones = 5, feet = null, seed = 1 } = {}) {
+  const n = m.level > 2 ? 10 : 4, c = m.level > 1 ? chamfer : 0, T = shades(tones), look = (i) => ({ layer: LAYER.concrete, color: T[Math.floor(chance(seed + i * 2.3) * T.length)].map((v) => v * (0.94 + 0.12 * chance(seed + i))) }), line = (w) => { const a = p.arc(n, w); return [[p.c - p.r - w, p.foot], ...(a[0][0] > a.at(-1)[0] ? [...a].reverse() : a), [p.c + p.r + w, p.foot]]; }, A = line(0), B = line(c), C = line(ring);
+  for (let i = 1; i < A.length; i++) {
+    const k = look(i === 1 ? 0 : i === A.length - 1 ? 1 : 2 + Math.floor(((i - 2) / (A.length - 3)) * stones)), j = i - 1, n1 = [p.c - (A[i][0] + A[j][0]) / 2, 0, i === 1 || i === A.length - 1 ? 0 : p.spring - (A[i][1] + A[j][1]) / 2], up = ([u, y], o) => [u, o, y];
+    m.flat(f, [up(B[j], out), up(B[i], out), up(C[i], out), up(C[j], out)], [0, 1, 0], k); if (c) m.flat(f, [up(A[j], out - c), up(A[i], out - c), up(B[i], out), up(B[j], out)], [n1[0], 0.6, n1[2]], k); m.flat(f, [up(A[j], out - c), up(A[i], out - c), up(A[i], -deep), up(A[j], -deep)], n1, k); if (c) m.flat(f, [up(C[j], 0), up(C[i], 0), up(C[i], out), up(C[j], out)], n1.map((v) => -v), k);
+  }
+  if (feet && m.level > 0.5) for (const s of [-1, 1]) { const a = p.c + s * (p.r - 0.005), b = p.c + s * (p.r + ring + (feet.wide ?? 0.12)); block(m, f, Math.min(a, b), Math.max(a, b), -deep, out + (feet.out ?? 0.05), p.foot - 0.3, p.foot + feet.high, feet.look, { c: 0.05 }); }
+}
+
+// A run of n lights close under the eaves between deep stone posts, over one long sill (the Masonic Hall, P1144): plain white frames set far back. Give the wall the hole `runHole(r)`. post: how wide each stone is; deep: how far back the glass is; band: how high the sill's face is.
+export function lightRun(m, f, { u0, u1, y0, y1, n, post = 0.2, deep = 0.3, band = 0.2, out = 0.03, tones = [0xbfb29c, 0xb5a892, 0xc8bba6], paint = SASH_WHITE, seed = 1 }) {
+  const T = shades(tones), look = (i) => ({ layer: LAYER.concrete, color: T[Math.floor(chance(seed + i * 2.9) * T.length)].map((v) => v * (0.93 + 0.14 * chance(seed + i))) }), w = (u1 - u0 + post) / n, near = m.level > 2;
+  if (m.level < 1) { m.window(f, 0.02, { u0, u1, y0, y1, style: n, look: look(0), frame: post * 0.6 }); return; }
+  for (let i = 0; i < n; i++) { const a = u0 + w * i, b = a + w - post; m.window(f, -deep + 0.04, { u0: a, u1: b, y0, y1, style: { split: [] }, make: 'casement', paint, frame: 0.05, ajar: false, sill: false }); if (i < n - 1) near ? block(m, f, b, b + post, -deep, 0.012, y0, y1, look(i), { c: 0.012 }) : m.box(f, b, b + post, -deep, 0.012, y0, y1, look(i)); }
+  const k = near ? Math.max(1, Math.round((u1 - u0) / 1.3)) : 1; for (let i = 0; i < k; i++) { const a = u0 - 0.1 + ((u1 - u0 + 0.2) * i) / k, b = u0 - 0.1 + ((u1 - u0 + 0.2) * (i + 1)) / k - (near ? 0.006 : 0); m.box(f, a, b, -deep, out, y0 - band, y0, look(i + 20), { under: true }); }
+  for (const [u, s] of [[u0, 1], [u1, -1]]) m.flat(f, [[u + s * 0.004, 0, y0], [u + s * 0.004, -deep, y0], [u + s * 0.004, -deep, y1], [u + s * 0.004, 0, y1]], [s, 0, 0], look(s + 9));
+}
+// The hole in the wall for a `lightRun`.
+export const runHole = ({ u0, u1, y0, y1, deep = 0.3 }) => ({ u0, u1, y0, y1, style: null, sill: false, deep });
 
 const HOOD_STONE = shades([0x8a7c68, 0x7e705d, 0x96876f]);
 const outline = (p, n, d, foot) => [[p.c + p.r + d, foot], ...p.arc(n, d), [p.c - p.r - d, foot]]; // up one side of an arched opening, over and down the other, d outside it
