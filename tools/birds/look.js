@@ -1,0 +1,14 @@
+// The birds by themselves, to judge their shapes: tools/birds/look.html?show=stand&level=2&kinds=herring,shag&from=side with `npm run dev` running. shot: node tools/birds/look.cjs OUT.png "show=stand"
+import * as THREE from 'three';
+import { KINDS } from '../../src/scenery/bird-shapes.js';
+import { Flock } from '../../src/scenery/bird-look.js';
+
+const q = new URLSearchParams(location.search), show = q.get('show') ?? 'stand', level = +(q.get('level') ?? 2), kinds = (q.get('kinds') ?? Object.keys(KINDS).join()).split(','), from = q.get('from') ?? 'side', young = +(q.get('young') ?? 0), list = (k, d) => (q.get(k) ?? d).split(',').map(Number);
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(innerWidth, innerHeight); r.toneMapping = THREE.ACESFilmicToneMapping; document.body.append(r.domElement);
+const s = new THREE.Scene(); s.background = new THREE.Color(from === 'under' ? 0x86a9c8 : 0x7d8f8c); const sun = new THREE.DirectionalLight(0xfff0dd, 2.8); sun.position.set(...list('sun', '0.6,1,0.5')); s.add(sun, new THREE.HemisphereLight(0xbcd2ea, 0x8a8472, 1.7));
+const wing = list('wing', '0.12,0.05,0,0'), body = list('body', show === 'fly' ? '0,0,1.62,0' : '0,0,0,0'), tail = [...list('tail', '0,1'), young, 1], step = +(q.get('step') ?? (show === 'stand' ? 0.62 : 1.25)), cols = Math.min(kinds.length, +(q.get('cols') ?? 3)), rows = Math.ceil(kinds.length / cols), M = new THREE.Matrix4(), turn = +(q.get('turn') ?? 0);
+const at = { side: [1, 0.12, 0], front: [0.25, 0.1, 1], quarter: [0.8, 0.35, 0.7], top: [0, 1, 0.001], under: [0.15, -1, 0.1], back: [0.5, 0.4, -1] }[from], eye = new THREE.Vector3(...at).normalize(), c = new THREE.OrthographicCamera(), right = new THREE.Vector3(), up = new THREE.Vector3();
+c.position.copy(eye.clone().multiplyScalar(20)); c.up.set(0, 1, from === 'top' || from === 'under' ? 1 : 0); c.lookAt(0, 0, 0); c.updateMatrixWorld(); right.setFromMatrixColumn(c.matrixWorld, 0); up.setFromMatrixColumn(c.matrixWorld, 1);
+kinds.forEach((k, i) => { const f = new Flock(k, show, level, 1), x = (i % cols) - (cols - 1) / 2, y = (rows - 1) / 2 - Math.floor(i / cols); M.makeRotationFromEuler(new THREE.Euler(+(q.get('pitch') ?? 0), turn, 0, 'YXZ')).setPosition(right.clone().multiplyScalar(x * step * 1.15).addScaledVector(up, y * step * 0.95)); f.begin(); f.add(M, wing, body, tail); f.end(); s.add(f.mesh); console.log(k, show, level, f.mesh.geometry.index.count / 3); });
+const h = rows * step * 0.95 * (+(q.get('zoom') ?? 1)), w = (h * innerWidth) / innerHeight; Object.assign(c, { left: -w / 2, right: w / 2, top: h / 2, bottom: -h / 2, near: 0.1, far: 50 }); const [ox, oy] = list('pan', '0,0'); c.position.addScaledVector(right, ox).addScaledVector(up, oy); c.updateProjectionMatrix();
+r.render(s, c); window.__ready = true;
