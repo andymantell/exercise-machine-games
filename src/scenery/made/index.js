@@ -5,6 +5,8 @@ import { LOBSTER_OYSTER } from './lobsteroyster.js';
 import { AGNES_NEW_HOUSES } from './agnesnewhouses.js';
 import { OLD_LANE } from './oldlane.js';
 import { PERIGLIS_COTTAGE } from './perigliscottage.js';
+import { BULBSHOP } from './bulbshop.js';
+import { COVEAN_COTTAGE } from './coveancottage.js';
 import { THE_BARN } from './thebarn.js';
 import { THE_LOOKOUT } from './thelookout.js';
 import { LONGSTONE_TERRACE } from './longstoneterrace.js';
@@ -61,6 +63,8 @@ import { MOONROCK } from './moonrock.js';
 import { BRYHER_POST } from './bryherpost.js';
 import { VINE_CAFE } from './vinecafe.js';
 import { VINE_LANE } from './vinelane.js';
+import { BRYHER_SHORE } from './bryhershore.js';
+import { BRYHER_TOWN_HILL } from './bryhertownhill.js';
 import { MOONROCK_HOUSES } from './moonrockhouses.js';
 import { SOLEIL_BEACH } from './soleilbeach.js';
 import { RED_ROOF } from './redroof.js';
@@ -410,6 +414,8 @@ export const MADE = {
   ...BRYHER_POST,
   ...VINE_CAFE,
   ...VINE_LANE,
+  ...BRYHER_SHORE,
+  ...BRYHER_TOWN_HILL,
   ...MOONROCK_HOUSES,
   ...LEUMEAH,
   ...SANTAMANA,
@@ -450,6 +456,8 @@ export const MADE = {
   ...VERONICA_LODGE,
   ...OLD_LANE,
   ...PERIGLIS_COTTAGE,
+  ...BULBSHOP,
+  ...COVEAN_COTTAGE,
   ...LANE_COTTAGES,
   ...CONNEMARA_COTTAGE,
   ...MASONIC_HALL,

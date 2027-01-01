@@ -539,6 +539,14 @@ export function livingRoof(m, f, { u0, u1, o0, o1, y, tones = [0x62633b, 0x69673
   for (let i = 0; i < n; i++) for (let j = 0; j < k; j++) { const c = of('render', tones[fine ? Math.floor(chance(i * 5.1 + j * 2.9 + seed) * tones.length) : 0]); m.flat(f, [P(i, j), P(i + 1, j), P(i + 1, j + 1)], way, { ...c, whole: true }); m.flat(f, [P(i, j), P(i + 1, j + 1), P(i, j + 1)], way, { ...c, whole: true }); }
 }
 
+const SLAKED = [0xb9b29c, 0xa39b86, 0xc7c1ad, 0x8f8874].map((c) => of('concrete', c));
+// A hip between two slopes bedded in old white mortar with a broken edge, a row of pale lumps and slips no two alike (Covean Cottage, P630), from its head to its foot, both [u, o, y].
+export function mortaredHip(m, f, a, b, { wide = 0.16, seed = 1 } = {}) {
+  if (m.level < 2) return; const d = a.map((v, i) => b[i] - v), L = Math.hypot(...d), n = m.level > 2 ? Math.round(L / 0.1) : 1, l = Math.hypot(d[0], d[1]), side = [-d[1] / l, d[0] / l], at = (t, e, h) => [a[0] + d[0] * t + side[0] * e, a[1] + d[1] * t + side[1] * e, a[2] + d[2] * t + h];
+  for (let i = 0; i < n; i++) { const r = (k) => chance(seed + i * 3.1 + k * 7.7), t = i / n, v = (i + 0.94) / n, w = wide * (0.55 + 0.7 * r(1)), q = wide * (0.5 + 0.7 * r(2)), h = 0.045 + 0.05 * r(3), look = SLAKED[Math.floor(r(4) * 4)], p = [at(t, w, -0.05), at(v, w * 0.9, -0.05), at(v, 0.02, h), at(t, 0.02, h * 0.8)], s = [at(t, -q, -0.05), at(v, -q * 0.9, -0.05), at(v, 0.02, h), at(t, 0.02, h * 0.8)];
+    m.flat(f, p, [side[0], side[1], 1], look); m.flat(f, s, [-side[0], -side[1], 1], tint(look, i)); m.flat(f, [at(v, w * 0.9, -0.05), at(v, 0.02, h), at(v, -q * 0.9, -0.05)], [d[0], d[1], 0], tint(look, i, 0.5)); }
+}
+
 const PALE_FELT = of('concrete', 0xb9bbb8), METAL_EDGE = gloss(0x70767b, 'grey');
 // A flat roof of pale felt from (u0, o0) to (u1, o1), its top at y, with a thin metal edge standing a little proud of the walls (Godolphin House, P43). sides: [front, back, left, right], those that have the edge; high: of the edge.
 export function edgedFelt(m, f, { u0, u1, o0, o1, y, look = PALE_FELT, edge = METAL_EDGE, high = 0.11, over = 0.04, sides = [true, true, true, true] }) {

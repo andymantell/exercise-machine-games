@@ -618,3 +618,16 @@ export function grainedStone(m, f, shape, around, up, tone, seed = 1, rough = 0.
   M.patch(P, N, C, U, T, LAYER.concrete);
 }
 const turnedFrame = (f, x, z, t) => { const c = Math.cos(t), s = Math.sin(t); return new Frame(x, z, f.t[0] * c - f.n[0] * s, f.t[1] * c - f.n[1] * s); };
+
+// Posts of split driftwood with a slack rope from head to head, along [u, o, foot] places (Covean Cottage, P254); high: of the posts, each a little its own.
+export function ropedPosts(m, f, line, { high = 0.95, r = 0.045, sag = 0.1, wood = 0x8a7d6b, rope = of('concrete', 0xb3a68c), seed = 1 } = {}) {
+  if (m.level < 1) return; const near = m.level > 2, tops = line.map(([u, o, y], i) => { const t = high * (0.88 + 0.24 * chance(seed + i)), e = 0.06 * (chance(seed + i * 3) - 0.5); m.mesh.bar(f.at(u, o, y - 0.1), f.at(u + e, o + e, y + t), r * (0.85 + 0.3 * chance(i + seed * 2)), timber(f, wood, 'y', i), near ? 7 : 4); return [u + e, o + e, y + t - 0.12]; }); if (m.level < 2) return;
+  for (let i = 1; i < tops.length; i++) { const [a, b] = [tops[i - 1], tops[i]], n = near ? 8 : 3, P = (t) => f.at(...a.map((v, k) => v + (b[k] - v) * t - (k === 2 ? 4 * sag * t * (1 - t) : 0))); for (let j = 0; j < n; j++) m.mesh.bar(P(j / n), P((j + 1) / n), near ? 0.011 : 0.014, rope, near ? 5 : 3); }
+}
+
+// A panel of trellis with a bowed head, as a fence has them, from u0 to u1 on a line at o: its edge and its crossed laths in the colour of `look`
+export function bowedTrellis(m, f, u0, u1, o, y0, y1, look) {
+  if (m.level < 2) { const wide = m.level > 0.5 ? 0.02 : 0.13; m.box(f, u0, u1, o - wide, o + wide, y0, m.level > 0.5 ? (y0 + y1) / 2 + 0.05 : y1, look, { back: true }); return; }
+  const L = u1 - u0, top = (u) => y0 + 0.14 + (y1 - y0 - 0.14) * Math.sin((Math.PI * (u - u0)) / L), n = 8, bar = (a, b, r) => m.mesh.bar(f.at(a[0], o, a[1]), f.at(b[0], o, b[1]), r, look, 4);
+  for (let i = 0; i < n; i++) { const a = u0 + (L * i) / n, b = a + L / n; bar([a, top(a)], [b, top(b)], 0.025); if (m.level > 2) { bar([a, y0], [b, top(b)], 0.012); bar([a, top(a)], [b, y0], 0.012); } } bar([u0, y0], [u1, y0], 0.02); bar([u0, y0 - 0.1], [u0, top(u0)], 0.03); bar([u1, y0 - 0.1], [u1, top(u1)], 0.03);
+}

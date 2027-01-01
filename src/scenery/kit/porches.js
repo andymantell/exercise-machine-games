@@ -7,7 +7,7 @@ import { LAYER } from '../textures.js';
 import { gloss, of, outward as side, between, hexes as tones, xz } from './basics.js';
 import { tubChair } from './furniture.js';
 import { outSlope, slatePitch } from './roofs.js';
-import { hungSlates, rubbleFace, sideWall as flank, post, GREY_RUBBLE as STONES } from './walls.js';
+import { hungSlates, sideWall as flank, post, GREY_RUBBLE as STONES, rubbleFace } from './walls.js';
 import { oakLight as oak, roundArch } from './windows.js';
 
 const WALL = of('render', 0xf1eee6);
@@ -374,4 +374,14 @@ export function archedPorch(m, f, { u, half, out, foot, floor = foot, eave, peak
   const n = m.level > 2 ? 8 : 3, w = 0.11, inner = p.arc(n), outer = p.arc(n, w), face = (q) => m.flat(g, q.map(([x, y]) => [x, 0.03, y]), [0, 1, 0], rim), deep = (q) => q; for (let i = 1; i < inner.length; i++) { face([inner[i - 1], inner[i], outer[i], outer[i - 1]]); const [c, d] = [inner[i - 1], inner[i]]; m.flat(g, deep([[c[0], 0.03, c[1]], [d[0], 0.03, d[1]], [d[0], -0.16, d[1]], [c[0], -0.16, c[1]]]), [u - (c[0] + d[0]) / 2, 0, spring - (c[1] + d[1]) / 2], rim); }
   for (const s of [-1, 1]) { const x = u + s * r; face([[x, floor], [x + s * w, floor], [x + s * w, spring], [x, spring]]); m.flat(g, [[x, 0.03, floor], [x, 0.03, spring], [x, -0.16, spring], [x, -0.16, floor]], [-s, 0, 0], rim); }
   m.box(f, a, b, 0, out + 0.25, foot, floor, step, { back: true }); // its floor, a step before it
+}
+
+// The glass wall of an old garden room, looked right through (Covean Cottage, P630, P254): white posts on a white sill, close to with nothing between them, as its glass can't be told from air, and glass from further off. posts: [[its middle, its width], ...] between u0 and u1;
+// y0, y1: the wall's top and the gutter's foot; vents: [[a, b, y], ...], lights in two halves with a bar at y. What stands in the room is the house's own.
+export function clearLights(m, f, o, { u0, u1, y0, y1, posts = [], vents = [], paint = WHITE, seed = 7 }) {
+  if (m.level < 2) { m.window(f, o, { u0, u1, y0, y1, style: posts.length + 1, look: paint }); return; }
+  if (m.level < 3) { glazing(m, f, o, { u0, u1, y0, top: [[u0, y1], [u1, y1]], at: posts.map(([u]) => u), look: paint, bare: true, seed }); return; }
+  const B = (a, b, p, q, c, d) => block(m, f, a, b, o + p, o + q, c, d, paint, { c: 0.006, back: true });
+  B(u0, u1, -0.1, 0.03, y0, y0 + 0.06); B(u0, u1, -0.08, 0.0, y1 - 0.06, y1); for (const [u, w] of [[u0 + 0.035, 0.07], ...posts, [u1 - 0.035, 0.07]]) B(u - w / 2, u + w / 2, -0.045, 0.005, y0 + 0.055, y1 - 0.055);
+  for (const [a, b, y] of vents) { B(a, b, -0.07, 0.012, y - 0.045, y + 0.045); for (const u of [a + 0.03, b - 0.03]) B(u - 0.03, u + 0.03, -0.05, 0.014, y + 0.045, y1 - 0.06); B(a, b, -0.05, 0.014, y1 - 0.11, y1 - 0.06); }
 }
