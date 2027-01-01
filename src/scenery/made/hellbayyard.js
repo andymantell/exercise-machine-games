@@ -78,6 +78,7 @@ const STONE = { ...OLD_RUBBLE, tones: hexes([0xc4ab86, 0xb59c7a, 0xcdb793, 0xa98
 export function terrace(m) {
   const line = [[-2492.6, -4831.2], ...(m.level < 2 ? ROUND.filter((_, i) => i % 7 === 0) : ROUND), [-2497.5, -4819.6]]; raisedRound(m, T, line, [-2495.4, -4824.6], LOW, HIGH, { stone: STONE, seed: 3 });
   for (const [u0, u1, o0, o1] of m.level < 1 ? [[0.9, 7.6, -8.2, 8.4]] : [[-0.6, 5.6, -8.2, 0], [0.9, 8.2, 0, 4.2], [3, 9.2, 4.2, 8.4]]) bigFlags(m, U, u0, u1, o0, o1, LOW, BUFF, { size: 0.6, square: true, seed: 7, deep: 0.9 });
+  if (m.level > 2) for (let z = MID[1] - 3.3; z < MID[1] + 3.2; z += 0.6) { const w = Math.sqrt(3.48 ** 2 - Math.max(Math.abs(z - MID[1]), Math.abs(z + 0.6 - MID[1])) ** 2); bigFlags(m, T, MID[0] - w, MID[0] + Math.max(w, 3.2), z, z + 0.6, HIGH + 0.012, BUFF, { size: 0.6, deep: 0.02, square: true, seed: 11 }); } // the upper floor's slabs, out to its rim
   if (m.level < 2) return; const q = Math.PI / 2, all = (t) => [t, t + q, t + 2 * q, t + 3 * q], near = m.level > 2;
   for (const [x, z, r, t] of [[-2503.6, -4824.5, 0.56, 0.4], [-2502.9, -4827.3, 0.55, 0.9], [-2501.7, -4829.5, 0.55, 0.2], [-2500.4, -4832.1, 0.5, 0.7]]) tubTable(m, T, x, z, LOW, { r, chairs: near ? all(t) : [t, t + 2 * q] });
   for (const [x, z, t] of [[-2500.9, -4825.3, 0.1], [-2500.4, -4828.2, -0.1], [-2500.6, -4822.8, 0.05]]) tubTable(m, T, x, z, LOW, { r: 0.4, square: true, turn: t, chairs: [0, 2 * q] });
