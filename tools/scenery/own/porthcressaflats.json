@@ -1397,6 +1397,7 @@
   {
    "for": "the pale edges of the promenade (kind paved would hide its concrete, which is the path)",
    "kind": "garden",
+   "over_rock": true,
    "colour": [
     0.3,
     0.29,
