@@ -101,6 +101,14 @@ export function dome(m, f, u0, u1, o0, o1, y, { up = 0.16, rise = 0.16, kerb = o
   for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const s = (i + 0.5) / n - 0.5, t = (j + 0.5) / n - 0.5; m.flat(f, [P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1)], [s * 0.9, t * 0.9, 1], look); }
 }
 
+const SKYGLASS = { layer: LAYER.render, color: lin(0xffffff), open: 7, door: 0, seed: 3, face: [0.6, 1], uv: () => [0.3, 0] };
+// A long low rooflight on a flat roof whose top is at y: a pale kerb all round and `n` panes side by side, falling a little towards o1 (the white house by Signal Rock, P54).
+export function longLight(m, f, u0, u1, o0, o1, y, { n = 5, up = 0.2, fall = 0.06, edge = 0.07, kerb = gloss(0xdcdcd8, 'white') } = {}) {
+  if (m.level < 1) return; block(m, f, u0, u1, Math.min(o0, o1), Math.max(o0, o1), y - 0.03, y + up - fall, kerb, { c: 0.01, back: true }); const s = Math.sign(o1 - o0), a = (o) => y + up + 0.01 - (fall * Math.abs(o - o0)) / Math.abs(o1 - o0), sheet = (p, q, i, j, h, look) => m.flat(f, [[p, i, a(i) + h], [q, i, a(i) + h], [q, j, a(j) + h], [p, j, a(j) + h]], [0, 0, 1], look);
+  sheet(u0, u1, o0, o1, 0, kerb); const w = (u1 - u0 - edge) / n; for (let k = 0; k < n; k++) sheet(u0 + edge + k * w, u0 + (k + 1) * w, o0 + s * edge, o1 - s * edge, 0.012, SKYGLASS);
+  m.flat(f, [[u0, o0, y], [u1, o0, y], [u1, o0, a(o0)], [u0, o0, a(o0)]], [0, -s, 0], kerb);
+}
+
 // A slope of slates down from a ridge that runs out (along o, at u) towards `w`, 1 or -1: top and foot are [how far from the ridge, y]; o0 and o1, its ends, may be sums of how far down it is, 0 to 1.
 export function crossSlope(m, f, u, w, top, foot, o0, o1, more) {
   const { g, s } = outward(f, u, w), run = Math.hypot(foot[0] - top[0], foot[1] - top[1]), at = (e) => (v) => s * (typeof e === 'number' ? e : e(v / run)), [left, right] = s > 0 ? [at(o0), at(o1)] : [at(o1), at(o0)]; slateSlope(m, g, { top, foot, left, right, ...more }); return { g, s };
