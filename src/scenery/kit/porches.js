@@ -1,8 +1,8 @@
 // What is built on to a house: porches, hoods, balconies, garden rooms, flat-roofed rooms, and sheds.
 import { fitted, oldwall } from '../hewn.js';
-import { block, chance, gutter, HALL, PAINTS, ridge, rolltiles, shiplap, timber } from '../kit.js';
+import { block, chance, glazing, gutter, HALL, PAINTS, ridge, rolltiles, shiplap, timber } from '../kit.js';
 import { Frame, lin, LOOK } from '../parts.js';
-import { granite, pantiles, POINTING } from '../recipes.js';
+import { granite, lichen, POINTING, slated, pantiles } from '../recipes.js';
 import { LAYER } from '../textures.js';
 import { gloss, of, outward as side, between, hexes as tones, xz } from './basics.js';
 import { tubChair } from './furniture.js';
@@ -158,4 +158,60 @@ export function tiledPorch(m, f, { u, half, out, y0, eave, peak, door, stone, ga
     if (fine) m.flat(f, [[u, out + over + 0.01, peak + 0.06], [u + way * (half + 0.13), out + over + 0.01, eave - 0.13 * k + 0.06], [u + way * (half + 0.13), out + over + 0.01, eave - 0.13 * k - 0.05], [u, out + over + 0.01, peak - 0.05]], [0, 1, 0], SLAB);
   }
   if (fine) m.mesh.bar(f.at(u, 0, peak + 0.06), f.at(u, out + over, peak + 0.06), 0.08, SLAB, 6);
+}
+
+const DECKING = [0x6f5845, 0x644e3c, 0x7a624e, 0x6b5442];
+// Square balusters between posts, under a flat rail: along `line` ([u, o] places), from the floor at y to `high` over it. gap: from one baluster to the next; posts: at most so far apart. From afar only what is wide enough is drawn.
+export function squareRails(m, f, line, y, { high = 0.97, gap = 0.125, posts = 1.15, tones = DECKING, post = 0.09 } = {}) {
+  const near = m.level > 2, step = near ? gap : m.level > 1 ? gap * 2 : 0.38, wide = m.level > 1 ? 0.05 : 0.055;
+  for (let i = 1; i < line.length; i++) {
+    const A = f.at(...line[i - 1], 0), B = f.at(...line[i], 0), g = new Frame(A[0], A[2], B[0] - A[0], B[2] - A[2]), L = Math.hypot(B[0] - A[0], B[2] - A[2]), n = Math.max(1, Math.round(L / posts)), b = near ? 0.021 : m.level > 1 ? 0.03 : 0.053, wood = (k, way) => timber(g, tones[Math.floor(chance(k * 3.3 + i) * tones.length)], way, k);
+    if (m.level < 1) { for (let k = 0; k <= n; k++) { const c = Math.min(L - 0.13, Math.max(0.13, (L * k) / n)); m.box(g, c - 0.13, c + 0.13, -0.05, 0.05, y, y + high, wood(1, 'y'), { back: true }); } continue; } // as much as the balusters hide, in pieces big enough to be drawn
+    m.box(g, 0, L, -wide, wide, y + high - (m.level > 1 ? 0.035 : 0.11), y + high, wood(1, 'u'), { under: true, back: true }); if (m.level > 1) { m.box(g, 0, L, -0.02, 0.02, y + high - 0.13, y + high - 0.06, wood(2, 'u'), { under: true, back: true }); m.box(g, 0, L, -0.02, 0.02, y + 0.07, y + 0.14, wood(3, 'u'), { under: true, back: true }); }
+    for (let k = 0; k <= n; k++) { const c = (L * k) / n; m.box(g, c - Math.max(post / 2, m.level > 1 ? 0 : 0.055), c + Math.max(post / 2, m.level > 1 ? 0 : 0.055), -post / 2, post / 2, y - 0.25, y + high + (near ? 0.03 : 0), wood(k + 5, 'y'), { back: true }); }
+    const q = Math.round(L / step); for (let k = 1; k < q; k++) { const c = (L * k) / q; m.box(g, c - b, c + b, -b, b, y + 0.1, y + high - 0.08, wood(k + 20, 'y'), { back: true }); }
+  }
+}
+
+// A raised floor of boards, each of `parts` a rectangle [u0, u1, o0, o1] of it, its top at y and a deep board round its edges; posts of `legs` ([u, o, foot]) under it, and braces ([u, o, y] to [u, o, y]). Rails: squareRails.
+export function raisedDeck(m, f, parts, y, { deep = 0.3, legs = [], braces = [], tones = DECKING, wide = 0.145 } = {}) {
+  const near = m.level > 2, skin = of('boards', tones[0]), DARK = of('render', 0x2a211b);
+  for (const [u0, u1, o0, o1] of parts) {
+    m.box(f, u0, u1, o0, o1, y - deep, y - 0.03, timber(f, tones[2], 'u', u0), { back: true }); m.flat(f, [[u0, o0, y - deep], [u1, o0, y - deep], [u1, o1, y - deep], [u0, o1, y - deep]], [0, 0, -1], DARK);
+    if (!near) { m.box(f, u0, u1, o0, o1, y - 0.03, y, skin, { back: true }); continue; }
+    const n = Math.max(1, Math.round((o1 - o0) / wide)), w = (o1 - o0) / n; for (let i = 0; i < n; i++) { const t = timber(f, tones[Math.floor(chance(i * 2.7 + u0) * tones.length)], 'u', i * 0.7), k = 0.9 + 0.2 * chance(i * 4.1 + u0); m.box(f, u0 - 0.015, u1 + 0.015, o0 + i * w + 0.003, o0 + (i + 1) * w - 0.003, y - 0.03, y, { ...t, color: t.color.map((v) => v * k) }, { back: true }); }
+  }
+  if (m.level > 0.5) legs.forEach(([u, o, foot], i) => m.box(f, u - 0.065, u + 0.065, o - 0.065, o + 0.065, foot, y - 0.03, timber(f, tones[i % tones.length], 'y', i), { back: true })); if (m.level > 1) braces.forEach(([a, b], i) => m.mesh.bar(f.at(...a), f.at(...b), 0.06, timber(f, tones[(i + 1) % tones.length], 'y', i), 4));
+}
+
+const ROOF_PANE = { ...PAINTS.navy, color: lin(0x5f757c), door: 30 };
+// A glass lean-to against a wall at o = 0 of `f` (P1088): glass in a white frame on three sides over a low wall, its roof of glass between bars falling from `top` to `low`. u0..u1 along the wall, `out` from it; dwarf: the low wall's height.
+export function glazedLean(m, f, { u0, u1, out, y0, dwarf, top, low, wall, look = PAINTS.white, bays = 4, foot = y0 - 0.5 }) {
+  const fine = m.level > 1, g = new Frame(f.at(0, out, 0)[0], f.at(0, out, 0)[2], ...f.t), y = (o) => top + ((low - top) * o) / out, sill = y0 + dwarf, cuts = (a, b, n) => Array.from({ length: n - 1 }, (_, i) => a + ((b - a) * (i + 1)) / n), rail = sill + (low - sill) * 0.72;
+  m.wall(g, { u0, u1, y0: foot, top: [[u0, sill], [u1, sill]], look: wall }); glazing(m, g, 0, { u0, u1, y0: sill, top: [[u0, low - 0.04], [u1, low - 0.04]], at: cuts(u0, u1, bays), rails: [rail], look, w: 0.06, seed: 41 });
+  for (const [u, way] of [[u0, -1], [u1, 1]]) { const s = side(f, u, way), [a, b] = [0, s.s * out].sort((p, q) => p - q), h = (v) => y(Math.abs(v)) - 0.04; m.wall(s.g, { u0: a, u1: b, y0: foot, top: [[a, sill], [b, sill]], look: wall }); glazing(m, s.g, 0, { u0: a, u1: b, y0: sill, top: [[a, h(a)], [b, h(b)]], at: cuts(a, b, 3), rails: [rail], look, w: 0.06, seed: 43 + way }); }
+  m.flat(f, [[u0 - 0.06, 0, top], [u1 + 0.06, 0, top], [u1 + 0.06, out + 0.1, y(out + 0.1)], [u0 - 0.06, out + 0.1, y(out + 0.1)]], [0, top - low, out], { ...ROOF_PANE, whole: true }); if (!fine) return;
+  for (const u of [u0 - 0.04, ...cuts(u0, u1, bays * 2), u1 + 0.04]) block(m, f, u - 0.022, u + 0.022, 0, out + 0.1, 0, 0.035, look, { way: ([a, o, h]) => [a, o, y(o) + h] }); block(m, f, u0 - 0.08, u1 + 0.08, out + 0.07, out + 0.13, y(out + 0.1) - 0.09, y(out + 0.1) + 0.03, look); block(m, f, u0 - 0.08, u1 + 0.08, 0, 0.06, top - 0.03, top + 0.07, look);
+}
+
+const LEADROLL = of('concrete', 0x3c3b3a), PORCH_SLATES = { slate: [0x6a6966, 0x5d5c5a, 0x757370, 0x52514f], growth: [0x8b887e, 0x7c7a70], wide: 0.2, gauge: 0.13, vary: 0.3 };
+// A glazed porch under a hipped roof of old slates that leans on the house: lights all round on a low rendered wall, a half-glazed door in one side beside the house, a few clay tiles where the roof meets the wall (Carron Farm, P838).
+// u0, u1, out: its plan; foot, sill, rail, head: heights of the ground, the low wall's top, the bar across the lights and the lights' top; eave, over: its roof's edge; top, crest: where the roof meets the wall, [from, to]; lights: how many in the front, the side with the door and the other; door: [side, 1 or -1, from, to along o, foot, head].
+export function hippedPorch(m, f, { u0, u1, out, foot, sill, rail, head, eave, over = 0.22, top, crest: [c0, c1], lights: [front, beside, blank], door: [way, d0, d1, d2, d3], wall = of('render', 0x8d8478), paint = WHITE, slates = PORCH_SLATES, tiles = of('render', 0xa8573c), seed = 1 }) {
+  const fine = m.level > 1, far = m.level < 1, W = out + over, low = eave - 0.02, LIGHT = (a, b, n) => Array.from({ length: n - 1 }, (_, i) => a + ((b - a) * (i + 1)) / n), flat = (a, b) => [[a, head], [b, head]];
+  const faces = [[f, out, u0, u1, front]]; for (const [u, s1] of [[u0, -1], [u1, 1]]) { const { g, s } = side(f, u, s1), a = s1 === way ? d1 : 0; faces.push([g, 0, Math.min(s * a, s * out), Math.max(s * a, s * out), s1 === way ? beside : blank]); }
+  for (const [g, o, a, b, n] of faces) {
+    m.wall(g, { u0: a, u1: b, o, y0: foot, top: [[a, sill], [b, sill]], look: wall });
+    if (far) m.window(g, o - 0.02, { u0: a, u1: b, y0: sill, y1: head, style: n, look: paint, paint }); else glazing(m, g, o, { u0: a, u1: b, y0: sill, top: flat(a, b), at: LIGHT(a, b, n), rails: [rail], look: paint, w: 0.07, seed: seed + a });
+    m.box(g, a, b, o - 0.05, o + 0.03, head, low, paint, { under: true });
+  }
+  { const { g, s } = side(f, way > 0 ? u1 : u0, way), a = Math.min(s * d0, s * d1), b = Math.max(s * d0, s * d1); m.box(g, Math.min(0, s * d1), Math.max(0, s * d1), -0.05, 0.03, d3, low, paint, { under: true }); m.box(g, Math.min(0, s * d0), Math.max(0, s * d0), -0.06, 0.02, foot, d3, paint);
+    if (fine) m.door(g, -0.06, { u0: a, u1: b, y0: d2, y1: d3, kind: 'twin', look: paint, frame: paint, step: false, metal: BLACK, lock: s > 0 ? 'right' : 'left' }); else m.window(g, -0.03, { u0: a, u1: b, y0: d2, y1: d3, style: 'door', leaf: 'twin', paint }); }
+  // the roof: one slope out, one to each side, from the short ridge on the wall
+  const slope = (g, t, e, l, r, n) => { if (fine) slated(m, g, { left: l, right: r, top: t, foot: e, grown: lichen({ ridge: 0.2, all: 0.1, seed: n }), ...slates, seed: n }); else m.flat(g, [[l(0), ...t], [r(0) + 0.001, ...t], [r(1e9), ...e], [l(1e9), ...e]], [0, 0.6, 1], { ...of('slate', slates.slate[0]), whole: true }); };
+  const along = (t, e, a, b) => { const run = Math.hypot(e[0] - t[0], e[1] - t[1]); return (v) => a + (b - a) * Math.min(1, v / run); };
+  { const t = [0.01, top], e = [W, eave]; slope(f, t, e, along(t, e, c0, u0 - over), along(t, e, c1, u1 + over), seed); }
+  for (const [c, u, s1] of [[c0, u0 - over, -1], [c1, u1 + over, 1]]) { const { g, s } = side(f, c, s1), t = [0, top], e = [Math.abs(u - c), eave], z = along(t, e, 0, s * W), o = () => 0; slope(g, t, e, s > 0 ? o : z, s > 0 ? z : o, seed + 5 + s1); if (fine) m.mesh.bar(f.at(c, 0.03, top + 0.03), f.at(u, W, eave + 0.05), 0.04, LEADROLL, 6); }
+  m.flat(f, [[u0 - over, 0, eave - 0.03], [u1 + over, 0, eave - 0.03], [u1 + over, W, eave - 0.03], [u0 - over, W, eave - 0.03]], [0, 0, -1], paint); if (m.level > 0.5) for (const [a, b, p, q] of [[u0 - over, u1 + over, W - 0.03, W], [u0 - over, u0 - over + 0.03, 0, W], [u1 + over - 0.03, u1 + over, 0, W]]) m.box(f, a, b, p, q, eave - 0.07, eave + 0.025, paint, { under: true, back: true });
+  if (fine) for (let i = 0, n = Math.max(1, Math.round((c1 - c0) / 0.36)), w = (c1 - c0) / n; i < n; i++) m.mesh.bar(f.at(c0 + i * w + 0.01, 0.04, top + 0.05), f.at(c0 + (i + 1) * w - 0.005, 0.04, top + 0.05 + 0.01 * (i % 2)), 0.085, i % 3 === 1 ? wash(tiles, 1.15) : tiles, m.level > 2 ? 10 : 5);
 }

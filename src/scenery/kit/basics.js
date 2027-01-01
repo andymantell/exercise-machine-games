@@ -48,3 +48,5 @@ export const edged = (c) => (m, f, ...q) => (m.level > 2 ? block(m, f, ...q, { c
 export const sheet = (m, look) => (g, w) => m.wall(g, { ...w, look });
 // A house out of the functions that draw it, for made/index.js: { 112233: built(walls, roof, garden) }.
 export const built = (...draw) => (mesh, level, b, Make = Maker) => { const m = new Make(mesh, level); for (const d of draw) d(m); };
+// The same drawing set `by` metres higher: for a house whose roofs and ground were measured from two different levels.
+export const raised = (by, ...draw) => (m) => { const p = m.mesh.position, from = p.length; for (const d of draw) d(m); for (let i = from + 1; i < p.length; i += 3) p[i] += by; };

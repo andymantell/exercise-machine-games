@@ -139,7 +139,9 @@
    2
   ]
  ],
- "hedges": [
+ "hedgesGone": [{"line": [[378.5, -445], [401.5, -441]], "within": 1.8}],
+  "hedges": [
+    [[378.2, -446, 1.6, 1.3], [388.1, -444.25, 1.6, 1.3], [401.9, -441.8, 1.6, 1.3]],
   [
    [
     "B",
@@ -1365,7 +1367,11 @@
    4
   ]
  ],
- "pathsGone": [
+ "paths": [
+    [2, 2.6, [374, -441], [388, -438], [411.6, -432.9], [420, -431], [434.7, -426.9], [449, -423], [467.6, -416.6], [481.5, -412]],
+    [2, 2.4, ["G", -3, 1.2], ["G", 13, 1.2]]
+  ],
+  "pathsGone": [
   [
    2,
    6,
@@ -1389,8 +1395,9 @@
  ],
  "ground": [
   {
-   "for": "the promenade, pale concrete, and the paving before the glass-fronted house",
-   "kind": "paved",
+   "for": "the pale edges of the promenade (kind paved would hide its concrete, which is the path)",
+   "kind": "garden",
+   "over_rock": true,
    "colour": [
     0.3,
     0.29,

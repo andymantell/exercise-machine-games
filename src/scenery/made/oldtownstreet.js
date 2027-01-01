@@ -61,7 +61,7 @@ function part(m, f, { a, b, mid, top, front, back, foot = FOOT, how, look, holes
 }
 
 // ---- the pavement along the row: tar from the walls to a kerb of sea-worn stones, each as it came
-const KERB = [[-10.5, -1.5], [-7.8, -0.3], [-4.8, 1.15], [-2.2, 1.85], [-0.6, 1.98], [2.7, 2.1], [8.8, 2.42], [14, 2.3], [18.6, 1.75], [23, 1.05], [27.1, 0.62], [30.2, 0.42], [34, -0.4]], level = (u) => (u < 0 ? 3.83 - u * 0.03 : u < 20 ? 3.83 - 0.003 * u : 3.77 + (u - 20) * 0.004), wallLine = (u) => (u < -3.4 ? -1.35 + (u + 5) * 0.1 : u < 0 ? -0.15 : u < 15.1 ? 0 : (u - 15.06) * -0.11);
+const KERB = [[-13.08, -0.53], [-12.37, -0.1], [-11.48, 0.39], [-10.38, 0.91], [-9.1, 1.49], [-7.71, 2.08], [-6.37, 2.5], [-4.74, 2.64], [-2.66, 2.34], [-0.6, 2.12], [2.7, 2.1], [8.8, 2.42], [14, 2.3], [18.6, 1.75], [23, 1.05], [27.1, 0.62], [30.2, 0.42], [34, -0.4]], level = (u) => (u < 0 ? Math.min(3.83 - u * 0.075, 4.04 - u * 0.02) : u < 20 ? 3.83 - 0.003 * u : 3.77 + (u - 20) * 0.004), wallLine = (u) => (u < -3.4 ? 0.5 - Math.max(0, -6 - u) * 0.42 : u < 0 ? -0.15 : u < 15.1 ? 0 : (u - 15.06) * -0.11);
 function pavement(m, a, b) {
   const kerb = (u) => { const i = Math.max(1, KERB.findIndex((p) => p[0] >= u)), [p, q] = KERB[i - 1], [s, t] = KERB[i]; return q + ((t - q) * (u - p)) / (s - p); }, n = m.level > 1 ? Math.ceil((b - a) / 1.2) : 3;
   for (let i = 0; i < n; i++) { const p = a + ((b - a) * i) / n, q = a + ((b - a) * (i + 1)) / n; m.flat(R, [[p, wallLine(p) - 0.1, level(p) + 0.03], [q, wallLine(q) - 0.1, level(q) + 0.03], [q, kerb(q), level(q)], [p, kerb(p), level(p)]], [0, 0, 1], TAR); if (m.level < 2) m.flat(R, [[p, kerb(p) - 0.1, level(p) + 0.03], [q, kerb(q) - 0.1, level(q) + 0.03], [q, kerb(q) + 0.16, level(q) + 0.02], [p, kerb(p) + 0.16, level(p) + 0.02]], [0, 0, 1], CAPS[0]), m.flat(R, [[p, kerb(p) + 0.16, level(p) + 0.02], [q, kerb(q) + 0.16, level(q) + 0.02], [q, kerb(q) + 0.16, level(q) - 0.3], [p, kerb(p) + 0.16, level(p) - 0.3]], [0, 1, 0], CAPS[1]); }
@@ -124,7 +124,7 @@ function forecourt(m) {
   { const [a, b, p, q, y0, y1, yr] = [-4.88, -3.66, -2.6, -1.45, 3.92, 5.66, 6.08], INKY = gloss(0x3f7fae, 'blue'), BUTTER = gloss(0xe9e2c6), mid = (a + b) / 2; if (!fine) m.box(f, a, b, p, q, y0 - 0.3, y1, { ...INKY, color: lin(0x8fb0bb) }, { back: true }); else { m.box(f, a + 0.01, b - 0.01, p + 0.01, q - 0.01, y0 - 0.3, y1, BUTTER, { back: true }); const k = (g, u0, u1, h) => { const n = 9, w = (u1 - u0) / n; for (let i = 0; i < n; i++) m.box(g, u0 + i * w, u0 + (i + 1) * w, 0, 0.014, y0 - 0.2, h((i + 0.5) * w + u0), i % 2 ? BUTTER : INKY); }; k(new Frame(...[f.at(0, q, 0)[0], f.at(0, q, 0)[2]], ...f.t), a, b, (u) => y1 + (yr - y1) * (1 - Math.abs(u - mid) / (b - mid)) - 0.03); k(f.across(a, 0, -1), p, q, () => y1); k(f.across(b, 0, 1), -q, -p, () => y1); }
     m.flat(f, [[a, q, y1], [b, q, y1], [mid, q, yr]], [0, 1, 0], BUTTER); m.flat(f, [[a, p, y1], [b, p, y1], [mid, p, yr]], [0, -1, 0], BUTTER); for (const [u, s] of [[a - 0.12, -1], [b + 0.12, 1]]) { const y = y1 - 0.08; m.flat(f, [[mid, p - 0.08, yr + 0.05], [mid, q + 0.1, yr + 0.05], [u, q + 0.1, y], [u, p - 0.08, y]], [s * 0.6, 0, 1], of('concrete', 0x45474a)); m.flat(f, [[mid, q + 0.1, yr + 0.05], [u, q + 0.1, y], [u, q + 0.1, y - 0.1], [mid, q + 0.1, yr - 0.06]], [0, 1, 0], WHITE); } }
   // the boulders
-  const line = [[-3.75, -0.45], [-5.2, -1.05], [-7.5, -1.4], [-10, -2.75]]; stones(m, f, line, { foot: (t) => 3.85 + 0.02 * t, high: 1.0, wide: 0.5, seed: 71 }); pole(m, f, -6.0, -1.0, 3.9, 12.6);
+  const line = [[-3.75, -0.4], [-4.65, 0.1], [-5.35, 0.7]]; stones(m, f, line, { foot: (t) => 3.85 + 0.02 * t, high: 1.0, wide: 0.5, seed: 71 }); pole(m, f, -5.99, 0.94, 3.9, 11.9);
 }
 
 // ---- the end pair, and Old Town Cottage
@@ -244,6 +244,6 @@ function yard(m) {
 const made = (...does) => (mesh, lod, b, Maker) => { const m = new Maker(mesh, lod); for (const d of does) d(m); };
 export const postBoxLane = made(lane);
 export const OLD_TOWN_STREET = {
-  993655855: made(row, forecourt, (m) => { pavement(m, -10.5, 15.06); lamp(m, R, 14.55, 0.4, 3.8); grow(m, 'oldtownrow'); const top = R.at(-6, -1, 12.5); slack(m, top, B.at(0.42, 1.95, 10.7), 0.9); slack(m, top, R.at(0.3, -2, 10.3), 0.15); slack(m, top, R.at(6.2, 0.1, 7.7), 0.3); }),
+  993655855: made(row, forecourt, (m) => { pavement(m, -12.98, 15.06); lamp(m, R, 14.55, 0.4, 3.8); grow(m, 'oldtownrow'); const top = R.at(-5.99, 0.94, 11.8); slack(m, top, B.at(0.42, 1.95, 10.7), 0.9); slack(m, top, R.at(0.3, -2, 10.3), 0.15); slack(m, top, R.at(6.2, 0.1, 7.7), 0.3); }),
   233134933: made(endPair, (m) => pavement(m, 15.06, 31)), 347600676: made(barn, fork, (m) => grow(m, 'oldtownbarn')), 233166479: made(corner), 993655868: made(tall, yard, farKerb, (m) => grow(m, 'oldtownporch')), 993655864: made(backWing),
 };

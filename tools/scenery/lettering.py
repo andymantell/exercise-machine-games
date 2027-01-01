@@ -20,6 +20,30 @@ from shapely.ops import unary_union
 
 # name: text, package, weight, stretch across, extra space between letters, extra between words (shares of a capital), what is added to every stroke
 SIGNS = {
+    "old town café": ("Old Town Café", "fondamento", "400-italic", 1.12, 0.03, 0.06, 0),  # the cafe's blue board (P1574), and the words that can be read on its painted planks
+    "plank oldtowncafe": ("Old Town Cafe", "special-elite", 400, 1.1, 0.06, 0.1, 0.01),
+    "plank welcome": ("WELCOME", "special-elite", 400, 1.1, 0.12, 0, 0.03),
+    "plank coffee": ("COFFEE", "special-elite", 400, 1.1, 0.12, 0, 0.03),
+    "plank cakes": ("CAKES", "special-elite", 400, 1.1, 0.12, 0, 0.03),
+    "speros": ("Speros", "nothing-you-could-do", 400, 1.0, 0.0, 0, 0.045),  # white brush writing on a blue-grey board over the door (P456)
+    "tearaway": ("TEARAWAY", "gelasio", "700-italic", 1.0, 0.05, 0, 0),  # a gig's bow (P456 shows its last letters)
+    "deck top": ("Top Deck", "tinos", 700, 1.0, 0.03, 0.05, 0),  # white on a dark blue plate by Quarter Deck's door (P1499), as are the next two
+    "deck mid": ("Midships", "tinos", 700, 1.0, 0.03, 0.05, 0),
+    "deck quarter": ("Quarter Deck", "tinos", 700, 1.0, 0.03, 0.05, 0),
+    "albany": ("ALBANY", "besley", 800, 1.1, 0.09, 0, 0),  # cut in marble and blacked, a wide slab serif (P1399), as is the next
+    "house": ("HOUSE.", "besley", 800, 1.1, 0.09, 0, 0),
+    "number 31": ("31", "arimo", 700, 1.0, 0.03, 0, 0),  # big and black on a white porch (P1568)
+    "great": ("Great", "dm-serif-display", 400, 1.0, 0.03, 0, 0),  # white on a slate (P1549), as is the next
+    "ganilly": ("Ganilly", "dm-serif-display", 400, 1.0, 0.03, 0, 0),
+    "tideline t": ("T", "yanone-kaffeesatz", 700, 1.0, 0, 0, 0),  # the shop Tideline's sign, each letter at its own height over a sand hill (P398), as are the next five
+    "tideline i": ("i", "yanone-kaffeesatz", 700, 1.0, 0, 0, 0),
+    "tideline d": ("d", "yanone-kaffeesatz", 700, 1.0, 0, 0, 0),
+    "tideline e": ("e", "yanone-kaffeesatz", 700, 1.0, 0, 0, 0),
+    "tideline l": ("l", "yanone-kaffeesatz", 700, 1.0, 0, 0, 0),
+    "tideline n": ("n", "yanone-kaffeesatz", 700, 1.0, 0, 0, 0),
+    "blues": ("Blues", "gochi-hand", 400, 1.1, 0.02, 0, 0.004),  # brushed in white on the restaurant's board next door (P308)
+    "boat tickets boat": ("BOAT", "open-sans", 700, 0.85, 0.04, 0, 0),  # the boards of the boatmen by Tideline's door (P398)
+    "boat tickets tickets": ("TICKETS", "open-sans", 700, 0.85, 0.04, 0, 0),
     "inn the": ("The", "im-fell-english", 400, 1.0, 0.04, 0, 0.01),  # the Old Town Inn's green sign, big and small capitals (P1545)
     "inn ld": ("LD", "im-fell-english", 400, 1.0, 0.04, 0, 0.01),
     "inn t": ("T", "im-fell-english", 400, 1.0, 0.04, 0, 0.01),
@@ -59,6 +83,9 @@ SIGNS = {
     "chalk vine": ("Vine", "architects-daughter", 400, 0.8, 0.02, 0.1, 0),  # the Vine Café's board by the lane (P354)
     "chalk cafe": ("Café", "architects-daughter", 400, 0.8, 0.02, 0.1, 0),
     "chalk open": ("OPEN", "architects-daughter", 400, 1.05, 0.08, 0.1, 0),
+    "school house": ("SCHOOL HOUSE", "tinos", 700, 0.95, 0.06, 0.05, 0),  # white on a slate over the gate (P1296)
+    "greenside": ("GREENSIDE", "tinos", 700, 0.95, 0.06, 0, 0),  # by the door (P1294)
+    "beach cottage": ("BEACH COTTAGE", "tinos", 700, 0.95, 0.06, 0.05, 0),  # on the gable (P1221, P1323)
     "carnwethers": ("Carnwethers", "gelasio", 400, 1.0, 0.05, 0, 0.01),  # a slate by the front door, two lines (P1509)
     "carnwethers house": ("House", "gelasio", 400, 1.0, 0.05, 0, 0.01),
     "the seven": ("THE SEVEN", "tinos", 400, 0.82, 0.03, 0.02, 0.012),  # the Seven Stones, a narrow painted roman (P583, P1003)
@@ -233,7 +260,7 @@ if only:
 for name, (text, package, weight, stretch, track, gap, bold) in SIGNS.items():
     if only and name not in only:
         continue
-    font = TTFont(sorted(glob.glob(f"{sys.argv[1]}/{package}/package/files/{package}-latin-{weight}-normal.woff2"))[0])
+    font = TTFont(sorted(glob.glob(f"{sys.argv[1]}/{package}/package/files/{package}-latin-{weight}{'' if 'italic' in str(weight) else '-normal'}.woff2"))[0])
     glyphs, names = font.getGlyphSet(), font.getBestCmap()
     pen = BoundsPen(glyphs)
     glyphs[names[ord("H")]].draw(pen)
