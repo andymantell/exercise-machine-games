@@ -4,7 +4,7 @@
   "feet": [{"floor": 11.5, "ring": [["G", -0.6, 0.3], ["G", 13.2, -0.5], ["G", 13.2, 3.1], ["G", 6, 2.9], ["G", 3, 2.3], ["G", -0.6, 1.6]], "for": "the gravel yard, level, which the survey runs up into its shrubs"}],
   "garden": {"leumeah": [
     ["latehydrangea", "G", 4.0, 2.55, 1.75, 1], ["latehydrangea", "G", 5.3, 2.7, 1.5, 2],
-    ["freshaeonium", "G", 1.1, 1.9, 0.9, 1], ["greenaeonium", "G", 1.75, 1.75, 0.9, 2], ["greenaeonium", "G", 1.45, 2.5, 0.9, 3], ["greenaeonium", "G", 2.3, 2.1, 0.85, 4], ["greenaeonium", "G", 2.15, 2.75, 0.8, 5], ["greenaeonium", "G", 0.5, 2.3, 0.8, 6],
+    ["freshaeonium", "G", 1.1, 1.9, 0.9, 1], ["freshaeonium", "G", 1.75, 1.75, 0.9, 2], ["freshaeonium", "G", 1.45, 2.5, 0.9, 3], ["freshaeonium", "G", 2.3, 2.1, 0.85, 4], ["freshaeonium", "G", 2.15, 2.75, 0.8, 5], ["freshaeonium", "G", 0.5, 2.3, 0.8, 6],
     ["pinkhydrangea", "G", 1.15, 5.7, 1.35, 1], ["pinkhydrangea", "G", 1.75, 5.2, 1.1, 2],
     ["agapanthus", "G", -0.2, 3.4, 0.85, 1], ["agapanthus", "G", 0.5, 4.1, 0.9, 2], ["straps", "G", -0.5, 4.3, 0.8, 1], ["straps", "G", 0.2, 5.0, 0.85, 2], ["straps", "G", 0.5, 5.6, 0.8, 3], ["whiteagapanthus", "G", 0.0, 2.9, 0.85, 1],
     ["fern", "G", 2.9, 3.35, 0.75, 1], ["fern", "G", 3.4, 3.55, 0.7, 2], ["straps", "G", 3.9, 3.7, 0.8, 1],

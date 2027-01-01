@@ -439,8 +439,8 @@ const PLANTS = {
     }
   },
   // A shrub under a coat of whole leaves, each folded along its rib, on bare stems that show under it: `long` and `wide` the leaf's size, `round` a blunt tip, `turned` the share gone rust and yellow, `many` the leaves for each square metre of `size`, `tall` its height for its breadth, `bare` how far up its stems show.
-  leaved(m, x, y, z, size, seed, fine, { tones, rust = [0xb0602c, 0xc08a34, 0x9a4a28], long = 0.14, wide = 0.065, round = false, turned = 0, many = 420, tall = 0.9, bare = 0.25, stem = 0x6b5a44 }) {
-    if (!fine) { PLANTS.bush(m, x, y + size * bare * 0.3, z, size, seed, false, tones.map(flat), tall); return; }
+  leaved(m, x, y, z, size, seed, fine, { tones, rust = [0xa4683a, 0xb8954a, 0x93583a], long = 0.14, wide = 0.065, round = false, turned = 0, many = 420, tall = 0.9, bare = 0.25, stem = 0x6b5a44 }) {
+    if (!fine && m.middle) { many *= 0.2; long *= 1.9; wide *= 2; } else if (!fine) { PLANTS.bush(m, x, y + size * bare * 0.3, z, size, seed, false, tones.map(flat), tall); return; } // at the middle level fewer, bigger leaves
     const looks = tones.map(flat), gone = rust.map(flat), wood = flat(stem), dark = { layer: LAYER.render, color: lin(0x27331b) }, R = size * 0.6, H = size * tall, S = 9, mid = y + H * (bare + (1 - bare) * 0.45), up = H * (1 - bare) * 0.5;
     const skin = (a, k) => 0.86 + 0.16 * Math.sin(a * 3 + seed) * (1 - k) + 0.1 * Math.sin(a * 5 + k * 6 + seed * 2), q = (i, k) => { const a = (i / S) * 6.2832, b = [-0.75, -0.1, 0.62][k], e = Math.sqrt(1 - b * b) * 0.5 * skin(a, k / 2); return [x + Math.cos(a) * R * e, mid + b * up * 0.55, z + Math.sin(a) * R * e]; };
     for (let i = 0; i < S; i++) { for (let k = 0; k < 2; k++) m.poly([q(i + 1, k), q(i, k), q(i, k + 1), q(i + 1, k + 1)], dark); m.poly([q(i + 1, 2), q(i, 2), [x, mid + up * 0.5, z]], dark); }
@@ -784,7 +784,7 @@ function lumps(mesh, rows) {
 const CROPS = new Set(['beet', 'potato', 'marigold']); // a field of them: from afar every third plant, larger
 export function plant(mesh, rows, level, bare = false) { // bare: these rows are not in gardens.gen.js, so nothing else puts leaves on them
   if (level > 0 && level < 1) { lumps(mesh, rows); return; }
-  const fine = level > 1; let n = 0, straps = 0;
+  const fine = level > 1.5; let n = 0, straps = 0; mesh.middle = level === 1.5; // 1.5: from a garden's length away, for plants that have a shape of their own for it (`leaved`)
   for (const [kind, x, z, y, big, turn, up] of rows) {
     const thin = !fine && CROPS.has(kind), size = thin ? Math.min(big * 1.4, 0.78) : big;
     if (thin && n++ % 3) continue;

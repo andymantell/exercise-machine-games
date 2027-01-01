@@ -4,7 +4,9 @@
 // Seen only from far off in an aerial photograph (P84): the three storeys behind, cut into the slope. Judged: both ends' openings (none drawn), that side's finer parts, and the lane rail past its first post.
 // u runs along the front from its left corner as seen from the lane, o out to the lane; heights are above mean sea level.
 import { plant } from '../garden.js';
-import { PAINTS, block, chance, gutter, pipe, rolltiles, timber } from '../kit.js';
+import { PAINTS, block, chance, gutter, pipe, rolltiles } from '../kit.js';
+import { netChair } from '../kit/furniture.js';
+import { boardRail } from '../kit/yardwalls.js';
 import { Frame, lin } from '../parts.js';
 import { LAYER } from '../textures.js';
 import { lettering } from './lettering.js';
@@ -12,7 +14,7 @@ import own from './own.gen.js';
 
 const F = new Frame(814.33, -595.62, 0.5344, 0.8452), L = 11.72, K = 3.4, W = 0.6, B = -9.8, B1 = -12.3, B2 = -15.3, MID = -4.84, RIDGE = 15.7, FALL = 0.295, YARD = 11.62;
 const of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) }), gloss = (hex, as = 'white', rough) => ({ ...PAINTS[as], color: lin(hex), ...(rough && { door: rough }) });
-const WHITE = of('render', 0xf0f1f1), PINK = of('render', 0xd9c3b0), UPVC = gloss(0xf3f4f3), BLACK = gloss(0x1b1c1f, 'black', 90), STEEL = gloss(0x8d9497, 'grey', 150), FELT = of('concrete', 0x55524c), CEMENT = of('concrete', 0x8f887c), STONES = [0x979087, 0xa0988d, 0x8e877e, 0xa59b8e, 0x938a81].map((h) => of('concrete', h)), JOINT = of('concrete', 0x6f685f);
+const WHITE = of('render', 0xf0f1f1), PINK = of('render', 0xd9c3b0), UPVC = gloss(0xf3f4f3), BLACK = gloss(0x1b1c1f, 'black', 90), FELT = of('concrete', 0x55524c), CEMENT = of('concrete', 0x847c71), STONES = [0x979087, 0xa0988d, 0x8e877e, 0xa59b8e, 0x938a81].map((h) => of('concrete', h)), JOINT = of('concrete', 0x6f685f);
 const TILES = { tones: [0x3f3a37, 0x4a4440, 0x38342f, 0x524a42, 0x443f3b].map(lin), lichen: { color: lin(0x8f7f4c), much: 0.05 }, far: of('pantile', 0x49433e) };
 const pane = (u0, u1, y0, y1, split = [], more) => ({ u0, u1, y0, y1, style: { split: split.map((s) => (s - u0) / (u1 - u0)) }, make: 'casement', paint: UPVC, frame: 0.075, deep: 0.09, ajar: false, sill: false, ...more });
 const top = (o) => RIDGE - Math.abs(o - MID) * FALL;
@@ -66,19 +68,7 @@ function house(m) {
   }
 }
 
-// Green boards on galvanised posts: two rails from post to post, each end cut square. `line`: [u, o, foot, head].
-function rails(m, line, low = 0.5) {
-  const wood = (g, s) => ({ ...timber(g, 0x36443a, 'u', s), color: lin(0x36443a).map((v) => v * (0.92 + 0.16 * chance(s))) });
-  for (const [u, o, y, z] of line) { m.box(F, u - 0.03, u + 0.03, o - 0.03, o + 0.03, y - 0.3, z + 0.02, STEEL, { back: true }); if (m.level > 2) for (const h of [z - 0.09, z - low - 0.09]) m.box(F, u - 0.07, u + 0.07, o - 0.035, o + 0.045, h - 0.03, h + 0.03, STEEL, { back: true }); }
-  for (let i = 1; i < line.length; i++) { const [a, p, , z] = line[i - 1], [b, q, , w] = line[i], A = F.at(a, p, 0), C = F.at(b, q, 0), l = Math.hypot(b - a, q - p), g = new Frame(A[0], A[2], C[0] - A[0], C[2] - A[2]), e = 0.07; for (const d of [0, low]) { const P = (u, o, h) => [u, o, z + ((w - z) * u) / l - d + h], look = wood(g, i + d * 9 + a); for (const [o, s] of [[0.075, 1], [0.033, -1]]) m.flat(g, [P(-e, o, -0.15), P(l + e, o, -0.15), P(l + e, o, 0), P(-e, o, 0)], [0, s, 0], look); m.flat(g, [P(-e, 0.033, 0), P(l + e, 0.033, 0), P(l + e, 0.075, 0), P(-e, 0.075, 0)], [0, 0, 1], look); if (m.level > 1) { m.flat(g, [P(-e, 0.033, -0.15), P(l + e, 0.033, -0.15), P(l + e, 0.075, -0.15), P(-e, 0.075, -0.15)], [0, 0, -1], look); for (const [u, s] of [[-e, -1], [l + e, 1]]) m.flat(g, [P(u, 0.033, -0.15), P(u, 0.075, -0.15), P(u, 0.075, 0), P(u, 0.033, 0)], [s, 0, 0], look); } } }
-}
-
-const SLING = of('boards', 0x1c1e21), FRAME = gloss(0x2a2c2f, 'black', 110), ALLOY = gloss(0xb6babc, 'grey', 90);
-function chair(m, u, o, turn) { // a garden chair of black net on a tube frame, looking along `turn`
-  const [x, , z] = F.at(u, o, 0), c = Math.cos(turn), s = Math.sin(turn), g = new Frame(x, z, F.t[0] * c - F.n[0] * s, F.t[1] * c - F.n[1] * s), y = YARD + 0.03, bar = (p, q, r = 0.013) => m.mesh.bar(g.at(p[0], p[1], y + p[2]), g.at(q[0], q[1], y + q[2]), r, FRAME, 6);
-  for (const a of [-0.26, 0.26]) { bar([a, 0.24, 0.42], [a, -0.22, 0.38]); bar([a, -0.22, 0.38], [a, -0.42, 0.95]); bar([a, 0.24, 0.42], [a, 0.28, 0]); bar([a, -0.18, 0.4], [a, -0.34, 0]); bar([a, 0.26, 0.62], [a, -0.31, 0.64], 0.016); bar([a, 0.24, 0.42], [a, 0.26, 0.62]); } bar([-0.26, -0.42, 0.95], [0.26, -0.42, 0.95]); bar([-0.26, 0.24, 0.42], [0.26, 0.24, 0.42]);
-  for (const s2 of [1, -1]) { m.flat(g, [[-0.25, 0.24, y + 0.425], [0.25, 0.24, y + 0.425], [0.25, -0.22, y + 0.385], [-0.25, -0.22, y + 0.385]], [0, 0, s2], SLING); m.flat(g, [[-0.25, -0.22, y + 0.385], [0.25, -0.22, y + 0.385], [0.25, -0.415, y + 0.94], [-0.25, -0.415, y + 0.94]], [0, s2, 0.3 * s2], SLING); }
-}
+const SLING = of('boards', 0x1c1e21), ALLOY = gloss(0xb6babc, 'grey', 90);
 
 function yard(m) {
   const f = F, some = m.level > 0.5, fine = m.level > 1, near = m.level > 2, box = (a, b, p, q, y, z, look, more) => m.box(f, a, b, p, q, y, z, look, { back: true, ...more }), bar = (p, q, r, look, n = 6) => m.mesh.bar(f.at(...p), f.at(...q), r, look, near ? n : 4), slab = (pts, look, foot) => { m.flat(f, pts, [0, 0, 1], look); if (foot !== undefined) for (let i = 0; i < pts.length; i++) { const [a, p, y] = pts[i], [b, q, z] = pts[(i + 1) % pts.length]; m.flat(f, [[a, p, foot], [b, q, foot], [b, q, z], [a, p, y]], [q - p, -(b - a), 0], of('concrete', 0x77695a)); } };
@@ -87,17 +77,17 @@ function yard(m) {
   if (near) for (let i = 0; i < 5200; i++) { const u = 2.6 + 10.2 * chance(i * 1.13), o = 0.03 + (1.5 + 0.055 * u) * chance(i * 2.57); if (u < K && o < W) continue; const a = chance(i * 5.9) * 6.28, r = 0.014 + 0.016 * chance(i * 7.1), h = 0.006 + 0.012 * chance(i * 3.7), P = (k, q, y) => f.at(u + Math.cos(a + k) * r * q, o + Math.sin(a + k) * r * q, YARD + y); const look = of('concrete', [0x968b80, 0x7b726a, 0xa89c90, 0x6a625c, 0x8f7d70][i % 5]); m.mesh.blade([P(0, 1, 0), P(1.5, 0.8, h), P(3.1, 1, 0.002), P(4.7, 0.8, 0)], [0, 1, 0], look, [0.9, 1.1, 1, 0.8]); }
   if (fine) for (let i = 0; i < 9; i++) for (let j = 0; j < 2; j++) { const a = 6.2 + i * 0.72 + (j ? 0.3 : 0), t = 0.9 + 0.2 * chance(i * 3 + j * 7); block(m, f, a, a + 0.71, 1.86 + i * 0.04 + j * 0.42, 1.86 + i * 0.04 + j * 0.42 + 0.41, YARD - 0.06, YARD + 0.022, { ...of('concrete', 0xb08a52), color: lin(0xb08a52).map((v) => v * t) }, { c: 0.008, back: true }); } else if (some) slab([[12.7, 2.2, YARD + 0.02], [6.2, 1.86, YARD + 0.02], [6.2, 2.7, YARD + 0.02], [12.7, 3.05, YARD + 0.02]], of('concrete', 0xb08a52));
   // the concrete ramp from the lane and its landing, where the path turns down to the right
-  const MADE = of('concrete', 0x8a8479); slab([[1.55, 7.0, 12.33], [2.3, 4.65, 12.14], [4.62, 3.78, 12.05], [4.0, 6.85, 12.41]], CEMENT, 11.3); slab([[4.0, 6.85, 12.41], [4.62, 3.78, 12.05], [5.65, 4.3, 11.72], [5.6, 5.8, 11.76]], CEMENT, 11.3); slab([[1.55, 7.0, 12.33], [4.0, 6.85, 12.41], [4.7, 8.7, 12.5], [1.1, 8.7, 12.33]], MADE, 11.8); slab([[5.65, 4.3, 11.72], [7.0, 2.75, 11.645], [7.9, 3.2, 11.645], [5.6, 5.8, 11.76]], CEMENT, 11.3);
-  if (some) { rails(m, [[-3.0, 6.1, 11.9, 12.85], [0.05, 6.5, 11.95, 13.13], [1.53, 7.0, 12.3, 13.4]]); rails(m, [[2.3, 4.6, 12.1, 13.25], [4.57, 3.8, 12.05, 13.19], [5.6, 4.32, 11.66, 12.55], [6.0, 4.52, 11.6, 12.2]]); rails(m, [[3.92, 6.9, 12.4, 13.6], [6.6, 7.3, 12.5, 13.85], [9.4, 7.75, 12.8, 14.15]]); } // the last of these follows the lane out of both pictures
+  const MADE = of('concrete', 0x7d776e); slab([[1.55, 7.0, 12.33], [2.3, 4.65, 12.14], [4.62, 3.78, 12.05], [4.0, 6.85, 12.41]], CEMENT, 11.3); slab([[4.0, 6.85, 12.41], [4.62, 3.78, 12.05], [5.65, 4.3, 11.72], [5.6, 5.8, 11.76]], CEMENT, 11.3); slab([[1.55, 7.0, 12.33], [4.0, 6.85, 12.41], [4.7, 8.7, 12.5], [1.1, 8.7, 12.33]], MADE, 11.8); slab([[5.65, 4.3, 11.72], [7.0, 2.75, 11.645], [7.9, 3.2, 11.645], [5.6, 5.8, 11.76]], CEMENT, 11.3);
+  if (some) { boardRail(m, f, [[-3.0, 6.1, 11.9, 12.85], [0.05, 6.5, 11.95, 13.13], [1.53, 7.0, 12.3, 13.4]]); boardRail(m, f, [[2.3, 4.6, 12.1, 13.25], [4.57, 3.8, 12.05, 13.19], [5.6, 4.32, 11.66, 12.55], [6.0, 4.52, 11.6, 12.2]]); boardRail(m, f, [[3.92, 6.9, 12.4, 13.6], [6.6, 7.3, 12.5, 13.85], [9.4, 7.75, 12.8, 14.15]]); } // the last of these follows the lane out of both pictures
   if (!fine) return;
   const lathe = (u, o, rings, look, n = 20) => { const [x, , z] = f.at(u, o, 0); m.mesh.lathe({ x, z, sides: near ? n : 8, rings, ...look }); };
   lathe(2.45, 5.15, [[0.21, 12.15], [0.25, 12.35], [0.25, 12.7], [0.27, 12.72], [0.27, 12.77], [0.23, 12.85], [0.12, 12.91], [0.04, 12.93]], gloss(0x45494c, 'grey', 150)); // a round bin of dark plastic behind the rail
   // the black chest by the door, its lid gone brown
   block(m, f, 3.53, 4.51, 0.08, 0.6, YARD, YARD + 0.42, gloss(0x1f2022, 'black', 120), { c: 0.02, back: true }); block(m, f, 3.49, 4.55, 0.05, 0.64, YARD + 0.42, YARD + 0.5, gloss(0x4a3024, 'brown', 150), { c: 0.015, back: true }); for (const u of [3.64, 4.02, 4.40]) block(m, f, u - 0.03, u + 0.03, 0.6, 0.65, YARD + 0.36, YARD + 0.46, BLACK, { c: 0.006 }); for (let i = 0; i < 6; i++) box(3.59 + i * 0.16, 3.62 + i * 0.16, 0.6, 0.615, YARD + 0.03, YARD + 0.36, BLACK);
   { const r = 0.27, n = near ? 14 : 6; lathe(10.25, 1.45, Array.from({ length: n + 1 }, (_, i) => { const a = (Math.PI * i) / n; return [Math.max(0.004, Math.sin(a) * r), YARD + r - Math.cos(a) * r]; }), of('concrete', 0xddd6c6), 26); } // the big white ball
-  chair(m, 8.4, 2.3, 2.5); chair(m, 9.5, 2.45, 2.1);
+  netChair(m, f, 8.4, 2.3, YARD + 0.03, 2.5); netChair(m, f, 9.5, 2.45, YARD + 0.03, 2.1);
   for (let i = 0; i < 4; i++) { const u = 9.5 + i * 0.22, lean = 0.1 + i * 0.03; for (const d of [0, 0.42]) bar([u + d * 0.25, 0.75 - d * 0.6 + lean, YARD], [u + 0.1 + d * 0.25, 0.3 - d * 0.6 + 0.06, YARD + 1.0 - i * 0.06], 0.012, ALLOY); bar([u + 0.05, 0.5, YARD + 0.5], [u + 0.155, 0.25, YARD + 0.5], 0.01, ALLOY); m.flat(f, [[u + 0.03, 0.66, YARD + 0.25], [u + 0.13, 0.42, YARD + 0.25], [u + 0.19, 0.12, YARD + 0.95], [u + 0.1, 0.3, YARD + 0.95]], [-1, 0.3, 0], SLING); m.flat(f, [[u + 0.03, 0.66, YARD + 0.25], [u + 0.13, 0.42, YARD + 0.25], [u + 0.19, 0.12, YARD + 0.95], [u + 0.1, 0.3, YARD + 0.95]], [1, -0.3, 0], SLING); } // folded chairs leaning by the corner
   lathe(10.9, 0.45, [[0.2, YARD], [0.24, YARD + 0.6], [0.26, YARD + 0.62], [0.26, YARD + 0.68], [0.05, YARD + 0.72]], BLACK);
 }
 
-export const LEUMEAH = { 232961111: (mesh, level, b, Maker) => { const m = new Maker(mesh, level), rows = own.gardens.leumeah; house(m); yard(m); plant(m.mesh, level > 1 ? rows : rows.filter((r) => r[4] > 1.2), level > 2 ? 3 : level < 1 ? level : 1, true); } };
+export const LEUMEAH = { 232961111: (mesh, level, b, Maker) => { const m = new Maker(mesh, level), rows = own.gardens.leumeah; house(m); yard(m); plant(m.mesh, level > 1 ? rows : rows.filter((r) => r[4] > 1.2), level > 2 ? 3 : level > 1 ? 1.5 : level, true); } };
