@@ -1,8 +1,8 @@
 // The lookout of the last war by Woolpack Battery on the Garrison, St Mary's (w991175214): a low room of concrete under a flat slab, half buried in turf, with an open slit all round its seaward side. And the corner of the battery's old wall beside it,
 // of great squared granite blocks, with the pillbox that was built into its top.
 // Read from P235 (June 2026, from the path to the east), solved with the laser survey within a pixel. Heights are metres over mean sea level. B runs along the lookout's east wall from its south end, o out to the east; C along the head of the battery's south wall from the west, o out of it.
-// Seen: the lookout's east and north walls, its slab and the beam under it, the turf heaped against it and worn away at its corner; seven metres of the battery's wall with its ledge, the raised stones at its corner, the pillbox's east wall with its slit; every plant in the joints; the boulders; the thrift.
-// Judged: the lookout's seaward sides (their plan is the map's, that they stand open is seen through the slit), the two piers there; the battery's west wall and the top of its walls, which the survey gives; the pillbox from every other side.
+// Seen: the lookout's east and north walls, its slab and the beam under it, the turf heaped against it and worn away at its corner; seven metres of the battery's wall with the floor of one of its openings for guns, the raised stones at its corner, the pillbox's east wall with its slit; every plant in the joints; the boulders; the thrift.
+// Judged: the lookout's seaward sides (their plan is the map's, that they stand open is seen through the slit), the two piers there; the battery's west wall, which the survey gives; the pillbox's west side. Its plan and its north side, with the door, are from P690 (woolpackbattery.js).
 import { block } from '../kit.js';
 import { Frame } from '../parts.js';
 import { plant } from '../garden.js';
@@ -47,16 +47,14 @@ function turf(m) {
 
 const BLOCKS = { tones: hexes([0x857f75, 0x8f887b, 0x7b776f, 0x968c7a, 0x88837a, 0x93866f, 0x807c74, 0x75726b, 0x8d8576]), look: of('squared', 0x8d877b), mortar: of('concrete', 0x4a4439), high: [0.34, 0.46], long: [0.45, 1.1], rag: 0.018, joint: 0.007, vary: 0.22, swell: 0.008, split: 0.05, rough: 0.003 }, TAN = { ...BLOCKS, tones: hexes([0xa08d70, 0xa79475, 0x968468, 0x998c76, 0x8d8272]) };
 const HEAD = 13.33, LEDGE = 12.02, FOOT = 9.3, END = 0.7, L0 = -10.67, place = (u, o) => { const [x, , z] = C.at(u, o, 0); return [x, z]; };
-const LINE = [place(-5.25, 0), [-217.9, 129.5], [-215.65, 128.78], place(0, 0)];
+const GAP = -2.73; // where the opening beside the pillbox ends, along C
 function battery(m) {
   const low = (HEAD - FOOT) * (0.7 / 3.73), south = batter([place(L0, 0), place(END, 0)], [place(L0 - 0.72, low), place(END, low)], FOOT, HEAD), west = batter([[-226.1, 123.5], place(L0, 0)], [[place(L0 - 0.72, low)[0] - place(L0, 0)[0] - 226.1, place(L0 - 0.72, low)[1] - place(L0, 0)[1] + 123.5], place(L0 - 0.72, low)], FOOT, HEAD), w = END - L0, a = -5.25 - L0, long = Math.hypot(-226.1 - place(L0, 0)[0], 123.5 - place(L0, 0)[1]), s = -7.9 - L0;
   const laid = (f, wall, how, seed) => granite(m, f, wall, 'squared', { ...how, seed });
-  for (const [u0, u1, y0, y1, how, seed] of [[0, s, FOOT, 11.3, BLOCKS, 5], [0, 0.55, 11.3, HEAD - 0.17, TAN, 6], [0.55, s, 11.3, HEAD, TAN, 7], [s, a, FOOT, HEAD, BLOCKS, 11], [a, -L0, FOOT, LEDGE, BLOCKS, 12], [-L0, w, FOOT, HEAD, BLOCKS, 13]]) laid(south, { u0, u1, y0, top: [[u0, y1], [u1, y1]] }, how, seed); laid(west, { u0: 0, u1: long, y0: FOOT, top: [[0, 13.2], [long - 0.5, 13.3], [long, HEAD - 0.17]] }, BLOCKS, 17);
-  for (let i = 0; i < 3; i++) { const g = between(LINE[i], LINE[i + 1]); laid(g.f, { u0: 0, u1: g.long, y0: LEDGE - 0.1, top: [[0, HEAD], [g.long, HEAD]] }, BLOCKS, 23 + i); }
-  // the ledge, grown with grass, the walls' tops and the ground they hold up
-  const front = [place(-5.2, 0.24), place(0, 0.24)]; m.flat(W, [...LINE, front[1], front[0]].map(([x, z]) => [x, z, LEDGE - 0.01]), [0, 0, 1], { ...TURF, whole: true });
-  castMass(m, W, { ring: [[-226.08, 123.5], place(L0 + 0.03, -0.03), place(-5.25, -0.03), [-217.92, 129.46], [-215.65, 128.74], place(END, -0.03), [-214.0, 126.9], [-215.9, 127.5], [-218.4, 128.2], [-219.9, 129.7], [-223.1, 131.5], [-224.9, 123.3]], y0: 11.3, top: (x, z) => (Math.hypot(x - place(L0, 0)[0], z - place(L0, 0)[1]) < 0.4 ? HEAD - 0.18 : HEAD - 0.01), nose: 0.02, open: [0, 1, 2, 3, 4], look: of('concrete', 0x827b6c), stain: { much: 1, grown: 0x5f6a36, low: 13.5, over: 0.5, seed: 14 } });
-  castMass(m, W, { ring: [[-225.1, 123.4], [-223.4, 131.9], [-219.8, 129.9], [-218.3, 128.4], [-215.9, 127.7], [-213.6, 126.6], [-213.8, 124.6], [-218, 123.4]], y0: 11, top: 11.77, nose: 0, look: TURF, stain: { much: 0.8, seed: 2 } });
+  // the wall's outer face, cut down where two of the battery's openings for guns splay out through it (woolpackbattery.js has their sides, and the wall's top)
+  for (const [u0, u1, y0, y1, how, seed] of [[0, s, FOOT, 11.3, BLOCKS, 5], [0, 0.55, 11.3, HEAD - 0.17, TAN, 6], [0.55, s, 11.3, HEAD, TAN, 7], [s, a, FOOT, HEAD, BLOCKS, 11], [a, GAP - L0, FOOT, LEDGE, BLOCKS, 12], [GAP - L0, w, FOOT, HEAD, BLOCKS, 13]]) laid(south, { u0, u1, y0, top: [[u0, y1], [u1, y1]] }, how, seed);
+  for (const [u0, u1, y0, y1, seed] of [[0, long, FOOT, LEDGE, 17], [0, 1.25, LEDGE, 13.3, 18], [3.95, long, LEDGE, HEAD - 0.17, 19]]) laid(west, { u0, u1, y0, top: [[u0, y1], [u1, y1]] }, BLOCKS, seed);
+  m.flat(W, [[-221.0, 131.85], place(L0 + 0.03, -0.03), [-224.93, 129.2], [-222.8, 128.8]].map(([x, z]) => [x, z, HEAD - 0.02]), [0, 0, 1], { ...of('concrete', 0x827b6c), whole: true });
   // the corner's raised stones: two courses of tan blocks under a coping that hangs over at the west end
   const c0 = -10.08, c1 = -7.42, side = between(place(c0, -1), place(c0, 0)), back = between(place(c1, -1), place(c0, -1)); laid(C, { u0: c0, u1: c1, y0: HEAD - 0.18, top: [[c0, 13.88], [c1, 13.88]] }, { ...TAN, high: [0.5, 0.56], long: [0.8, 1.3] }, 31); m.wall(side.f, { u0: 0, u1: 1, y0: HEAD - 0.2, top: [[0, 13.88], [1, 13.88]], look: BLOCKS.look }); m.wall(back.f, { u0: 0, u1: back.long, y0: HEAD - 0.2, top: [[0, 13.88], [back.long, 13.88]], look: BLOCKS.look });
   for (const [u0, u1, y0, y1, k] of [[-10.63, -10.36, 14.1, 14.33, 0x6f6b62], [-10.61, -10.14, 13.88, 14.09, 0x77726a], [-10.35, -9.98, 14.1, 14.35, 0x7b766b], [-10.13, -9.3, 13.88, 14.34, 0x6d6c5c], [-9.28, -8.84, 13.88, 14.36, 0x66694f], [-8.82, -7.98, 13.88, 14.35, 0x87796a], [-7.97, -7.66, 13.88, 14.31, 0x8b857b], [-7.65, -7.42, 13.88, 14.08, 0x7a746a], [-7.64, -7.44, 14.09, 14.29, 0x857e73]]) block(m, C, u0, u1, -0.95, 0.04, y0, y1, of('coursed', k), { c: m.level > 2 ? 0.035 : 0, back: true });
@@ -65,18 +63,18 @@ function battery(m) {
 
 // The pillbox on the wall's top: blocks of concrete under a flat roof, a slit to the east.
 function pillbox(m) {
-  const g = between([-221.07, 131.72], [-220.57, 129.49]), roof = [[-223.95, 132.9], [-221.09, 131.7], [-220.6, 129.45], [-221.2, 128.9], [-224.5, 129.2]];
-  castMass(m, W, { ring: roof, y0: 11.7, top: 14.32, nose: 0.02, open: [1], look: of('concrete', 0x77736a), stain: { much: 1, seed: 6 }, boards: 0.225 });
-  blockwork(m, g.f, { u0: 0, u1: g.long, o: 0, y0: 11.7, top: [[0, 14.31], [g.long, 14.31]], holes: [{ u0: 0.25, u1: 0.91, y0: 13.56, y1: 13.74, style: null, sill: false, deep: 0.3 }] }, { tones: [0x6c6860, 0x64605a, 0x757067, 0x5f5b54, 0x706b62], mortar: 0x59554d, size: [0.46, 0.225], look: of('concrete', 0x747067), seed: 4 }); m.flat(g.f, [[0.15, -0.3, 13.45], [1, -0.3, 13.45], [1, -0.3, 13.85], [0.15, -0.3, 13.85]], [0, 1, 0], DARK);
+  const g = between([-221.07, 131.72], [-221.04, 129.09]), roof = [[-223.95, 132.9], [-221.09, 131.7], [-221.06, 129.1], [-221.3, 129.1], [-224.5, 129.2]];
+  castMass(m, W, { ring: roof, y0: 11.7, top: 14.24, nose: 0.02, open: [1], look: of('concrete', 0x77736a), stain: { much: 1, seed: 6 }, boards: 0.225 });
+  blockwork(m, g.f, { u0: 0, u1: g.long, o: 0, y0: 11.7, top: [[0, 14.23], [g.long, 14.23]], holes: [{ u0: 0.28, u1: 1.02, y0: 13.53, y1: 13.72, style: null, sill: false, deep: 0.3 }] }, { tones: [0x6c6860, 0x64605a, 0x757067, 0x5f5b54, 0x706b62], mortar: 0x59554d, size: [0.46, 0.225], look: of('concrete', 0x747067), seed: 4 }); m.flat(g.f, [[0.15, -0.3, 13.45], [1.1, -0.3, 13.45], [1.1, -0.3, 13.85], [0.15, -0.3, 13.85]], [0, 1, 0], DARK);
 }
 
 // What grows in the joints: [u, o, y, size], each where the photograph has it.
-const JOINTS = [[-8.78, 0.32, 11.61, 0.2], [-6.61, 0.35, 11.48, 0.26], [-6.47, 0.41, 11.16, 0.3], [-8.94, 0.57, 10.27, 0.16], [-8.33, 0.58, 10.23, 0.26], [-6.37, 0.52, 10.58, 0.16], [-5.09, 0.48, 10.76, 0.2], [-4.82, 0.15, 12.54, 0.16], [-4.43, 0.21, 12.2, 0.3], [-4.44, 0.33, 11.59, 0.26], [-4.64, 0.44, 10.99, 0.13], [-4.41, 0.56, 10.35, 0.3], [-5.93, 0.47, 10.82, 0.1], [-5.69, 0.24, 12.07, 0.1], [-7.08, 0.48, 10.76, 0.07], [-8.57, 0.03, 13.19, 0.07], [-8.62, 0.11, 12.76, 0.08], [-6.75, 0.56, 10.35, 0.14]];
+const JOINTS = [[-8.78, 0.32, 11.61, 0.2], [-6.61, 0.35, 11.48, 0.26], [-6.47, 0.41, 11.16, 0.3], [-8.94, 0.57, 10.27, 0.16], [-8.33, 0.58, 10.23, 0.26], [-6.37, 0.52, 10.58, 0.16], [-5.09, 0.48, 10.76, 0.2], [-5.0, -0.3, 12.5, 0.16], [-4.43, 0.21, 12.2, 0.3], [-4.44, 0.33, 11.59, 0.26], [-4.64, 0.44, 10.99, 0.13], [-4.41, 0.56, 10.35, 0.3], [-5.93, 0.47, 10.82, 0.1], [-5.69, 0.24, 12.07, 0.1], [-7.08, 0.48, 10.76, 0.07], [-8.57, 0.03, 13.19, 0.07], [-8.62, 0.11, 12.76, 0.08], [-6.75, 0.56, 10.35, 0.14]];
 const GREEN = [0x55702c, 0x648034, 0x47602a, 0x748c3e].map((c) => of('render', c));
 function joints(m) {
   if (m.level > 1) for (const [i, [u, o, y, s]] of JOINTS.entries()) { const [x, z] = place(u, o + 0.02); leafMound(m, [x, z, y - s * 0.5], s * 0.62, s * 1.05, { looks: GREEN, many: 1500, size: 0.05, loose: 1.6, seed: i + 2 }); }
   for (const [u, o, r, h] of [[-7.15, -0.5, 0.42, 0.5], [-6.7, -0.55, 0.36, 0.42]]) leafMound(m, [...place(u, o), HEAD - 0.05], r, h, { looks: [0x6b8a2e, 0x7c9a38, 0x58762a, 0x8fa648].map((c) => of('render', c)), many: 1500, size: 0.055, seed: 9 });
-  if (m.level > 2) sward(m, W, { ring: [...LINE, place(0, 0.2), place(-5.0, 0.2)], floor: () => LEDGE, many: 420, high: [0.05, 0.2], wide: 0.007, fine: true, looks: GREEN, seed: 12 });
+  if (m.level > 2) sward(m, W, { ring: [place(-5.2, 0.05), place(GAP - 0.1, 0.05), place(-2.9, -0.7), place(-4.4, -0.7)], floor: () => LEDGE, many: 420, high: [0.05, 0.2], wide: 0.007, fine: true, looks: GREEN, seed: 12 });
 }
 
 // The boulders by the path, grey granite white with lichen, traced from the photograph as they are seen from it; the last is the long flat one in the thrift.

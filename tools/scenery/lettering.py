@@ -20,6 +20,9 @@ from shapely.ops import unary_union
 
 # name: text, package, weight, stretch across, extra space between letters, extra between words (shares of a capital), what is added to every stroke
 SIGNS = {
+    "customs olde": ("YE OLDE", "tinos", 700, 1.0, 0.1, 0.1, 0.0),  # white, bent round the black oval on the Old Customs House behind The Bank, Hugh Town (P1401), as is the next; the year between them can't be read
+    "customs house": ("CUSTOMS HOUSE", "tinos", 700, 1.0, 0.1, 0.1, 0.0),
+    "woolpack battery": ("Woolpack Battery", "arimo", 400, 1.0, 0.03, 0, 0.0),  # white on the small green plate on the gateway of Woolpack Battery, the Garrison (P689)
     "bottle vineyard": ("VINEYARD", "arimo", 700, 1.0, 0.1, 0, 0.05),  # white on the blue board cut like a bottle, by the lane below Higher Town, St Martin's (P800), as is the next
     "bottle shop": ("SHOP", "arimo", 700, 1.0, 0.1, 0, 0.05),
     "tregarthens": ("TREGARTHENS", "tinos", 400, 1.0, 0.16, 0, 0.01),  # thin dark capitals with small feet, standing on the white front of Tregarthen's Hotel (P1606)
@@ -29,6 +32,7 @@ SIGNS = {
     "harrys lookout harrys": ("Harry's", "tinos", 400, 1.0, 0.02, 0, 0.012),  # white on the oval slate by the yellow door of Harry's Lookout (P1422), as is the next
     "harrys lookout lookout": ("Lookout", "tinos", 400, 1.0, 0.02, 0, 0.012),
     "harrys walls": ("HARRY'S WALLS", "cabin", 500, 1.0, 0.16, 0.25, 0.0),  # the black capitals on the white arrow board by the path at Porthloo (P505)
+    "gugh private": ("PRIVATE", "arimo", 400, 1.0, 0.08, 0, 0.01),  # dark capitals on the weathered board by the gateway on Gugh (P1666)
     "museum m": ("M", "arimo", 700, 1.0, 0, 0, 0.0),  # the black capitals one above another on the white strip at the corner of the Isles of Scilly Museum (P1568), as are the next three
     "museum u": ("U", "arimo", 700, 1.0, 0, 0, 0.0),
     "museum s": ("S", "arimo", 700, 1.0, 0, 0, 0.0),

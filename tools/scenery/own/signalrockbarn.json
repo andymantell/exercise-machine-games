@@ -1,0 +1,18 @@
+{
+ "from": "The red-tiled barn by Signal Rock, Higher Town, St Martin's: the map's hedge ran through its walls",
+ "hedgesGone": [
+  {
+   "line": [
+    [
+     2916,
+     -5498
+    ],
+    [
+     2919.5,
+     -5496
+    ]
+   ],
+   "within": 1
+  }
+ ]
+}
