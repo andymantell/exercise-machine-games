@@ -3,15 +3,15 @@
 // In a frame of its own: u along the doors' wall from its north corner, o out from it to the west, heights over mean sea. The slip's edges are the survey's, its groove and beam P1092's.
 // The doors are red as in P485; in the later P1092 their paint has weathered to a pale pink. Judged: the back and south walls, how far the boulders run along the beach beyond what P1092 shows, all
 // that the grey net over the big boat hides.
-import { PAINTS, ashlar, block, chance, timber } from '../kit.js';
+import { ashlar, block, chance, timber } from '../kit.js';
 import { armour } from '../armour.js';
 import { dinghy } from '../dinghy.js';
 import { Frame, lin } from '../parts.js';
 import { LAYER } from '../textures.js';
 import { plant } from '../garden.js';
 import own from './own.gen.js';
+import { gloss, of } from '../kit/basics.js';
 
-const of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) }), gloss = (hex, like = 'white') => ({ ...PAINTS[like], color: lin(hex) });
 const W = 6.472, L = 13.938, FOOT = 5.782, D0 = 1.008, D1 = 5.377, HEAD = 9.188, SIDE = 10.538, CROWN = 10.847, LOW = 4.2;
 const RED = gloss(0x6f2322), IRON = gloss(0x611f1e), PIPE = of('concrete', 0x4d463d), DARK = of('render', 0x16140f), CAST = of('concrete', 0x8b877e), BAND = of('concrete', 0x827e71), ORANGE = of('concrete', 0xb07a24), FELT = of('concrete', 0x5b5a54), RUST = of('concrete', 0x5f3b26);
 const WALL = { tones: [0x8f8a7e, 0x8a867e, 0x928c7f, 0x88837a].map(lin), look: of('concrete', 0x8d887e), mortar: of('concrete', 0x767268), high: [0.45, 0.46], long: [0.86, 0.94], joint: 0.003, vary: 0.05 };

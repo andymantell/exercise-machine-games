@@ -8,8 +8,9 @@ import { PAINTS, ashlar, block, chance, pipe, shiplap } from '../kit.js';
 import { LAYER } from '../textures.js';
 import { Frame, lin } from '../parts.js';
 import gardens from './gardens.gen.js';
+import { of } from '../kit/basics.js';
 
-const of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) }), gloss = (hex, as = 'brown') => ({ ...PAINTS[as], color: lin(hex) });
+const gloss = (hex, as = 'brown') => ({ ...PAINTS[as], color: lin(hex) });
 const BROWN = gloss(0x2f2220), EDGE = gloss(0x232426, 'black'), BLOCKS = [0x918d84, 0x87837a, 0x9a968c].map(lin), CONCRETE = of('concrete', 0x8b877c), OLD = of('concrete', 0x6a675e), WHITE = gloss(0xf0efe9, 'white'), STEEL = gloss(0xa9adb0, 'grey');
 const L = 0.557, R = 7.563, MID = 4.043, W = -0.707, E = -6.676, FOOT = 22.38, GROUND = 21.1, TOP = 25.73, FIN = 0.186;
 const wide = (y) => FIN * (y - FOOT);

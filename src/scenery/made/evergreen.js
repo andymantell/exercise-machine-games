@@ -5,15 +5,14 @@
 // Judged: everything behind (shapes from the survey, openings made up but for two upstairs), what the palm and the driftwood hide, the raised yard's paving, all below the top of Pelistry's flowers, rooms.
 import OWN from './own.gen.js';
 import { plant } from '../garden.js';
-import { PAINTS, block, boulder, chance, cobble, gutter, tub } from '../kit.js';
+import { block, boulder, chance, cobble, gutter, tub } from '../kit.js';
 import { boulderWall } from '../drywall.js';
-import { Frame, Maker, lin } from '../parts.js';
+import { Frame, lin } from '../parts.js';
 import { POINTING, granite, lichen, slated } from '../recipes.js';
-import { LAYER } from '../textures.js';
-import { lettering } from './lettering.js';
 import { F, pot, sash, stack } from './paintedterrace.js';
+import { built as by, gloss, mirrored as turned, of } from '../kit/basics.js';
+import { lettering } from '../kit/lettering.js';
 
-const of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) }), gloss = (hex, as = 'white') => ({ ...PAINTS[as], color: lin(hex) });
 const LEFT = -28.5, JOIN = -19.2, RIGHT = -9.65, FOOT = 3.4, MID = -2.17, RIDGE = 10.1, HIGH = 8.37, LOW = 8.08; // HIGH and LOW: where the roofs meet the walls, Evergreen's and Pelistry's
 const WHITEWALL = of('render', 0xf0f1ee), WHITE = gloss(0xf3f3f0), SILL = of('slate', 0x55585c), GREY = gloss(0x53555a, 'grey'), DARK = gloss(0x2a2b30, 'black'), BOX = gloss(0x3a3b3f, 'black'), PIPE = gloss(0x55585b, 'grey'), ZINC = gloss(0x8d8f8e, 'grey');
 const STONE = { tones: [0xc4b49e, 0xb5a48d, 0xd0c1ac, 0xad967c, 0xc0a686, 0xc9b6a1, 0xb08d72, 0xccae88, 0xbbab98, 0xc59d7b].map(lin), look: of('coursed', 0xc4ab8c), mortar: of('concrete', 0xb39a77), high: [0.23, 0.39], long: [0.3, 0.8], rag: 0.03, joint: 0.011, vary: 0.17, swell: 0.013, split: 0.2, rough: 0.016, seed: 5 };
@@ -38,7 +37,7 @@ function tiled(m, f, u0, u1, eave, { strips, cover, tiles, spout, back, lift = 0
 }
 // Plain shapes behind: a block under felt; a slope from one line down to another; a gabled wing whose ridge runs away from the front.
 const wallAt = (m, f, u0, u1, o, top, look, holes) => m.wall(f, { u0, u1, o, y0: FOOT, top, look, holes });
-const turned = (holes) => holes.map((h) => ({ ...h, u0: -h.u1, u1: -h.u0 })), B = F.back(0, 0);
+const B = F.back(0, 0);
 function flatBlock(m, u0, u1, o0, o1, h, look, holes = []) {
   wallAt(m, B, -u1, -u0, -o0, [[-u1, h], [-u0, h]], look, turned(holes)); wallAt(m, F.across(u0, 0, -1), o0, o1, 0, [[o0, h], [o1, h]], look); wallAt(m, F.across(u1, 0, 1), -o1, -o0, 0, [[-o1, h], [-o0, h]], look);
   m.flat(F, [[u0, o0, h], [u1, o0, h], [u1, o1, h], [u0, o1, h]], [0, 0, 1], FELT); if (m.level > 0) m.box(F, u0 - 0.04, u1 + 0.04, o0 - 0.05, o0 + 0.03, h - 0.14, h + 0.05, WHITE, { under: true, back: true });
@@ -188,7 +187,6 @@ function pelistryGarden(m) {
 }
 
 const garden = (m, name, far) => { const rows = OWN.gardens[name]; if (m.level > 0) plant(m.mesh, m.level > 1 ? rows : rows.filter(([kind, , , , size], i) => far.test(kind) && size > 0.5 && (m.level > 0.5 || i % 3 === 0)), m.level); };
-const by = (build) => (mesh, level) => build(new Maker(mesh, level));
 export const EVERGREEN = {
   992434311: by((m) => { evergreen(m); evergreenGarden(m); garden(m, 'evergreen', /daisies|gloss|agap/); }), 992434312: by((m) => { pelistry(m); pelistryGarden(m); garden(m, 'pelistry', /ice|gloss|rugosa|tussock|daisies/); }),
 };

@@ -5,8 +5,8 @@ import { WALLS, lin } from '../parts.js';
 import { plant } from '../garden.js';
 import { LAYER } from '../textures.js';
 import gardens from './gardens.gen.js';
-import { boulders } from './newgrimsby.js';
-import { side } from './westfront.js';
+import { between as side, built as by } from '../kit/basics.js';
+import { boulders } from '../kit/yardwalls.js';
 
 const SHEET = { layer: LAYER.sheet, color: lin(0x8c857a) }, DARK = { layer: LAYER.sheet, color: lin(0x6c665f) }, PALE = { layer: LAYER.render, color: lin(0xb9bfb4) }, GRIT = { layer: LAYER.render, color: lin(0xa9a598) };
 
@@ -45,7 +45,6 @@ function court(m) {
   for (const u of [0.1, 0.9]) m.mesh.bar(at(u, 0.5, -0.2), at(u, 0.5, 1.07), 0.04, GREEN, 6); for (let k = 0; k < 7; k++) m.mesh.bar(at(0.1, 0.5, 0.12 + k * 0.155), at(0.9, 0.5, 0.12 + k * 0.155), k === 6 ? 0.03 : 0.006, k === 6 ? CHALK : NETTING, 4);
 }
 
-const by = (build) => (mesh, level, b, Maker) => build(new Maker(mesh, level));
 export const PAR_BEACH = {
   233783225: (mesh, level, b, Maker) => { const m = new Maker(mesh, level); boulders(m, STONES, { under: 1.2, pale: true }); plant(mesh, gardens.parbeach, level); court(m); },
   1329040165: () => {}, 1329040166: () => {}, // the three boat sheds and the hut are modelled: ../close.js

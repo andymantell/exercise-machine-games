@@ -8,10 +8,10 @@ import { bicycle } from '../kit-bicycle.js';
 import { PAINTS, ashlar, block, brickStack, chance, chimney, glazing, gutter, hippedDormer, pipe, ridge, slateEdge } from '../kit.js';
 import { LAYER } from '../textures.js';
 import { Frame, lin } from '../parts.js';
-import { lettering } from './lettering.js';
+import { gloss, of } from '../kit/basics.js';
+import { lettering } from '../kit/lettering.js';
 
 const A = new Frame(500.51, -585.11, -0.89229, 0.45147), B = new Frame(485.596, -577.564, -4.696, 2.471), C = new Frame(480.9, -575.093, -14.338, 5.558), AW = 16.71, BW = 5.306, CW = 15.377;
-const of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) }), gloss = (hex, as = 'white') => ({ ...PAINTS[as], color: lin(hex) });
 const WHITE = gloss(0xeeefec), BROWN = gloss(0x43352c, 'brown'), GREEN = gloss(0x0b4d3e, 'green'), BRIGHT = gloss(0x149a72, 'green'), GOLD = gloss(0xd29a2c, 'varnish'), SHADE = gloss(0x0d3b2e, 'green'), ORANGE = gloss(0xd97a17, 'varnish'), YELLOW = gloss(0xe0bd62, 'cream'), SIGN = gloss(0xe59a31, 'varnish');
 const PURPLE = gloss(0x4b2370, 'navy'), OAK = gloss(0x94643a, 'varnish'), DARKWOOD = gloss(0x35231f, 'brown'), REDWOOD = gloss(0x54301f, 'brown'), GUTTER = gloss(0xa3a8ab, 'grey'), NAVY = gloss(0x1f4562, 'navy'), IRON = gloss(0x26282b, 'black'), BRASS = PAINTS.varnish, NOTICE = gloss(0xe2b71f, 'cream'), PLATE = gloss(0xd7d8d4);
 const STONES = [0x837d70, 0x7c766a, 0x8b8578, 0x777167, 0x807768, 0x908a7d, 0x7f786f, 0x746e65].map(lin), SQUARE = [0x988c78, 0x8d816d, 0xa1957f, 0x83796a, 0x968770, 0xa89c86, 0x8a8070].map(lin);
