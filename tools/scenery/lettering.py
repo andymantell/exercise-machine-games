@@ -91,6 +91,9 @@ SIGNS = {
     "plank coffee": ("COFFEE", "special-elite", 400, 1.1, 0.12, 0, 0.03),
     "plank cakes": ("CAKES", "special-elite", 400, 1.1, 0.12, 0, 0.03),
     "lighthouse": ("LIGHTHOUSE", "tinos", 400, 1.0, 0.1, 0, 0.01),  # cream on a dark board under the cedar gable (P1257)
+    "bay": ("BAY", "tinos", 400, 1.0, 0.1, 0, 0.01),  # white on a slate beside a door, two lines (P1219, P1218), as is the next
+    "bay house": ("HOUSE", "tinos", 400, 1.0, 0.1, 0, 0.01),
+    "cliff": ("CLIFF", "tinos", 400, 1.0, 0.1, 0, 0.01),  # the same in a porch's gable, over the word `cottage` (P1225)
     "norrard": ("NORRARD", "tinos", 400, 1.0, 0.08, 0, 0),  # white on a slate beside the porch (P1265)
     "townshill": ("TOWNSHILL", "tinos", 400, 1.0, 0.1, 0, 0),  # white on the slate by its door (P1313)
     "hill top": ("HILL TOP", "tinos", 400, 1.0, 0.1, 0, 0),  # cut in the oval board on its gate (P1253)
