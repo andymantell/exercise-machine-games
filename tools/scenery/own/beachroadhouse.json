@@ -1,0 +1,6 @@
+{"from": "The long low house on the beach road, Porthmellon (N: u along its front from the east, o out to the beach): P1632, P457",
+  "frames": {"N": [772.806, -669.763, -0.98437, -0.1761]},
+  "hedges": [[["N", 1.3, 1.9, 1.0, 1.1], ["N", 4.5, 2.0, 1.15, 1.3], ["N", 8.5, 2.0, 1.1, 1.3], ["N", 12.3, 1.8, 1.5, 1.6]]],
+  "garden": {"beachroadhouse": [
+    ["cordyline", "N", -5.0, -2.5, 1.5, 1], ["cordyline", "N", -4.8, -1.7, 1.2, 2], ["leafy", "N", -4.9, -3.1, 0.6, 1],
+    ["roundbush", "N", 9.3, 0.9, 1.5, 1], ["leafy", "N", 4.1, 0.5, 1.3, 2], ["roundbush", "N", 14.9, 0.7, 2.9, 2], ["roundbush", "N", 13.0, 1.0, 2.4, 3], ["leafy", "N", 2.2, 1.0, 0.7, 1], ["leafy", "N", 11.0, 1.0, 0.8, 2]]}}
