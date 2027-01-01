@@ -1,6 +1,6 @@
 """The words on signs, as flat shapes for the game: each in the open typeface nearest to what its photograph shows, stretched and spaced to match.
 
-usage: lettering.py FONTS   writes src/scenery/made/letters.gen.js: { name: [width, [x, y, x, y, x, y, ...]] }
+usage: lettering.py FONTS [name ...]   (with names: only these are made and the rest kept, so only their fonts are wanted) writes src/scenery/made/letters.gen.js: { name: [width, [x, y, x, y, x, y, ...]] }
 FONTS holds the packages named below, unpacked from npm: npm pack @fontsource/NAME, tar x into FONTS/NAME. All are under the SIL Open Font License,
 which lets outlines of words be used freely; no font is shipped. Units are thousandths of a capital's height, three points a triangle, the foot of
 the letters at 0.
@@ -85,6 +85,10 @@ SIGNS = {
     "sandpiper": ("SANDPIPER", "cinzel", 700, 0.86, 0.0, 0, 0),  # in the shop window, a flared roman (P1123)
     "sandpiper wall": ("sandpiper", "uncial-antiqua", 400, 1.0, 0.06, 0, 0),  # pale blue round letters painted under it (P1123)
     "daymark": ("TE 1637", "cabin", 700, 0.98, 0.06, 0.12, 0),  # cut in the Daymark's stone and standing out of it under the paint (P1057); plain strokes, their typeface judged
+    "evergreen": ("EVERGREEN COTTAGE", "bangers", 400, 1.0, 0.06, 0.1, 0),  # leaning comic capitals, white on grey (P1406), as is the next
+    "guest house": ("GUEST HOUSE", "bangers", 400, 1.0, 0.06, 0.1, 0),
+    "pelistry": ("Pelistry", "im-fell-english-sc", 400, 0.82, 0.02, 0, 0),  # small capitals of an old roman on a glazed tile (P1374), as is the next
+    "pelistry cottage": ("Cottage", "im-fell-english-sc", 400, 0.82, 0.02, 0, 0),
 }
 FINE = 0.012  # how far a curve may stray from its chords, in capitals
 
@@ -115,8 +119,14 @@ def outline(font, glyph):
     return solid
 
 
-out = {}
+here = os.path.dirname(os.path.abspath(__file__))
+MADE = f"{here}/../../src/scenery/made/letters.gen.js"
+only, out = sys.argv[2:], {}
+if only:
+    out = json.loads("{" + "".join(line for line in open(MADE) if line.startswith('  "')).rstrip().rstrip(",") + "}")
 for name, (text, package, weight, stretch, track, gap, bold) in SIGNS.items():
+    if only and name not in only:
+        continue
     font = TTFont(sorted(glob.glob(f"{sys.argv[1]}/{package}/package/files/{package}-latin-{weight}-normal.woff2"))[0])
     glyphs, names = font.getGlyphSet(), font.getBestCmap()
     pen = BoundsPen(glyphs)
@@ -133,8 +143,7 @@ for name, (text, package, weight, stretch, track, gap, bold) in SIGNS.items():
     out[name] = [round((right - left) * 1000), tris]
     print(name, "wide", round(right - left, 2), "triangles", len(tris) // 6)
 
-here = os.path.dirname(os.path.abspath(__file__))
-with open(f"{here}/../../src/scenery/made/letters.gen.js", "w") as f:
+with open(MADE, "w") as f:
     f.write("// Made by tools/scenery/lettering.py from open typefaces: { name: [width, triangles' x, y] } in thousandths of a capital's height. Do not edit.\nexport default {\n")
     f.writelines(f"  {json.dumps(k)}: {json.dumps(v, separators=(',', ':'))},\n" for k, v in out.items())
     f.write("};\n")
