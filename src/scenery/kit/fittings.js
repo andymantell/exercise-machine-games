@@ -184,7 +184,7 @@ export const pipeRun = (m, f, points, look = WHITE_PIPERUN, r = 0.034) => { if (
 
 const BLACK = gloss(0x1c1d1f, 'black');
 // A rain pipe from a gutter at `ou` out from the wall, bent back to the wall at o and down to y0.
-export const swanPipe = (m, f, u, o, y0, y1, ou) => { if (m.level < 2) return; const k = m.level > 2 ? 10 : 5, bar = (a, b, r = 0.036) => m.mesh.bar(f.at(...a), f.at(...b), r, BLACK, k); bar([u, ou, y1], [u, ou, y1 - 0.1]); bar([u, ou, y1 - 0.09], [u, o + 0.055, y1 - 0.28]); bar([u, o + 0.055, y1 - 0.27], [u, o + 0.055, y0]); if (m.level > 2) for (let y = y1 - 0.4; y > y0; y -= 1.4) bar([u, o + 0.055, y], [u, o + 0.055, y + 0.06], 0.046); };
+export const swanPipe = (m, f, u, o, y0, y1, ou, look = BLACK) => { if (m.level < 2) return; const k = m.level > 2 ? 10 : 5, bar = (a, b, r = 0.036) => m.mesh.bar(f.at(...a), f.at(...b), r, look, k); bar([u, ou, y1], [u, ou, y1 - 0.1]); bar([u, ou, y1 - 0.09], [u, o + 0.055, y1 - 0.28]); bar([u, o + 0.055, y1 - 0.27], [u, o + 0.055, y0]); if (m.level > 2) for (let y = y1 - 0.4; y > y0; y -= 1.4) bar([u, o + 0.055, y], [u, o + 0.055, y + 0.06], 0.046); };
 
 const warped = (m, way) => ({ level: m.level, mesh: m.mesh, flat(f, pts, out, look) {
   const n = pts.length === 4 ? Math.ceil(Math.abs(pts[1][0] - pts[0][0]) / 1.2) : 1, on = (p, q, t) => p.map((v, i) => v + (q[i] - v) * t); // a long piece goes in lengths, or it would cut across the bend

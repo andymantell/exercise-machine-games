@@ -691,6 +691,13 @@ export function windowPapers(m, f, o, papers) {
   if (m.level < 2) return; papers.forEach(([u0, u1, y0, y1, hex, ink], i) => { const z = o + 0.0015 * (i % 4); m.flat(f, [[u0, z, y0], [u1, z, y0], [u1, z, y1], [u0, z, y1]], [0, 1, 0], of('concrete', hex)); if (ink !== undefined) writing(m, f, u0 + 0.02, u1 - 0.02, y0 + 0.02, y1 - 0.02, z + 0.001, of('render', ink), 0.032, i * 3.3 + u0); });
 }
 
+// Upright slatted blinds, drawn shut behind big panes (the peach house over Porthmellon, P1524): pale strips side by side, each a little darker down one edge, under a dark rail. o: just before the glass; the window's own middle bar stands before them.
+export function uprightBlinds(m, f, o, { u0, u1, y0, y1, wide = 0.089, head = 0.07, tones = [0xe3e9ea, 0xdbe3e5, 0xe9edec, 0xd6dfe2], shade = 0xbcc8cc, rail = 0x59605f, seed = 1 }) {
+  if (m.level < 1) return; const z = o + 0.012, strip = (a, b, p, q, hex, d = 0) => m.flat(f, [[a, z + d, p], [b, z + d, p], [b, z + d, q], [a, z + d, q]], [0, 1, 0], of('concrete', hex));
+  if (m.level > 2) { const n = Math.max(1, Math.round((u1 - u0) / wide)), w = (u1 - u0) / n; for (let i = 0; i < n; i++) { const a = u0 + i * w; strip(a, a + w * 0.84, y0, y1 - head, tones[Math.floor(chance(seed + i * 3.7) * tones.length)]); strip(a + w * 0.84, a + w, y0, y1 - head, shade); } } else strip(u0, u1, y0, y1 - head, tones[1]);
+  strip(u0, u1, y1 - head, y1, rail);
+}
+
 // A narrow white door of boards with two tall clear lights in its upper half, as garden rooms have (Covean Cottage, P630): y: where its glass begins; flap: [u from its left edge, y over its foot] of a cat's door in it. Its glass is left out close to, like that of `clearLights`.
 export function slimLightDoor(m, f, { u0, u1, o = 0, y0, y1, y, paint = WHITE, flap = null }) {
   const near = m.level > 2, B = (a, b, p, q, c, d, l = paint) => block(m, f, a, b, o + p, o + q, c, d, l, { c: 0.005, back: true }), c = (u0 + u1) / 2;
