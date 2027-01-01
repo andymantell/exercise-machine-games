@@ -249,7 +249,7 @@ Railings and steps.
 Plants of a place, from its rows in tools/scenery/own/ or given in the house's own frame. The plants themselves are in garden.js.
 
 - `grow(name)`: The plants of a place by its name in tools/scenery/own/: all of them close to, and from further off only those a metre or more across.
-- `growShrubs(name)`: The great leafy shrubs of a place (`limeshrub`, `whorlshrub` and others made by `leaved`), which have a lighter shape of their own for the middle distance.
+- `growShrubs(name)`: The great leafy shrubs of a place (`limeshrub`, `whorlshrub` and others made by `leaved`), which have a lighter shape of their own for the middle distance, and are plain green domes from afar.
 - `growBig(name)`: The same, where a garden is thick: from further off only its big shrubs and palms, every other one.
 - `growTall(name)`: The same, for gardens of low cushions: from further off only the tall shrubs and palms.
 - `set(f, rows)`: Plants given in a frame, on ground that is the model's own: [kind, u, o, y, size, turn].

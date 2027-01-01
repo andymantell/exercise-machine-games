@@ -10,8 +10,12 @@ import { oval } from '../thicket.js';
 // The plants of a place by its name in tools/scenery/own/: all of them close to, and from further off only those a metre or more across.
 export const grow = (m, name) => { const rows = own.gardens[name] ?? []; if (m.level > 0) plant(m.mesh, m.level > 1 ? rows : rows.filter((r) => r[4] >= (m.level < 1 ? 0.97 : 0.9)), m.level); };
 
-// The great leafy shrubs of a place (`limeshrub`, `whorlshrub` and others made by `leaved`), which have a lighter shape of their own for the middle distance.
-export const growShrubs = (m, name) => { if (m.level > 0) plant(m.mesh, own.gardens[name] ?? [], m.level === 2 ? 1.5 : Math.max(1, m.level)); };
+const DOME = of('render', 0x4c6c2e);
+// The great leafy shrubs of a place (`limeshrub`, `whorlshrub` and others made by `leaved`), which have a lighter shape of their own for the middle distance, and are plain green domes from afar.
+export function growShrubs(m, name) {
+  const rows = own.gardens[name] ?? []; if (m.level >= 1) plant(m.mesh, rows, m.level === 2 ? 1.5 : m.level);
+  else if (m.level > 0) for (const [, x, z, y, size, , up = 0] of rows) { const r = size * 0.55, h = size * 1.05, b = y + up; m.mesh.lathe({ x, z, sides: 6, rings: [[r * 0.9, b - 0.1], [r, b + h * 0.5], [r * 0.7, b + h * 0.85], [0.01, b + h]], ...DOME }); }
+}
 
 // The plants of a garden: from afar only what is big enough to tell.
 const BIG = new Set(['bush', 'roundbush', 'leafy', 'silverbush', 'laurel', 'mirrorbush', 'cabbage', 'mophead', 'hebe', 'olearia', 'euonymus']);
