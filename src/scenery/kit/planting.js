@@ -34,6 +34,12 @@ export const hedgeAlong = (m, f, line, y, how) => clippedHedge(m.mesh, line.map(
 const LEAFY = [0x5c7029, 0x6d802f, 0x4a5f25, 0x7a8638, 0x3f5422];
 const BENEATH = [0x4a5c23, 0x586b2a, 0x3c4e1e];
 const STRAW = [0x8f8850, 0x7f8046];
+// A mown lawn lying level at y from o0 to o1, where the game's own ground falls short of it: nearly flat, with short blades close to (P1258, P1321).
+export function mownLawn(m, f, [u0, u1], o0, o1, y, { seed = 1, leaves = [0x56662c, 0x616f32, 0x4b5b27, 0x6c7838], under = [0x4c5d28, 0x57672e, 0x435320] } = {}) {
+  m.box(f, u0 + 0.02, u1 - 0.02, o0 + 0.02, o1 - 0.02, y - 0.6, y - 0.03, of('render', under[0]), { back: true });
+  if (m.level > 1) mat(m, f, [u0, u1], () => o0, () => o1, (u, o) => y - 0.03 + 0.012 * Math.sin(u * 2.3 + o * 1.7 + seed), { rough: 0.1, thick: 70, tall: 0.5, long: 0.09, leaf: 0.35, leaves, under, blades: leaves });
+}
+
 // A mat of low growth in frame f from u0 to u1, between o = from(u) and to(u): one lumpy sheet over the `land` (u, o => height), with leaves standing out of it close to: lawn, green bank or dry grass. rough: how deep its lumps are; thick: leaves a square metre; tall: how many of them are long blades, and `long` how long those are; lip: what it rises by at its far edge.
 export function mat(m, f, [u0, u1], from, to, land, { lip = () => 0, rough = 1, thick = 26, tall = 0.07, long = 0.42, leaves = LEAFY, under = BENEATH, blades = STRAW, step = m.level > 2 ? 0.5 : m.level > 1 ? 1.2 : 4, leaf = 1 } = {}) {
   const GREENS = leaves.map((h) => of('render', h)), BASE = under.map(lin), grass = blades.map((h) => of('render', h));
