@@ -80,6 +80,9 @@ SIGNS = {
     "seapink": ("SEAPINK", "tinos", 400, 1.0, 0.05, 0, 0.004),  # white, cut in a slate on the wall by the gate (P1303)
     "samphire": ("SAMPHIRE", "tinos", 400, 1.0, 0.05, 0, 0.004),  # its neighbours' (P1309)
     "starfish": ("STARFISH", "tinos", 400, 1.0, 0.05, 0, 0.004),  # its neighbours' (P1309)
+    "farmhouse": ("FARMHOUSE", "tinos", 400, 1.0, 0.05, 0, 0.004),  # white on small slates by the doors at Abbey Farm, the estate's own (P1241, P1307), as are the next two
+    "curlew": ("CURLEW", "tinos", 400, 1.0, 0.05, 0, 0.004),
+    "snipe": ("SNIPE", "tinos", 400, 1.0, 0.05, 0, 0.004),
     "seahorse": ("SEA HORSE", "tinos", 400, 1.0, 0.05, 0, 0.004),  # its neighbours' (P1295)
     "sunfish": ("SUNFISH", "tinos", 400, 1.0, 0.05, 0, 0.004),  # its neighbours' (P1352)
     "sandpiper": ("SANDPIPER", "cinzel", 700, 0.86, 0.0, 0, 0),  # in the shop window, a flared roman (P1123)
