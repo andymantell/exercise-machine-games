@@ -73,7 +73,7 @@ export function caneTable(m, f, u, o, y, turns, r = 0.75) {
 // A teak garden chair with arms, gone grey.
 export function teakChair(m, f, u, o, y, turn, hex = 0xa39a8a) { const [x, , z] = f.at(u, o, 0), c = Math.cos(turn), s = Math.sin(turn), g = new Frame(x, z, f.t[0] * c - f.n[0] * s, f.t[1] * c - f.n[1] * s), B = (...a) => m.box(g, ...a, timber(g, hex, 'y', u), { back: true, under: true }); B(-0.26, 0.26, -0.24, 0.24, y + 0.41, y + 0.45); for (const p of [-0.26, 0.21]) for (const q of [-0.24, 0.19]) B(p, p + 0.05, q, q + 0.05, y, y + (q < 0 ? 0.96 : 0.64)); for (let i = 0; i < 6; i++) B(-0.185 + i * 0.07, -0.145 + i * 0.07, -0.235, -0.21, y + 0.45, y + 0.9); B(-0.26, 0.26, -0.24, -0.195, y + 0.88, y + 0.96); for (const p of [-0.28, 0.22]) B(p, p + 0.06, -0.24, 0.27, y + 0.62, y + 0.66); }
 
-const CLOTH = of('render', 0xe9e8e4), OAK_POST = 0x9a7a55, TEAK = 0x8d857a;
+const CLOTH = of('render', 0xe9e8e4), OAK_POST = 0x9a7a55, SILVER_TEAK = 0x8d857a;
 const turned = (f, u, o, turn) => { const [x, , z] = f.at(u, o, 0), c = Math.cos(turn), s = Math.sin(turn); return new Frame(x, z, f.t[0] * c - f.n[0] * s, f.t[1] * c - f.n[1] * s); };
 // A square canopy of white cloth drawn up to a peak, on four timber posts tied by rails, with bulbs under its edge. u, o: its middle; half: from there to a side; `edge`, `peak`: heights.
 export function canopy(m, f, { u, o, half = 1.8, y, edge, peak, turn = 0, look = CLOTH, wood = OAK_POST, lit = true }) {
@@ -103,14 +103,14 @@ export function easel(m, f, u, o, y, { turn = 0, wide = 0.62, high = 1.05 } = {}
 }
 const slats = (m, g, u0, u1, o0, o1, y0, y1, n, wood, along = 'u', seed = 0) => { for (let i = 0; i < n; i++) { const a = i / n, b = (i + 0.86) / n, t = timber(g, wood, along, seed + i * 0.7); if (along === 'u') m.box(g, u0, u1, o0 + (o1 - o0) * a, o0 + (o1 - o0) * b, y0, y1, t, { back: true, under: true }); else m.box(g, u0 + (u1 - u0) * a, u0 + (u1 - u0) * b, o0, o1, y0, y1, t, { back: true, under: true }); } };
 // A garden seat of slatted teak with arms: a bench when `wide`, a chair at 0.58. Its middle is at u, o, and it looks along +o of the turned frame.
-export function seat(m, f, u, o, y, { turn = 0, wide = 0.58, wood = TEAK, back = 0.92 } = {}) {
+export function seat(m, f, u, o, y, { turn = 0, wide = 0.58, wood = SILVER_TEAK, back = 0.92 } = {}) {
   if (m.level < 1) return; const g = turned(f, u, o, turn), h = wide / 2, W = (s, way = 'y') => timber(g, wood, way, s + u), P = { back: true, under: true };
   if (m.level < 2) { m.box(g, -h, h, -0.25, 0.25, y + 0.36, y + 0.43, W(1, 'u'), P); m.box(g, -h, h, -0.29, -0.23, y + 0.43, y + back, W(2), P); return; }
   for (const a of [-h, h - 0.055]) { m.box(g, a, a + 0.055, 0.2, 0.255, y, y + 0.63, W(a), P); m.box(g, a, a + 0.055, -0.29, -0.235, y, y + back - 0.02, W(a + 1), P); m.box(g, a - 0.01, a + 0.065, -0.25, 0.3, y + 0.62, y + 0.65, W(a + 2), P); m.box(g, a + 0.01, a + 0.045, -0.24, 0.2, y + 0.32, y + 0.39, W(a + 3), P); }
   const near = m.level > 2; slats(m, g, -h + 0.01, h - 0.01, -0.22, 0.27, y + 0.4, y + 0.425, near ? 6 : 2, wood); m.box(g, -h, h, -0.29, -0.24, y + back - 0.09, y + back, W(4, 'u'), P); m.box(g, -h + 0.05, h - 0.05, -0.285, -0.245, y + 0.5, y + 0.55, W(5, 'u'), P); slats(m, g, -h + 0.07, h - 0.05, -0.275, -0.255, y + 0.55, y + back - 0.09, near ? Math.round(wide / 0.085) : Math.round(wide / 0.2), wood, 'o', 3);
 }
 // A slatted teak table, round or square-cornered (`long` by `wide`).
-export function slatTable(m, f, u, o, y, { turn = 0, long = 1.4, wide = 0.85, round = false, wood = TEAK } = {}) {
+export function slatTable(m, f, u, o, y, { turn = 0, long = 1.4, wide = 0.85, round = false, wood = SILVER_TEAK } = {}) {
   if (m.level < 1) return; const g = turned(f, u, o, turn), T = y + 0.72, near = m.level > 2, r = wide / 2, P = { back: true, under: true };
   if (round) { const n = near ? 9 : 4; for (let i = 0; i < n; i++) { const a = -r + (2 * r * i) / n, b = a + (2 * r) / n - (near ? 0.012 : 0), at = (v) => Math.sqrt(Math.max(0.01, r * r - v * v)), t = timber(g, wood, 'u', i), e = [[-at(a), a], [at(a), a], [at(b), b], [-at(b), b]]; m.flat(g, e.map(([p, q]) => [p, q, T]), [0, 0, 1], t); if (near) m.flat(g, e.map(([p, q]) => [p, q, T - 0.025]), [0, 0, -1], t); } const ring = near ? 20 : 8; for (let i = 0; i < ring; i++) { const a = (i * 6.2832) / ring, b = ((i + 1) * 6.2832) / ring, c = (a + b) / 2; m.flat(g, [[Math.cos(a) * r, Math.sin(a) * r, T - 0.07], [Math.cos(b) * r, Math.sin(b) * r, T - 0.07], [Math.cos(b) * r, Math.sin(b) * r, T + 0.002], [Math.cos(a) * r, Math.sin(a) * r, T + 0.002]], [Math.cos(c), Math.sin(c), 0], timber(g, wood, 'u', i)); } }
   else { slats(m, g, -long / 2, long / 2, -r, r, T - 0.03, T, near ? 8 : 2, wood); m.box(g, -long / 2 + 0.06, long / 2 - 0.06, -r + 0.05, r - 0.05, T - 0.1, T - 0.035, timber(g, wood, 'u', 9), P); }

@@ -140,8 +140,8 @@ What stands in a garden or on a terrace: chairs, tables, parasols, barbecues, po
 - `teakChair(f, u, o, y, turn, hex = 0xa39a8a)`: A teak garden chair with arms, gone grey.
 - `canopy(f, { u, o, half = 1.8, y, edge, peak, turn = 0, look = CLOTH, wood = OAK_POST, lit = true })`: A square canopy of white cloth drawn up to a peak, on four timber posts tied by rails, with bulbs under its edge. u, o: its middle; half: from there to a side; `edge`, `peak`: heights.
 - `easel(f, u, o, y, { turn = 0, wide = 0.62, high = 1.05 } = {})`: A blackboard that stands like a letter A, its broad face to +o of the turned frame.
-- `seat(f, u, o, y, { turn = 0, wide = 0.58, wood = TEAK, back = 0.92 } = {})`: A garden seat of slatted teak with arms: a bench when `wide`, a chair at 0.58. Its middle is at u, o, and it looks along +o of the turned frame.
-- `slatTable(f, u, o, y, { turn = 0, long = 1.4, wide = 0.85, round = false, wood = TEAK } = {})`: A slatted teak table, round or square-cornered (`long` by `wide`).
+- `seat(f, u, o, y, { turn = 0, wide = 0.58, wood = SILVER_TEAK, back = 0.92 } = {})`: A garden seat of slatted teak with arms: a bench when `wide`, a chair at 0.58. Its middle is at u, o, and it looks along +o of the turned frame.
+- `slatTable(f, u, o, y, { turn = 0, long = 1.4, wide = 0.85, round = false, wood = SILVER_TEAK } = {})`: A slatted teak table, round or square-cornered (`long` by `wide`).
 - `panelSunshade(f, u, o, y, { lean = 0, seed = 0, r = 1.12, high = 2.32, colours = [0x5b2f86, 0xf0eef2] } = {})`: A big sunshade of eight panels in two colours by turns, with a hanging edge; lean: how far it tips along u, seed: turns it on its pole.
 - `castSeat(f, u0, o0, y, turn, { long: len = 1.5, paint = 0xefeee8 } = {})`: A painted garden seat: three boards to its back, its scrolled ends of cast iron. u, o: the end it starts from, at the back; `long` runs from there.
 - `netChair(f, u, o, y, turn)`: A garden chair of black net stretched on a tube frame, with arms (P1524).
