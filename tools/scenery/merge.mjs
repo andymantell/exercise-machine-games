@@ -6,8 +6,8 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { FILES, bytesOf, changed, difference, rowsOf } from './own.mjs';
 
-const root = fileURLToPath(new URL('../../', import.meta.url)), BASE = 'tools/scenery/base/', REST = 'src/scenery/made/rests.gen.js', CAMPS = 'src/scenery/made/camps.gen.js', SETTINGS = 'docs/kit/settings.md';
-const BUILT = [...FILES, 'cover.png', 'ground.webp'].map((n) => `public/scenery/${n}`).concat('src/scenery/made/own.gen.js', `${BASE}ground.sum`, REST, CAMPS, SETTINGS);
+const root = fileURLToPath(new URL('../../', import.meta.url)), BASE = 'tools/scenery/base/', REST = 'src/scenery/made/rests.gen.js', CAMPS = 'src/scenery/made/camps.gen.js', FLUES = 'src/scenery/made/flues.gen.js', SETTINGS = 'docs/kit/settings.md';
+const BUILT = [...FILES, 'cover.png', 'ground.webp'].map((n) => `public/scenery/${n}`).concat('src/scenery/made/own.gen.js', `${BASE}ground.sum`, REST, CAMPS, FLUES, SETTINGS);
 // Lists where a line of theirs and a line of yours at the same spot are simply both wanted. Code is not among them: that is for whoever wrote it to read. Only the kit's families are (src/scenery/kit/),
 // where two houses each add a part at the end; two parts of one name there fail in test/kit.test.js, and their import lines take every name of either side.
 const KEEP = (f) => /^docs\/.*\.md$/.test(f) || /^src\/scenery\/kit\/\w+\.js$/.test(f) || ['tools/scenery/lettering.py', 'src/scenery/made/letters.gen.js'].includes(f);
@@ -51,5 +51,5 @@ if (!touched(BASE, 'tools/scenery/own/').length) for (const file of touched(...B
   if (FILES.includes(n)) { const now = rowsOf(n, readFileSync(base)), both = changed(now.rows, difference(rowsOf(n, at(was)).rows, rowsOf(n, at(theirs)).rows)); writeFileSync(base, bytesOf(n, { ...now, rows: both.rows })); if (both.lost) console.log(`${file}: ${both.lost} rows it took out are not in base/`); } else writeFileSync(base, at(theirs));
   git('add', '--', BASE + n); console.log(`${file}: changed on main itself, taken into base/`);
 }
-console.log('own.mjs:', run('tools/scenery/own.mjs')); console.log('rest.mjs:', run('tools/close/rest.mjs')); run('tools/kit/index.mjs');
+console.log('own.mjs:', run('tools/scenery/own.mjs')); console.log('rest.mjs:', run('tools/close/rest.mjs')); console.log('flues.mjs:', run('tools/scenery/flues.mjs')); run('tools/kit/index.mjs');
 git('add', '--', ...BUILT); git('commit', '--no-edit'); console.log(`Merged: ${words('log', '-1', '--format=%h %s')}. Push and merge: your own tests passing once is enough, another house's merge needs no second run.`);
