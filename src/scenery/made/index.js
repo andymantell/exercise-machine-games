@@ -21,6 +21,7 @@ import { OLD_TOWN_CAFE } from './oldtowncafe.js';
 import { OLD_TOWN_INN } from './oldtowninn.js';
 import { PORTHMELLON_SHEDS } from './porthmellonsheds.js';
 import { OLD_TOWN_STREET } from './oldtownstreet.js';
+import { TRESCO_ABBEY } from './trescoabbey.js'; // w232665378 has no row in buildings.json: landmarks.js draws it
 import { LAUNCESTON_CLOSE } from './launcestonclose.js';
 import { LONG_SHED } from './longshed.js';
 import { OLD_TOWN_TERRACE } from './oldtownterrace.js';
@@ -509,4 +510,5 @@ export const MADE = {
   ...THE_WHITE_HOUSE,
   ...GREY_ABOVE,
   ...ISLAND_OFFICE,
+  ...TRESCO_ABBEY,
 };
