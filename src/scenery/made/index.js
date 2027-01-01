@@ -90,6 +90,8 @@ import { DAYMARK } from './daymark.js'; // w391275278, the same
 import { PAR_BEACH } from './parbeach.js';
 import { GRENOFEN } from './grenofen.js';
 import { WEST_FRONT } from './westfront.js';
+import { ROCKY_HILL } from './rockyhill.js';
+import { SUNNYSIDE } from './sunnyside.js';
 
 // A line each, so that two branches adding a place do not clash (.gitattributes).
 export const MADE = {
@@ -168,6 +170,8 @@ export const MADE = {
   ...GATEHOUSE_COTTAGE,
   ...GARRISON_HOUSES,
   ...POLREATH,
+  ...ROCKY_HILL,
+  ...SUNNYSIDE,
   ...ISLAND_BAKERY,
   ...PARADE,
   ...RIVIERA_HOUSE,
