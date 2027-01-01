@@ -72,7 +72,7 @@ function planting(m) {
   const palm = (at2, low, fork, size, kind, r = 0.075) => forkedPalm(m, f, { at: at2, foot: low, fork, r, kind, heads: [[...at2, fork + 0.12, size]] });
   palm([5.75, 13.0], 15.2, 16.84, 1.0, 'crown', 0.045); palm([6.75, 11.7], 15.3, 16.45, 1.05, 'palecrown', 0.06); palm([0.95, 8.95], 14.9, 18.0, 1.5, 'crown', 0.1); palm([-0.9, 9.6], 14.9, 17.7, 1.4, 'crown', 0.1);
   if (fine) tallEchium(m, f, 3.3, 6.5, 14.95, { bare: 15.6, top: 16.95, long: 0.3, leaves: near ? 150 : 50, seed: 5 });
-  const pines = own.gardens.smugglerspines; if (m.level < 1) for (const [, x, z, y, h] of pines) m.mesh.lathe({ x, z, sides: 5, rings: [[0.5, y], [0.5, y + h * 0.36], [h * 0.56, y + h * 0.4], [h * 0.52, y + h * 0.84], [0.01, y + h * 1.02]], ...PINE }); else plant(m.mesh, near ? pines : pines.slice(0, fine ? 5 : 8), m.level, true); if (fine && !near) plant(m.mesh, pines.slice(5), 1, true);
+  const pines = own.gardens.smugglerspines; if (m.level < 1) for (const [, x, z, y, h] of pines) m.mesh.lathe({ x, z, sides: 5, rings: [[0.5, y], [0.5, y + h * 0.36], [h * 0.6, y + h * 0.38], [h * 0.57, y + h * 0.92], [0.01, y + h * 1.02]], ...PINE }); else plant(m.mesh, near ? pines : pines.slice(0, fine ? 5 : 8), m.level, true); if (fine && !near) plant(m.mesh, pines.slice(5), 1, true);
   grow(m, 'smugglers'); if (!fine) return;
   for (const [u, o, high, wide, s] of [[12.6, -2.6, 5.2, 4.2, 3], [15.6, -2.9, 5.6, 4.6, 5], [18.6, -1.2, 5.0, 4.4, 7], [10.9, -6.2, 5.4, 4, 9]]) twigBush(m, f, u, o, LAND(u, o) - 0.1, { high, wide, many: near ? 130 : 30, tones: [0x6f5a48, 0x7d6753, 0x5c4a3c, 0x8a7560], seed: s });
 }
