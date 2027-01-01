@@ -1,0 +1,23 @@
+{
+ "from": "The bungalow with the conservatory behind the Strand, Hugh Town: a tree and a bush stood before its conservatory, which P207 shows clear",
+ "treesGone": [
+  {
+   "line": [
+    [
+     741.5,
+     -417.5
+    ]
+   ],
+   "within": 0.6
+  },
+  {
+   "line": [
+    [
+     742.5,
+     -417.5
+    ]
+   ],
+   "within": 0.6
+  }
+ ]
+}
