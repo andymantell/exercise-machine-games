@@ -89,15 +89,16 @@ export function squareSlabs(m, f, u0, u1, o0, o1, y, seed) {
 const concrete = (hex) => ({ layer: LAYER.concrete, color: lin(hex) });
 const BRICK = [0x5f4c45, 0x54433e, 0x66524a, 0x4d3f3b, 0x5f5049, 0x6c5a50].map(concrete);
 const JOINT = concrete(0x453d38);
-// Paving within `ring` at height y: one flat sheet, with the bricks over it close to. The sheet's strips run along u, each as wide as the ring is there.
-export function brickYard(m, f, ring, y, bare = []) {
+// Paving within `ring` at height y: one flat sheet, with the bricks over it close to. The sheet's strips run along u, each as wide as the ring is there. y may be (u, o) => a height, for a lane that climbs (P171); tones, joint: looks for the bricks and for what is between them.
+export function brickYard(m, f, ring, y, bare = [], { tones = BRICK, joint = JOINT } = {}) {
+  const slope = typeof y === 'function', up = slope ? y : () => y, long = m.level < 2 ? 2.5 : 1;
   const os = ring.map((p) => p[1]), us = ring.map((p) => p[0]), O0 = Math.min(...os), O1 = Math.max(...os), near = m.level > 2, step = m.level < 2 ? 1.5 : 0.5, D = 0.21, L = 0.42;
   const spans = (o) => { const x = []; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const [a, p] = ring[i], [b, q] = ring[j]; if (p > o !== q > o) x.push(a + ((b - a) * (o - p)) / (q - p)); } return x.sort((a, b) => a - b); };
-  for (let o = O0; o < O1 - 0.01; o += step) { const e = Math.min(O1, o + step), x = spans((o + e) / 2), p = spans(o + 0.001), q = spans(e - 0.001), s = p.length === x.length && q.length === x.length; for (let i = 1; i < x.length; i += 2) m.flat(f, [[(s ? p : x)[i - 1], o, y], [(s ? p : x)[i], o, y], [(s ? q : x)[i], e, y], [(s ? q : x)[i - 1], e, y]], [0, 0, 1], near ? JOINT : BRICK[0]); }
+  for (let o = O0; o < O1 - 0.01; o += step) { const e = Math.min(O1, o + step), x = spans((o + e) / 2), p = spans(o + 0.001), q = spans(e - 0.001), s = p.length === x.length && q.length === x.length; for (let i = 1; i < x.length; i += 2) { const P = s ? p : x, Q = s ? q : x, n = slope ? Math.max(1, Math.round((x[i] - x[i - 1]) / long)) : 1, at = (R, k) => R[i - 1] + ((R[i] - R[i - 1]) * k) / n; for (let k = 0; k < n; k++) m.flat(f, [[at(P, k), o], [at(P, k + 1), o], [at(Q, k + 1), e], [at(Q, k), e]].map(([u, v]) => [u, v, up(u, v)]), [0, 0, 1], near ? joint : tones[0]); } }
   if (!near) return;
   const U0 = Math.min(...us), U1 = Math.max(...us); for (let j = 0, o = O0; o < O1; j++, o += D) { const x = spans(o + D / 2), lo = spans(o + 0.006), hi = spans(o + D - 0.006), same = lo.length === x.length && hi.length === x.length, cut = (e, k, v) => (same ? (k % 2 ? Math.min(e[k], v) : Math.max(e[k], v)) : v); for (let i = 0, u = U0 - (j % 2) * (L / 2); u < U1; i++, u += L) for (let k = 1; k < x.length; k += 2) { // two bricks to a piece, cut where the edge runs
     const l = u + 0.006, t = u + L - 0.006, a = Math.max(x[k - 1], l), b = Math.min(x[k], t), A = same ? [cut(lo, k - 1, l), cut(lo, k, t), cut(hi, k, t), cut(hi, k - 1, l)] : [a, b, b, a]; if (b - a < 0.03 || A[1] < A[0] || A[2] < A[3] || bare.some((r) => inside(r, (a + b) / 2, o + D / 2))) continue;
-    m.flat(f, [[A[0], o + 0.006, y + 0.012], [A[1], o + 0.006, y + 0.012], [A[2], o + D - 0.006, y + 0.012], [A[3], o + D - 0.006, y + 0.012]], [0, 0, 1], BRICK[Math.floor(chance(i * 7.3 + j * 3.9 + U0) * BRICK.length)]);
+    m.flat(f, [[A[0], o + 0.006], [A[1], o + 0.006], [A[2], o + D - 0.006], [A[3], o + D - 0.006]].map(([u, v]) => [u, v, up(u, v) + (slope ? 0.02 : 0.012)]), [0, 0, 1], tones[Math.floor(chance(i * 7.3 + j * 3.9 + U0) * tones.length)]);
   } }
 }
 

@@ -4,11 +4,11 @@ import { block, chance, glazing, gutter, HALL, PAINTS, ridge, rolltiles, shiplap
 import { Frame, lin, LOOK } from '../parts.js';
 import { granite, lichen, POINTING, slated, pantiles } from '../recipes.js';
 import { LAYER } from '../textures.js';
-import { gloss, of, outward as side, between, hexes as tones, xz } from './basics.js';
+import { gloss, of, outward as side, between, hexes as tones, tint, xz } from './basics.js';
 import { tubChair } from './furniture.js';
-import { outSlope, slatePitch } from './roofs.js';
-import { hungSlates, sideWall as flank, post, GREY_RUBBLE as STONES, rubbleFace } from './walls.js';
+import { sideWall as flank, post, GREY_RUBBLE as STONES, hungSlates, rubbleFace, uprightBoards } from './walls.js';
 import { oakLight as oak, roundArch } from './windows.js';
+import { outSlope, slatePitch } from './roofs.js';
 
 const WALL = of('render', 0xf1eee6);
 const WHITE = gloss(0xf6f6f2);
@@ -384,4 +384,53 @@ export function clearLights(m, f, o, { u0, u1, y0, y1, posts = [], vents = [], p
   const B = (a, b, p, q, c, d) => block(m, f, a, b, o + p, o + q, c, d, paint, { c: 0.006, back: true });
   B(u0, u1, -0.1, 0.03, y0, y0 + 0.06); B(u0, u1, -0.08, 0.0, y1 - 0.06, y1); for (const [u, w] of [[u0 + 0.035, 0.07], ...posts, [u1 - 0.035, 0.07]]) B(u - w / 2, u + w / 2, -0.045, 0.005, y0 + 0.055, y1 - 0.055);
   for (const [a, b, y] of vents) { B(a, b, -0.07, 0.012, y - 0.045, y + 0.045); for (const u of [a + 0.03, b - 0.03]) B(u - 0.03, u + 0.03, -0.05, 0.014, y + 0.045, y1 - 0.06); B(a, b, -0.05, 0.014, y1 - 0.11, y1 - 0.06); }
+}
+
+const LEAD_STRIP = of('render', 0xb9bdbd);
+// A small closed porch under a lean-to roof of slates against a wall at o = 0 of f (the end doors at Old Town, P1073). out: how far it stands; eave, top: heights of the slates at their foot and at the wall; front: holes of the wall before you; near, far: of the
+// walls at u0 and u1, near's u running outward from 0 to out, far's from -out to 0.
+export function slateLean(m, f, { u0, u1, out, y0, eave, top, look, front = [], near = [], far = [], lip = 0.1, edge = WHITE, slates = {}, lead = LEAD_STRIP, seed = 1 }) {
+  const fall = (top - eave) / (out + lip), at = (o) => top - fall * o - 0.05, L = f.across(u0, 0, -1), R = f.across(u1, 0, 1);
+  m.wall(f, { u0, u1, o: out, y0, top: [[u0, at(out)], [u1, at(out)]], look, holes: front }); m.wall(L, { u0: 0, u1: out, y0, top: [[0, at(0)], [out, at(out)]], look, holes: near }); m.wall(R, { u0: -out, u1: 0, y0, top: [[-out, at(out)], [0, at(0)]], look, holes: far });
+  const a = u0 - lip, b = u1 + lip, e = out + lip; slated(m, f, { left: () => a, right: () => b, top: [0, top], foot: [e, eave], grown: lichen({ ridge: 0.1, all: 0.05, seed }), wide: 0.26, gauge: 0.19, seed, ...slates });
+  m.flat(f, [[a, 0, top - 0.03], [b, 0, top - 0.03], [b, e, eave - 0.03], [a, e, eave - 0.03]], [0, 0, -1], edge); if (m.level < 1) return;
+  m.box(f, a, b, out - 0.01, e - 0.02, eave - 0.15, eave - 0.02, edge, { under: true, back: true }); for (const [u, s] of [[a, -1], [b, 1]]) m.flat(f, [[u, 0, top - 0.15], [u, e - 0.02, eave - 0.15], [u, e - 0.02, eave + 0.005], [u, 0, top + 0.005]], [s, 0, 0], edge);
+  m.box(f, a + 0.02, b - 0.02, 0, 0.04, top - 0.02, top + 0.1, lead, { under: true });
+}
+
+const NEW_CEDAR = [0xcdb09a, 0xc4a68f, 0xd6bba6, 0xbb9d87], RAIL_EDGE = of('render', 0xb9c4c4);
+// A balcony of heavy new timber before a wall (Lighthouse Cottage, P1257): posts down to the ground at its two front corners, a deep beam between them, joists, boards, sheets of glass under a flat rail. u0, u1: its ends; out: how far it stands; deck: its floor; rail: the rail's height; foot: where its posts stand; between: uprights that carry the glass; wing: how much higher its boarded ends are at the wall than at the rail, 0 for no boards; posts, braces: false for none, as where it hangs between the posts of a gable.
+export function beamBalcony(m, f, { u0, u1, out, deck, rail, foot, o = 0, between = [], wing = 0, posts = true, braces = true, tones = NEW_CEDAR, floor = 0xa08a76, size = 0.22 }) {
+  const fine = m.level > 1, wood = (a, b, p, q, y, h, way, i = 0) => post(m, f, a, b, p, q, y, h, tones[i % 4], way), T = size, a = u0 + (posts ? T : 0), b = u1 - (posts ? T : 0);
+  m.box(f, u0, u1, o, out - 0.03, deck - 0.05, deck, timber(f, floor, 'u', u0), { under: true, back: true }); wood(u0, u1, out - 0.12, out, deck - 0.42, deck - 0.17, 'u', 1);
+  if (posts) for (const [p, i] of [[u0, 0], [u1 - T, 2]]) wood(p, p + T, out - T + 0.02, out + 0.03, foot, rail, 'y', i);
+  for (const s of wing ? [-1, 1] : []) { const u = s < 0 ? u0 : u1, line = [[o, rail + wing], [out - 0.1, rail]]; for (const way of [-1, 1]) { const { g, s: k } = side(f, u - (way === s ? 0 : s * 0.05), way), top = line.map(([p, y]) => [k * p, y]).sort((p, q) => p[0] - q[0]); if (m.level > 1) uprightBoards(m, g, { u0: top[0][0], u1: top[1][0], y0: deck - 0.1, top, tones: [0xb8977c, 0xa98a72, 0xc4a389, 0x9f8069], look: of('boards', 0xb0917a), wide: 0.13, seed: u0 + way }); else m.wall(g, { u0: top[0][0], u1: top[1][0], y0: deck - 0.1, top, look: of('boards', 0xb0917a) }); } if (fine) m.mesh.bar(f.at(u - s * 0.03, o, rail + wing + 0.02), f.at(u - s * 0.03, out - 0.1, rail + 0.02), 0.045, timber(f, tones[2], 'o'), 4); }
+  m.box(f, a, b, out - 0.1, out + 0.03, rail - 0.06, rail, timber(f, tones[0], 'u', 3), { under: true, back: true }); if (!fine) return;
+  for (let i = 0, n = Math.round((u1 - u0) / 0.42); i <= n; i++) { const u = a + 0.06 + ((b - a - 0.12) * i) / n; m.box(f, u - 0.025, u + 0.025, o, out + 0.06, deck - 0.19, deck - 0.05, timber(f, 0x8f7864, 'o', i), { under: true, back: true }); }
+  const ends = [a, ...between, b]; for (const u of between) wood(u - 0.045, u + 0.045, out - 0.02, out + 0.06, deck - 0.34, rail - 0.03, 'y', 3);
+  m.box(f, a, b, out - 0.05, out - 0.01, deck + 0.02, deck + 0.06, timber(f, tones[1], 'u', 5), { under: true, back: true });
+  for (let i = 1; i < ends.length; i++) { const p = ends[i - 1] + 0.05, q = ends[i] - 0.05; for (const u of [p, q]) m.box(f, u - 0.006, u + 0.006, out - 0.03, out - 0.018, deck + 0.06, rail - 0.06, RAIL_EDGE, { back: true }); for (const y of [deck + 0.07, rail - 0.08]) m.box(f, p, q, out - 0.03, out - 0.018, y, y + 0.012, RAIL_EDGE, { back: true, under: true }); }
+  if (posts && braces) for (const [u, s] of [[u0 + T, 1], [u1 - T, -1]]) m.mesh.bar(f.at(u - s * 0.04, out - 0.07, deck - 0.95), f.at(u + s * 0.5, out - 0.07, deck - 0.38), 0.055, timber(f, tones[3], 'y', u), 4);
+}
+
+// The open gable of a house in new timber frame (Lighthouse Cottage, P1257), all in one plane at o: broad boarded corners to the eaves, two posts between them, rafters under the bargeboards, a collar across and a short king post through it. mid, half: of its walls; top: the ridge; pitch: how much its roof falls a metre; foot: the ground; collar: the height of its lower edge; posts: [u0, u1] each; corner: how wide the corners are; band: where a flat block is set round each corner.
+export function trussGable(m, f, { mid, half, o, top, pitch, foot, collar, posts = [], corner = 0.4, band, rafter = 0.27, drop = 0.34, tones = NEW_CEDAR }) {
+  const line = (u) => top - pitch * Math.abs(u - mid) - drop, D = 0.16, wood = (a, b, y, h, way, i, p = 0) => post(m, f, a, b, o - D, o + p, y, h, tones[i % 4], way);
+  for (const s of [-1, 1]) {
+    const a = mid + s * half, b = a - s * corner, [p, q] = [Math.min(a, b), Math.max(a, b)], c = (p + q) / 2; for (const [u, v, i] of [[p, c, 0], [c, q, 2]]) { m.wall(f, { u0: u, u1: v, o, y0: foot, top: [[u, line(u)], [v, line(v)]], look: timber(f, tones[i], 'y', i) }); } const { g, s: k } = side(f, b, -s); m.wall(g, { u0: Math.min(k * (o - 0.3), k * o), u1: Math.max(k * (o - 0.3), k * o), y0: foot, top: [[Math.min(k * (o - 0.3), k * o), line(b)], [Math.max(k * (o - 0.3), k * o), line(b)]], look: timber(g, tones[1], 'y') });
+    const t = timber(f, tones[s > 0 ? 2 : 0], 'u', s), e = b + s * 0.02, E = o + 0.02, ends = [[e, line(e)], [mid, line(mid)]]; m.flat(f, [[ends[0][0], E, ends[0][1] - rafter], [mid, E, ends[1][1] - rafter], [mid, E, ends[1][1]], [ends[0][0], E, ends[0][1]]], [0, 1, 0], t); m.flat(f, [[ends[0][0], E, ends[0][1] - rafter], [mid, E, ends[1][1] - rafter], [mid, o - D, ends[1][1] - rafter], [ends[0][0], o - D, ends[0][1] - rafter]], [s * pitch, 0, -1], { ...t, color: t.color.map((v) => v * 0.8) });
+    if (band && m.level > 1) m.box(f, p - 0.02, q + 0.02, o - 0.1, o + 0.03, band, band + 0.22, timber(f, tones[1], 'u', s), { under: true });
+  }
+  for (const [[a, b], i] of posts.map((p, i) => [p, i])) wood(a, b, foot, Math.min(line(a), line(b)) - rafter + 0.05, 'y', i + 1, -0.01);
+  const reach = (top - drop - rafter - collar - 0.1) / pitch; m.box(f, mid - reach, mid + reach, o - 0.08, o + 0.05, collar, collar + 0.24, timber(f, tones[2], 'u', 7), { under: true, back: true }); if (m.level > 1) m.box(f, mid - 0.06, mid + 0.06, o - 0.02, o + 0.1, collar + 0.03, line(mid) - rafter + 0.05, timber(f, tones[0], 'y', 9), { under: true, back: true });
+}
+
+const RUSTED = [0x8a7767, 0x9a8878, 0x7b6656, 0x6d5a4e, 0xa08f80];
+// A half-round shelter of old corrugated iron, rusty, standing on the ground like half a barrel and open at its ends (by Church Quay, Bryher, P145): f: its frame, u along it; u0, u1: its ends; r: half its width; high: to its crown; y: the ground.
+export function archedShelter(m, f, u0, u1, o, y, { r = 1.5, high = 1.6, tones = RUSTED, inside = of('render', 0x2c2723), pitch = 0.12, seed = 1 } = {}) {
+  const near = m.level > 2, n = near ? 14 : m.level > 1 ? 8 : 5, rows = near ? Math.round((u1 - u0) / pitch) : m.level > 1 ? 5 : 1, P = (a, k) => [o - Math.cos(a) * r * k, y - 0.15 + (high + 0.15) * Math.max(0, Math.sin(a)) ** 0.8 * k];
+  for (let j = 0; j < rows; j++) { const a = u0 + ((u1 - u0) * j) / rows, b = u0 + ((u1 - u0) * (j + 1)) / rows, c = (a + b) / 2, look = tint(of('concrete', tones[Math.floor(chance(seed + Math.floor(j / 7) * 3.1) * tones.length)]), seed + j, near ? 0.25 : 0);
+    for (let i = 0; i < n; i++) { const s = (i / n) * 3.1416, t = ((i + 1) / n) * 3.1416, w = (s + t) / 2, out = [0, -Math.cos(w), Math.sin(w)], p = P(s, 1), q = P(t, 1), v = P(s, 1.018), e = P(t, 1.018);
+      if (near) { m.flat(f, [[a, ...p], [a, ...q], [c, ...e], [c, ...v]], [-0.8, out[1], out[2]], look); m.flat(f, [[c, ...v], [c, ...e], [b, ...q], [b, ...p]], [0.8, out[1], out[2]], look); } else m.flat(f, [[a, ...p], [a, ...q], [b, ...q], [b, ...p]], out, look); } }
+  for (let i = 0; i < n; i++) { const s = (i / n) * 3.1416, t = ((i + 1) / n) * 3.1416, w = (s + t) / 2, p = P(s, 0.985), q = P(t, 0.985); m.flat(f, [[u0, ...p], [u0, ...q], [u1, ...q], [u1, ...p]], [0, Math.cos(w), -Math.sin(w)], inside); }
 }
