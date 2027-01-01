@@ -1,0 +1,139 @@
+{
+ "from": "The obelisk at the top of the churchyard above Old Town Church, St Mary's, and the ground about it: P1156, P1117. The two cypresses to the north-east, 14.5 and 11.5 m high by the survey, are made with the obelisk",
+ "treesGone": [
+  {
+   "line": [
+    [
+     1066.5,
+     -30.5
+    ]
+   ],
+   "within": 2.2
+  },
+  {
+   "line": [
+    [
+     1070,
+     -26
+    ]
+   ],
+   "within": 1.2
+  },
+  {
+   "line": [
+    [
+     1093.5,
+     -50.5
+    ]
+   ],
+   "within": 0.9
+  },
+  {
+   "line": [
+    [
+     1097.5,
+     -64.5
+    ]
+   ],
+   "within": 0.7
+  },
+  {
+   "line": [
+    [
+     1099.5,
+     -68
+    ]
+   ],
+   "within": 0.7
+  }
+ ],
+ "pathsGone": [
+  [
+   0,
+   6,
+   10662,
+   -365,
+   10852,
+   -468
+  ]
+ ],
+ "paths": [
+  [
+   0,
+   0.4,
+   [
+    1064.5,
+    -29.6
+   ],
+   [
+    1068.5,
+    -29.6
+   ],
+   [
+    1072.8,
+    -32.2
+   ],
+   [
+    1074.6,
+    -36.4
+   ],
+   [
+    1078,
+    -42.5
+   ],
+   [
+    1085.2,
+    -46.8
+   ]
+  ]
+ ],
+ "ground": [
+  {
+   "for": "the upper churchyard, mown (P1156, P1117)",
+   "kind": "grass",
+   "colour": [
+    0.1,
+    0.135,
+    0.035
+   ],
+   "ring": [
+    [
+     1062.5,
+     -28
+    ],
+    [
+     1070,
+     -26.5
+    ],
+    [
+     1078,
+     -29
+    ],
+    [
+     1083,
+     -35
+    ],
+    [
+     1087,
+     -42
+    ],
+    [
+     1087,
+     -50
+    ],
+    [
+     1078,
+     -49
+    ],
+    [
+     1068,
+     -42
+    ],
+    [
+     1063,
+     -37
+    ]
+   ]
+  }
+ ]
+}

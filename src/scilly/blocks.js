@@ -128,7 +128,12 @@ export function fitBlocks(h, x0, z0, beds = null, loose = null) {
         const n = p.at.length; if (n < 5 || p.buried === n) continue; // the core shows where there is too little for a block
         let mu = 0, mv = 0, uu = 0, vv = 0, uv = 0; for (const [u, v] of p.at) { mu += u / n; mv += v / n; } for (const [u, v] of p.at) { uu += (u - mu) ** 2; vv += (v - mv) ** 2; uv += (u - mu) * (v - mv); }
         const own = 0.5 * Math.atan2(2 * uv, uu - vv), e = Math.cos(own), f = Math.sin(own); let a0 = 0, a1 = 0, b0 = 0, b1 = 0; for (const [u, v] of p.at) { const s = e * (u - mu) + f * (v - mv), t = e * (v - mv) - f * (u - mu); a0 = Math.min(a0, s); a1 = Math.max(a1, s); b0 = Math.min(b0, t); b1 = Math.max(b1, t); }
-        const a = (a1 - a0) / 2 + 0.4, b = (b1 - b0) / 2 + 0.4, u = mu + e * (a0 + a1) / 2 - f * (b0 + b1) / 2, v = mv + f * (a0 + a1) / 2 + e * (b0 + b1) / 2, x = mx + c * u - s * v, z = mz + s * u + c * v, y = Math.max(p.y / n + 0.1, top - thick * 0.45, p.hi - 0.15) + (rnd() - 0.5) * 0.3;
+        let a = (a1 - a0) / 2 + 0.4, b = (b1 - b0) / 2 + 0.4, u = mu + e * (a0 + a1) / 2 - f * (b0 + b1) / 2, v = mv + f * (a0 + a1) / 2 + e * (b0 + b1) / 2, x = mx + c * u - s * v, z = mz + s * u + c * v;
+        for (let i = 0; here.length && i < 9; i++) { // a stone as long as a bent line of rock would lie out over ground that photographs show clear: it draws in on the rock it stands for
+          const A = Math.cos(turn + own), B = Math.sin(turn + own); let over = zone(x, z) === 1; for (let q = 0; q < 12 && !over; q++) { const g = a * 0.85 * Math.cos(q / 12 * TAU), w = b * 0.85 * Math.sin(q / 12 * TAU); over = zone(x + A * g - B * w, z + B * g + A * w) === 1; }
+          if (!over) break; a = Math.max(0.5, a * 0.75); b = Math.max(0.5, b * 0.75); u += (mu - u) * 0.4; v += (mv - v) * 0.4; x = mx + c * u - s * v; z = mz + s * u + c * v;
+        }
+        const y = Math.max(p.y / n + 0.1, top - thick * 0.45, p.hi - 0.15) + (rnd() - 0.5) * 0.3;
         out.push({ x, z, y, a, b, h: Math.max(0.35, (thick + 0.35 - (top - y)) / 2), turn: turn + own, gx: tilt[0] + (rnd() - 0.5) * 0.3, gz: tilt[1] + (rnd() - 0.5) * 0.3, round: 0.5 + 0.49 * rnd(), foot: Math.max(0, y - base), id: (rnd() * 256) | 0, whole: true });
       }
       top -= thick;
@@ -150,9 +155,9 @@ export function fitBlocks(h, x0, z0, beds = null, loose = null) {
       const a = (1.4 + 4.4 * r1 * r1 * r1 + 1.6 * carn * (0.5 + r1)) * size, b = a * (0.45 + 0.45 * r2 + 0.1 * carn);
       // slid towards the higher rock, so that it does not hang out over its lower edge by more than a little
       let best = null; for (const [p, q] of [[0, 0], [0.6, 0], [-0.6, 0], [0, 0.6], [0, -0.6], [0.55, 0.55], [-0.55, 0.55], [0.55, -0.55], [-0.55, -0.55]]) {
-        const cx = x + c * a * p - s * b * q, cz = z + s * a * p + c * b * q; let on = 0, free = 0; const ys = [];
-        for (let u = -2; u <= 2; u++) for (let v = -2; v <= 2; v++) { const px = cx + (c * a * u - s * b * v) * 0.42, pz = cz + (s * a * u + c * b * v) * 0.42, y = at(px, pz) - gx * (px - cx) - gz * (pz - cz); if (rock(px, pz)) on++; if (!isTaken(px, pz)) free++; ys.push(y); }
-        ys.sort((e, f) => f - e); const top = ys[7], over = ys.filter((y) => top - y > 1.1).length; const good = free + on * 0.5 - over * 1.3 - Math.max(0, ys[0] - top - 0.5) * 6;
+        const cx = x + c * a * p - s * b * q, cz = z + s * a * p + c * b * q; let on = 0, free = 0, kept = 0; const ys = [];
+        for (let u = -2; u <= 2; u++) for (let v = -2; v <= 2; v++) { const px = cx + (c * a * u - s * b * v) * 0.42, pz = cz + (s * a * u + c * b * v) * 0.42, y = at(px, pz) - gx * (px - cx) - gz * (pz - cz); if (rock(px, pz)) on++; if (!isTaken(px, pz)) free++; if (here.length && zone(px, pz) === 1) kept++; ys.push(y); }
+        ys.sort((e, f) => f - e); const top = ys[7], over = ys.filter((y) => top - y > 1.1).length; const good = free + on * 0.5 - over * 1.3 - Math.max(0, ys[0] - top - 0.5) * 6 - kept * 4; // kept: ground that photographs show clear
         if (!best || good > best.good) best = { good, cx, cz, top, over, free, on };
       }
       if (best.good < 13 || best.free < (size > 0.5 ? 9 : 11)) { if (size > 0.5) continue; break; } // they may run into each other, as one rock with joints in it; what is left shows the core

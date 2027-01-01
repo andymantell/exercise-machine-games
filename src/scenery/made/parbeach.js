@@ -49,7 +49,6 @@ export const PAR_BEACH = {
   951977799: () => {}, // the campsite's stone shelter
   233562813: () => {}, // the long barn the Zetor stands in front of
   233771833: () => {}, // and its red hut
-  233562843: () => {}, // the big boarded shed at Middle Town
   233562828: () => {}, // the glasshouse there, with the store and house on its end
   1329040009: (mesh, level) => plant(mesh, gardens.middletown, level), // the slate house below it: here only its garden and the bank across the lane
   233562823: (mesh, level) => plant(mesh, gardens.longbarn, level), // the long slate barn beside the lane: here only the flowers along its wall
@@ -58,7 +57,7 @@ export const PAR_BEACH = {
   1329040008: () => {}, // the old store across the lane
   233561990: () => {}, // the Old Stable by the campsite lane
   1329040002: () => {}, // a hut before its porch on today's map: P951 looks straight at the place, and nothing stands there
-  233562829: (mesh, level) => plant(mesh, gardens.campsite, level), // and so is the toilet block at the campsite: here only the cabbage palm at its entrance
+  233562829: (mesh, level) => { const palm = gardens.campsite.find((r) => r[0] === 'palmthicket'), [, x, z, y, h] = palm; if (level > 0 && level < 1) mesh.lathe({ x, z, sides: 7, rings: [[1.7, y - 0.1], [2.2, y + 0.3 * h], [2.2, y + 0.7 * h], [1.3, y + h], [0.05, y + 1.15 * h]], layer: LAYER.render, color: lin(0x4c5a30) }); plant(mesh, level > 0 && level < 1 ? gardens.campsite.filter((r) => r !== palm) : gardens.campsite, level); }, // and so is the toilet block at the campsite: here only the cabbage palm at its entrance
   1329040164: by(longShed),
   233783175: by((m) => shed(m, [2970.15, -5205.1], [2977.1, -5210.45], 2.6, { y0: 8, eave: 10.4, ridge: 11.8, looks: [WALLS.granite, WALLS.granite, WALLS.granite], cover: DARK })),
 };
