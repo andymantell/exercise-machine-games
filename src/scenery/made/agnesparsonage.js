@@ -7,7 +7,7 @@ import { gutter, ridge } from '../kit.js';
 import { Frame } from '../parts.js';
 import { lichen } from '../recipes.js';
 import { built, edged, gloss, hexes, of } from '../kit/basics.js';
-import { oldStack, turnedPot } from '../kit/chimneys.js';
+import { oldStack, turnedPot as turned } from '../kit/chimneys.js';
 import { bentPipe } from '../kit/fittings.js';
 import { echiumRosette, grow, leafMound, oldTree, thicket } from '../kit/planting.js';
 import { glazedLean } from '../kit/porches.js';
@@ -19,6 +19,8 @@ import { SHRUBS, TREES, UNDERGROWTH, YOUNG } from './agnesparsonage.gen.js';
 const M = new Frame(-1910.365, 1764.039, -0.74713, -0.66468), R = M.across(0, 0, -1), Q = M.across(0, 0, 1); // R: its u is M's o, its o is -u, for slopes that fall to the south-east; Q: its u is -o, its o is u, for those that fall north-west
 const L = 16.96, S = 10.14, D = -6.43, MID = -3.37, FOOT = 14.9, FLOOR = 15.55, KO = 0.713, KN = 0.657, TO = 22.86, TN = 22.7;
 const old = (o) => TO - Math.abs(o - MID) * KO, young = (o) => TN - Math.abs(o - MID) * KN;
+// a chimney pot, from afar no more than a plain tube
+const pot = (m, f, u, o, rings, look) => turned(m, f, u, o, m.level > 0.5 ? rings : [rings[0], [rings[0][0] * 0.85, rings.at(-1)[1]]], look);
 const WALL = of('render', 0xe9e8e3), NEW = of('render', 0xe8ebec), WHITE = gloss(0xeeeeea), SILL = of('slate', 0x3a3c42), BLACK = gloss(0x24262a, 'black'), LINE = of('concrete', 0x6f7578), BROWN = of('boards', 0x6e5138), OAK = of('boards', 0x9a5f35), LEAD = of('concrete', 0x8794a0), CAP = of('concrete', 0xb9b4a6), box = edged(0.008);
 // grey-blue slates, and the purple-brown and white crust on the lower part of every slope
 const MAIN = { slate: [0x7d8487, 0x777e82, 0x858b8d, 0x727a7e, 0x8a8f90], growth: [0x665a5a, 0x71655f, 0x8f8882, 0x5b5050, 0xa6a098], vary: 0.13 }, WING = { slate: [0x6a6462, 0x746d69, 0x605a59, 0x7c7570], growth: [0x857d73, 0x948c80, 0x6f645b], vary: 0.14 };
@@ -50,9 +52,9 @@ function house(m) {
   const CEMENT = { tones: hexes([0x766d61, 0x6b6359, 0x80776a]), pale: 0.16, moss: 0.05, far: of('concrete', 0x746b60) };
   oldStack(m, f, [1.66, 2.46, -6.2, -5.1, 20.5, 22.76], { ...CEMENT, seed: 3, courses: [] }); oldStack(m, f, [1.61, 2.51, -6.25, -5.05, 22.72, 22.9], { ...CEMENT, seed: 5, courses: [] });
   if (fine) for (const [a, b] of [[1.52, 1.67], [2.45, 2.6]]) m.flat(f, [-6.3, -5.0].flatMap((o, i) => (i ? [b, a] : [a, b]).map((u) => [u, o, old(o) + 0.045])), [0, -KO, 1], LEAD); if (fine) m.box(f, 1.56, 2.56, -6.34, -6.19, old(-6.3) - 0.02, old(-6.3) + 0.1, LEAD, { back: true });
-  const RED = of('concrete', 0x9a4a35); turnedPot(m, f, 2.2, -5.7, [[0.15, 22.84], [0.14, 22.9], [0.115, 23.3], [0.14, 23.32], [0.14, 23.41], [0.09, 23.41]], RED);
-  turnedPot(m, f, 1.87, -5.7, [[0.16, 22.84], [0.15, 23.06], ...[0, 1, 2, 3].flatMap((i) => [[0.1, 23.1 + i * 0.13], [0.165, 23.15 + i * 0.13], [0.165, 23.18 + i * 0.13]]), [0.12, 23.62], [0.15, 23.66], [0.001, 23.7]], RED);
-  const STONE = { ...CEMENT, tones: hexes([0x857a69, 0x8f8472, 0x786f60]), pale: 0.25 }; oldStack(m, f, [9.28, 9.86, -4.1, -3.4, 22.5, 23.35], { ...STONE, seed: 7, courses: [0.3, 0.6] }); oldStack(m, f, [9.23, 9.91, -4.15, -3.35, 23.33, 23.45], { ...STONE, seed: 8, courses: [] }); oldStack(m, f, [9.32, 9.82, -4.05, -3.45, 23.43, 23.68], { ...STONE, seed: 9, courses: [] }); turnedPot(m, f, 9.57, -3.75, [[0.19, 23.66], [0.17, 23.72], [0.15, 23.95], [0.18, 23.97], [0.18, 24.05], [0.13, 24.05]], of('concrete', 0xa98b5c));
+  const RED = of('concrete', 0x9a4a35); pot(m, f, 2.2, -5.7, [[0.15, 22.84], [0.14, 22.9], [0.115, 23.3], [0.14, 23.32], [0.14, 23.41], [0.09, 23.41]], RED);
+  pot(m, f, 1.87, -5.7, [[0.16, 22.84], [0.15, 23.06], ...[0, 1, 2, 3].flatMap((i) => [[0.1, 23.1 + i * 0.13], [0.165, 23.15 + i * 0.13], [0.165, 23.18 + i * 0.13]]), [0.12, 23.62], [0.15, 23.66], [0.001, 23.7]], RED);
+  const STONE = { ...CEMENT, tones: hexes([0x857a69, 0x8f8472, 0x786f60]), pale: 0.25 }; oldStack(m, f, [9.28, 9.86, -4.1, -3.4, 22.5, 23.35], { ...STONE, seed: 7, courses: [0.3, 0.6] }); oldStack(m, f, [9.23, 9.91, -4.15, -3.35, 23.33, 23.45], { ...STONE, seed: 8, courses: [] }); oldStack(m, f, [9.32, 9.82, -4.05, -3.45, 23.43, 23.68], { ...STONE, seed: 9, courses: [] }); pot(m, f, 9.57, -3.75, [[0.19, 23.66], [0.17, 23.72], [0.15, 23.95], [0.18, 23.97], [0.18, 24.05], [0.13, 24.05]], of('concrete', 0xa98b5c));
 }
 
 // The wing: rubble under many coats of white, its boards crusted over, and what leans on it.
@@ -70,7 +72,7 @@ function back(m) {
   if (near) for (const u of e) for (let i = 0; i < 26; i++) { const t = (i + 0.5) / 26, c = (k) => Math.abs(Math.sin(i * 12.9 + k * 78.2 + u) * 43758.5) % 1, a = WM + (u - WM) * t, y = wing(a) - 0.08 - 0.13 * c(1), w = 0.05 + 0.08 * c(2), d = Math.sign(u - WM) * KW; m.flat(f, [[a - w, WE - 0.168, y + d * w], [a + w, WE - 0.168, y - d * w], [a + w * 0.7, WE - 0.168, y - d * w * 0.7 - 0.05 * c(3)], [a - w * 0.8, WE - 0.168, y + d * w * 0.8 - 0.06]], [0, -1, 0], of('concrete', [0xc4a94a, 0xa3a67c, 0x8d8570, 0xd6d0bd][i % 4])); } // yellow and grey lichen on them
   if (fine) ridge(m, R, WE - 0.19, MID - (TO - WT) / KO + 0.1, -WM, WT + 0.06, KW, of('concrete', 0x77706b), { r: 0.1, long: 0.42 }); if (fine) for (const u of e) { const a = f.at(u, D, wing(u) + 0.06), b = f.at(WM, MID - (TO - WT) / KO, WT + 0.05), q = [u > WM ? u - 0.75 : u + 0.75]; m.mesh.bar(f.at(q[0], VALLEY(wing(q[0])), wing(q[0]) + 0.05), b, 0.05, LEAD, 4); }
   const ST = { tones: hexes([0x7c7164, 0x887c6c, 0x6e655a]), pale: 0.25, moss: 0.05, far: of('concrete', 0x8a8070) }; oldStack(m, f, [WM - 0.3, WM + 0.3, -5.6, -5.0, 21.9, 23.02], { ...ST, seed: 11, courses: [0.35, 0.7] }); oldStack(m, f, [WM - 0.35, WM + 0.35, -5.65, -4.95, 23.0, 23.13], { ...ST, seed: 12, courses: [] });
-  const TIN = of('concrete', 0x8d979b); turnedPot(m, f, WM, -5.3, [[0.13, 23.1], [0.12, 23.14], [0.12, 23.27], [0.17, 23.3], [0.17, 23.34], [0.1, 23.36], [0.1, 23.42], [0.16, 23.45], [0.15, 23.5], [0.001, 23.53]], TIN);
+  const TIN = of('concrete', 0x8d979b); pot(m, f, WM, -5.3, [[0.13, 23.1], [0.12, 23.14], [0.12, 23.27], [0.17, 23.3], [0.17, 23.34], [0.1, 23.36], [0.1, 23.42], [0.16, 23.45], [0.15, 23.5], [0.001, 23.53]], TIN);
   if (fine) bentPipe(m, f, [[W0 - 0.1, WE - 0.13, 20.0], [W0 + 0.1, WE - 0.13, 19.92], [5.43, WE - 0.07, 19.68], [5.43, WE - 0.07, 15.4]], BLACK, 0.04);
   leans(m);
 }
@@ -117,8 +119,8 @@ const fromPath = (x, z) => { const [a, b, c, d] = [-1920.4, 1805.6, -1941.3, 177
 // Round the lawn, as P1670 has it: the low bank under ivy before the house, shrubs across its far end and where the photograph was taken. [u, o, foot, across from the middle, height, leafy]
 const IVIED = [0x2f4a1f, 0x3d5a28, 0x27401a, 0x4d6a30].map((c) => of('render', c));
 const LAWN_EDGE = [[21.4, -7.7, 15.75, 0.8, 0.75], [20.3, -8.2, 15.7, 0.85, 1.05], [19.1, -8.9, 15.7, 0.9, 1.15], [17.9, -9.5, 15.7, 0.85, 1.0], [16.8, -10.2, 15.7, 0.85, 1.05], [15.7, -10.9, 15.7, 0.8, 0.9], [20.2, -5.4, 15.5, 1.1, 1.7, 1], [22.0, -5.6, 15.5, 1.25, 1.9, 1], [23.9, -5.3, 15.5, 1.2, 1.75, 1], [25.4, -3.9, 15.5, 1.1, 1.6, 1], [30.9, -24.8, 18.2, 0.75, 1.1, 1], [30.9, -23.5, 18.1, 0.7, 1.25, 1], [30.9, -22.3, 17.9, 0.8, 1.2, 1]];
-function undergrowth(m) { thicket(m, { ...UNDERGROWTH, bush: ALEXANDERS, deep: 1.3, leaves: 1050, wild: () => -0.18, few: (x, z) => (fromPath(x, z) < 7 ? 1 : 0.2) }); for (const [i, [x, z, y, r, h, pale]] of SHRUBS.entries()) leafMound(m, [x, z, y], r, h, { looks: pale ? ALEXANDERS : undefined, many: fromPath(x, z) < 7 ? 2600 : 1300, seed: i + 1 }); for (const [i, [u, o, y, r, h, k]] of LAWN_EDGE.entries()) leafMound(m, [...M.at(u, o, 0).filter((_, j) => j !== 1), y], r, h, { looks: k ? SHADED : IVIED, many: u > 30 ? 2000 : 1700, seed: i + 21 });
-  if (m.level > 1) boulderLine(m, M, [[27.0, -19.0], [26.1, -19.2, 18.0], [25.5, -19.4, 17.85], [24.9, -19.3, 17.95]], 17.35, 17.85); // loose stones at the lawn's edge (P1670)
+function undergrowth(m) { thicket(m, { ...UNDERGROWTH, bush: ALEXANDERS, deep: 1.3, leaves: 1050, wild: () => -0.18, few: (x, z) => (fromPath(x, z) < 7 ? 1 : 0.2) }); if (m.level > 0.5) for (const [i, [x, z, y, r, h, pale]] of SHRUBS.entries()) leafMound(m, [x, z, y], r, h, { looks: pale ? ALEXANDERS : undefined, many: fromPath(x, z) < 7 ? 2600 : 1300, seed: i + 1 }); for (const [i, [u, o, y, r, h, k]] of LAWN_EDGE.entries()) leafMound(m, [...M.at(u, o, 0).filter((_, j) => j !== 1), y], r, h, { looks: k ? SHADED : IVIED, many: u > 30 ? 2000 : 1700, seed: i + 21 });
+  if (m.level > 1) boulderLine(m, M, [[27.0, -19.0], [26.1, -19.2, 17.9], [25.5, -19.4, 17.75], [24.9, -19.3, 17.85]], 17.35, 17.75, { looks: [0x5d564b, 0x6b6357, 0x4f493f].map((c) => of('concrete', c)) }); // loose stones at the lawn's edge (P1670)
   if (m.level > 1) for (const [u, o, y, s, high] of YOUNG) echiumRosette(m, M, u, o, y, s, { high, seed: u * 7 }); }
 
 export const AGNES_PARSONAGE = { 234332616: built(house, back, glass, sheds, trees, undergrowth, (m) => grow(m, 'agnesparsonage')) };

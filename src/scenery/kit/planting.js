@@ -69,6 +69,10 @@ export function thicket(m, { at: [X, Z], cell = 0.5, base, heights, foot, deep =
   const near = m.level > 2, fine = m.level > 1, f = OVER_ALL, v = (i, j) => heights[j]?.[i] || 0;
   const over = (x, z) => { const a = (x - X) / cell, b = (z - Z) / cell, i = Math.floor(a), j = Math.floor(b), q = [v(i, j), v(i + 1, j), v(i, j + 1), v(i + 1, j + 1)]; return q.every(Boolean) ? base + ((q[0] * (1 - a + i) + q[1] * (a - i)) * (1 - b + j) + (q[2] * (1 - a + i) + q[3] * (a - i)) * (b - j)) / 100 + lumpy(x, z) : -Infinity; };
   if (m.level < 0.5) return over;
+  if (m.level < 1 && cell < 1.6) { // from afar three squares to one, each as high as the highest round it
+    const n = 3, near = [-2, -1, 0, 1, 2], rows = Array.from({ length: Math.ceil(heights.length / n) + 1 }, (_, j) => Array.from({ length: Math.ceil(heights[0].length / n) + 1 }, (_, i) => Math.max(0, ...near.flatMap((b) => near.map((a) => v(i * n + a, j * n + b))))));
+    thicket(m, { at: [X, Z], cell: cell * n, base, heights: rows, foot, deep: deep + 1.5 }); return over;
+  }
   for (let j = -1; j < heights.length; j++) for (let i = -1; i < heights[0].length; i++) {
     const c = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]], h = c.map(([a, b]) => v(a, b)), all = h.filter(Boolean); if (!all.length) continue;
     const low = Math.min(Math.min(...all) / 100 + base - 0.3, Math.max(foot, Math.min(...all) / 100 + base - deep)), p = c.map(([a, b], k) => { const x = X + a * cell, z = Z + b * cell; return [x, z, h[k] ? base + h[k] / 100 + lumpy(x, z) : low]; }), sink = fine ? 0.16 : 0.02;
@@ -90,8 +94,8 @@ export function thicket(m, { at: [X, Z], cell = 0.5, base, heights, foot, deep =
 const CREAMY = of('render', 0xd8d3ae);
 // One round shrub of the thicket's leaves standing by itself, foot at y, r across from its middle and h high. flowers: how many of its leaves are small cream flowers, 0 to 1; many: leaves to a square metre, fewer drawn larger.
 export function leafMound(m, [x, z, y], r, h, { looks = BUSHY, flowers = 0, flower = CREAMY, many = 2600, seed = 1 } = {}) {
-  if (m.level < 0.5) return; const near = m.level > 2, fine = m.level > 1, f = OVER_ALL, e = fine ? 0.84 : 1, n = fine ? 8 : 6, at = (a, b, k = 1) => { const R = r * (1 + 0.16 * Math.sin(a * 3 + seed) + 0.08 * Math.sin(a * 7)) * k; return [x + Math.cos(a) * Math.cos(b) ** 0.6 * R, z + Math.sin(a) * Math.cos(b) ** 0.6 * R, y + Math.sin(b) * h * k]; };
-  for (let i = 0; i < n; i++) for (let j = 0; j < 3; j++) { const [a, b] = [i, i + 1].map((q) => (q / n) * 6.28318), [c, d] = [j, j + 1].map((q) => (q / 3) * 1.5); m.flat(f, [at(a, c, e), at(b, c, e), at(b, d, e), at(a, d, e)], [Math.cos(a + 0.4), Math.sin(a + 0.4), 0.3 + j * 0.5], fine ? INSIDE : AFAR[seed % 3]); }
+  if (m.level < 0.5) return; const near = m.level > 2, fine = m.level > 1, f = OVER_ALL, e = fine ? 0.84 : 1, n = fine ? 8 : m.level < 1 ? 4 : 6, k3 = m.level < 1 ? 2 : 3, at = (a, b, k = 1) => { const R = r * (m.level < 1 ? 1.15 : 1) * (1 + 0.16 * Math.sin(a * 3 + seed) + 0.08 * Math.sin(a * 7)) * k; return [x + Math.cos(a) * Math.cos(b) ** 0.6 * R, z + Math.sin(a) * Math.cos(b) ** 0.6 * R, y + Math.sin(b) * h * k]; };
+  for (let i = 0; i < n; i++) for (let j = 0; j < k3; j++) { const [a, b] = [i, i + 1].map((q) => (q / n) * 6.28318), [c, d] = [j, j + 1].map((q) => (q / k3) * 1.5); m.flat(f, [at(a, c, e), at(b, c, e), at(b, d, e), at(a, d, e)], [Math.cos(a + 0.4), Math.sin(a + 0.4), 0.3 + j * 0.5], fine ? INSIDE : AFAR[seed % 3]); }
   if (fine) for (let i = 0; i < r * (r + h) * (near ? many : 170); i++) { const s = seed * 313 + i * 1.37, a = chance(s) * 6.28318, b = Math.asin(chance(s * 1.9 + 2)), bloom = chance(s * 9.1) < flowers; oval(m, f, at(a, b, 0.86 + 0.24 * chance(s * 2.7)), [Math.cos(a) * Math.cos(b) + chance(s * 3.1) - 0.5, Math.sin(a) * Math.cos(b) + chance(s * 4.3) - 0.5, Math.sin(b) + 0.3], (near ? (bloom ? 0.035 : 0.06) * Math.sqrt(2600 / many) : 0.18) * (0.65 + 0.7 * chance(s * 5.9)), bloom ? flower : looks[Math.floor(chance(s * 6.7) * looks.length)], 0.6 + 0.6 * chance(s * 7.3), s, false, true); }
 }
 

@@ -13,7 +13,7 @@ import { BANK, CONES, DAISIES, IVIED, PLANTS, SHRUBS } from './agnesschool.gen.j
 
 const S = new Frame(-1925.998, 1816.492, 0.59849, -0.80113), G = S.across(0, 0, -1), H = S.across(0, 0, 1); // G looks out to the left, its u is S's o; H to the right, its u is -o
 const L = 8.56, E = 25.88, R = 28.264, LIP = 0.214, OR = -3.208, RA = 2.955, RB = 5.657, W = -6.42, N = -18.76, WU = 2.74, FOOT = 22.6, CUT = 0.77, CY = 27.56, KU = (R - E) / (L + LIP - RB), KO = (R - E) / (LIP - OR);
-const WHITE = gloss(0xeeeeec), BOX = edged(0.006), TOP = E + 0.05;
+const WHITE = gloss(0xeeeeec), BOX = edged(0.006), EAVE = E + 0.05;
 // Tan and pink stones, squared a little, in courses that wander, the joints filled near flush
 const STONE = { ...OLD_RUBBLE, tones: hexes([0xb5a28a, 0xa08c76, 0xc4b5a0, 0xab866c, 0xcabdab, 0x94857a, 0xb8967c, 0x877667, 0xbaab98, 0xad9a8c]), look: of('coursed', 0xad967b), mortar: of('concrete', 0x9a8a74), high: [0.1, 0.32], long: [0.16, 0.7], joint: 0.009, rag: 0.034, swell: 0.02, split: 0.5, vary: 0.2 };
 const SLATE = { slate: [0x45474d, 0x4a4c52, 0x404248, 0x4f5156, 0x47494e], growth: [0x5f6058, 0x6a6a5e, 0x56574f], thick: 0.022, vary: 0.1 }, RUST = of('concrete', 0x8c8068);
@@ -21,11 +21,11 @@ const hole = (u0, u1, y0, y1, deep = 0.12) => ({ u0, u1, y0, y1, style: null, si
 const pane = (u0, u1, y0, y1) => ({ u0, u1, y0, y1, style: 'one', make: 'casement', paint: WHITE, frame: 0.06, deep: 0.12, sill: false, ajar: false });
 
 function walls(m) {
-  const f = S, some = m.level > 0.5, fine = m.level > 1, door = hole(2.35, 3.5, 23.3, TOP - 0.02), win = hole(4.93, 6.15, 24.2, 25.82), far = m.level < 2 ? [{ ...pane(2.35, 3.5, 23.3, 25.85) }, pane(4.93, 6.15, 24.2, 25.82)] : [door, win], dark = { ...pane(-5.2, -2.5, 24.15, 25.8), grid: [3, 1] };
+  const TOP = m.level < 1 ? E + 0.14 : EAVE, f = S, some = m.level > 0.5, fine = m.level > 1, door = hole(2.35, 3.5, 23.3, TOP - 0.02), win = hole(4.93, 6.15, 24.2, 25.82), far = m.level < 2 ? [{ ...pane(2.35, 3.5, 23.3, 25.85) }, pane(4.93, 6.15, 24.2, 25.82)] : [door, win], dark = { ...pane(-5.2, -2.5, 24.15, 25.8), grid: [3, 1] };
   wallFace(m, f, { u0: 0, u1: L, y0: FOOT, top: [[0, TOP], [L, TOP]], holes: far, stone: STONE, seed: 3 }); wallFlank(m, f, 0, -1, { o0: W, o1: 0, y0: FOOT, top: TOP, holes: some ? [dark] : [], stone: STONE, seed: 5 });
   wallRear(m, f, { u0: 0, u1: WU, o: W, y0: FOOT, top: [[0, TOP], [WU, TOP]], stone: STONE, seed: 7 }); wallFlank(m, f, WU, -1, { o0: N, o1: W, y0: FOOT, top: TOP, stone: STONE, seed: 9 });
   wallFlank(m, f, L, 1, { o0: N, o1: 0, y0: FOOT, top: TOP, holes: some ? [-16.2, -12.4, -8.6, -4.0].map((o) => pane(o, o + 1.22, 24.2, 25.8)) : [], stone: STONE, seed: 11 });
-  const at = (y) => (R - y) / KU; wallRear(m, f, { u0: WU, u1: L, o: N, y0: FOOT, top: [[WU, TOP], [RB - at(CY), CY - 0.03], [RB + at(CY), CY - 0.03], [L, TOP]], stone: STONE, seed: 13 });
+  const at = (y) => (R - y) / KU; wallRear(m, f, { u0: WU, u1: L, o: N, y0: FOOT, top: [[WU, TOP], [RB - at(CY), CY - (m.level < 1 ? -0.02 : 0.03)], [RB + at(CY), CY - (m.level < 1 ? -0.02 : 0.03)], [L, TOP]], stone: STONE, seed: 13 });
   // the door, half glass above and glass again below, a light over it; the window under its own top light
   if (fine) { glazing(m, f, -0.1, { u0: 2.35, u1: 3.5, y0: 23.43, top: [[2.35, TOP - 0.02], [3.5, TOP - 0.02]], rails: [25.42], look: WHITE, w: 0.055, seed: 90 }); for (const [a, b, c, d] of [[2.4, 2.47, 23.46, 25.4], [3.3, 3.46, 23.46, 25.4], [2.47, 3.3, 24.13, 24.33], [2.47, 3.3, 25.25, 25.4], [2.47, 3.3, 23.46, 23.55]]) BOX(m, f, a, b, -0.13, -0.07, c, d, WHITE);
     glazing(m, f, -0.1, { u0: 4.93, u1: 6.15, y0: 24.25, top: [[4.93, 25.82], [6.15, 25.82]], rails: [25.3], look: WHITE, w: 0.075, seed: 88 }); BOX(m, f, 4.85, 6.24, -0.1, 0.07, 24.14, 24.21, of('slate', 0x4c4a47)); m.mesh.bar(f.at(3.2, -0.03, 24.38), f.at(3.38, -0.03, 24.38), 0.011, of('concrete', 0x9a9c9c), 6); }
@@ -34,7 +34,7 @@ function walls(m) {
 // The long lean-to on the wing's left: clear and blue sheets over low rubble walls, a white board along its edges (P88; its near end shows in P257).
 function lean(m) {
   const a = -15.9, b = -7.2, O = -0.75, hi = 25.72, lo = 25.12, y = (u) => hi - ((WU - u) * (hi - lo)) / (WU - O), some = m.level > 0.5;
-  wallFlank(m, S, O, -1, { o0: a, o1: b, y0: FOOT, top: lo - 0.1, holes: some ? [-14.6, -11.9, -9.2].map((o) => pane(o, o + 1.3, 24.2, 24.95)) : [], stone: STONE, seed: 15 }); wallFace(m, S, { u0: O, u1: WU, o: b, y0: FOOT, top: [[O, lo - 0.1], [WU, hi - 0.1]], holes: some ? [pane(0.5, 1.3, 24.2, 25.1)] : [], stone: STONE, seed: 17 }); wallRear(m, S, { u0: O, u1: WU, o: a, y0: FOOT, top: [[O, lo - 0.1], [WU, hi - 0.1]], stone: STONE, seed: 19 });
+  wallFlank(m, S, O, -1, { o0: a, o1: b, y0: FOOT, top: lo - 0.01, holes: some ? [-14.6, -11.9, -9.2].map((o) => pane(o, o + 1.3, 24.2, 24.95)) : [], stone: STONE, seed: 15 }); wallFace(m, S, { u0: O, u1: WU, o: b, y0: FOOT, top: [[O, lo - 0.01], [WU, hi - 0.01]], holes: some ? [pane(0.5, 1.3, 24.2, 25.1)] : [], stone: STONE, seed: 17 }); wallRear(m, S, { u0: O, u1: WU, o: a, y0: FOOT, top: [[O, lo - 0.01], [WU, hi - 0.01]], stone: STONE, seed: 19 });
   corrugated(m, G, { u0: a - 0.12, u1: b + 0.12, o0: -WU, y0: hi, o1: 0.2 - O, y1: y(O - 0.2) }, gloss(0x7d97b4, 'grey'), { pitch: 0.09, deep: 0.022, seed: 3, vary: 0.22 }); if (!some) return;
   for (const [o, s] of [[b + 0.12, 1], [a - 0.12, -1]]) bargeBoard(m, S, [WU, o, hi + 0.02], [O - 0.2, o, y(O - 0.2) + 0.02], [0, s], WHITE, 0.17); bargeBoard(m, S, [O - 0.2, a - 0.12, y(O - 0.2)], [O - 0.2, b + 0.12, y(O - 0.2)], [-1, 0], WHITE, 0.15);
 }
