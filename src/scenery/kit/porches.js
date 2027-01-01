@@ -1,5 +1,5 @@
 // What is built on to a house: porches, hoods, balconies, garden rooms, flat-roofed rooms, and sheds.
-import { fitted, oldwall } from '../hewn.js';
+import { blunt, fitted, hewn, oldwall } from '../hewn.js';
 import { block, chance, glazing, gutter, HALL, PAINTS, ridge, rolltiles, shiplap, timber } from '../kit.js';
 import { Frame, lin, LOOK } from '../parts.js';
 import { granite, lichen, POINTING, slated, pantiles } from '../recipes.js';
@@ -299,4 +299,21 @@ export function oakVerandah(m, f, { posts, o, back = 0, y, floor, every = 0.66, 
   m.box(f, a, b, o - 0.08, o + 0.08, y, y + beam + t * 2, wood('u', 60), all); if (some) m.box(f, a, b, back, back + 0.08, y - 0.12, y, wood('u', 61), all);
   if (m.level < 2) { const n = some ? Math.round((b - a) / (every * 2)) : 0; for (let i = 0; i <= n && n; i++) { const u = a + 0.1 + ((b - a - 0.2) * i) / n; m.box(f, u - 0.06, u + 0.06, back, o + out, y + beam, y + beam + 0.13, wood('o', i), all); } return; }
   const n = Math.round((b - a - 0.1) / every); for (let i = 0; i <= n; i++) { const u = a + 0.05 + ((b - a - 0.1) * i) / n; block(m, f, u - 0.032, u + 0.032, back, o + out, y + beam - 0.03, y + beam + 0.115, wood('o', i + 80), { back: true, c: near ? 0.005 : 0.002, way: ([v, p, z]) => [v, p > o + out - 0.02 && z < y + beam + 0.04 ? p - 0.14 : p, z] }); }
+}
+
+const LICHENED = of('concrete', 0xa3a196);
+// An old porch of a few great squared stones a side under a gable of stone slabs, open before the door (P515). out: how far it stands from the wall; left, right: [from, to] of its two side walls along u; head: where the slabs rest; peak: their top; tones: the stones' colours, mortar: the look between them, slab: the look of the roof.
+export function slabPorch(m, f, { left, right, out, foot, head, peak, over = 0.12, rows = 6, tones, mortar, slab = LICHENED, patches = [0xd4d3ca, 0xc3c3b8, 0x6b685e], seed = 1 }) {
+  const fine = m.level > 1, near = m.level > 2, h = (head - foot) / rows, [a, b] = [left[0] - over, right[1] + over], mid = (a + b) / 2, lie = 0.12;
+  for (const [n, [u0, u1]] of [left, right].entries()) {
+    m.box(f, u0, u1, 0, out, foot, head, fine ? mortar : { ...of('coursed', 0), color: tones[0] }); if (!fine) continue;
+    for (const [q, p0, p1] of [[new Frame(...xz(f, 0, out), ...f.t), u0, u1], ...[[u0, -1], [u1, 1]].map(([u, way]) => { const { g, s } = side(f, u, way); return [g, Math.min(0, s * out), Math.max(0, s * out)]; })]) for (let i = 0; i < rows; i++) { // the same courses on its front and on both its sides, where every other one is of two stones
+      const c = (k) => chance(seed + n * 31 + i * 3.7 + k + p0), y = foot + i * h, l = p1 - p0, cut = l > 0.6 && i % 2 ? l * (0.38 + 0.24 * c(1)) : 0; for (const [d, e] of cut ? [[0, cut], [cut, l]] : [[0, l]]) hewn(m, q, blunt(p0 + d + 0.006, p0 + e - 0.006, y + 0.01, y + h - 0.01, seed + i + d * 7), { color: tones[Math.floor(c(d * 9 + 5) * tones.length)] }, { seed: seed + i * 1.7 + d * 11 + n * 5 + p0, pale: 0.28, out: 0.012, cell: 0.08 });
+    }
+  }
+  const rise = (peak - head) / (mid - a); for (const s of [-1, 1]) { // one slab each side, leaning on the other
+    const P = (t, o, d) => [mid + s * (mid - a) * t, o, head + lie + (peak - head) * (1 - t) - d], n = near ? 4 : 1; for (let i = 0; i < n; i++) { const t = i / n, v = (i + 1) / n, w = (k) => (near ? 0.03 * (chance(seed + k * 5 + s) - 0.5) : 0), e = out + over; m.flat(f, [P(t, 0, 0), P(v, 0, 0), P(v, e + w(i + 1), 0), P(t, e + w(i), 0)], [s * rise, 0, 1], slab); m.flat(f, [P(t, e + w(i), 0), P(v, e + w(i + 1), 0), P(v, e + w(i + 1) - 0.02, lie), P(t, e + w(i) - 0.02, lie)], [0, 1, 0], slab); m.flat(f, [P(t, 0, lie), P(v, 0, lie), P(v, e - 0.02, lie), P(t, e - 0.02, lie)], [-s * rise, 0, -1], mortar); } m.flat(f, [P(1, 0, 0), P(1, out + over, 0), P(1, out + over, lie), P(1, 0, lie)], [s, 0, 0], slab);
+    if (near) for (let i = 0; i < 150; i++) { const c = (k) => chance(seed * 3 + i * 7.3 + k * 1.9 + s * 11), r = 0.012 + 0.07 * c(1) ** 2, t = 0.05 + 0.9 * c(2), o = 0.06 + (out + over - 0.12) * c(3), L = of('concrete', patches[Math.floor(c(4) ** 2 * patches.length)]); m.flat(f, Array.from({ length: 7 }, (_, j) => { const g = (j / 7) * 6.2832, q = r * (0.7 + 0.5 * c(j + 6)), x = P(Math.max(0, Math.min(1, t + (q * Math.cos(g)) / (mid - a))), 0, 0); return [x[0] + s * 0.002, o + q * Math.sin(g), x[2] + 0.004 + i * 2e-5]; }), [s * rise, 0, 1], L); }
+  }
+  m.flat(f, [[a + 0.06, out - 0.05, head], [b - 0.06, out - 0.05, head], [mid, out - 0.05, peak]], [0, 1, 0], { ...of('ashlar', 0), color: tones[0] });
 }
