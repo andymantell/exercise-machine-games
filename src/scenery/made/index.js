@@ -4,6 +4,7 @@ import { BEACH_ROAD_HOUSE } from './beachroadhouse.js';
 import { BEHIND_STRAND } from './behindstrand.js';
 import { GARRISON_HILL } from './garrisonhillhouses.js';
 import { TREGARTHENS_COTTAGE } from './tregarthenscottage.js';
+import { TREGARTHENS_HOTEL } from './tregarthenshotel.js';
 import { HARRYS_LOOKOUT } from './harryslookout.js';
 import { GREY_ABOVE, THE_WHITE_HOUSE } from './thewhitehouse.js';
 import { NEWMAN_HOUSE, NEWMAN_SHED, NEWMAN_YARD } from './newmanhouse.js';
@@ -149,6 +150,8 @@ import { OLD_TOWN } from './oldtown.js';
 import { CARRON_FARM } from './carronfarm.js';
 import { CARRON_ROW } from './carronrow.js';
 import { TOWN_PLACE } from './townplace.js';
+import { MIDDLE_TOWN_APPLE } from './middletownapple.js';
+import { PLAINS_HOUSE } from './plainshouse.js';
 import { SIGNAL_ROCK_WEST } from './signalrockwest.js';
 import { HIGHER_TOWN_LONG } from './highertownlong.js';
 import { HUGH_HOUSE } from './hughhouse.js';
@@ -593,6 +596,8 @@ export const MADE = {
   ...CARRON_FARM,
   ...CARRON_ROW,
   ...TOWN_PLACE,
+  ...MIDDLE_TOWN_APPLE,
+  ...PLAINS_HOUSE,
   ...SIGNAL_ROCK_WEST,
   ...HIGHER_TOWN_LONG,
   ...LOBSTER_OYSTER,
@@ -631,6 +636,7 @@ export const MADE = {
   ...HARRYS_LOOKOUT,
   ...GARRISON_HILL,
   ...TREGARTHENS_COTTAGE,
+  ...TREGARTHENS_HOTEL,
   ...GREY_ABOVE,
   ...ISLAND_OFFICE,
   ...VALHALLA,

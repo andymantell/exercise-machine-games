@@ -11,6 +11,13 @@ export function lettering(m, f, name, { mid, o, y, high, wide, look = LOOK.white
   for (let i = 0; i < t.length; i += 6) m.flat(f, [0, 2, 4].map((k) => [u + t[i + k] * sx, o + t[i + k + 1] * sy * lean, y + t[i + k + 1] * sy]), [0, 1, -lean], look);
 }
 
+// A sign whose words are bent round the top of an oval plate, each letter standing out from its middle (Apple Tree at Middle Town, P981): the letters' feet lie on the oval `rx` by `ry` round `mid`, y, from `from` to `to`, in radians
+// counted from its right end up over the top.
+export function bowedLettering(m, f, name, { mid, o, y, rx, ry, high, from = 2.75, to = 0.39, look = LOOK.white }) {
+  if (m.level < 2) return; const [w, t] = LETTERS[name], k = high / 1000, at = (p, q) => { const a = from + ((to - from) * p) / w, c = Math.cos(a), s = Math.sin(a), nx = c / rx, ny = s / ry, l = Math.hypot(nx, ny); return [mid + rx * c + (nx / l) * q * k, o, y + ry * s + (ny / l) * q * k]; };
+  for (let i = 0; i < t.length; i += 6) m.flat(f, [0, 2, 4].map((j) => at(t[i + j], t[i + j + 1])), [0, 1, 0], look);
+}
+
 // A cut-out letter or word that stands on its own, `deep` thick (the grey I, O and S over the shop on Hugh Street, P1134): its face at o, its edges running back from it. The rest as `lettering` has it.
 export function solidLettering(m, f, name, { mid, o, y, high, wide, deep = 0.06, look = LOOK.white }) {
   lettering(m, f, name, { mid, o, y, high, wide, look }); if (m.level < 3) return;
