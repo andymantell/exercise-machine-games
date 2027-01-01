@@ -11,7 +11,7 @@ import { grow, palmMops } from '../kit/planting.js';
 import { bargeBoard, hippedSlope, slatePitch } from '../kit/roofs.js';
 
 const B = new Frame(-2025.5, 1747.1, -0.84339, 0.5373), O = new Frame(-2029.6, 1728.77, -0.2801, -0.96), box = edged(0.008);
-const WHITE = gloss(0xe9e9e4), GREY = gloss(0x8d8f8c, 'grey'), STONE = of('coursed', 0x8c7e6b), RENDER = of('render', 0xa39c8e), SLATES = { thick: 0.018, slate: [0x6b6665, 0x736e6d, 0x635f5e, 0x7a7574], growth: [0x807a72, 0x898378, 0x726d67] }, CAP = of('concrete', 0x8f8b80), DUSK = gloss(0x2b2f33, 'varnish');
+const WHITE = gloss(0xe9e9e4), GREY = gloss(0x8d8f8c, 'grey'), STONE = of('coursed', 0x8c7e6b), RENDER = of('render', 0xa39c8e), SLATES = { thick: 0.018, slate: [0x565251, 0x5d5958, 0x4f4c4b, 0x635f5e], growth: [0x68635c, 0x706b61, 0x5c5853] }, CAP = of('concrete', 0x8f8b80), DUSK = gloss(0x2b2f33, 'varnish');
 const A = -0.65, Z = 14.6, TOP = 20.1, MID = 0.2, K = 0.46, H = 0.72, LONG = 5.2, SHORT = 2.15, HILL = -2.25, CUT = 9.4, DOOR = 4.6, FOOT = 14.9, north = (o) => TOP - K * (o - MID), south = (o) => TOP - H * (MID - o);
 
 function long(m) {
