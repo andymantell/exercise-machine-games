@@ -867,6 +867,13 @@ export function feltedSlope(m, f, [a, b, c, d], { out, laps = 1, look = GREYGREE
   for (const [p, q, way, on] of [[d, c, out, true], [a, d, [d[1] - a[1], a[0] - d[0]], sides[0]], [b, c, [b[1] - c[1], c[0] - b[0]], sides[1]]]) if (on) m.flat(f, [up(p, thick - (m.level < 1 ? Math.max(deep, 0.28) : deep)), up(q, thick - (m.level < 1 ? Math.max(deep, 0.28) : deep)), up(q, thick + 0.015), up(p, thick + 0.015)], [...way, 0], { ...edge, whole: true });
 }
 
+const BARED = [0x3d434b, 0x484f57, 0x353a41].map((h) => of('slate', h));
+// Dark tongues under the ridge of a slope of slates washed with cement, where the wash has come away slate by slate and the bare ones show (the low house in Dolphin Town, P1285). top, foot: [o, y] of the slope; many: tongues to a metre; long: [shortest, longest]; each is a run of slates `wide` across in courses of `gauge`.
+export function wornWash(m, f, { u0, u1, top: [oa, ya], foot: [ob, yb], many = 3, long: [short, far] = [0.12, 0.55], wide = 0.15, gauge = 0.11, tones = BARED, lift = 0.05, seed = 1 }) {
+  if (m.level < 1) return; const run = Math.hypot(ob - oa, yb - ya), way = Math.sign(ob - oa) || 1, n = [0, (way * (ya - yb)) / run, Math.abs(ob - oa) / run], P = (u, v) => [u, oa + ((ob - oa) * v) / run + n[1] * lift, ya + ((yb - ya) * v) / run + n[2] * lift], k = Math.round((u1 - u0) * many * (m.level > 1 ? 1 : 0.5)), w = m.level > 1 ? wide : wide * 1.9;
+  for (let i = 0; i < k; i++) { const c = (q) => chance(seed * 7.3 + i * 4.7 + q), u = u0 + w / 2 + (u1 - u0 - w) * ((i + 0.15 + 0.7 * c(1)) / k), e = 0.08 + short + (far - short) * c(2) ** 1.8, d = m.level > 1 ? Math.max(1, Math.round(e / gauge)) : 1; for (let j = 0; j < d; j++) { const a = 0.08 + ((e - 0.08) * j) / d, b = 0.08 + ((e - 0.08) * (j + 1)) / d, s = (c(3 + j) - 0.5) * wide * 0.5, h = (w / 2) * (1 - 0.45 * (j / d)) * (0.8 + 0.4 * c(9 + j)); m.flat(f, [P(u + s - h, a), P(u + s + h, a), P(u + s + h, b), P(u + s - h, b)], n, tones[(i + j) % tones.length]); } }
+}
+
 const OLD_CEMENT = of('concrete', 0x8f8f8c);
 // A low hipped lid of old cement over a small store, pale and speckled with black lichen, with a thick worn edge that stands out over the walls and a dark slit under it (the store behind the phone box on St Agnes, P1638). u0..u1, o0..o1: its edge; y: its top there; rise: how much higher its middle stands; ridge: [u, u] of the two ends of its crest;
 // edge: how thick it is; marks: the colours of the lichen, much: how much of the top it takes, 0 to 1; gap: how high the slit is.
