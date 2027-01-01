@@ -18,6 +18,7 @@ import { looseHedge } from '../kit/planting.js';
 const R = new Frame(208.4, -522.1, -0.98893, -0.1484), B = R.back(0, 0), FOOT = 3.6;
 const WHITE = of('render', 0xeeeeea), TRIM = gloss(0xf3f4f3), SILL = of('concrete', 0xd5d3cc), COPE = of('render', 0xe6e4dc), LEADEN = of('concrete', 0x33373b), SHEET = of('concrete', 0x9ba7ae), FELT = of('concrete', 0x4b4d4e), CREST = of('concrete', 0x5d5b57), GREYDOOR = gloss(0x5d6a72, 'grey', 150), BLUEDOOR = gloss(0x35506b, 'blue'), REDPOT = of('pantile', 0xa5563a);
 const SLATES = { slate: [0x4f5458, 0x585d60, 0x474c50, 0x606463], growth: [0x77735f, 0x6d6a58, 0x858068], vary: 0.16 }, BROWNED = { slate: [0x66625a, 0x6f6a61, 0x5d5952, 0x77726a], growth: [0x86795c, 0x7a6f57], vary: 0.2 };
+const PANELS = of('render', 0x1d2638), RAILS = of('render', 0x15181d); // matt, or a low sun turns them white
 const DIM = of('slate', 0x4f5458), FENCE = [0x9a7145, 0x8d663d, 0xa67c4e, 0x94703f];
 const win = (u0, u1, y0, y1, split = [0.5], more) => casement(u0, u1, y0, y1, { split }, { deep: 0.1, ...more }), wide = (c, w, y0, y1, split) => win(c - w / 2, c + w / 2, y0, y1, split), door = (u0, u1, y0, y1, paint) => halfDoor(u0, u1, y0, y1, paint, { frame: TRIM, step: false });
 
@@ -46,7 +47,7 @@ function foot1(m) { // 232762956
 }
 function foot2(m) { // 992434027
   house(m, [5.1, 9.95], A, [wide(6.05, 0.85, 7.6, 8.75), wide(8.0, 0.85, 7.6, 8.75), door(5.3, 6.25, 4.38, 6.32, BLUEDOOR), win(7.1, 9.0, 5.0, 6.2, [0.5])], [wide(5.9, 1.0, 7.7, 8.75), wide(8.3, 1.0, 7.7, 8.75), win(7.6, 9.0, 5.1, 6.3)], 9, [true, false]);
-  const y = (o) => 12.31 + 0.675 * (o + 5.76); solarPanels(m, B, { u0: -9.5, u1: -4.95, top: [7.2, y(-7.2)], foot: [10.0, y(-10)], across: 4, down: 2 });
+  const y = (o) => 12.31 + 0.675 * (o + 5.76); solarPanels(m, B, { u0: -9.5, u1: -4.95, top: [7.2, y(-7.2)], foot: [10.0, y(-10)], across: 4, down: 2, cells: PANELS, frame: RAILS });
   annexe(m, 5.1, 7.0, -14.75, -10.55, 6.85, [win(5.5, 6.6, 5.0, 6.1)], 0); if (m.level > 1) pipeRun(m, R, [[7.25, -10.7, 8.8], [7.25, -10.62, 8.6], [7.25, -10.62, 4.2]], TRIM, 0.04);
 }
 function mid1(m) { // 992434028
@@ -64,7 +65,7 @@ function mid2(m) { // 992434029
 function high1(m) { // 992434030
   house(m, [19.62, 24.5], H, [wide(21.1, 1.1, 8.5, 9.95), wide(23.35, 0.8, 8.9, 9.75), win(20.3, 21.9, 6.7, 7.7), door(23.25, 24.25, 5.42, 7.42, TRIM)], [wide(21.0, 1.1, 8.6, 9.8), wide(23.3, 1.1, 8.6, 9.8), win(20.2, 21.5, 6.1, 7.3)], 27, [false, true]);
   rib(m, 19.72, H, H.rear[1]); stack(m, 19.64, 20.34, -4.1, 12.9, 14.65, [19.85, 20.13]); shelter(m, 22.55, 26.2, 0.9, 7.75);
-  const y = (o) => 13.72 + 0.675 * (o + 3.92); solarPanels(m, B, { u0: -24.4, u1: -20.5, top: [5.3, y(-5.3)], foot: [8.2, y(-8.2)], across: 4, down: 2 }); annexe(m, 22.5, 24.5, -12.3, -8.7, 8.25, [win(22.9, 24.1, 6.2, 7.4)], 1);
+  const y = (o) => 13.72 + 0.675 * (o + 3.92); solarPanels(m, B, { u0: -24.4, u1: -20.5, top: [5.3, y(-5.3)], foot: [8.2, y(-8.2)], across: 4, down: 2, cells: PANELS, frame: RAILS }); annexe(m, 22.5, 24.5, -12.3, -8.7, 8.25, [win(22.9, 24.1, 6.2, 7.4)], 1);
 }
 function high2(m) { // 992434031
   house(m, [24.5, 29.14], H, [wide(25.4, 1.0, 8.9, 10.0), wide(27.5, 1.0, 8.9, 10.0), door(25.1, 26.1, 5.62, 7.52, GREYDOOR), win(26.6, 28.4, 6.5, 7.75)], [wide(25.7, 1.1, 8.6, 9.8), wide(28.0, 1.1, 8.6, 9.8), win(27.3, 28.6, 6.1, 7.3)], 33, [true, false]);
