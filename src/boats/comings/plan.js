@@ -87,9 +87,9 @@ export function passageOf({ pts, from = null, long, wind, top = MOTOR, slow = PO
 
 // A string of pots: hauled from one end to the other, each pot up over her side and stowed aft, then shot back along the same line. How many and how far apart are made up; so is how long each takes.
 export const POTS = { n: 8, first: 21, apart: 18, up: 24, rest: 17 }; // pots; m from the buoy to the first and from each to the next; s to bring one up, and to empty, bait and stow it
-// from: as she comes. at, to: the ends of the string, [x, z]. side: where her hauler stands, m from her middle line (- is starboard) and along from amidships.
+// from: as she comes. at, to: the ends of the string, [x, z]. side: where her hauler stands, m from her middle line (- is starboard) and along from amidships. aft: how far abaft amidships they go back over her side.
 // Returns the timetable, with pots: [{ up, rail, stowed, shot }] and buoys: [[aboard, over], ...] for the one at each end, all in s; done, when the last buoy is over.
-export function work({ from, at, to, hauler }) {
+export function work({ from, at, to, hauler, aft = 4 }) {
   const u = { x: to[0] - at[0], z: to[1] - at[1] }, span = Math.hypot(u.x, u.z); u.x /= span; u.z /= span; const h = Math.atan2(u.x, u.z);
   const on = (s, h0 = h) => ({ x: at[0] + u.x * s - Math.cos(h0) * hauler[0] - Math.sin(h0) * hauler[1], z: at[1] + u.z * s + Math.sin(h0) * hauler[0] - Math.cos(h0) * hauler[1], h: h0 }); // her middle, with the hauler over the line s m along
   const a = on(0), before = { x: a.x - u.x * 26, z: a.z - u.z * 26 }, rows = [{ ...row(from), v: from.v }], pots = [], now = () => rows.at(-1).t;
@@ -101,8 +101,8 @@ export function work({ from, at, to, hauler }) {
   pull(s, span, 26); ends[1][0] = now() + 2; hold(rows, 14);
   // round, and back along the line with the pots going over her stern
   const e = rows.at(-1), turned = Math.PI + h, over = (q) => ({ x: at[0] + u.x * q, z: at[1] + u.z * q }), loop = [e, { x: e.x + u.x * 24, z: e.z + u.z * 24 }, { x: e.x + u.x * 30 + u.z * 26, z: e.z + u.z * 30 - u.x * 26 }, { x: over(span + 42).x + u.z * 9, z: over(span + 42).z - u.x * 9 }, over(span + 16)];
-  const t0 = rows.length; run(track(rounded([...loop, over(-34)], 12)), (left) => (left > span + 50 ? 1.7 : 1.35), { rows, up: 0.1, down: 0.1, through: true }); let past = false; const STERN = 4;
-  for (let i = t0; i < rows.length; i++) { const r = rows[i], q = (r.x - at[0]) * u.x + (r.z - at[1]) * u.z + STERN; if (Math.abs(wrap(r.h - turned)) < 0.25) past = true; if (!past) continue; if (!ends[1][1] && q < span) ends[1][1] = r.t; if (!ends[0][1] && q < 0) ends[0][1] = r.t; pots.forEach((p, k) => { if (!p.shot && q < POTS.first + k * POTS.apart) p.shot = r.t; }); }
+  const t0 = rows.length; run(track(rounded([...loop, over(-34)], 12)), (left) => (left > span + 50 ? 1.7 : 1.35), { rows, up: 0.1, down: 0.1, through: true }); let past = false;
+  for (let i = t0; i < rows.length; i++) { const r = rows[i], q = (r.x - at[0]) * u.x + (r.z - at[1]) * u.z + aft; if (Math.abs(wrap(r.h - turned)) < 0.25) past = true; if (!past) continue; if (!ends[1][1] && q < span) ends[1][1] = r.t; if (!ends[0][1] && q < 0) ends[0][1] = r.t; pots.forEach((p, k) => { if (!p.shot && q < POTS.first + k * POTS.apart) p.shot = r.t; }); }
   return Object.assign(table(rows), { pots, buoys: ends, done: ends[0][1] });
 }
 export const gate = (id) => P(GATES[id]);

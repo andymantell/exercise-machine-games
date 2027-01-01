@@ -13,7 +13,7 @@ import { Risers } from '../../scenery/risers.js';
 import { VISITORS, MOORING } from '../../scenery/lifeboat.js';
 import { mirror } from '../../scenery/close.js';
 import { BUOY } from '../ambulance/calls.js';
-import { KNOT } from '../scillonians/passage.js';
+import { KNOT, QUAY } from '../scillonians/passage.js';
 import { Motion } from '../scillonians/traffic.js';
 import { FISHING, draw } from './fleet.js';
 import { arriving, gate, leaving, passageOf, water, work } from './plan.js';
@@ -30,13 +30,13 @@ const { clamp, lerp, smoothstep } = THREE.MathUtils;
 export function createComings(ctx, sea, { harbour, heightAt }) {
   const group = new THREE.Group(), asked = ctx.query.get('comings'), shot = ctx.query.has('shot'); group.name = 'boats under way'; let seed = shot ? 5 : Math.floor(Math.random() * 1e9);
   const luck = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 2 ** 32; }, between = ([a, b]) => a + (b - a) * luck(), pick = (l) => l[Math.floor(luck() * l.length)];
-  const goers = harbour.boats.filter((b) => b.goes), crafts = new Map(), out = [], hulls = [], seen = (ctx.underWay = { boats: [] }); // crafts: by boat, kept once made. out: those under way
+  const { fisher } = harbour, goers = [...harbour.boats.filter((b) => b.goes), ...(fisher ? [fisher] : [])], crafts = new Map(), out = [], hulls = [], seen = (ctx.underWay = { boats: [] }); // crafts: by boat, kept once made. out: those under way
   let on = false, racing = false, next = 0, last = null, turnOf = 0, job = null; const frustum = new THREE.Frustum(), sight = new THREE.Matrix4(), ball = new THREE.Sphere(), turn = new THREE.Euler(0, 0, 0, 'YXZ'), q = new THREE.Quaternion(), p = {};
-  const placeOf = (b) => b.harbour.id, fishes = (b) => b.kind === 'fishing', windFrom = () => Math.PI - (sea.conditions.wind.from * Math.PI) / 180, draughtOf = (b) => (fishes(b) ? 1 : 1.75 * b.size);
+  const placeOf = (b) => b.harbour.id, fishes = (b) => b === fisher, windFrom = () => Math.PI - (sea.conditions.wind.from * Math.PI) / 180, draughtOf = (b) => (fishes(b) ? 1 : 1.75 * b.size);
 
   const craft = async (b) => {
-    let c = crafts.get(b); if (c) return c; c = { b, state: 'home', clock: 0, way: 1 }; crafts.set(b, c); Object.assign(c, await draw(b, ctx.env)); group.add(c.group);
-    c.beam = b.long * (fishes(b) ? 0.37 : 0.33); c.hull = { boat: { id: `under way ${goers.indexOf(b)}`, name: fishes(b) ? FISHING.name : 'a visiting yacht' }, position: c.group.position, quaternion: c.group.quaternion, velocity: new THREE.Vector3(), length: b.long, beam: c.beam, draught: b.draught, heading: 0, yawRate: 0, speed: 0 };
+    let c = crafts.get(b); if (c) return c; c = { b, state: 'home', clock: 0, way: 1 }; crafts.set(b, c); Object.assign(c, await draw(b, ctx.env, ctx.year)); group.add(c.group);
+    c.beam = b.long * (fishes(b) ? 0.37 : 0.33); c.hull = { boat: { id: `under way ${goers.indexOf(b)}`, name: fishes(b) ? b.boat.name : 'a visiting yacht' }, position: c.group.position, quaternion: c.group.quaternion, velocity: new THREE.Vector3(), length: b.long, beam: c.beam, draught: b.draught, heading: 0, yawRate: 0, speed: 0 };
     c.told = { id: c.hull.boat.id, name: c.hull.boat.name, kind: fishes(b) ? 'fishing' : 'yacht', position: c.group.position, heading: 0, speed: 0, length: b.long, doing: 'leaving' }; c.rig = { main: 0, jib: 0, boom: 0, clew: 0, cover: 1, heel: 0 }; return c;
   };
   const enter = (c, state, table, clock = 0) => { Object.assign(c, { state, table, clock, berth: undefined }); if (!out.includes(c)) { out.push(c); hulls.push(c.hull); seen.boats.push(c.told); sea.addWake(c.hull); c.motion = new Motion({ length: c.b.long, beam: c.beam }, [2.2, 3.2]); c.first = true; c.b.out = true; c.way = 1; table.at(clock, p); c.group.position.set(p.x, sea.conditions.tide.level, p.z); c.hull.heading = c.told.heading = p.heading; } };
@@ -46,7 +46,7 @@ export function createComings(ctx, sea, { harbour, heightAt }) {
   const around = (b, t) => {
     const wind = sea.conditions.wind, list = [], add = (o) => { const h = harbour.lie(o, t, wind); for (const k of [-0.36, 0, 0.36]) list.push({ ...lying(o.x, o.z, o.back - k * o.long, h), r: o.long * 0.17 + 0.35 + 0.1 * o.back * 0.5 }); list.push({ x: o.x, z: o.z, r: 0.8 }); }; // a little more room for her sheering meanwhile
     for (const o of [...harbour.boats, ...harbour.launches()]) { if (o === b || o.harbour !== b.harbour) continue; if (!o.out && harbour.there(o)) add(o); else list.push({ x: o.x, z: o.z, r: 0.8 }); }
-    if (placeOf(b) === 'mary') { for (const v of VISITORS) for (const k of [0, 0.25, 0.5, 0.75, 1]) list.push({ x: v.x - Math.cos(v.turn) * v.long * k, z: v.z - Math.sin(v.turn) * v.long * k, r: 3 }); list.push({ x: MOORING.x, z: MOORING.z, r: 22 }, { x: BUOY.x, z: BUOY.z, r: 17 }); }
+    if (placeOf(b) === 'mary') { for (const v of VISITORS) for (const k of [0, 0.25, 0.5, 0.75, 1]) list.push({ x: v.x - Math.cos(v.turn) * v.long * k, z: v.z - Math.sin(v.turn) * v.long * k, r: 3 }); for (let k = 0; k <= 1; k += 0.1) list.push({ x: lerp(QUAY.root.x, QUAY.head.x, k), z: lerp(QUAY.root.z, QUAY.head.z, k), r: 22 }); list.push({ x: MOORING.x, z: MOORING.z, r: 22 }, { x: BUOY.x, z: BUOY.z, r: 17 }); }
     return list;
   };
   const lieOf = (b, t) => { const h = harbour.lie(b, t, sea.conditions.wind); return { ...lying(b.x, b.z, b.back, h), h }; };
@@ -70,8 +70,8 @@ export function createComings(ctx, sea, { harbour, heightAt }) {
   const visible = (x, z, camera) => { const d = Math.hypot(x - camera.position.x, z - camera.position.z); if (d > FAR) return false; if (d < 900) return true; ball.center.set(x, 4, z); ball.radius = 25; return frustum.intersectsSphere(ball); };
 
   // --- the fishing boat
-  const fisher = goers.find(fishes), grounds = () => STRINGS.map((s, i) => ({ ...s, i })).filter((s) => clear([s.at, s.to]));
-  const toWork = (c, s, from) => { c.string = s; enter(c, 'working', work({ from, at: s.at, to: s.to, hauler: [FISHING.hauler[0] * c.b.size, FISHING.hauler[2] * c.b.size] })); job = { c, s }; };
+  const grounds = () => STRINGS.map((s, i) => ({ ...s, i })).filter((s) => clear([s.at, s.to]));
+  const toWork = (c, s, from) => { c.string = s; enter(c, 'working', work({ from, at: s.at, to: s.to, hauler: [FISHING.hauler[0], FISHING.hauler[2]], aft: -FISHING.over[2] })); job = { c, s }; };
   const steam = (c, pts, from, home) => passageOf({ pts, from, long: c.b.long, wind: null, top: STEAM, home, turn: 30 });
 
   const begin = async ({ year, racing: r = false }) => {
@@ -116,7 +116,7 @@ export function createComings(ctx, sea, { harbour, heightAt }) {
     for (const o of others) { const big = (o.length ?? 10) > 30; if (o.speed > (big ? 0.3 : 1) && Math.hypot(o.position.x - x, o.position.z - z) < (big ? 110 : 20 + v * 6)) return true; }
     return out.some((o, i) => o !== c && (i < me || o.hull.speed < 0.5) && Math.hypot(o.hull.position.x - x, o.hull.position.z - z) < 14 + v * 2);
   };
-  const splash = (c) => (x, z, hard) => { if (c.far > 300) return; const h = c.hull.heading, k = c.b.size, a = Math.sin(h), b = Math.cos(h); sea.splash({ x: c.hull.position.x + (x * b + z * a) * k, z: c.hull.position.z + (z * b - x * a) * k, vx: c.hull.velocity.x, vz: c.hull.velocity.z, strength: 0.7 * hard }); };
+  const splash = (c) => (x, z, hard) => { if (c.far > 300) return; const h = c.hull.heading, k = c.b.size ?? 1, a = Math.sin(h), b = Math.cos(h); sea.splash({ x: c.hull.position.x + (x * b + z * a) * k, z: c.hull.position.z + (z * b - x * a) * k, vx: c.hull.velocity.x, vz: c.hull.velocity.z, strength: 0.7 * hard }); };
 
   const move = (c, step, t, camera, others) => {
     const { b, hull: h, rig, told } = c; c.way += clamp((GIVES(c, others) ? 0.05 : 1) - c.way, -step / 5, step / 9); c.clock += step * c.way; c.table.at(Math.min(c.clock, c.table.ends), p); if (c.clock >= c.table.ends) { onward(c, t); if (!out.includes(c)) return; c.table.at(c.clock, p); }
