@@ -47,8 +47,9 @@ export function mat(m, f, [u0, u1], from, to, land, { lip = () => 0, rough = 1, 
   }
 }
 
-// Leaf colours of a thicket: brier (a rose gone wild, some of it bronze), bush (brambles and ivy, plain green), and the dark inside.
+// Leaf colours of a rose gone wild, some of it bronze, for `thicket` and `leafMound`.
 export const BRIER = [0x4c662c, 0x5f7c36, 0x3a5224, 0x72904a, 0x5c6a30, 0x88994c, 0x6b5a34].map((c) => of('render', c));
+// Leaf colours of brambles and ivy, plain green, for the same.
 export const BUSHY = [0x3f5f2c, 0x527838, 0x2f4a22, 0x678c42, 0x466a30].map((c) => of('render', c));
 const AFAR = [0x3a5228, 0x445e2f, 0x34491f].map((c) => of('render', c)); // what the leaves come to, seen from further off
 const INSIDE = of('render', 0x26351a);
