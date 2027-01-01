@@ -5,19 +5,12 @@ import { WALLS, lin } from '../parts.js';
 import { plant } from '../garden.js';
 import { LAYER } from '../textures.js';
 import gardens from './gardens.gen.js';
-import { between as side, built as by } from '../kit/basics.js';
+import { built as by } from '../kit/basics.js';
 import { boulders } from '../kit/yardwalls.js';
+import { ridgedShed as shed } from '../kit/porches.js';
 
-const SHEET = { layer: LAYER.sheet, color: lin(0x8c857a) }, DARK = { layer: LAYER.sheet, color: lin(0x6c665f) }, PALE = { layer: LAYER.render, color: lin(0xb9bfb4) }, GRIT = { layer: LAYER.render, color: lin(0xa9a598) };
+const DARK = { layer: LAYER.sheet, color: lin(0x6c665f) }, PALE = { layer: LAYER.render, color: lin(0xb9bfb4) }, GRIT = { layer: LAYER.render, color: lin(0xa9a598) };
 
-// A shed under one ridge from a to b. looks: the wall at a, the wall at b, the long sides.
-function shed(m, a, b, half, { y0, eave, ridge, looks: [first, last, sides], cover = SHEET, verge = 0.18 }) {
-  const { f, long } = side(a, b), line = [[0, eave], [long, eave]], gable = [[-half, eave], [0, ridge], [half, eave]], ends = [f.across(0, 0, -1), f.across(long, 0, 1)];
-  m.wall(f, { u0: 0, u1: long, o: half, y0, top: line, look: sides }); m.wall(f.back(0, -half), { u0: -long, u1: 0, y0, top: [[-long, eave], [0, eave]], look: sides });
-  [first, last].forEach((look, i) => m.wall(ends[i], { u0: -half, u1: half, y0, top: gable, look }));
-  m.roof(f, { u0: -verge, u1: long + verge, ridge, front: [half, eave], back: [-half, eave], cover, gutter: false, tiles: null });
-  return { f, long, ends };
-}
 
 function longShed(m) { // behind the hedge by the lane, three pale sheets let into its roof
   const { f, long } = shed(m, [2981.95, -5212.9], [2995.05, -5223], 3.6, { y0: 6.6, eave: 9.3, ridge: 11.2, looks: [GRIT, GRIT, GRIT], cover: DARK });

@@ -7,13 +7,14 @@ What there is and what it is for. Every setting with what it is when left out: [
 | Family | What is in it |
 |---|---|
 | `basics.js` | `of`, `gloss`, `paint` (colours), frames and openings turned for a side or back wall, `edged` boxes, `built` |
-| `windows.js` | presets for what a wall leaves open, sills, lintels, a bow window, sashes in painted boards |
-| `roofs.js` | slopes of slates or tiles, half hips, ridges, bargeboards, gable copings |
+| `windows.js` | presets for what a wall leaves open, sills, lintels, bands and boards round openings, bow and shop windows, french doors, shutters, leaded and pointed windows |
+| `roofs.js` | slopes of slates or tiles, whole roofs in two slopes or hipped, half hips, lean-tos, ridges, bargeboards, verges, vents, sun panels |
 | `chimneys.js` | shafts, stacks, pots, cowls |
-| `walls.js` | stone, boards of every sort, hung slates, piers, side and back walls, back blocks, wings |
-| `yardwalls.js` | garden walls, dry walls, boulders, pickets |
-| `metal.js`, `ground.js`, `fittings.js` | railings and steps; flags and brick; aerials, lamps, name slates, meters |
-| `furniture.js`, `planting.js` | chairs, tables, parasols, barbecues; the plants of a place |
+| `walls.js` | stone, boards of every sort, hung slates, corner stones, lichen, piers, side and back walls, broken walls, a whole gabled block and its wings |
+| `porches.js` | porches, balconies, garden rooms, flat-roofed rooms, sheds |
+| `yardwalls.js` | garden walls, dry walls, boulders, banks, fences, gates, screens |
+| `metal.js`, `ground.js`, `fittings.js` | railings and steps; flags, slabs and brick; aerials, dishes, lamps, wires, gutters, signs, name slates, meters |
+| `furniture.js`, `planting.js` | chairs, tables, parasols, barbecues, airers, wheels; the plants of a place, palms and other plants drawn by themselves |
 | `quayside.js` | pallets, lobster pots, steel tanks |
 | `lettering.js` | the words on signs |
 

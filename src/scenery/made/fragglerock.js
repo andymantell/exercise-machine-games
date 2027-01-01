@@ -11,16 +11,17 @@ import { granite, lichen, pantiles } from '../recipes.js';
 import own from './own.gen.js';
 import { built as by, gloss, of } from '../kit/basics.js';
 import { lettering } from '../kit/lettering.js';
+import { basketChair as chair, squareTable as table } from '../kit/furniture.js';
+import { stoneAndSlate as dressed } from '../kit/windows.js';
+import { wallAerial as aerial } from '../kit/fittings.js';
 
 const S = new Frame(-1951.58, -5421.165, 0.92717, -0.37464), Q = new Frame(-1949.483, -5430.05, -0.019, -0.99982), B = new Frame(...((p) => [p[0], p[2]])(S.at(-2.538, 0, 0)), -0.37464, -0.92717); // B: along the bar's ridge, inland
-const WHITE = PAINTS.white, LIME = of('render', 0xeeebe4), SLATE = of('slate', 0x4a4d54), RIDGE = of('concrete', 0x8a6f3e), DARK = gloss(0x17191a, 'black'), LID = of('concrete', 0x5d6163), WOOD = of('boards', 0x837b6e), PALEWOOD = of('boards', 0x9b9385), STEEL = gloss(0xb9bcbd, 'grey'), GREY = gloss(0x8e9294, 'grey'), CAP = of('concrete', 0x77705f), SALMON = gloss(0xd9a98c), LINTEL = of('concrete', 0x8f8b7e), SILL = of('slate', 0x4d5054), PANE = gloss(0x9fb0b8, 'grey');
+const WHITE = PAINTS.white, LIME = of('render', 0xeeebe4), SLATE = of('slate', 0x4a4d54), RIDGE = of('concrete', 0x8a6f3e), DARK = gloss(0x17191a, 'black'), LID = of('concrete', 0x5d6163), WOOD = of('boards', 0x837b6e), PALEWOOD = of('boards', 0x9b9385), STEEL = gloss(0xb9bcbd, 'grey'), GREY = gloss(0x8e9294, 'grey'), CAP = of('concrete', 0x77705f), SALMON = gloss(0xd9a98c), LINTEL = of('concrete', 0x8f8b7e), PANE = gloss(0x9fb0b8, 'grey');
 const TAN = { tones: [0x857660, 0x918069, 0x776a57, 0x9b8b73, 0x86735d, 0x7f705c, 0x767062, 0xa29884].map(lin), look: of('coursed', 0x887962), mortar: of('concrete', 0x857963), high: [0.11, 0.29], long: [0.16, 0.6], rag: 0.055, joint: 0.006, swell: 0.02, rough: 0.012, split: 0.3, vary: 0.26 };
 const DUN = { ...TAN, tones: [0x6d675b, 0x7a7365, 0x615c51, 0x837b6b, 0x70675a].map(lin), look: of('coursed', 0x716a5d), mortar: of('concrete', 0x6f6a5f), high: [0.12, 0.28], long: [0.16, 0.5] };
 const turned = (f, u, way) => { const g = f.across(u, 0, way), s = Math.sign(g.t[0] * f.n[0] + g.t[1] * f.n[1]); return { g, s, line: (pts) => pts.map(([o, y]) => [s * o, y]).sort((a, b) => a[0] - b[0]), hole: (h) => ({ ...h, u0: Math.min(s * h.u0, s * h.u1), u1: Math.max(s * h.u0, s * h.u1) }) }; };
 const sash = (u0, u1, y0, y1, more) => ({ u0, u1, y0, y1, style: { split: [], vent: [0.5], grid: [2, 2] }, make: 'sash', paint: WHITE, frame: 0.07, deep: 0.16, sill: false, ajar: false, ...more });
 
-// A stone over an opening, and a slab of slate under it
-const dressed = (m, f, o, h, over, wide = 0.22) => { if (m.level < 2) return; if (over) block(m, f, h.u0 - over[0], h.u1 + over[1], o - 0.02, o + 0.028, h.y1 + 0.01, h.y1 + 0.01 + wide, LINTEL, { c: 0.012 }); block(m, f, h.u0 - 0.07, h.u1 + 0.07, o - 0.1, o + 0.07, h.y0 - 0.05, h.y0, SILL, { c: 0.006 }); };
 
 function bar(m) {
   const some = m.level > 0.5, fine = m.level > 1, near = m.level > 2, W = 5.076, H = W / 2, D = 7.82, E = 9.257, R = 11.376, foot = 4.2, k = (R - E) / H;
@@ -49,9 +50,6 @@ function bar(m) {
   m.flat(S, [[-14.2, -4.37, 7.4], [-11.6, -4.37, 8.0], [-11.6, -7.67, 8.0], [-14.2, -7.67, 7.4]], [-0.2, 0, 1], LID);
   palm(m);
   if (fine) { board(m, S, -1.15, 1.0, 4.9, 0.42, 0.52, -0.2); board(m, S, 1.3, 2.1, 4.78, 0.62, 0.78, 0.12, true); plant(m.mesh, own.gardens.fragglebar, m.level); } else if (m.level > 0) plant(m.mesh, own.gardens.fragglebar.filter((r) => r[4] > 1), m.level);
-}
-function aerial(m, f, u, o, y, l) { // a television aerial lying flat along a wall
-  const b = (p, q, r = 0.007) => m.mesh.bar(f.at(...p), f.at(...q), r, STEEL, 4); b([u - l / 2, o + 0.12, y], [u + l / 2, o + 0.12, y], 0.01); b([u, o, y], [u, o + 0.13, y], 0.012); for (let i = 0; i < 6; i++) { const v = u - l / 2 + (l * i) / 5; b([v, o + 0.12, y - 0.2 + 0.012 * i], [v, o + 0.12, y + 0.2 - 0.012 * i]); }
 }
 // A blackboard on legs, chalked. big: the bill of hours; otherwise the coffee sign
 function board(m, f, u, o, y, w, h, turn, big = false) {
@@ -166,12 +164,6 @@ function yard(m) {
   const row = (kind, u, o, s, t) => { const [x, , z] = Q.at(u, o, 0); plant(m.mesh, [[kind, x, z, Y, s, t, 0]], m.level, true); }; row('picnic', -1.3, 0.6, 1.7, 1.35); row('picnic', 0.7, 5.4, 1.8, 1.2); { const [x, , z] = S.at(0.62, -6.0, 0); lutyens(m, x, Y, z); }
   { const [x, , z] = S.at(0.7, -4.75, 0); m.mesh.lathe({ x, z, sides: 14, rings: [[0.16, Y], [0.2, Y + 0.3], [0.21, Y + 0.31], [0.17, Y + 0.31], [0.001, Y + 0.26]], ...gloss(0x1d2f86, 'blue') }); } plant(m.mesh, own.gardens.fraggle, m.level);
   { const [x, , z] = Q.at(8.2, 4.9, 0); m.mesh.bar([x, 4.6, z], [x, 6.75, z], 0.02, STEEL, 6); m.mesh.lathe({ x, z, sides: 8, rings: [[0.03, 5.3], [0.13, 5.4], [0.1, 6.1], [0.02, 6.7]], ...gloss(0xdfe23a) }); } // the yellow sunshade, shut
-}
-function table(m, x, y, z, a) { const P = (u, v) => [x + Math.cos(a) * u - Math.sin(a) * v, z + Math.sin(a) * u + Math.cos(a) * v], box = (u, v, l, w, lo, hi, k) => { const [p, q] = P(u, v); m.mesh.box({ x: p, z: q, a, l, w, y0: y + lo, y1: y + hi, ...k }); }; box(0, 0, 0.92, 0.92, 0.7, 0.735, GREY); box(0, 0, 0.84, 0.84, 0.735, 0.742, gloss(0x2f3a40, 'black')); for (const u of [-0.4, 0.4]) for (const v of [-0.4, 0.4]) box(u, v, 0.05, 0.05, 0, 0.7, GREY); }
-function chair(m, x, y, z, a) { // grey basketwork, one curve from the seat up the tall back, on tube legs. a: the way its sitter looks
-  const c = Math.cos(a), s = Math.sin(a), P = (u, v, h) => [x + c * u - s * v, y + h, z + s * u + c * v], WEAVE = [0xa3a6a6, 0x959899].map((h) => of('concrete', h)), line = [[0.26, 0.43], [-0.05, 0.42], [-0.2, 0.46], [-0.26, 0.62], [-0.31, 0.84], [-0.36, 1.0]], near = m.level > 2;
-  for (let i = 1; i < line.length; i++) { const [p, q] = [line[i - 1], line[i]], n = near ? 7 : 1; for (let j = 0; j < n; j++) { const v0 = -0.25 + (0.5 * j) / n, v1 = -0.25 + (0.5 * (j + 1)) / n, f = [P(p[0], v0, p[1]), P(p[0], v1, p[1]), P(q[0], v1, q[1]), P(q[0], v0, q[1])]; m.mesh.poly(f, WEAVE[(i + j) % 2]); m.mesh.poly(f.slice().reverse(), WEAVE[(i + j) % 2]); } }
-  for (const v of [-0.25, 0.25]) { m.mesh.bar(P(0.24, v, 0), P(0.24, v, 0.64), 0.012, STEEL, 5); m.mesh.bar(P(-0.24, v, 0), P(-0.24, v, 0.5), 0.012, STEEL, 5); m.mesh.bar(P(0.24, v, 0.64), P(-0.3, v, 0.66), 0.014, STEEL, 5); }
 }
 function lutyens(m, x, y, z) { // the bench by the bar's door, its back in a tall curve of crossed bars, the wood gone silver; it looks out over the yard
   const t = S.t, n = [-S.n[0], -S.n[1]], f = new Frame(x, z, n[0], n[1]), W = of('boards', 0xb0a697), g = Math.sign(f.n[0] * t[0] + f.n[1] * t[1]) || 1, b = (u0, u1, o0, o1, a, c) => m.box(f, u0, u1, Math.min(g * o0, g * o1), Math.max(g * o0, g * o1), y + a, y + c, W, { back: true, under: true });

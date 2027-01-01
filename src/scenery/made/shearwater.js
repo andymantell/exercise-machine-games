@@ -7,12 +7,13 @@ import { clippedHedge, plant } from '../garden.js';
 import { ashlar, block, brickStack, chance, gutter, hippedDormer, pipe, ridge } from '../kit.js';
 import { Frame, lin } from '../parts.js';
 import { granite, lichen } from '../recipes.js';
-import { BLACK, CEMENT, FOOT, PAVE, SILL, WHITE, behind } from './parade.js';
+import { BLACK, CEMENT, FOOT, PAVE, WHITE, behind } from './parade.js';
 import { boxSash as sash, sills } from '../kit/windows.js';
 import { built as made, gloss, of } from '../kit/basics.js';
 import { chimneyPot as pot, shaft } from '../kit/chimneys.js';
 import { hippedSlope as side } from '../kit/roofs.js';
 import { kerbRailings as rails } from '../kit/metal.js';
+import { lattice } from '../kit/yardwalls.js';
 
 const F = new Frame(391.84, -510.53, -0.9992, 0.0389), B = F.back(0, 0), WALL = 9.12, FALL = 0.64, MID = -3.5, slope = (o) => 9.21 - FALL * o, RIDGE = slope(MID), REAR = -7.0, LOW = RIDGE + (REAR - MID) * 0.6, down = (o) => RIDGE + (o - MID) * 0.6, roofed = (o) => (o < MID ? 99 : slope(o));
 const RED = gloss(0x7d1c1e, 'red'), DEEP = gloss(0x86191d, 'red'), GREEN = gloss(0x8fa79a, 'grey'), GREY = gloss(0x7b8388, 'grey'), TEAL = gloss(0x2f8a90, 'blue'), CREAMPOT = of('concrete', 0xc9b48c), DASH = of('render', 0x968d80), INSIDE = of('render', 0x9b9d99), BACK = of('squared', 0x8f8574), WASH = of('render', 0xe6e2d8), HUNG = of('slate', 0x9a968c), SLATE = of('slate', 0x5f5c56), OLD = of('concrete', 0x8c8372);
@@ -24,13 +25,6 @@ const three = (u0, u1, y0, y1, more) => sash(u0, u1, y0, y1, 3, more), HOUSES = 
   992433967: { a: 14.8, b: 24.31, up: [three(16.08, 16.94, 7.45, 8.78), three(18.36, 19.2, 7.45, 8.78), three(20.97, 21.87, 7.45, 8.78)], low: [three(16.08, 16.94, 4.9, 6.39), three(20.97, 21.87, 4.9, 6.39)], dormers: [17.48, 21.45], yard: 4.2 },
 };
 
-// Painted lattice, bars laid cornerwise in a frame, over a place of a wall's frame. Further off a paler board.
-function lattice(m, f, u0, u1, y0, y1, o, step = 0.115) {
-  if (m.level < 3) { m.box(f, u0, u1, o - 0.02, o, y0, y1, gloss(0xd3d6d2), { under: true, back: true }); return; }
-  for (const [a, b, p, q] of [[u0, u0 + 0.03, y0, y1], [u1 - 0.03, u1, y0, y1], [u0, u1, y0, y0 + 0.03], [u0, u1, y1 - 0.03, y1]]) block(m, f, a, b, o - 0.03, o, p, q, WHITE, { c: 0.003, back: true });
-  const W = u1 - u0, H = y1 - y0, w = 0.013; for (const s of [1, -1]) for (let c = -H; c < W; c += step) { // u = c + t (or mirrored), y = t
-    const t0 = Math.max(0, -c), t1 = Math.min(H, W - c); if (t1 - t0 < 0.02) continue; const at = (t, e) => [s > 0 ? u0 + c + t + e : u1 - c - t + e, o - 0.012 - (s > 0 ? 0 : 0.008), y0 + t]; for (const n of [1, -1]) m.flat(f, [at(t0, -w), at(t0, w), at(t1, w), at(t1, -w)], [0, n, 0], WHITE); }
-}
 const cornice = (m, u0, u1, y, out) => { if (m.level < 1) { m.box(F, u0, u1, 0, out, y, y + 0.12, RED, { under: true }); return; } block(m, F, u0 + 0.04, u1 - 0.04, 0, out - 0.05, y - 0.04, y + 0.03, RED, { c: 0.01 }); block(m, F, u0, u1, 0, out, y + 0.03, y + 0.12, RED, { c: 0.018 }); };
 
 // Shearwater's two windows below: a wide sash between two narrow ones in a white case under a red cornice.

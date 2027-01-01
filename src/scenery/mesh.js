@@ -27,7 +27,7 @@ export class Mesh {
 
   // A leaf: a thin flat piece seen from both sides, lit as if it faced `n`. shade[i] darkens each corner. once: it has one side, seen anticlockwise.
   blade(points, n, { color, layer }, shade, once = false) {
-    const at = this.vertices;
+    const at = this.vertices, far = Math.hypot(n[0], n[1], n[2]) || 1; n = [n[0] / far, n[1] / far, n[2] / far]; // kept as bytes later on: one longer than 1 would come out turned about, and the leaf black
     points.forEach((p, i) => {
       const k = shade?.[i] ?? 1;
       this.position.push(p[0], p[1], p[2]); this.normal.push(n[0], n[1], n[2]); this.color.push(color[0] * k, color[1] * k, color[2] * k); this.uv.push(p[0], p[2]); this.face.push(0, 0); this.kind.push(layer, 0, 0, 0);
