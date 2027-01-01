@@ -193,6 +193,8 @@ import { ROCKY_HILL } from './rockyhill.js';
 import { GARDEN_HOUSE } from './gardenhouse.js';
 import { STEVAL } from './steval.js';
 import { SUNNYSIDE } from './sunnyside.js';
+import { BOARDED_HOUSE } from './boardedhouse.js';
+import { DIBBLE_AND_GRUB } from './dibbleandgrub.js';
 import { PORTHCRESSA_GLASS } from './porthcressaglass.js';
 import { PORTHCRESSA_FLATS } from './porthcressaflats.js';
 import { NEW_INN } from './newinn.js';
@@ -404,6 +406,8 @@ export const MADE = {
   ...PORTHMELLON_LANE,
   ...PORTHMELLON_SHEDS,
   ...PORTHCRESSA_GLASS,
+  ...DIBBLE_AND_GRUB,
+  ...BOARDED_HOUSE,
   ...PORTHCRESSA_FLATS,
   ...NEW_INN,
   ...COBBLERS,
