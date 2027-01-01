@@ -108,6 +108,7 @@ import { HIGHER_TOWN } from './highertown.js';
 import { HUGH_STREET } from './hughstreet.js';
 import { THE_BANK } from './thebank.js';
 import { STRAND_EAST } from './strandeast.js';
+import { STRAND_SHELTER } from './strandshelter.js';
 import { STRAND_TWELVE } from './strand12.js';
 import { BALCONY_HOUSE } from './balconyhouse.js';
 import { TRINITY_COTTAGES } from './trinitycottages.js';
@@ -232,6 +233,8 @@ import { STEVAL } from './steval.js';
 import { SUNNYSIDE } from './sunnyside.js';
 import { BOARDED_HOUSE } from './boardedhouse.js';
 import { DIBBLE_AND_GRUB } from './dibbleandgrub.js';
+import { TOURIST_INFORMATION } from './touristinformation.js';
+import { PORTHCRESSA_LANE } from './porthcressalane.js';
 import { PORTHCRESSA_GLASS } from './porthcressaglass.js';
 import { PORTHCRESSA_FLATS } from './porthcressaflats.js';
 import { NEW_INN } from './newinn.js';
@@ -447,6 +450,7 @@ export const MADE = {
   ...CARN_THOMAS,
   ...STRAND_ROW,
   ...STRAND_EAST,
+  ...STRAND_SHELTER,
   ...STRAND_TWELVE,
   ...BALCONY_HOUSE,
   ...TRINITY_COTTAGES,
@@ -479,6 +483,8 @@ export const MADE = {
   ...PORTHMELLON_SHEDS,
   ...PORTHCRESSA_GLASS,
   ...DIBBLE_AND_GRUB,
+  ...TOURIST_INFORMATION,
+  ...PORTHCRESSA_LANE,
   ...BOARDED_HOUSE,
   ...PORTHCRESSA_FLATS,
   ...NEW_INN,
