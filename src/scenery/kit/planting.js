@@ -112,12 +112,12 @@ export function forkedTrunk(m, [x, z], y0, fork, heads, { r = 0.21, look = PALM_
   for (const [t, d, y] of heads) { const at = (k, h) => [x + Math.cos(t) * d * k, h, z + Math.sin(t) * d * k], q = at(0.58, fork + (y - fork) * 0.45); bar([x, fork - 0.05, z], q, r * 0.52); bar(q, at(1, y), r * 0.4); }
 }
 
-// A palm or yucca of its own shape: a trunk from `low` to `fork` ([u, o, y]), a branch to each of `heads` [u, o, y, size], a crown of `kind` on it, and `skirt` dead leaves hanging against the trunk. far: the colour of its heads from further off.
-export function palmTree(m, f, { low, fork, r = 0.1, heads, kind = 'palecrown', bark = of('concrete', 0x8c8070), far = 0x66763c, skirt = 0 }) {
+// A palm or yucca of its own shape: a trunk from `low` to `fork` ([u, o, y]), a branch to each of `heads` [u, o, y, size], a crown of `kind` on it, and `skirt` dead leaves hanging against the trunk; limb: a branch's thickness for the trunk's, knee: how far each leans out (0 to 1) before it turns up. far: the colour of its heads from further off.
+export function palmTree(m, f, { low, fork, r = 0.1, heads, kind = 'palecrown', bark = of('concrete', 0x8c8070), far = 0x66763c, skirt = 0, limb = 0.75, knee = 0 }) {
   if (m.level < 0.5) return; const fine = m.level > 1, near = m.level > 2, rows = [], dry = [0x9b8a63, 0x857452, 0xb29f74, 0x6f6046].map((h) => of('render', h)), A = f.at(...low), B = f.at(...fork);
   m.mesh.bar(A, B, r, bark, near ? 12 : 5);
   for (const [u, o, y, s] of heads) {
-    const [x, , z] = f.at(u, o, 0); if (fine || heads.length > 1) m.mesh.bar([B[0], B[1] - 0.1, B[2]], [x, y, z], r * 0.75, bark, near ? 9 : 4);
+    const [x, , z] = f.at(u, o, 0); if (fine && knee) { const e = (v, w) => v + (w - v) * (0.5 + knee * 0.4), K = [e(B[0], x), B[1] + (y - B[1]) * (0.5 - knee * 0.15), e(B[2], z)]; m.mesh.bar([B[0], B[1] - 0.1, B[2]], K, r * limb * 1.2, bark, near ? 9 : 4); m.mesh.bar(K, [x, y, z], r * limb, bark, near ? 8 : 4); } else if (fine || heads.length > 1) m.mesh.bar([B[0], B[1] - 0.1, B[2]], [x, y, z], r * limb, bark, near ? 9 : 4);
     if (fine) rows.push([kind, x, z, y, s, u * 7 + o, 0]); else m.mesh.lathe({ x, z, sides: 5, rings: [[0.001, y - s * 0.38], [s * 0.42, y - s * 0.1], [s * 0.34, y + s * 0.3], [0.001, y + s * 0.47]], ...of('render', far) });
   }
   if (fine) for (let i = 0, k = near ? skirt : Math.round(skirt / 4); i < k; i++) { // longest and thickest just under the head

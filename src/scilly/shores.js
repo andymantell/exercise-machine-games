@@ -8,6 +8,7 @@
 // The third is the old lifeboat slip at Periglis, St Agnes, and the yard above it, which the survey takes for a ledge of rock (P1092). After it, the sea wall below Carn Thomas, Hugh Town, and the planted bank behind it, which it takes for a cliff (P200, P201, P1405).
 // Then the edge of the green below St Agnes lighthouse, where the survey takes shrubs for boulders (P1086, P252), and the patios and bank of Just Home and Porth over Old Grimsby's beach, Tresco, which it has for rock (P1279, P1345).
 // The last is the quay road before Cobblers at New Grimsby, Tresco, where the survey took something parked for a boulder (P167).
+// After those, the grown bank over the beach before Norrard, Old Grimsby, Tresco (P1265, P1356).
 // The bank south of it: P860 from the path along it, P69 and P70 from the air, which give the places. Shapes are by eye, and so is what trees hide of the rocks today.
 export default [{
   "clear": [[1397, -6209], [1397, -6212], [1402, -6214], [1408, -6210], [1412, -6208.3], [1416, -6206.3], [1421, -6204], [1428, -6201], [1435, -6198], [1441, -6196], [1446, -6193.5], [1450, -6193], [1454, -6195], [1457, -6200], [1457.5, -6203], [1461, -6202], [1461, -6185], [1456.5, -6183.3], [1442.6, -6189.4], [1428.3, -6195.5], [1415.3, -6201]],
@@ -47,5 +48,8 @@ export default [{
   "stones": [], "lines": [], "mat": [], "strewn": []
 }, {
   "clear": [[374, -438.9], [388, -435.5], [411.6, -429.6], [434.7, -423.5], [448.7, -420.2], [467.6, -414.3], [481.5, -409.8], [481.5, -414.5], [467.6, -419.2], [449, -425.6], [434.7, -429.5], [420, -433.5], [411.6, -435.5], [388, -440.6], [374, -443.6]],
+  "stones": [], "lines": [], "mat": [], "strewn": []
+}, {
+  "clear": [[-675.6, -5649.6], [-678.9, -5655.9], [-682.4, -5661.1], [-684.3, -5665.7], [-685.7, -5672.6], [-677.8, -5675.1], [-675.0, -5667.6], [-671.8, -5660.3], [-668.3, -5651.9]],
   "stones": [], "lines": [], "mat": [], "strewn": []
 }];

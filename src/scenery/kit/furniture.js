@@ -363,11 +363,11 @@ export function teakSet(m, f, u0, u1, o0, o1, y, { side: n = 2, ends = true, hex
   slattedTable(m, f, u0, u1, o0, o1, y, hex); for (let i = 0; i < n; i++) { const u = u0 + ((u1 - u0) * (i + 0.5)) / n; slattedChair(m, f, u, o0 - 0.3, y, 0, hex); slattedChair(m, f, u, o1 + 0.3, y, Math.PI, hex); } if (ends) { slattedChair(m, f, u0 - 0.32, (o0 + o1) / 2, y, -Math.PI / 2, hex); slattedChair(m, f, u1 + 0.32, (o0 + o1) / 2, y, Math.PI / 2, hex); }
 }
 
-// A parasol tied up (`shut`) or open, r its half width.
-export function poleParasol(m, f, u, o, y, { top = 2.35, r = 1.3, shut = false, look = of('render', 0xded5c0) } = {}) {
-  const [x, , z] = f.at(u, o, 0), h = y + top; m.mesh.bar([x, y, z], [x, h + 0.05, z], 0.022, of('boards', 0x8a6f52), 6); m.mesh.lathe({ x, z, sides: 8, rings: [[0.24, y], [0.24, y + 0.05], [0.04, y + 0.08]], ...of('concrete', 0x5d5a55) });
+// A parasol tied up (`shut`) or open, r its half width; drop: how far its rim hangs below its tip; lip: how deep the edge of its cloth; pole: its wood.
+export function poleParasol(m, f, u, o, y, { top = 2.35, r = 1.3, shut = false, look = of('render', 0xded5c0), drop = 0.45, lip = 0.12, pole = of('boards', 0x8a6f52) } = {}) {
+  const [x, , z] = f.at(u, o, 0), h = y + top; m.mesh.bar([x, y, z], [x, h + 0.05, z], 0.022, pole, 6); m.mesh.lathe({ x, z, sides: 8, rings: [[0.24, y], [0.24, y + 0.05], [0.04, y + 0.08]], ...of('concrete', 0x5d5a55) });
   if (shut) { m.mesh.lathe({ x, z, sides: m.level > 2 ? 10 : 6, rings: [[0.16, h - 1.45], [0.17, h - 1.2], [0.11, h - 0.75], [0.12, h - 0.55], [0.05, h - 0.06], [0.01, h]], ...look }); return; }
-  const n = 8, rim = Array.from({ length: n }, (_, i) => [x + Math.cos((i / n) * 6.2832) * r, h - 0.45, z + Math.sin((i / n) * 6.2832) * r]), tip = [x, h, z], dark = { ...look, color: look.color.map((v) => v * 0.7) }; for (let i = 0; i < n; i++) { const a = rim[i], b = rim[(i + 1) % n], d = (p) => [p[0], p[1] - 0.12, p[2]]; m.mesh.poly([a, tip, b], look); m.mesh.poly([a, b, tip], dark); m.mesh.poly([a, b, d(b), d(a)], look); m.mesh.poly([a, d(a), d(b), b], look); }
+  const n = 8, rim = Array.from({ length: n }, (_, i) => [x + Math.cos((i / n) * 6.2832) * r, h - drop, z + Math.sin((i / n) * 6.2832) * r]), tip = [x, h, z], dark = { ...look, color: look.color.map((v) => v * 0.7) }; for (let i = 0; i < n; i++) { const a = rim[i], b = rim[(i + 1) % n], d = (p) => [p[0], p[1] - lip, p[2]]; m.mesh.poly([a, tip, b], look); m.mesh.poly([a, b, tip], dark); m.mesh.poly([a, b, d(b), d(a)], look); m.mesh.poly([a, d(a), d(b), b], look); }
 }
 
 const BLACK = gloss(0x24262a, 'black');
