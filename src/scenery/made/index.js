@@ -84,6 +84,8 @@ import { NEW_GRIMSBY } from './newgrimsby.js';
 import { RED_ROOFS } from './redroofs.js';
 import { SEA_GARDEN } from './seagarden.js';
 import { SEA_GARDEN_SLATE } from './seagardenslate.js';
+import { CORAL_PEARL } from './coralpearl.js';
+import { PEBBLE_ROW } from './pebblerow.js';
 import { LIFEBOAT_STATION } from './lifeboatstation.js';
 import { SPRINGFIELD } from './springfield.js';
 import { METHODIST_CHURCH } from './methodistchurch.js'; // nor has w72499133
@@ -166,6 +168,8 @@ export const MADE = {
   ...RED_ROOFS,
   ...SEA_GARDEN,
   ...SEA_GARDEN_SLATE,
+  ...CORAL_PEARL,
+  ...PEBBLE_ROW,
   ...ST_AGNES_CHURCH,
   ...METHODIST_CHURCH,
   ...SPRINGFIELD,

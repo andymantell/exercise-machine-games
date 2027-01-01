@@ -378,6 +378,7 @@ const PLANTS = {
     for (let i = 0; i < n; i++) { const k = (i + 0.5) / n, h = foot + (size - foot) * k, r = R * Math.min(1, k * 9 + 0.35) * (1 - k) ** 0.42, a = i * 2.39996, c = Math.cos(a), s = Math.sin(a), l = (fine ? 0.07 : 0.2) * (0.7 + 0.6 * rand(seed + i)) * (1 - 0.5 * k), w = fine ? 0.02 : 0.07, X = x + c * r * 0.6 + lean[0] * h * k, Z = z + s * r * 0.6 + lean[1] * h * k; m.blade([[X - s * w, y + h, Z + c * w], [X + s * w, y + h, Z - c * w], [X + c * l, y + h + l * 0.45, Z + s * l]], unit(c, 0.4, s), looks[i % 4], [0.7, 0.7, 1.15]); }
     for (let i = 0; i < (fine ? 30 : 9); i++) { const q = rand(seed + i * 3); strap(m, x, y + foot * (0.3 + 0.9 * q), z, i * 2.4, { long: 0.42 + 0.3 * q, wide: fine ? 0.075 : 0.14, lean: 1.0, droop: 0.45, look: GREENS[i % 5] }); }
   },
+  purpleechium(m, x, y, z, size, seed, fine) { PLANTS.echium(m, x, y, z, size, seed, fine, [0x5c4f86, 0x4d4274, 0x6f609a, 0x5f6b45]); }, // the same in flower (P1230)
   // Alexanders in spring: ribbed green stalks that part, round yellow-green heads at every end, broad leaves low down (P1637, P631).
   alexanders(m, x, y, z, size, seed, fine) {
     const leaf = [0x5d7f35, 0x6f8f3c, 0x7f9a45, 0x527230].map(flat), stalk = flat(0x7d9450), head = [0xb4b44e, 0xa3a744, 0xc4c062].map(flat), n = fine ? 7 : 3;
@@ -409,6 +410,14 @@ const PLANTS = {
       for (let j = 0; j < b; j++) { const k = 0.08 + (0.94 * j) / b, p = at(k), t = j * 2.39996, c = Math.cos(t), e = Math.sin(t), l = (fine ? 0.15 : 0.24) * (1 - 0.55 * k) * (0.7 + 0.5 * rand(j + i)), w = fine ? 0.018 : 0.06; m.blade([[p[0] - e * w, p[1], p[2] + c * w], [p[0] + e * w, p[1], p[2] - c * w], [p[0] + c * l, p[1] + l * 0.7, p[2] + e * l]], unit(c, 0.5, e), looks[(j + i) % 4], [0.7, 0.7, 1.15]); }
     }
   },
+  // A young tree echium in leaf: a few bare stems from one root, a great star of long grey-green leaves at the head of each (P1342).
+  echiumleaves(m, x, y, z, size, seed, fine) {
+    const looks = [0x7f9448, 0x6b823c, 0x93a65a, 0x5c7334].map(flat), n = fine ? 7 : 4;
+    for (let i = 0; i < n; i++) {
+      const q = rand(seed + i * 3.1), a = i * 2.39996 + seed, out = size * (i ? 0.16 + 0.26 * q : 0.03), t = [x + Math.cos(a) * out, y + size * (i ? 0.45 + 0.35 * rand(seed + i) : 0.85), z + Math.sin(a) * out]; m.bar([x, y - 0.1, z], t, 0.025, flat(0x6a6250), 5);
+      for (let j = 0, b = fine ? 64 : 12; j < b; j++) { const k = j / b; strap(m, t[0], t[1] - 0.2 * size * k, t[2], j * 2.4, { long: size * (0.2 + 0.18 * Math.sin(Math.min(1, k * 1.6) * 1.57)), wide: fine ? 0.042 : 0.1, lean: 0.1 + 1.5 * k, droop: 0.3, look: looks[(j + i) % 4], bits: 3 }); }
+    }
+  },
   blueechium(m, x, y, z, size, seed, fine) { PLANTS.echiumclump(m, x, y, z, size * 0.8, seed, fine); for (let i = 0; i < (fine ? 6 : 2); i++) { const a = i * 2.39996 + seed, r = size * 0.32 * Math.sqrt((i + 0.4) / 6), q = rand(seed + i * 2.3); PLANTS.echium(m, x + Math.cos(a) * r, y, z + Math.sin(a) * r, size * (0.78 + 0.3 * q), seed + i, fine, [0x565a86, 0x464a74, 0x686b92, 0x5d6650]); } }, // pride of Madeira: a shrub of grey leaves, a blue spike on every shoot (P1317)
   // Fatsia: a round shrub of great shining leaves, each cut into fingers (P1457, yellowed by the sun).
   fatsia(m, x, y, z, size, seed, fine) {
@@ -436,6 +445,7 @@ const PLANTS = {
   // A low mound of small fresh leaves with a few purple daisies open on it (P1364).
   capedaisies(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size * 0.95, seed, fine, [0x3f5a28, 0x4a662e, 0x365024].map(flat), 0.42, 0.3); if (!fine) return; PLANTS.flecks(m, x, y, z, size, seed, fine, [0x5a7a35, 0x4b6a2c, 0x6b8a40, 0x3f5c26], 1900, 0.025); PLANTS.flecks(m, x, y + 0.02, z, size * 1.02, seed + 3, fine, [0xa8588f, 0x91447d, 0xb870a4], 9, 0.027); },
   golddaisies(m, x, y, z, size, seed, fine) { PLANTS.bush(m, x, y, z, size * 0.95, seed, fine, [0x4a6630, 0x557338, 0x3f5a28].map(flat), 0.42, 0.3); if (!fine) { PLANTS.flecks(m, x, y, z, size, seed, true, [0xe2a41c, 0xeab42c], 26, 0.09); return; } PLANTS.flecks(m, x, y, z, size, seed, fine, [0x5a7a35, 0x4b6a2c, 0x6b8a40, 0x3f5c26], 1300, 0.025); PLANTS.flecks(m, x, y + 0.02, z, size * 1.03, seed + 3, fine, [0xe2a41c, 0xeab42c, 0xd98f14, 0xf0c23a], 520, 0.034); }, // the same under gold daisies (P1295, P1352)
+  magentadaisies(m, x, y, z, size, seed, fine) { PLANTS.capedaisies(m, x, y, z, size, seed, fine); if (fine) PLANTS.flecks(m, x, y + 0.03, z, size * 1.03, seed + 7, fine, [0xb0469a, 0x9a3a86, 0xc062ac, 0xa34f95], 130, 0.03); }, // the same in full flower (P1302)
   bronzeflax(m, x, y, z, size, seed, fine) { PLANTS.flax(m, x, y, z, size, seed, fine, [0x4c3328, 0x5f412e, 0x3c2a22, 0x725338]); }, // P1309
   blueflax(m, x, y, z, size, seed, fine) { PLANTS.flax(m, x, y, z, size, seed, fine, [0x6f8c7a, 0x5d7a69, 0x849c88, 0x4f6b5b]); }, // blue-green swords (P1309)
   // Geraniums: round leaves under many heads of red.

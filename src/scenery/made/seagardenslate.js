@@ -281,3 +281,6 @@ export const SEA_GARDEN_SLATE = {
   493958703: by(row('gimble'), gardenBehind),
   493958704: by(row('compass')),
 };
+
+// Coral, Pearl and the row from Pebble to Driftwood, inland of them, use the same parts (coralpearl.js, pebblerow.js).
+export { SLATE, WHITE, across, core, dry, flank, flowerpot, kettle, lamp, ledges, level, lounger, oak, shade, sign };
