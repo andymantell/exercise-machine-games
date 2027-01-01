@@ -1,0 +1,208 @@
+{
+ "from": "The terraces and lawns before Flora, Sophie (B), Gem and Sunbeam (A) above the Flying Boat slip, Tresco: P1247, P1310, P1308",
+ "frames": {
+  "A": [
+   -1037.51,
+   -4981.41,
+   -0.0795,
+   0.9968
+  ],
+  "B": [
+   -1039.47,
+   -4995.22,
+   -0.0914,
+   0.9958
+  ]
+ },
+ "feet": [
+  {
+   "floor": 5.42,
+   "ring": [
+    [
+     "B",
+     -0.7,
+     -0.4
+    ],
+    [
+     "B",
+     14.0,
+     -0.4
+    ],
+    [
+     "B",
+     14.0,
+     6.3
+    ],
+    [
+     "B",
+     -0.7,
+     6.3
+    ]
+   ],
+   "for": "the cream terrace's paving, which the survey runs over"
+  },
+  {
+   "floor": 5.42,
+   "ring": [
+    [
+     "A",
+     -0.2,
+     -0.4
+    ],
+    [
+     "A",
+     13.6,
+     -0.4
+    ],
+    [
+     "A",
+     13.6,
+     6.5
+    ],
+    [
+     "A",
+     7.0,
+     6.5
+    ],
+    [
+     "A",
+     7.0,
+     7.2
+    ],
+    [
+     "A",
+     -0.2,
+     7.2
+    ]
+   ],
+   "for": "the yellow terrace's paving"
+  },
+  {
+   "floor": 5.12,
+   "ring": [
+    [
+     "B",
+     -0.7,
+     6.4
+    ],
+    [
+     "B",
+     14.0,
+     6.4
+    ],
+    [
+     "B",
+     14.0,
+     9.5
+    ],
+    [
+     "B",
+     -0.7,
+     9.0
+    ]
+   ],
+   "for": "the lawn at the foot of the cream terrace's beds and steps"
+  },
+  {
+   "floor": 5.12,
+   "ring": [
+    [
+     "A",
+     0.3,
+     7.3
+    ],
+    [
+     "A",
+     7.1,
+     7.3
+    ],
+    [
+     "A",
+     7.1,
+     6.6
+    ],
+    [
+     "A",
+     13.6,
+     6.6
+    ],
+    [
+     "A",
+     13.6,
+     10.0
+    ],
+    [
+     "A",
+     0.3,
+     11.5
+    ]
+   ],
+   "for": "the lawn at the foot of the yellow terrace's beds and steps"
+  }
+ ],
+ "treesGone": [
+  {
+   "line": [
+    [
+     "A",
+     -3,
+     15
+    ],
+    [
+     "A",
+     13,
+     15
+    ]
+   ],
+   "within": 3.5
+  }
+ ],
+ "ground": [
+  {
+   "kind": "grass",
+   "colour": [
+    0.058,
+    0.118,
+    0.022
+   ],
+   "ring": [
+    [
+     "B",
+     -1,
+     6.5
+    ],
+    [
+     "B",
+     14,
+     6.5
+    ],
+    [
+     "A",
+     0.5,
+     7.5
+    ],
+    [
+     "A",
+     13.5,
+     7.0
+    ],
+    [
+     "A",
+     13.5,
+     19
+    ],
+    [
+     "A",
+     -1,
+     19
+    ],
+    [
+     "B",
+     -1,
+     16
+    ]
+   ],
+   "for": "the mown lawn before the four rendered houses (P1247, P1310, P1308)"
+  }
+ ]
+}

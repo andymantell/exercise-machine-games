@@ -3,7 +3,12 @@
 // Heights are metres above mean sea level. A turned frame `a` has u = x cos a + z sin a, v = -x sin a + z cos a.
 import { Maker } from './parts.js';
 import { oldBlockhouse } from './made/oldblockhouse.js';
+import { samsonRuin } from './made/samsonruin.js';
+import { middletownLane } from './made/middletownlane.js';
+import { stMartinsRoad } from './made/stmartinsroad.js';
+import { BLOCKHOUSE_CABIN, blockhouseCabin } from './made/blockhousecabin.js';
 import { FIELD_GATE, fieldGate } from './made/oldtownfieldgate.js';
+import { GREAT_PORTH_BOULDERS, greatPorthBoulders } from './made/greatporthboulders.js';
 import { ISLAND_THRIFT, islandThrift } from './made/roundisland.js';
 import { starCastle as MADE_STAR } from './made/starcastle.js';
 import { stAgnesChurch as MADE_CHURCH } from './made/stagneschurch.js';
@@ -17,6 +22,8 @@ import { stAgnesLighthouse as MADE_LIGHT } from './made/agneslight.js';
 import { trescoAbbeyNear } from './made/trescoabbey.js';
 import { garrisonTowerNear } from './made/garrisontower.js';
 import { woolpackGun } from './made/woolpackgun.js';
+import { woolpackBattery } from './made/woolpackbattery.js';
+import { mountingBlockGarrison, garrisonCypress } from './made/mountingblock.js';
 import { RUNWAY_MARKINGS } from './made/runways.js';
 import { buzzaTowerNear } from './made/buzzatower.js';
 import { cromwellsCastleNear } from './made/cromwellscastle.js';
@@ -29,6 +36,10 @@ import { porthlooYard } from './made/porthlooterrace.js';
 import { addBuilding, COVERS, lin, WALLS } from './buildings.js';
 import { LAYER } from './textures.js';
 import { halangyMast } from './made/halangymast.js';
+import { porthmellonBank } from './made/porthmellonbank.js';
+import { busShelterRoad } from './made/busshelterroad.js';
+import { porthlooJunction } from './made/porthloojunction.js';
+import { HALANGY_HEATH, halangyHeath } from './made/halangypoint.js';
 
 const paint = (hex, layer = LAYER.render) => ({ layer, color: lin(hex) });
 const WHITE = paint(0xf4f2ec), BLACK = paint(0x1c1d1f), GLASS = paint(0x8fa3ad, LAYER.glasshouse), DARK = paint(0x14171a), LEAD = paint(0x6d7072), STEEL = paint(0x8b9093);
@@ -294,9 +305,15 @@ export const LANDMARKS = [
   { name: 'Peninnis Lighthouse', from: 1911, at: [1106, 628], make: peninnis },
   { name: 'Star Castle', from: 1593, at: [-81, -642], make: (m) => MADE_STAR(m, 0.5, null, Maker), near: MADE_STAR },
   { name: 'Old Blockhouse', from: 1552, at: [-266, -5466], make: (m) => oldBlockhouse(m, 0.5, null, Maker), near: oldBlockhouse },
+  { name: 'Ruined house, Samson', from: 1855, at: [-2343, -2597], make: (m) => samsonRuin(m, 0.5, null, Maker), near: samsonRuin },
+  { name: 'Boulder walls, Middle Town lane', from: 0, at: [1922, -6181], make: (m) => middletownLane(m, 0.5, null, Maker), near: middletownLane },
+  { name: "Wall below St Martin's Church", from: 0, at: [2816, -5650], make: (m) => stMartinsRoad(m, 0.5, null, Maker), near: stMartinsRoad },
   { name: "Cromwell's Castle", from: 1652, at: [-1820, -5968], make: cromwellsCastle, near: cromwellsCastleNear },
   ...RUNWAY_MARKINGS.map(([name, at, near]) => ({ name, from: 1939, at, make: (m) => near(m, 0.5, null, Maker), near })), // St Mary's Airport
   { name: 'Garrison Tower', from: 0, at: [-197, -334], make: (m) => garrisonTowerNear(m, 0, null, Maker), near: garrisonTowerNear },
+  { name: 'Mounting block on the Garrison road', from: 0, at: [74, -569], make: (m) => mountingBlockGarrison(m, 0.5, null, Maker), near: mountingBlockGarrison },
+  { name: 'Great cypress on the Garrison road', from: 0, at: [70, -555], make: (m) => garrisonCypress(m, 0.5, null, Maker), near: garrisonCypress },
+  { name: 'Woolpack Battery', from: 0, at: [-210, 110], make: (m) => woolpackBattery(m, 0, null, Maker), near: woolpackBattery },
   { name: 'Woolpack Battery gun platform', from: 0, at: [-184, -142], make: (m) => woolpackGun(m, 0, null, Maker), near: woolpackGun },
   { name: 'Telegraph Tower', from: 1803, at: [1256, -2063], make: telegraphTower, near: MADE_TELEGRAPH },
   { name: 'Buzza Tower', from: 1821, at: [645, -380], make: buzzaTower, near: (...a) => { buzzaTowerNear(...a); buzzaHill(...a); } },
@@ -312,11 +329,17 @@ export const LANDMARKS = [
   { name: 'Tresco Abbey', from: 1834, at: [-475, -4282], make: (m, year) => trescoAbbeyNear(m, 0, null, Maker, year), near: trescoAbbeyNear },
   { name: 'Boat yard, Porthloo', from: 0, at: [923, -1257], make: (m) => porthlooYard(m, 0.5, null, Maker), near: porthlooYard },
   { name: 'Thrift on Round Island', from: 0, at: ISLAND_THRIFT, make: (m) => islandThrift(new Maker(m, 0.5)), near: (mesh, level, b, Make) => islandThrift(new Make(mesh, level)) },
+  { name: 'Cabin behind Blockhouse Cottages', from: 0, at: BLOCKHOUSE_CABIN, make: (m) => blockhouseCabin(m, 0.5, null, Maker), near: blockhouseCabin },
+  { name: 'Boulders, Great Porth', from: 0, at: GREAT_PORTH_BOULDERS, make: (m) => greatPorthBoulders(m, 0.5, null, Maker), near: greatPorthBoulders },
   { name: 'Field gate, Old Town', from: 0, at: FIELD_GATE, make: (m) => fieldGate(m, 0.5, null, Maker), near: fieldGate },
   { name: 'Wall and post box, Old Town', from: 0, at: [1422.5, -247.5], make: (m) => postBoxLane(m, 0.5, null, Maker), near: postBoxLane },
   { name: 'Gateway, Gugh', from: 0, at: GUGH_GATE, make: (m) => gughGate(m, 0.5, null, Maker), near: gughGate },
   { name: 'Meadow below the houses, Gugh', from: 0, at: GUGH_MEADOW, make: (m) => gughMeadow(m, 0.5, null, Maker), near: gughMeadow },
+  { name: 'Bank above Porthmellon beach', from: 0, at: [748, -688], make: (m) => porthmellonBank(m, 0.5, null, Maker), near: porthmellonBank },
+  { name: 'Road by the boarded shelter, Old Town', from: 0, at: [905, -292], make: (m) => busShelterRoad(m, 0.5, null, Maker), near: busShelterRoad },
+  { name: 'Lane junction, Porth Loo Lane', from: 0, at: [903, -1522], make: (m) => porthlooJunction(m, 0.5, null, Maker), near: porthlooJunction },
   { name: 'Halangy Down transmitter', from: 1969, at: [1156, -2479], make: (m) => halangyMast(m, 0), near: halangyMast },
+  { name: 'Heath above Halangy Point', from: 0, at: HALANGY_HEATH, make: (m) => halangyHeath(m, 0.5, null, Maker), near: halangyHeath },
   { name: 'Power station chimney', from: 1973, at: [702, -415], make: powerStationChimney },
   { name: 'Telegraph masts', from: 1970, at: [1280, -2050], make: telegraphMasts },
 ];

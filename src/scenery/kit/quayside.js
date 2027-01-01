@@ -1,11 +1,12 @@
 // What lies and stands on a working quay or in a farmyard: pallets, lobster pots, tanks.
 import LETTERS from '../made/letters.gen.js';
-import { sheet as skin } from '../hewn.js';
+import { noise, sheet as skin } from '../hewn.js';
 import { chance, timber, block } from '../kit.js';
 import { gigLines, stations } from '../../boats/gigs/lines.js';
 import { gloss, of, turnedAt, tint } from './basics.js';
 import { stem } from './planting.js';
-import { Frame } from '../parts.js';
+import { Frame, lin } from '../parts.js';
+import { LAYER } from '../textures.js';
 import { tyre } from './furniture.js';
 
 const WOOD = [0xa58a62, 0x947a56, 0xb39a72], BLUE = [0x24508c, 0x1f4680, 0x2c5a98];
@@ -314,4 +315,34 @@ export function stoodBoat(m, f, u, o, y, { long = 2.3, beam = 1.15, deep = 0.42,
   if (m.level < 1) return; const g = turnedAt(f, u, o, turn), near = m.level > 2, N = near ? 12 : 4, M = near ? 8 : 4, half = (t) => (beam / 2) * (t < 0.4 ? 0.82 + 0.18 * Math.sin((t / 0.4) * 1.57) : Math.max(0.16, Math.cos(((t - 0.4) / 0.6) * 1.45) ** 0.7)), depth = (t) => deep * (t < 0.6 ? 1 : 1 - 0.75 * ((t - 0.6) / 0.4) ** 2), P = (t, s, k = 1) => { const a = (s - 0.5) * Math.PI; return [half(t) * k * Math.sin(a), depth(t) * k * Math.max(0, Math.cos(a)) ** 0.7 - lean * t, y + t * long]; };
   for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { const [t, v] = [i / N, (i + 1) / N], [s, q] = [j / M, (j + 1) / M], a = ((s + q) / 2 - 0.5) * Math.PI, n = [Math.sin(a), Math.cos(a), 0.1]; m.flat(g, [P(t, s), P(t, q), P(v, q), P(v, s)], n, look); m.flat(g, [P(t, s, 0.95), P(t, q, 0.95), P(v, q, 0.95), P(v, s, 0.95)], n.map((c) => -c), inside); }
   m.flat(g, Array.from({ length: M + 1 }, (_, j) => P(0, j / M)), [0, 0, -1], look); for (const s of [0, 1]) for (let i = 0; i < N; i++) m.mesh.bar(g.at(...P(i / N, s)), g.at(...P((i + 1) / N, s)), 0.022, rim, near ? 5 : 3);
+}
+
+const SETT = [0x776e5d, 0x81765f, 0x6b6455, 0x887c67, 0x746553, 0x7c6a57, 0x676154].map(lin), WHEELSTONE = [0x8c8576, 0x827b6c, 0x958e7d, 0x7b7568].map(lin), SLIME = lin(0x5c7423), SOOTY = lin(0x2b2820), JOINTS = lin(0x474531), WRACK = [0x25211a, 0x2f2919, 0x1d1b17, 0x3a3320].map((h) => of('render', h));
+// An old slip paved with setts down a beach (the Customs slip at Hugh Town, P1128, P1191): rough rows of rounded stones across it, and along it lines of long flat slabs for the wheels of carts. u runs down it from its head, o across.
+// u0: its head; toe: o => where the sand covers it; right, left: u => o, its edges; floor: (u, o) => how high it lies; slabs: [o0, o1, [least, most] length] for each line of them; size: [u, [long down the slip, long across]] of its setts at two places, evenly between;
+// slime: (u, o) => how green it is, 0 to 1; wrack: (u, o) => how much black weed lies in its joints, 0 to 1; rise: how far the stones stand over what lies between them; seed: its luck.
+export function settSlip(m, f, { u0, toe, right, left, floor, slabs = [], size = [[0, [0.3, 0.46]], [4, [0.19, 0.33]]], slime = () => 0, wrack = () => 0, rise = 0.03, seed = 1 }) {
+  const near = m.level > 2, mixed = (a, b, t) => a.map((v, i) => v + (b[i] - v) * Math.min(1, Math.max(0, t))), r = (i, j, k) => chance(i * 12.7 + j * 5.3 + k * 9.1 + seed * 3.7), spot = (u, o, n) => noise(u, o, seed + n), ends = [left, right].flatMap((g) => [g(u0), g(4)]), far = Math.max(toe(Math.min(...ends)), toe(Math.max(...ends)));
+  const P = [], K = [], UV = [], T = [], put = (u, o, y, k) => { P.push(f.at(u, o, y)); K.push(k); UV.push([u, o]); return P.length - 1; }, tri = (a, b, c) => { const [p, q, w] = [a, b, c].map((i) => P[i]), up = (q[2] - p[2]) * (w[0] - p[0]) - (q[0] - p[0]) * (w[2] - p[2]); T.push(...(up > 0 ? [a, b, c] : [a, c, b])); };
+  const soiled = (c, u, o, low) => mixed(mixed(c, SLIME, slime(u, o) * (0.25 + 0.75 * low) * (0.35 + spot(u * 2.3, o * 2.3, 3))), SOOTY, wrack(u, o) * 0.55 * low);
+  // the bed: moss, earth and sand between the stones; from further off, the slip itself
+  const cell = near ? 0.3 : m.level > 1 ? 0.6 : m.level < 1 ? 2.4 : 1.2, nu = Math.ceil((far - u0) / cell), no = Math.max(2, Math.ceil((right(2) - left(2)) / cell)), bed = [];
+  for (let i = 0; i <= nu; i++) for (let j = 0; j <= no; j++) { const v = j / no; let u = u0 + ((far - u0) * i) / nu, o = left(u) + (right(u) - left(u)) * v; u = Math.min(u, toe(o)); o = left(u) + (right(u) - left(u)) * v; const base = m.level > 1 ? JOINTS : mixed(SETT[Math.floor(r(i, j, 1) * SETT.length)], JOINTS, 0.25); bed.push(put(u, o, floor(u, o) + (m.level > 1 ? 0 : rise), soiled(base.map((w) => w * (0.8 + 0.4 * r(i, j, 2))), u, o, m.level > 1 ? 1 : 0.7))); }
+  for (let i = 0; i < nu; i++) for (let j = 0; j < no; j++) { const a = i * (no + 1) + j; tri(bed[a], bed[a + 1], bed[a + no + 2]); tri(bed[a], bed[a + no + 2], bed[a + no + 1]); }
+  const edges = []; // where weed hangs on
+  const stone = (ua, ub, oa, ob, tones, n, round) => { // one stone, its corners worn off and its top a little rounded
+    if (ub - ua < 0.05 || ob - oa < 0.06) return; const cu = (ua + ub) / 2, co = (oa + ob) / 2, hu = (ub - ua) / 2, ho = (ob - oa) / 2, N = near ? 12 : 8, pow = 2 / round, turn = (r(n, 1, 3) - 0.5) * 0.1, tip = (r(n, 2, 3) - 0.5) * 0.05, up = rise * (0.5 + 0.8 * r(n, 3, 3)), tone = tones[Math.floor(r(n, 4, 3) * tones.length)].map((w) => w * (0.82 + 0.36 * r(n, 5, 3)));
+    const ring = Array.from({ length: N }, (_, i) => { const a = ((i + 0.5) / N) * 6.28318, c = Math.cos(a), s = Math.sin(a), k = 1 + (near ? 0.15 * (r(n, i, 7) - 0.5) : 0), x = Math.sign(c) * Math.abs(c) ** pow * hu * k, z = Math.sign(s) * Math.abs(s) ** pow * ho * k; return [x - turn * z, z + turn * x]; });
+    const level = (x, z) => floor(cu + x, co + z) + up + tip * (Math.abs(hu) > Math.abs(ho) ? z : x), rings = (near ? [[1, -up - 0.03, 0.62], [0.97, -0.012, 0.8], [0.84, 0, 1], [0.45, 0.006, 1.04]] : [[1, -up - 0.02, 0.7], [0.9, 0, 1]]).map(([k, down, lit]) => ring.map(([x, z]) => { const u = cu + x * k, o = co + z * k, g = near ? 0.62 + 0.76 * spot(u * 11, o * 11, 5) : 1; return put(u, o, level(x * k, z * k) + down + (near && k < 0.9 ? 0.012 * (spot(u * 7, o * 7, 6) - 0.5) : 0), soiled(tone.map((w) => w * lit * g), u, o, k > 0.9 ? 0.9 : 0.35)); }));
+    for (let k = 1; k < rings.length; k++) for (let i = 0; i < N; i++) { const q = (i + 1) % N; tri(rings[k - 1][i], rings[k - 1][q], rings[k][q]); tri(rings[k - 1][i], rings[k][q], rings[k][i]); }
+    const top = rings.at(-1), mid = put(cu, co, level(0, 0) + (near ? 0.008 : 0), soiled(tone, cu, co, 0.35)); for (let i = 0; i < N; i++) tri(top[i], top[(i + 1) % N], mid); edges.push(...ring.map(([x, z]) => [cu + x, co + z, level(x, z)]));
+  };
+  if (m.level > 1) {
+    let n = 0; for (const [oa, ob, [least, most]] of slabs) for (let u = u0 + 0.2 * r(n, 9, 9); u < far;) { const l = least + (most - least) * r(++n, 8, 9), b = u + l, c = (oa + ob) / 2; if (b < toe(c) + 0.2 && oa > left((u + b) / 2) - 0.25) stone(u + 0.006, b - 0.006, oa + 0.02 * r(n, 7, 9), ob - 0.03 * r(n, 6, 9), WHEELSTONE, n, 12); u = b; }
+    const at = (u) => { const [[a, p], [b, q]] = size, t = Math.min(1, Math.max(0, (u - a) / (b - a))); return [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]; }, gaps = (u) => { let from = left(u); const out = []; for (const [a, b] of [...slabs].sort((p, q) => p[0] - q[0])) { if (b < from) continue; if (a > from + 0.1) out.push([from, a]); from = Math.max(from, b); } out.push([from, right(u)]); return out; };
+    for (let u = u0, row = 0; u < far; row++) { const [d, w] = at(u), deep = d * (0.85 + 0.3 * r(row, 1, 11)); for (const [a, b] of gaps(u + deep / 2)) for (let o = a; o < b - 0.05;) { const l = Math.min(b - o, w * (0.6 + 0.9 * r(++n, row, 12))), end = b - o - l < 0.12 ? b : o + l, bow = 0.07 * Math.sin(o * 1.3 + row * 0.2), slip = 0.03 * (r(n, 3, 12) - 0.5); if (u + deep < toe((o + end) / 2)) stone(u + bow + slip + 0.002, u + deep + bow + slip - 0.002, o + 0.003, end - 0.003, SETT, n, 5 + 5 * r(n, 4, 12)); o = end; } u += deep; }
+  }
+  const N = P.map(() => [0, 0, 0]); for (let i = 0; i < T.length; i += 3) { const [a, b, c] = [0, 1, 2].map((k) => P[T[i + k]]), v = b.map((x, k) => x - a[k]), z = c.map((x, k) => x - a[k]), g = [v[1] * z[2] - v[2] * z[1], v[2] * z[0] - v[0] * z[2], v[0] * z[1] - v[1] * z[0]]; for (const k of [0, 1, 2]) for (const d of [0, 1, 2]) N[T[i + k]][d] += g[d]; }
+  m.mesh.patch(P, N.map((g) => { const l = Math.hypot(...g) || 1; return g.map((v) => v / l); }), K, UV, T, LAYER.concrete);
+  if (near) edges.forEach(([u, o, y], i) => { const much = wrack(u, o) * (0.4 + 1.2 * spot(u * 1.6, o * 1.6, 8)); for (let k = 0; k < 7; k++) { if (r(i, k, 21) > much * 0.75) continue; const a = r(i, k, 22) * 6.283, l = 0.022 + 0.05 * r(i, k, 23) ** 2, w = 0.006 + 0.011 * r(i, k, 24), c = Math.cos(a), s = Math.sin(a), du = 0.09 * (r(i, k, 27) - 0.5), dO = 0.09 * (r(i, k, 28) - 0.5), q = (x, z, h) => f.at(u + du + c * x - s * z, o + dO + s * x + c * z, y + 0.008 + h); m.mesh.blade([q(-l, 0, 0), q(0, w, 0.014 + 0.02 * r(i, k, 25)), q(l, 0, 0.004), q(0, -w, 0.018)], [0.15 * c, 1, 0.15 * s], WRACK[Math.floor(r(i, k, 26) * WRACK.length)]); } }); // the wrack itself, in scraps
 }

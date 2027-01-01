@@ -56,6 +56,8 @@ const FLYING_BOATS = [['inflatable', -1079.66, -4966.92, 0.44, 2.3], ['inflatabl
   ['inflatable', -1068.89, -4974.62, 0.59, 2.3], ['kayak', -1061.75, -4973.15, 0.22, 3.4, 0x39b3ad], ['inflatable', -1059.27, -4971.19, 0.04, 2.3], ['inflatable', -1056.81, -4970.49, 0.44, 2.3], ['board', -1063.52, -5002.47, 1.96, 3.2, 0xc8323a], ['board', -1064.63, -4999.56, 2.03, 3.2, 0xf0efe9]];
 // Along the head of the stone bank by the old slip at New Grimsby: kayaks and a board left on the turf (P164; P91 has an orange one there too). The stern of each, as in LAID.
 const SLIP_BANK = [['kayak', -1102.83, -5204.52, 1.75, 3.4, 0xc23a33], ['kayak', -1102.06, -5204.77, 1.72, 3.4, 0x9c2f38], ['kayak', -1103.84, -5201.05, 1.8, 3.4, 0xe8e9e6], ['kayak', -1103.09, -5201.21, 1.7, 3.4, 0xe3ab2c], ['board', -1102.35, -5201.36, 1.78, 3.2, 0x7fb2dc], ['kayak', -1104.32, -5197.68, 1.72, 3.4, 0xe0b030], ['kayak', -1103.57, -5197.84, 1.8, 3.4, 0xe2512c]];
+// The red kayak left on the concrete ramp beside the Customs slip, Hugh Town (P1191).
+const CUSTOMS_KAYAK = { name: 'kayak', x: 193.78, z: -654.23, turn: 1.284, y: 2.17, tint: 0xb3202c, long: 3.3, pale: 0.35 };
 // On the sand before the boat sheds at Porthmellon as P456 and P457 have them (August 2015), sterns to the sea: the hire kayaks and boards heaped at the foot of the dune, covered dinghies to each side; what has a mast gets it in made/porthmellonsheds.js. The stern of each, as in LAID; the last: how far it is off the ground, on those below.
 const PORTHMELLON = [
   ['kayak', 828.06, -755.35, 1.08, 3.4, 0x24272b], ['kayak', 828.64, -755.74, 1.03, 3.4, 0xc8202c], ['kayak', 829.23, -756.14, 1.08, 3.4, 0xee7a28], ['kayak', 829.68, -756.68, 1.13, 3.4, 0x1c9a86], ['kayak', 830.13, -757.22, 1.08, 3.4, 0x6cae34],
@@ -175,6 +177,7 @@ export const PLACES = [
   ...[...LAID, ...PARKED, ...OLD_TOWN_GREEN].map(([name, x, z, turn, long, dye, up, size]) => ({ name, x, z, turn, long, dye, pale: 0.35, ...(name === 'drawnpunt' ? { size: long / 4.25 } : {}), ...(size && { up, size }) })),
   ...BEACHED.map(([name, x, z, turn, long, dye]) => ({ name, turn, long, dye, pale: 0.35, x: x - Math.cos(turn) * long / 2, z: z - Math.sin(turn) * long / 2 })),
   ...PORTHMELLON.map(([name, x, z, turn, long, dye, up = 0]) => ({ name, x, z, turn, long, up, dye, tint: name === 'kayak' ? dye : undefined, pale: 0.35, ...(name === 'drawnpunt' ? { size: long / 4.25 } : name === 'rowdinghy' ? { size: long / 3.2 } : {}) })),
+  CUSTOMS_KAYAK,
   ...[...FLYING_BOATS, ...SLIP_BANK].map(([name, x, z, turn, long, tint]) => ({ name, x, z, turn, long, ...(name === 'inflatable' ? { drab: tint ?? 0xc4c6c4 } : { tint, dye: tint, pale: 0.35 }) })),
   ...CLIFF,
   { name: 'lumber', x: 1951.0, z: -6026.4, turn: 1.2 }, { name: 'groundsheet', x: 1954.6, z: -6034.1, turn: 0.5, size: 1.35 }, { name: 'kayak', tint: 0x4f8fd8, x: 1966.0, z: -6030.2, turn: 0.4, long: 3.4 },

@@ -110,6 +110,17 @@ export function tiledFace(m, f, corners, kind = 'brown', seed = 1) {
   tileSlope(m, g, { left: edge(Math.min), right: edge(Math.max), top: [head, high], foot: [foot, low], kind, seed });
 }
 
+// One face of a slated roof of any shape: `corners` [u, o, y] of a flat piece that bulges outward everywhere and falls square to the house, along o or along u, as `tiledFace` has it for tiles. For roofs whose wings run into each other in hips and valleys
+// (the shop on Hugh Street, P22): cut a face that bends inward into two. slates: settings of `slated`, as { slate, growth, vary }; grown: how much lichen where; bed: the dark sheet under them, which is also what one sees from below.
+export function slatedFace(m, f, corners, { slates = {}, grown = () => 0.1, bed = of('slate', 0x4a4e4c), wide = 0.27, gauge = 0.19, seed = 1 } = {}) {
+  const ys = corners.map((c) => c[2]), high = Math.max(...ys), low = Math.min(...ys), mean = (i, y) => { const l = corners.filter((c) => Math.abs(c[2] - y) < 0.02); return l.reduce((s, c) => s + c[i], 0) / l.length; }, span = (i) => Math.max(...[high, low].map((y) => { const l = corners.filter((c) => Math.abs(c[2] - y) < 0.02).map((c) => c[i]); return Math.max(...l) - Math.min(...l); }));
+  const alongU = span(0) < span(1), g = alongU ? f.across(0, 0, 1) : f, P = alongU ? corners.map(([u, o, y]) => [-o, u, y]) : corners, [head, foot] = alongU ? [mean(0, high), mean(0, low)] : [mean(1, high), mean(1, low)], run = Math.hypot(foot - head, high - low), n = [0, ((high - low) / run) * Math.sign(foot - head), Math.abs(foot - head) / run];
+  const edge = (pick) => (v) => { const y = high + (low - high) * Math.min(0.9999, Math.max(0.0001, v / run)), us = []; P.forEach((p, i) => { const q = P[(i + 1) % P.length]; if ((p[2] - y) * (q[2] - y) < 0) us.push(p[0] + ((q[0] - p[0]) * (y - p[2])) / (q[2] - p[2])); }); return us.length ? pick(...us) : P[0][0]; };
+  const sunk = (d) => P.map(([u, o, y]) => [u, o - n[1] * d, y - n[2] * d]); m.flat(g, sunk(0.05), [0, -n[1], -n[2]], { ...bed, whole: true });
+  if (m.level < 2) { const at = sunk(-0.02), c = (slates.slate ?? [0x5c5a55]).map(lin), l = (slates.growth ?? [0x8a7434]).map(lin), avg = (q, i) => q.reduce((t, v) => t + v[i], 0) / q.length, much = Math.min(0.8, grown(1, run / 2)), k = [0, 1, 2].map((i) => avg(c, i) * (1 - much) + avg(l, i) * much); m.flat(g, at, n, { ...of('slate', 0xffffff), color: k, whole: true }); return; }
+  slated(m, g, { left: edge(Math.min), right: edge(Math.max), top: [head, high], foot: [foot, low], wide, gauge, thick: 0.016, backed: false, ...slates, grown, seed });
+}
+
 // Slates with the grey-green and orange lichen the sea wind brings, as a cover for `roof`: their colour, the lichen's, how much of it.
 export const lichenSlate = (hex, patch, much) => { const a = lin(hex), b = lin(patch), at = ([x, , z]) => { const s = Math.max(0, Math.sin(x * 1.7 + z * 0.8) * Math.sin(z * 2.2 - x * 0.5) - 0.3) * much; return a.map((v, i) => v + (b[i] - v) * s); }; return { layer: LAYER.slate, color: a, stain: at }; };
 
@@ -960,4 +971,23 @@ export function pitchDormer(m, f, { u0, u1, o, ridge: [mid, top], eave: [e, ye],
     const v = u + way * over; m.flat(f, [[v, mid, lid(mid) - high], [v, p, lid(p) - high], [v, p, lid(p)], [v, mid, lid(mid)]], [way, 0, 0], { ...edge, whole: true }); m.flat(f, [[u, mid, lid(mid) - high], [u, p, lid(p) - high], [v, p, lid(p) - high], [v, mid, lid(mid) - high]], [0, 0, -1], edge); });
   const a = u0 - over, b = u1 + over; m.flat(f, [[a, mid, lid(mid)], [b, mid, lid(mid)], [b, p, lid(p)], [a, p, lid(p)]], [0, w * rise, 1], { ...cover, whole: true }); m.box(f, a, b, Math.min(p, p - w * 0.04), Math.max(p, p - w * 0.04), lid(p) - high, lid(p) + 0.02, { ...edge, whole: true }, { under: true, back: true });
   m.flat(f, [[a, o, lid(o) - high], [b, o, lid(o) - high], [b, p, lid(p) - high], [a, p, lid(p) - high]], [0, 0, -1], edge);
+}
+
+const HOOPED_BLUE = gloss(0x3f6a96, 'blue');
+// A long low hooped cover lying on a flat roof: half a drum of smooth plastic sheet with a dull end and a flat lip down each side (two lie side by side behind Seaspray, Tresco, P1304; what they cover isn't known). It runs along u from u0 to u1, its middle at o, `wide` across, its crown `high` over the roof at y.
+export function hoopedCover(m, f, { u0, u1, o, y, wide = 0.86, high = 0.34, look = HOOPED_BLUE, end = of('concrete', 0x6f7c88), lip = 0.06 }) {
+  if (m.level < 1) { m.box(f, u0, u1, o - wide * 0.4, o + wide * 0.4, y, y + high * 0.85, { ...look, whole: true }, { back: true }); return; }
+  const n = m.level > 2 ? 14 : 6, at = (i) => { const a = Math.PI * (1 - i / n); return [o + (Math.cos(a) * wide) / 2, y + 0.02 + Math.sin(a) * (high - 0.02)]; }, line = Array.from({ length: n + 1 }, (_, i) => at(i));
+  for (let i = 0; i < n; i++) { const [p, h] = line[i], [q, k] = line[i + 1]; m.flat(f, [[u0, p, h], [u1, p, h], [u1, q, k], [u0, q, k]], [0, (p + q) / 2 - o, ((h + k) / 2 - y) * 1.6], { ...look, whole: true }); }
+  for (const [u, s] of [[u0, -1], [u1, 1]]) m.flat(f, line.map(([p, h]) => [u, p, h]), [s, 0, 0], end);
+  if (m.level > 2) for (const s of [-1, 1]) m.box(f, u0, u1, Math.min(o + (s * wide) / 2, o + s * (wide / 2 + lip)), Math.max(o + (s * wide) / 2, o + s * (wide / 2 + lip)), y, y + 0.022, look, { back: true });
+}
+
+// Crusts of pale lichen no bigger than a hand, scattered over a slope of concrete tiles or slates in loose groups (the back of the house behind Seaspray, Tresco, P1304). Close to only. u0, u1: its ends; top, foot: [o, y]; many: to a square metre; big: how large they grow; out: how far over the slope they lie, above the tiles' rolls.
+export function roofFreckles(m, f, { u0, u1, top: [o0, y0], foot: [o1, y1], many = 6, big = 1, out = 0.055, pale = [0xc9c6bb, 0xd6d3c9, 0xb5b0a3, 0xa8a294], seed = 1 }) {
+  if (m.level < 3) return; const looks = pale.map((h) => of('concrete', h)), long = Math.hypot(o1 - o0, y1 - y0), d = [(o1 - o0) / long, (y1 - y0) / long], n = [-d[1] * Math.sign(d[0]), Math.abs(d[0])];
+  for (let i = 0; i < (u1 - u0) * long * many; i++) {
+    const q = (k) => chance(seed * 7.3 + i * 1.37 + k * 23.1), u = u0 + 0.08 + (u1 - u0 - 0.16) * q(1), t = 0.1 + (long - 0.2) * q(2), r = (0.016 + 0.05 * q(3) ** 3) * big; if (Math.sin(u * 1.7 + seed) * Math.sin(t * 2.3 + u) < q(4) * 1.2 - 0.8) continue;
+    m.flat(f, Array.from({ length: 6 }, (_, j) => { const a = (j / 6) * 6.2832, e = r * (0.6 + 0.7 * q(6 + j)), s = t + e * 1.2 * Math.sin(a); return [u + e * Math.cos(a), o0 + d[0] * s + n[0] * out, y0 + d[1] * s + n[1] * out]; }), [0, n[0], n[1]], looks[i % looks.length]);
+  }
 }
