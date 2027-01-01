@@ -177,7 +177,7 @@ function glenhope(m) {
   if (fine) verge(m, f, P, long, near);
   if (m.level >= 1) m.box(f, 4.95, 5.19, 3.5, 3.74, 4.8, 6.5, STONES[0], { back: true });
   // the clipped hedge below the gate, grown up since the survey, on its line there
-  clippedHedge(m.mesh, [[-1.7, 3.2, 4.62], [0.4, 3.2, 4.65], [1.6, 3.2, 4.55], [3.0, 3.2, 4.15]].map(([u, o, y]) => { const [x, , z] = f.at(u, o, 0); return [x, z, y]; }), { high: 2.2, wide: 0.95, leaf: 1.7, coat: 3 }, m.level);
+  clippedHedge(m.mesh, [[-1.7, 3.2, 4.62], [0.4, 3.2, 4.65], [1.6, 3.2, 4.55], [3.0, 3.2, 4.15]].map(([u, o, y]) => { const [x, , z] = f.at(u, o, 0); return [x, z, y]; }), { high: 2.2, wide: 0.95, leaf: 1.7, coat: 7 }, m.level);
   if (gardens.glenhope) plant(m.mesh, gardens.glenhope, m.level);
 }
 
