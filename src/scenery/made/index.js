@@ -3,6 +3,8 @@ import { ABALONE } from './abalone.js';
 import { NAUTILUS } from './nautilus.js';
 import { LOBSTER_OYSTER } from './lobsteroyster.js';
 import { AGNES_NEW_HOUSES } from './agnesnewhouses.js';
+import { OLD_LANE } from './oldlane.js';
+import { PERIGLIS_COTTAGE } from './perigliscottage.js';
 import { THE_BARN } from './thebarn.js';
 import { THE_LOOKOUT } from './thelookout.js';
 import { LONGSTONE_TERRACE } from './longstoneterrace.js';
@@ -13,6 +15,7 @@ import { OLD_TOWN_CAFE } from './oldtowncafe.js';
 import { OLD_TOWN_INN } from './oldtowninn.js';
 import { PORTHMELLON_SHEDS } from './porthmellonsheds.js';
 import { OLD_TOWN_STREET } from './oldtownstreet.js';
+import { OLD_TOWN_TERRACE } from './oldtownterrace.js';
 import { SCHOOL_HOUSE } from './schoolhouse.js';
 import { NORRARD_HOUSE } from './norrard.js';
 import { SANDY_LANE } from './sandylane.js';
@@ -92,7 +95,11 @@ import { TIDELINE } from './tideline.js';
 import { CREAM_HOUSE } from './creamhouse.js';
 import { OLD_TOWN } from './oldtown.js';
 import { CARRON_FARM } from './carronfarm.js';
+import { CARRON_ROW } from './carronrow.js';
+import { TOWN_PLACE } from './townplace.js';
 import { HIGHER_TOWN_LONG } from './highertownlong.js';
+import { HUGH_HOUSE } from './hughhouse.js';
+import { VERONICA_LODGE } from './veronicalodge.js';
 import { CARRON_CHALET } from './carronchalet.js';
 import { GREEN_CHALETS } from './greenchalets.js';
 import { CHY_CARN } from './chycarn.js';
@@ -122,6 +129,7 @@ import { APPLETREE } from './appletree.js';
 import { ASHVALE } from './ashvale.js';
 import { AVOCA } from './avoca.js';
 import { DIAL_ROCKS } from './dialrocks.js';
+import { READING_ROOM } from './readingroom.js';
 import { IVY_ROSE } from './ivyrose.js';
 import { DOLPHIN_COTTAGE } from './dolphincottage.js';
 import { DOLPHIN_TOWN } from './dolphintown.js';
@@ -166,6 +174,7 @@ import { LIGHT_GATE } from './lightgate.js';
 import { ST_AGNES_CHURCH } from './stagneschurch.js'; // w234155614 has no row in buildings.json: landmarks.js draws it
 import { STAR_CASTLE } from './starcastle.js'; // nor has w72499436
 import { ST_MARTINS_CHURCH } from './stmartinschurch.js'; // w233563478, the same
+import { ST_MARYS_PARISH_CHURCH } from './stmaryschurch.js'; // w232699474 has no row either; its hall w241993160 has
 import { OLD_TOWN_CHURCH } from './oldtownchurch.js'; // nor has w112445625
 import { ALL_SAINTS } from './allsaints.js'; // w232404446 has no row in buildings.json either
 import { DAYMARK } from './daymark.js'; // w391275278, the same
@@ -186,8 +195,13 @@ import { PENNLYON_WEST } from './pennlyonwest.js';
 
 // A line each, so that two branches adding a place do not clash (.gitattributes).
 import { GIG_SHED } from './gigshed.js';
+import { ISLAND_FISH } from './islandfish.js';
+import { BRYHER_SHEDS } from './bryhersheds.js';
+import { WHITE_HOUSE } from './bryherwhitehouse.js';
 import { QUAY_HUT } from './quayhut.js';
 import { WATCH_HOUSE } from './watchhouse.js';
+import { ROAD_COTTAGE } from './roadcottage.js';
+import { BOROUGH } from './borough.js';
 import { ESTATE_OFFICE } from './estateoffice.js';
 import { ROCKPOOL } from './rockpool.js';
 import { BEACH_CAFE } from './ruinbeachcafe.js';
@@ -196,6 +210,7 @@ export const MADE = {
   233546431: karma,
   ...TOWN_BEACH,
   ...DIAL_ROCKS,
+  ...READING_ROOM,
   ...IVY_ROSE,
   ...DOLPHIN_COTTAGE,
   ...DOLPHIN_TOWN,
@@ -302,6 +317,7 @@ export const MADE = {
   ...ALL_SAINTS,
   ...TELEGRAPH,
   ...OLD_TOWN_CHURCH,
+  ...ST_MARYS_PARISH_CHURCH,
   ...AGNES_LIGHT,
   ...KEEPERS_HOUSE,
   ...LIGHT_GATE,
@@ -327,7 +343,7 @@ export const MADE = {
   ...PARADE,
   ...RIVIERA_HOUSE,
   ...SHEARWATER,
-  ...OLD_TOWN_STREET,
+  ...OLD_TOWN_STREET, ...OLD_TOWN_TERRACE,
   ...SCHOOL_HOUSE,
   ...NORRARD_HOUSE,
   ...SANDY_LANE,
@@ -370,18 +386,29 @@ export const MADE = {
   ...NEW_INN,
   ...COBBLERS,
   ...GIG_SHED,
+  ...ISLAND_FISH,
+  ...BRYHER_SHEDS,
+  ...WHITE_HOUSE,
   ...QUAY_HUT,
   ...PORTHCRESSA_BEACH,
   ...PORTHCRESSA_GREEN,
   ...PENNLYON_WEST,
   ...WATCH_HOUSE,
+  ...ROAD_COTTAGE,
+  ...BOROUGH,
   ...ESTATE_OFFICE,
   ...ROCKPOOL,
   ...BEACH_CAFE,
   ...RAVENS_COTTAGE,
   ...CARRON_FARM,
+  ...CARRON_ROW,
+  ...TOWN_PLACE,
   ...HIGHER_TOWN_LONG,
   ...LOBSTER_OYSTER,
   ...ABALONE,
   ...NAUTILUS,
+  ...HUGH_HOUSE,
+  ...VERONICA_LODGE,
+  ...OLD_LANE,
+  ...PERIGLIS_COTTAGE,
 };

@@ -1,7 +1,7 @@
 // What is underfoot: paving, flags, brick.
+import LETTERS from '../made/letters.gen.js';
 import { chance, block, timber } from '../kit.js';
 import { Frame, lin } from '../parts.js';
-import LETTERS from '../made/letters.gen.js';
 import { LAYER } from '../textures.js';
 import { edged, inside, of, gloss, tint } from './basics.js';
 import { granite } from '../recipes.js';
@@ -52,11 +52,15 @@ export function gravel(m, f, near, far, land, { look = of('concrete', 0x7d746b),
   }
 }
 
-// Flagstones inside u0..u1, o0..o1, their tops at y: a bed, and close to each stone by itself; square: all of one size, in straight rows both ways.
+// Flagstones inside u0..u1, o0..o1, their tops at y: a bed, and close to each stone by itself; square: all of one size, in straight rows both ways. y: their height, a number or a sum of (u, o) where the ground falls away.
 export function bigFlags(m, f, u0, u1, o0, o1, y, looks, { size = 0.6, deep = 0.5, seed = 1, square = false } = {}) {
-  m.box(f, u0, u1, o0, o1, y - deep, y - (m.level > 2 ? 0.012 : 0), m.level > 2 ? of('concrete', 0x5b554b) : looks[0], { back: true }); if (m.level < 3) return;
-  const rows = Math.max(1, Math.round((o1 - o0) / size)), d = (o1 - o0) / rows, r = (i, j) => { const v = Math.sin(i * 12.99 + j * 78.23 + seed) * 43758.5; return v - Math.floor(v); };
-  for (let j = 0; j < rows; j++) for (let u = u0, i = 0; u < u1 - 0.01; i++) { const w = square ? size : size * (0.75 + 0.7 * r(i, j)), e = u1 - u - w < 0.25 ? u1 : u + w; m.flat(f, [[u + 0.006, o0 + j * d + 0.006, y], [e - 0.006, o0 + j * d + 0.006, y], [e - 0.006, o0 + (j + 1) * d - 0.006, y], [u + 0.006, o0 + (j + 1) * d - 0.006, y]], [0, 0, 1], looks[Math.floor(r(j, i + 9) * looks.length)]); u = e; }
+  const Y = typeof y === 'function' ? y : () => y, near = m.level > 2, bed = near ? of('concrete', 0x5b554b) : looks[0], n = near ? Math.max(1, Math.round((u1 - u0) / 1.2)) : 2, dip = near ? 0.012 : 0;
+  if (Y === y) { const at = (i) => u0 + ((u1 - u0) * i) / n, side = (a, b, way) => m.flat(f, [[...a, Y(...a) - deep], [...b, Y(...b) - deep], [...b, Y(...b) - dip], [...a, Y(...a) - dip]], way, bed);
+    for (let i = 0; i < n; i++) { const a = at(i), b = at(i + 1); m.flat(f, [[a, o0], [b, o0], [b, o1], [a, o1]].map(([u, o]) => [u, o, Y(u, o) - dip]), [0, 0, 1], bed); side([a, o0], [b, o0], [0, -1, 0]); side([a, o1], [b, o1], [0, 1, 0]); }
+    side([u0, o0], [u0, o1], [-1, 0, 0]); side([u1, o0], [u1, o1], [1, 0, 0]); } else m.box(f, u0, u1, o0, o1, y - deep, y - dip, bed, { back: true });
+  if (!near) return;
+  const rows = Math.max(1, Math.round((o1 - o0) / size)), d = (o1 - o0) / rows, r = (i, j) => { const v = Math.sin(i * 12.99 + j * 78.23 + seed) * 43758.5; return v - Math.floor(v); }, G = 0.006;
+  for (let j = 0; j < rows; j++) for (let u = u0, i = 0; u < u1 - 0.01; i++) { const w = square ? size : size * (0.75 + 0.7 * r(i, j)), e = u1 - u - w < 0.25 ? u1 : u + w, a = o0 + j * d + G, b = a + d - 2 * G; m.flat(f, [[u + G, a], [e - G, a], [e - G, b], [u + G, b]].map(([p, q]) => [p, q, Y(p, q)]), [0, 0, 1], looks[Math.floor(r(j, i + 9) * looks.length)]); u = e; }
 }
 
 const box = edged(0.008);
@@ -211,4 +215,24 @@ export function kerbedPavement(m, f, inner, kerb, { look = TARMAC, stone = KERBS
     for (let k = 0; k < stones; k++) { const t0 = k / stones + (near ? 0.006 : 0), t1 = (k + 1) / stones - (near ? 0.006 : 0), tone = { ...stone, color: stone.color.map((c) => c * (near ? 0.82 + 0.34 * chance(k * 3.1 + i * 7.7 + a[0]) : 1)) }, c = mix(a, b, t0), d = mix(a, b, t1), e = mix(A, B, t0), g = mix(A, B, t1); flat([c, d, g, e], tone); flat([[c[0], c[1], c[2] - drop - 0.2], [d[0], d[1], d[2] - drop - 0.2], d, c], tone, [n[0] * s, n[1] * s, 0]); }
     if (line && m.level > 1) { const h = 0.025 - drop; flat([out(a, line, h), out(b, line, h), out(b, line + 0.07, h), out(a, line + 0.07, h)], paint); }
   }
+}
+
+const TOR = [0xa9a399, 0xb5afa4, 0x9c958a];
+// A great slab of weathered granite of a shape taken from a photograph, as tors and standing heaps are made of (Signal Rock, P1056): `outline` is its edge as it is seen from in front, [u, y] all the way round, and it goes back from o0 to o1, its edges worn round. Each slab is laid by itself; let them run into one another. thin: how far its back is drawn in; lean: how far back its front lies for each metre up; round: how blunt its edges are, 0 to 1; rough: how uneven its faces; lichen: white and black spots, how much of it; n: its luck.
+export function torSlab(m, f, outline, { o0, o1, thin = 0.18, lean = 0.2, round = 0.5, rough = 0.07, lichen = 0.3, tones = TOR, n: seed = 1 }) {
+  const near = m.level > 2, U = near ? 96 : m.level > 1 ? 18 : 10, S = near ? [0, 0.12, 0.25, 0.38, 0.5, 0.61, 0.71, 0.8, 0.88, 0.95, 1, 1, 1, 1, 1, 1, 1, 1, 0.98, 0.8, 0] : [0, 0.8, 1, 1, 0], L = S.length, F = near ? 11 : 2, BACK = [0.1, 0.22, 0.35, 0.48, 0.61, 0.74, 0.87, 0.95, 0.99, 1], long = outline.map((p, i) => { const q = outline[(i + 1) % outline.length]; return Math.hypot(q[0] - p[0], q[1] - p[1]); }), all = long.reduce((a, b) => a + b), deep = o0 - o1;
+  const C = [0, 1].map((k) => outline.reduce((t, p) => t + p[k], 0) / outline.length), ring = Array.from({ length: U }, (_, i) => { let d = (i / U) * all, j = 0; while (d > long[j] && j < long.length - 1) d -= long[j++]; const a = outline[j], b = outline[(j + 1) % outline.length], t = d / long[j]; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; });
+  let xx = 0, xy = 0, yy = 0; for (const q of ring) { const a = q[0] - C[0], b = q[1] - C[1]; xx += a * a; xy += a * b; yy += b * b; } const way = 0.5 * Math.atan2(2 * xy, xx - yy), ax = [Math.cos(way), Math.sin(way)], reach = Math.max(...ring.map((q) => Math.abs((q[0] - C[0]) * ax[0] + (q[1] - C[1]) * ax[1]))), heart = ring.map((q) => { const d = ((q[0] - C[0]) * ax[0] + (q[1] - C[1]) * ax[1]) * 0.9, c = Math.max(-reach * 0.72, Math.min(reach * 0.72, d)); return [C[0] + ax[0] * c, C[1] + ax[1] * c]; }); // its faces close on a line down its length, not on a point
+  const at = (i, j, k) => chance(i * 12.9 + j * 78.2 + k * 37.7 + seed * 4.1), lump = (x, y, z) => { const c = [x, y, z].map(Math.floor), t = [x - c[0], y - c[1], z - c[2]].map((v) => v * v * (3 - 2 * v)); let sum = 0; for (let n = 0; n < 8; n++) { const b = [n & 1, (n >> 1) & 1, n >> 2]; sum += at(c[0] + b[0], c[1] + b[1], c[2] + b[2]) * b.reduce((w, v, d) => w * (v ? t[d] : 1 - t[d]), 1); } return sum; }; // noise from where a point lies, so that no seam or ray shows
+  const swell = (x, y, z) => 1.3 * (lump(x * 1.7, y * 2.6, z * 1.7) - 0.5) + 0.7 * (lump(x * 4.3, y * 6, z * 4.3) - 0.5) + 0.35 * (lump(x * 11, y * 13, z * 11) - 0.5) - 1.1 * Math.max(0, 0.12 - Math.abs(lump(x * 1.3 + 9, y * 3.1, z * 1.3) - 0.5)) * 4, P = [], K = [], UV = [], tri = [], N = [];
+  for (let k = 0; k < L; k++) for (let i = 0; i <= U; i++) {
+    const q = ring[i % U], back = k >= F, go = near && back ? BACK[k - F] : 1, s = S[k] * (back ? 1 - thin * go : 1), H = heart[i % U], u0 = H[0] + (q[0] - H[0]) * s, y0 = H[1] + (q[1] - H[1]) * s, edge = round * 0.3 * Math.min(deep, 1), o = back ? (near ? o0 - edge - (deep - edge) * go : o1 + (k === F ? 0.1 : 0)) : o0 - edge * S[k] ** 6, w = near ? rough * swell(u0, y0, o) * 2 : 0, r = Math.hypot(q[0] - C[0], q[1] - C[1]) || 1, side = k >= F - 2 && k < L - 1 ? 0.7 : 0;
+    const u = u0 + (w * side * (q[0] - C[0])) / r, y = y0 + (w * side * (q[1] - C[1])) / r; P.push(f.at(u, o - lean * (y0 - C[1]) + (back ? 0 : w), y));
+    const t = lump(u * 2.1 + 7, y * 2.9, o * 2.1) * (tones.length - 1), a = lin(tones[Math.floor(t)]), b = lin(tones[Math.min(tones.length - 1, Math.floor(t) + 1)]), spot = lump(u * 15, y * 15, o * 15 + 3), g = (spot < 0.2 + lichen * 0.3 ? 0.5 : spot > 0.84 - lichen * 0.45 ? 1.42 : 1) * (0.84 + 0.3 * lump(u * 7, y * 9 + 5, o * 7)); K.push(a.map((v, d) => (v + (b[d] - v) * (t % 1)) * g)); UV.push([u * 0.9 + (back ? o * 0.6 : 0), y * 0.9 + o * 0.4]);
+  }
+  for (let k = 0; k < L - 1; k++) for (let i = 0; i < U; i++) { const a = k * (U + 1) + i, b = a + U + 1; tri.push(a, a + 1, b, a + 1, b + 1, b); }
+  const sum = new Map(), key = (i) => { const k = Math.floor(i / (U + 1)); return k * (U + 1) + (i % (U + 1)) % U; }, face = (a, b, c) => { const v = b.map((x, j) => x - a[j]), z = c.map((x, j) => x - a[j]); return [v[1] * z[2] - v[2] * z[1], v[2] * z[0] - v[0] * z[2], v[0] * z[1] - v[1] * z[0]]; };
+  const mid = f.at(C[0], (o0 + o1) / 2, C[1]); let out = 0; for (let t = 0; t < tri.length; t += 3) { const [a, b, c] = [0, 1, 2].map((j) => P[tri[t + j]]), g = face(a, b, c); out += g.reduce((w, v, j) => w + v * (a[j] - mid[j]), 0); } if (out < 0) for (let t = 0; t < tri.length; t += 3) [tri[t + 1], tri[t + 2]] = [tri[t + 2], tri[t + 1]];
+  for (let t = 0; t < tri.length; t += 3) { const g = face(...[0, 1, 2].map((j) => P[tri[t + j]])); for (const j of [0, 1, 2]) { const q = key(tri[t + j]), s = sum.get(q) ?? [0, 0, 0]; sum.set(q, s.map((v, d) => v + g[d])); } }
+  P.forEach((_, i) => { const g = sum.get(key(i)) ?? [0, 1, 0], z = Math.hypot(...g) || 1, h = g.map((v) => v / z); N.push(h); K[i] = K[i].map((v) => v * (0.8 + 0.2 * h[1])); }); m.mesh.patch(P, N, K, UV, tri, LAYER.concrete);
 }

@@ -22,6 +22,7 @@ from shapely.ops import unary_union
 SIGNS = {
     "farmer brown": ("FARMER BROWN'S", "arimo", 700, 0.92, 0.07, 0.12, 0.02),  # black on a white board in the gable of a bulb shop (P1565), as is the next
     "bulb shop": ("BULB SHOP", "arimo", 700, 0.92, 0.07, 0.12, 0.02),
+    "periglis cottage": ("PERIGLIS COTTAGE", "tinos", 700, 1.15, 0.12, 0.1, 0.01),  # small dark capitals on the blue board under its window (P51)
     "old town café": ("Old Town Café", "fondamento", "400-italic", 1.12, 0.03, 0.06, 0),  # the cafe's blue board (P1574), and the words that can be read on its painted planks
     "plank oldtowncafe": ("Old Town Cafe", "special-elite", 400, 1.1, 0.06, 0.1, 0.01),
     "plank welcome": ("WELCOME", "special-elite", 400, 1.1, 0.12, 0, 0.03),
@@ -205,6 +206,10 @@ SIGNS = {
     "seapink": ("SEAPINK", "tinos", 400, 1.0, 0.05, 0, 0.004),  # white, cut in a slate on the wall by the gate (P1303)
     "samphire": ("SAMPHIRE", "tinos", 400, 1.0, 0.05, 0, 0.004),  # its neighbours' (P1309)
     "starfish": ("STARFISH", "tinos", 400, 1.0, 0.05, 0, 0.004),  # its neighbours' (P1309)
+    "islandfish I": ("I", "tinos", 400, 1.05, 0, 0, 0.01),  # green on a white board, small capitals after great ones, on the Island Fish shop, Bryher; as are the next three
+    "islandfish SLAND": ("SLAND", "tinos", 400, 1.1, 0.06, 0, 0.012),
+    "islandfish F": ("F", "tinos", 400, 1.05, 0, 0, 0.01),
+    "islandfish ISH": ("ISH", "tinos", 400, 1.1, 0.06, 0, 0.012),
     "farmhouse": ("FARMHOUSE", "tinos", 400, 1.0, 0.05, 0, 0.004),  # white on small slates by the doors at Abbey Farm, the estate's own (P1241, P1307), as are the next two
     "curlew": ("CURLEW", "tinos", 400, 1.0, 0.05, 0, 0.004),
     "barn flat": ("BARN FLAT", "tinos", 400, 1.0, 0.05, 0, 0.004),  # its neighbours' slates (P1292, P1291)

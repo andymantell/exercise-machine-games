@@ -61,7 +61,7 @@ function terraces(m, f) {
   m.box(f, -2.83, -0.6, 0.05, 0.3, 7.6, 8.655, PAVERS[3]); if (!fine) return;
   const q = f.at(0, 1.9, 0); nameSlate(m, new Frame(q[0], q[2], ...f.t), 'abalone', -3.25, 0.02, 9.25, 0.34);
   sunshade(m, f, -4.63, 0.47, 9.8, { top: 2.63, r: 1.45, canvas: of('render', 0xe6d3a0) }); teakTable(m, f, -4.63, 0.47, 1.9, 1.0, 9.8); for (const [x, y, t] of [[-5.1, 1.3, Math.PI], [-4.1, 1.3, Math.PI], [-5.1, -0.4, 0], [-4.1, -0.4, 0]]) tubChair(m, f, x, y, 9.8, t); kettleGrill(m, f, -6.75, 1.1, 9.8);
-  const CLOTH = of('render', 0xe9e5db), CANE = [0xa39579, 0xb3a68b].map((h) => of('boards', h)); steamer(m, f, 1.35, 1.1, 8.6, 0.12, false, CLOTH); steamer(m, f, 2.85, 1.15, 8.6, -0.1, false, CLOTH); cushionBox(m, f, 3.75, 4.95, 1.6, 2.3, 8.6, CANE);
+  const CLOTH = of('render', 0xe9e5db), CANE = [0xa39579, 0xb3a68b].map((h) => of('boards', h)); steamer(m, f, 1.35, 1.1, 8.6, 0.12, false, CLOTH); steamer(m, f, 2.85, 1.15, 8.6, -0.1, false, CLOTH); cushionBox(m, f, 3.75, 4.95, 1.6, 2.3, 8.6, { look: CANE[0], lid: CANE[1] });
 }
 
 // The drive of buff blocks in a herringbone, past both terraces to the board gate over the slip, and its branch up to the end door (P1214).
