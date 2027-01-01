@@ -534,3 +534,14 @@ export function backWing(m, f, { mid, half, top, eave, o0, o1, look, slates, end
   for (const w of [1, -1]) crossSlope(m, f, mid, w, [0, top], [half + e, low], o0 - 0.1, o1, how); if (m.level > 1) m.mesh.bar(f.at(mid, o0 - 0.1, top + 0.05), f.at(mid, o1, top + 0.05), 0.09, WING_RIDGE, 6);
   wallRear(m, f, { u0: mid - half, u1: mid + half, o: o0, y0: foot, top: [[mid - half, eave], [mid, top], [mid + half, eave]], look, holes: end }); wallFlank(m, f, mid + half, 1, { o0, o1, y0: foot, top: eave, look, holes: side }); wallFlank(m, f, mid - half, -1, { o0, o1, y0: foot, top: eave, look, holes: other });
 }
+
+const LIMED = of('render', 0xe9e9e6);
+// Stones of a rubble wall that stand proud of its white render and are painted with it (the old Bryher Stores, P1676, P270): list [u, y, wide, high] their middles on a wall at o; out: how far they stand out. Close to only.
+export function proudStones(m, f, list, { o = 0, out = 0.055, look = LIMED, seed = 1 } = {}) {
+  if (m.level < 2) return; const n = m.level > 2 ? 9 : 5;
+  list.forEach(([u, y, w, h], i) => {
+    const s = seed + i * 5.7, ring = (k, p, up) => Array.from({ length: n }, (_, j) => { const a = (j / n) * 6.2832, r = 0.86 + 0.28 * chance(s + j * 1.9), q = (v) => Math.sign(v) * Math.abs(v) ** 0.7; return [u + (w / 2) * k * r * q(Math.cos(a)), o + p, y + up + (h / 2) * k * r * q(Math.sin(a))]; });
+    const d = out * (0.7 + 0.6 * chance(s)), A = ring(1, 0, 0), B = ring(0.82, d * 0.75, h * 0.04), C = ring(0.5, d, h * 0.08), skin = tint(look, s, 0.08);
+    for (let j = 0; j < n; j++) { const k = (j + 1) % n, a = ((j + 0.5) / n) * 6.2832, c = Math.cos(a), t = Math.sin(a); m.flat(f, [A[j], A[k], B[k], B[j]], [c, 0.3, t], skin); m.flat(f, [B[j], B[k], C[k], C[j]], [c * 0.5, 1, t * 0.5], skin); } m.flat(f, C, [0, 1, 0], skin);
+  });
+}

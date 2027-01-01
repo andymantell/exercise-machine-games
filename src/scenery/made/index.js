@@ -193,6 +193,8 @@ import { PENNLYON_WEST } from './pennlyonwest.js';
 // A line each, so that two branches adding a place do not clash (.gitattributes).
 import { GIG_SHED } from './gigshed.js';
 import { ISLAND_FISH } from './islandfish.js';
+import { BRYHER_STORES } from './bryherstores.js';
+import { CHURCH_QUAY_HOUSE } from './churchquayhouse.js';
 import { BRYHER_SHEDS } from './bryhersheds.js';
 import { WHITE_HOUSE } from './bryherwhitehouse.js';
 import { QUAY_HUT } from './quayhut.js';
@@ -384,6 +386,8 @@ export const MADE = {
   ...COBBLERS,
   ...GIG_SHED,
   ...ISLAND_FISH,
+  ...BRYHER_STORES,
+  ...CHURCH_QUAY_HOUSE,
   ...BRYHER_SHEDS,
   ...WHITE_HOUSE,
   ...QUAY_HUT,

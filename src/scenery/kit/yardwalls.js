@@ -565,3 +565,9 @@ export function wallGrowth(m, line, { thick = 130, looks = [0x66782c, 0x55702a, 
     else { const h = 0.05 + 0.035 * q(4), w = 0.02 + 0.016 * q(5), r = 0.02 + 0.05 * q(9); m.mesh.blade([at(0, r, 0), at(w, r + h * 0.25, h * 0.45), at(0, r + h * 0.35, h), at(-w, r + h * 0.25, h * 0.45)], [d * 0.3, 1, -c * 0.3], color, [g * 0.6, g * 0.95, g * 1.15, g * 0.95]); }
   } }
 }
+
+// A single rail on posts, all of round peeled poles, such as leads down a path to a beach (by Church Quay, Bryher, P145): line [u, o, ground] of each post; high: the rail over the ground; rails: how many, the others evenly below it.
+export function poleRail(m, f, line, { high = 1.0, rails = 1, r = 0.045, hex = 0xcdb98c } = {}) {
+  if (m.level < 1) return; const n = m.level > 2 ? 9 : 4, W = timber(f, hex, 'u', 3), V = timber(f, hex, 'y', 5);
+  line.forEach(([u, o, y], i) => { m.mesh.bar(f.at(u, o, y - 0.3), f.at(u, o, y + high + 0.04), r * 1.1, V, n); if (i) for (let k = 0; k < rails; k++) { const h = high * (1 - k / rails), [a, b, c] = line[i - 1]; m.mesh.bar(f.at(a, b, c + h), f.at(u, o, y + h), r, W, n); } });
+}

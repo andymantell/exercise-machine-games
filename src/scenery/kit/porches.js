@@ -4,7 +4,7 @@ import { block, chance, glazing, gutter, HALL, PAINTS, ridge, rolltiles, shiplap
 import { Frame, lin, LOOK } from '../parts.js';
 import { granite, lichen, POINTING, slated, pantiles } from '../recipes.js';
 import { LAYER } from '../textures.js';
-import { gloss, of, outward as side, between, hexes as tones, xz } from './basics.js';
+import { gloss, of, outward as side, between, hexes as tones, tint, xz } from './basics.js';
 import { tubChair } from './furniture.js';
 import { sideWall as flank, post, GREY_RUBBLE as STONES, hungSlates } from './walls.js';
 import { oakLight as oak } from './windows.js';
@@ -330,4 +330,14 @@ export function pedimentCase(m, f, { u0, u1, y0, head, wide = 0.28, frieze = 0.4
     m.flat(f, [P[0], P[1], [mid, -0.01, top], [E, -0.01, foot - 0.02]], [s * k, 0, 1], look); m.flat(f, [lo[0], lo[1], P[1], P[0]], [0, 1, 0], look); m.flat(f, [lo[0], lo[1], [mid, face, lo[1][2]], [lo[0][0], face, lo[0][2]]], [-s * k, 0, -1], look); void run;
     if (fine) { const q = (u, o, y) => [u - s * 0.05, o, y - 0.05]; m.flat(f, [q(lo[0][0], lip - 0.07, lo[0][2] + 0.05), [mid, lip - 0.07, lo[1][2] - 0.045], [mid, lip - 0.07, lo[1][2]], [lo[0][0], lip - 0.07, lo[0][2]]], [0, 1, 0], look); } }
   if (panel) panel(m, f, face);
+}
+
+const RUSTED = [0x8a7767, 0x9a8878, 0x7b6656, 0x6d5a4e, 0xa08f80];
+// A half-round shelter of old corrugated iron, rusty, standing on the ground like half a barrel and open at its ends (by Church Quay, Bryher, P145): f: its frame, u along it; u0, u1: its ends; r: half its width; high: to its crown; y: the ground.
+export function archedShelter(m, f, u0, u1, o, y, { r = 1.5, high = 1.6, tones = RUSTED, inside = of('render', 0x2c2723), pitch = 0.12, seed = 1 } = {}) {
+  const near = m.level > 2, n = near ? 14 : m.level > 1 ? 8 : 5, rows = near ? Math.round((u1 - u0) / pitch) : m.level > 1 ? 5 : 1, P = (a, k) => [o - Math.cos(a) * r * k, y - 0.15 + (high + 0.15) * Math.max(0, Math.sin(a)) ** 0.8 * k];
+  for (let j = 0; j < rows; j++) { const a = u0 + ((u1 - u0) * j) / rows, b = u0 + ((u1 - u0) * (j + 1)) / rows, c = (a + b) / 2, look = tint(of('concrete', tones[Math.floor(chance(seed + Math.floor(j / 7) * 3.1) * tones.length)]), seed + j, near ? 0.25 : 0);
+    for (let i = 0; i < n; i++) { const s = (i / n) * 3.1416, t = ((i + 1) / n) * 3.1416, w = (s + t) / 2, out = [0, -Math.cos(w), Math.sin(w)], p = P(s, 1), q = P(t, 1), v = P(s, 1.018), e = P(t, 1.018);
+      if (near) { m.flat(f, [[a, ...p], [a, ...q], [c, ...e], [c, ...v]], [-0.8, out[1], out[2]], look); m.flat(f, [[c, ...v], [c, ...e], [b, ...q], [b, ...p]], [0.8, out[1], out[2]], look); } else m.flat(f, [[a, ...p], [a, ...q], [b, ...q], [b, ...p]], out, look); } }
+  for (let i = 0; i < n; i++) { const s = (i / n) * 3.1416, t = ((i + 1) / n) * 3.1416, w = (s + t) / 2, p = P(s, 0.985), q = P(t, 0.985); m.flat(f, [[u0, ...p], [u0, ...q], [u1, ...q], [u1, ...p]], [0, Math.cos(w), -Math.sin(w)], inside); }
 }
