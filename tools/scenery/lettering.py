@@ -35,6 +35,15 @@ SIGNS = {
     "number 31": ("31", "arimo", 700, 1.0, 0.03, 0, 0),  # big and black on a white porch (P1568)
     "great": ("Great", "dm-serif-display", 400, 1.0, 0.03, 0, 0),  # white on a slate (P1549), as is the next
     "ganilly": ("Ganilly", "dm-serif-display", 400, 1.0, 0.03, 0, 0),
+    "tideline t": ("T", "yanone-kaffeesatz", 700, 1.0, 0, 0, 0),  # the shop Tideline's sign, each letter at its own height over a sand hill (P398), as are the next five
+    "tideline i": ("i", "yanone-kaffeesatz", 700, 1.0, 0, 0, 0),
+    "tideline d": ("d", "yanone-kaffeesatz", 700, 1.0, 0, 0, 0),
+    "tideline e": ("e", "yanone-kaffeesatz", 700, 1.0, 0, 0, 0),
+    "tideline l": ("l", "yanone-kaffeesatz", 700, 1.0, 0, 0, 0),
+    "tideline n": ("n", "yanone-kaffeesatz", 700, 1.0, 0, 0, 0),
+    "blues": ("Blues", "gochi-hand", 400, 1.1, 0.02, 0, 0.004),  # brushed in white on the restaurant's board next door (P308)
+    "boat tickets boat": ("BOAT", "open-sans", 700, 0.85, 0.04, 0, 0),  # the boards of the boatmen by Tideline's door (P398)
+    "boat tickets tickets": ("TICKETS", "open-sans", 700, 0.85, 0.04, 0, 0),
     "inn the": ("The", "im-fell-english", 400, 1.0, 0.04, 0, 0.01),  # the Old Town Inn's green sign, big and small capitals (P1545)
     "inn ld": ("LD", "im-fell-english", 400, 1.0, 0.04, 0, 0.01),
     "inn t": ("T", "im-fell-english", 400, 1.0, 0.04, 0, 0.01),

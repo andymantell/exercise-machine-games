@@ -1,5 +1,5 @@
 // What is fixed to a house: aerials, lamps, name slates, meters, pipes.
-import { PAINTS, block, chance, gutter, timber } from '../kit.js';
+import { block, chance, timber, PAINTS, gutter } from '../kit.js';
 import { Frame, LOOK, lin } from '../parts.js';
 import { gloss, of, paint } from './basics.js';
 import { lettering } from './lettering.js';
@@ -334,4 +334,23 @@ export function noticeCase(m, f, { u0, u1, y0, y1, deep = 0.09, look = gloss(0x1
 export function waterButt(m, f, u, o, y, { high = 1.25, r = 0.33, look = gloss(0x1d2422, 'black') } = {}) {
   const [x, , z] = f.at(u, o, 0), near = m.level > 2, n = near ? 7 : 0, rings = [[r * 0.84, y]]; if (m.level < 1) return; for (let i = 0; i <= n; i++) { const t = (i + 0.5) / (n + 1), q = r * (0.86 + 0.17 * Math.sin(Math.min(1, t * 1.15) * 2.6)), h = y + high * 0.94 * t; rings.push([q - 0.012, h - 0.03], [q, h - 0.02], [q, h + 0.02], [q - 0.012, h + 0.03]); } rings.push([r * 0.86, y + high * 0.95], [r * 0.9, y + high * 0.95], [r * 0.9, y + high * 0.98], [r * 0.5, y + high], [0.001, y + high]);
   m.mesh.lathe({ x, z, sides: near ? 22 : 8, rings, ...look }); if (near) m.mesh.bar(f.at(u, o + r * 0.8, y + 0.14), f.at(u, o + r + 0.06, y + 0.14), 0.018, look, 6);
+}
+
+// A glazed case for notices or a menu on a wall at o: `leaves` doors side by side in painted frames, sheets of paper pinned behind the glass. look: its paint; sheets: colours of the paper.
+export function leafedNoticeCase(m, f, u0, u1, y0, y1, { leaves = 1, o = 0, look = gloss(0x5b2a20, 'brown'), sheets = [0xe9e7de, 0xdfe3e2, 0xf0eadb], back = 0xa9a79f, deep = 0.09, seed = 1 } = {}) {
+  if (m.level < 1) return; m.box(f, u0, u1, o, o + deep, y0, y1, look, { under: true }); if (m.level < 2) return; const w = (u1 - u0) / leaves, k = 0.05;
+  for (let i = 0; i < leaves; i++) {
+    const a = u0 + w * i + k, b = u0 + w * (i + 1) - k; m.flat(f, [[a, o + deep + 0.002, y0 + k], [b, o + deep + 0.002, y0 + k], [b, o + deep + 0.002, y1 - k], [a, o + deep + 0.002, y1 - k]], [0, 1, 0], gloss(back, 'grey'));
+    for (const [p, q, r, s] of [[a - k, a, y0, y1], [b, b + k, y0, y1], [a, b, y0, y0 + k], [a, b, y1 - k, y1]]) block(m, f, p, q, o + deep, o + deep + 0.018, r, s, look, { c: 0.004 });
+    const rows = Math.max(1, Math.round((y1 - y0 - 2 * k) / 0.32)), cols = Math.max(1, Math.round((b - a) / 0.24)); for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const n = seed + i * 7 + r * 3 + c, cw = (b - a) / cols, ch = (y1 - y0 - 2 * k) / rows, x = a + cw * (c + 0.5) + 0.02 * (chance(n) - 0.5), y = y0 + k + ch * (r + 0.5), hw = Math.min(0.1, cw * 0.42), hh = Math.min(0.14, ch * 0.42); m.flat(f, [[x - hw, o + deep + 0.004, y - hh], [x + hw, o + deep + 0.004, y - hh], [x + hw, o + deep + 0.004, y + hh], [x - hw, o + deep + 0.004, y + hh]], [0, 1, 0], of('concrete', sheets[Math.floor(chance(n + 2) * sheets.length)])); if (m.level > 2) writing(m, f, x - hw + 0.02, x + hw - 0.02, y - hh + 0.02, y + hh - 0.02, o + deep + 0.006, of('concrete', 0x5a5a58), 0.02, n); }
+  }
+}
+// Lines of writing too small to read, from u0 to u1 and down from y1 to y0 on a face at o: each line broken into words; high: from one line to the next.
+export function writing(m, f, u0, u1, y0, y1, o, ink, high = 0.05, seed = 1) {
+  if (m.level < 3) return; const n = Math.max(1, Math.floor((y1 - y0) / high)); for (let i = 0; i < n; i++) { const y = y1 - high * (i + 0.72), h = high * 0.36, end = u1 - (u1 - u0) * 0.35 * chance(seed + i * 2.3); let u = u0 + (u1 - u0) * 0.2 * chance(seed + i * 5.1); for (let k = 0; u < end - high * 0.5; k++) { const w = high * (0.7 + 1.9 * chance(seed + i * 3.7 + k)), q = Math.min(end, u + w); m.flat(f, [[u, o, y], [q, o, y], [q, o, y + h], [u, o, y + h]], [0, 1, 0], ink); u = q + high * 0.42; } }
+}
+// A board of boat trips or dishes hung on a wall at o: `bands` from the top down, each [its share of the height, its colour, the colour of its writing (none if left out), how high a line of it is]; edge: its frame.
+export function chalkedBoard(m, f, u0, u1, y0, y1, bands, { edge = gloss(0xeceae4), o = 0, rim = 0.035, seed = 1 } = {}) {
+  if (m.level < 1) return; m.box(f, u0, u1, o, o + 0.03, y0, y1, edge, { under: true }); if (m.level < 2) return; let y = y1 - rim; const H = y1 - y0 - 2 * rim;
+  bands.forEach(([share, hex, ink, high = 0.055], i) => { const z = y - H * share; m.flat(f, [[u0 + rim, o + 0.033, z], [u1 - rim, o + 0.033, z], [u1 - rim, o + 0.033, y], [u0 + rim, o + 0.033, y]], [0, 1, 0], of('concrete', hex)); if (ink !== undefined) writing(m, f, u0 + rim + 0.025, u1 - rim - 0.025, z + 0.015, y - 0.015, o + 0.036, of('render', ink), high, seed + i * 11); y = z; });
 }

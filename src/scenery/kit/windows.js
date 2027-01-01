@@ -446,3 +446,26 @@ export function mullionedLights(m, f, { lights, y0, y1, deep = 0.16, band = 0.14
       m.flat(f, [[us[0], o, at(us[0]) - w * 1.8], [us[1], o, at(us[1]) - w * 1.8], [us[1], o, at(us[1]) + w * 1.8], [us[0], o, at(us[0]) + w * 1.8]], [0, 1, 0], lead); }
   }
 }
+
+// A shop window that stands out from its wall on a stone base, its two sides splayed (Tideline's, P308): sheets of plain glass between square painted posts from y0 to y1, a deep painted fascia over them, and a
+// lid of lead leaning back to the wall. u0, u1: at the wall; deep: how far out; splay: how much narrower each side is at its front; foot: where its base ends below; base(g, wall): what makes the base's walls; goods(g, long, i): what each side shows behind its glass, which stands at -0.045.
+export function splayedShopWindow(m, f, { u0, u1, y0, y1, deep = 0.55, splay = 0.45, foot, fascia = 0.2, rise = 0.24, look = UPVC_WHITE, lead = of('render', 0x7f8588), base, goods, seed = 1 }) {
+  const plan = (d) => [[u0 - d * 0.6, 0], [u0 + splay - d * 0.5, deep + d], [u1 - splay + d * 0.5, deep + d], [u1 + d * 0.6, 0]], near = m.level > 2, P = plan(0), side = (line, i) => { const A = f.at(...line[i], 0), B = f.at(...line[i + 1], 0); return [new Frame(A[0], A[2], B[0] - A[0], B[2] - A[2]), Math.hypot(B[0] - A[0], B[2] - A[2])]; };
+  const slab = (d, lo, hi, ink) => { const L = plan(d); for (let i = 0; i < 3; i++) { const [g, l] = side(L, i); m.flat(g, [[0, 0, lo], [l, 0, lo], [l, 0, hi], [0, 0, hi]], [0, 1, 0], ink); } m.flat(f, L.map(([u, o]) => [u, o, hi]), [0, 0, 1], ink); m.flat(f, L.map(([u, o]) => [u, o, lo]), [0, 0, -1], ink); };
+  for (let i = 0; i < 3; i++) {
+    const [g, l] = side(P, i); goods?.(g, l, i); base(g, { u0: 0, u1: l, y0: foot, top: [[0, y0 - 0.07], [l, y0 - 0.07]] }, i); m.window(g, -0.045, { u0: 0.02, u1: l - 0.02, y0: y0 - 0.02, y1: y1 + 0.02, style: { split: [], curtains: false }, make: 'casement', frame: 0.06, paint: look, ajar: false, seed: seed + i });
+    if (m.level > 1) for (const u of [0, l]) block(m, g, u - 0.045, u + 0.045, -0.07, 0.025, y0, y1, look, { c: near ? 0.008 : 0.004, back: true });
+  }
+  slab(0.06, y0 - 0.075, y0, look); slab(0.03, y1, y1 + fascia, look); slab(0.11, y1 + fascia, y1 + fascia + 0.055, look);
+  const T = plan(0.13), y = y1 + fascia + 0.055, K = [[u0 + 0.05, 0, y + rise], [u1 - 0.05, 0, y + rise]]; for (const q of [[T[0], T[1], K[0]], [T[1], T[2], K[1], K[0]], [T[2], T[3], K[1]]]) { const pts = q.map((p) => (p.length > 2 ? p : [...p, y + 0.012])); m.flat(f, pts, [pts.length > 3 ? 0 : q[0] === T[0] ? -1 : 1, 0.6, 1], lead); }
+  if (near) for (const t of [0.33, 0.67]) m.mesh.bar(f.at(u0 + splay + (u1 - u0 - 2 * splay) * t, deep + 0.12, y + 0.02), f.at(u0 + (u1 - u0) * t, 0, y + rise), 0.016, lead, 5); // the rolls between its sheets
+}
+
+const BEADS = [0xc9b48a, 0xe6e1d2, 0x8a6a48, 0x5d7f8a, 0xb0543a, 0xd8cba6].map((c) => of('render', c));
+// Goods in a shop's window, close to only, a finger's breadth before its dark glass at o: strings of beads and shells hung from `hang` ([from u, to u, top, lowest]), and small pots, boxes and bottles standing on `sill`
+// ([from u, to u, y, tallest]). tones: what they are coloured.
+export function shopGoods(m, f, o, { hang, sill, tones = BEADS, seed = 1 }) {
+  if (m.level < 3) return; const pick = (n) => tones[Math.floor(chance(n) * tones.length)];
+  if (hang) { const [a, b, top, low] = hang, n = Math.round((b - a) / 0.075); m.mesh.bar(f.at(a, o, top), f.at(b, o, top), 0.008, tones[2], 4); for (let i = 0; i < n; i++) { const u = a + ((b - a) * (i + 0.5)) / n, end = top - (top - low) * (0.35 + 0.65 * chance(seed + i * 3)); m.mesh.bar(f.at(u, o, top), f.at(u, o, end), 0.0025, tones[2], 3); for (let y = top - 0.05, k = 0; y > end; y -= 0.05 + 0.05 * chance(seed + i + k), k++) { const r = 0.007 + 0.011 * chance(seed + i * 5 + k); m.box(f, u - r, u + r, o - r, o + r, y - r, y + r, pick(seed + i * 7 + k), { under: true }); } } }
+  if (sill) { const [a, b, y, tall] = sill; for (let u = a + 0.03, i = 0; u < b - 0.06; i++) { const w = 0.05 + 0.1 * chance(seed + i * 4.3), h = tall * (0.3 + 0.7 * chance(seed + i * 2.9)), z = Math.min(b, u + w); if (chance(seed + i * 1.7) < 0.75) block(m, f, u, z, o - 0.012, o + 0.012, y, y + h, pick(seed + i * 6.1), { c: 0.006 }); u = z + 0.02 + 0.05 * chance(seed + i); } }
+}
