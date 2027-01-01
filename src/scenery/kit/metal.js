@@ -113,6 +113,21 @@ export function spearGate(m, f, u0, u1, o, y0, y1, { mid = y0 + 0.16, n = Math.r
   if (near) { const c = (u0 + u1) / 2, R = 0.055; for (let i = 0; i < 12; i++) { const P = (k) => [c + R * Math.cos(k * 0.5236), o + 0.014, mid + R * Math.sin(k * 0.5236)]; bar(P(i), P(i + 1), 0.008); } }
 }
 
+// An iron gate of tall bars and short ones by turns, a spearhead on each, three rails, a brace from the foot of the hinge side up to the middle of the other, hung on a post with a curled top (St Nicholas, Tresco, P1110): from u0 to u1, y0 the lowest rail, y1 the highest; mid: the rail that the short bars stop above; hinge: 1 on the right, -1 on the left.
+export function strutGate(m, f, u0, u1, o, y0, y1, { mid = y0 + (y1 - y0) * 0.5, n = 10, tip = 0.13, hinge = 1, look = WROUGHT } = {}) {
+  if (m.level < 2) return; const near = m.level > 2, bar = (p, q, r) => m.mesh.bar(f.at(...p), f.at(...q), r, look, near ? 6 : 4), head = (u, t) => { const [x, , z] = f.at(u, o, 0); spearhead(m, x, z, t, tip, look); }, H = hinge > 0 ? u1 : u0, L = hinge > 0 ? u0 : u1;
+  for (const y of [y0, mid, y1]) m.box(f, u0, u1, o - 0.006, o + 0.006, y - 0.012, y + 0.012, look, { under: true, back: true }); bar([H, o - 0.012, y0 + 0.02], [(u0 + u1) / 2, o - 0.012, mid], 0.009); for (const [u, top] of [[H, y1 + 0.1], [L, y1 + 0.02]]) bar([u, o, y0 - 0.06], [u, o, top], 0.013);
+  for (let i = 1; i < n; i++) { const u = u0 + ((u1 - u0) * i) / n, tall = i % 2, top = tall ? y1 + 0.02 : mid + 0.07; bar([u, o, y0], [u, o, top], 0.0075); if (near || tall) head(u, top); }
+  if (near) for (let i = 0; i < 8; i++) { const P = (k) => [H - hinge * (0.032 - 0.032 * Math.cos(k * 0.6)), o, y1 + 0.1 + 0.032 * Math.sin(k * 0.6)]; bar(P(i), P(i + 1), 0.011); }
+}
+
+const RUSTED = gloss(0x6b3a30, 'brown');
+// Low iron posts with turned heads round a grave, one thin rusty rail run through all of them (St Nicholas, Tresco, P285): places [u, o, foot], the rail back to the first where `closed`. high: of a post; at: how high up it the rail goes.
+export function graveRails(m, f, places, { high = 0.34, at = 0.58, closed = true, look = WROUGHT, rail = RUSTED } = {}) {
+  if (m.level < 2) return; const near = m.level > 2, k = high; for (const [u, o, y] of places) { const [x, , z] = f.at(u, o, 0); m.mesh.lathe({ x, z, sides: near ? 9 : 4, rings: near ? [[0.026, y - 0.05], [0.024, y + 0.04 * k], [0.013, y + 0.12 * k], [0.013, y + 0.42 * k], [0.022, y + 0.47 * k], [0.027, y + 0.56 * k], [0.022, y + 0.66 * k], [0.013, y + 0.7 * k], [0.024, y + 0.79 * k], [0.012, y + 0.88 * k], [0.016, y + 0.93 * k], [0.001, y + k]] : [[0.018, y - 0.05], [0.02, y + 0.8 * k], [0.001, y + k]], ...look }); }
+  for (let i = closed ? 0 : 1; i < places.length; i++) { const a = places[(i + places.length - 1) % places.length], b = places[i]; m.mesh.bar(f.at(a[0], a[1], a[2] + at * k), f.at(b[0], b[1], b[2] + at * k), 0.008, rail, near ? 5 : 3); }
+}
+
 const GALVANISED = gloss(0x777a73, 'grey', 120);
 // A tall galvanised flue up the face of a wall: straight up at u, standing `off` from it, from y0 to `bend`, there a short crank outward past the eave to o = `clear`, then up to y1 under a pale collar; clips to the wall at the heights `clips`.
 export function wallFlue(m, f, u, { off = 0.13, y0, bend, clear = 0.32, aside = 0, y1, r = 0.075, clips = [], look = GALVANISED, top = gloss(0xa9aca6, 'grey', 120) }) {
@@ -186,4 +201,14 @@ export function barRail(m, f, line, { high = 1.0, gap = 0.13, look = { ...PAINTS
     if (m.level < 2) { for (const s of [1, -1]) m.flat(f, [P(0, high - 0.16), P(1, high - 0.16), P(1, high), P(0, high)], q.map((v) => v * s), look); continue; }
     const bar = (A, B, w) => m.mesh.bar(f.at(...A), f.at(...B), w, look, 5); bar(P(0, high), P(1, high), r * 2.2); bar(P(0, 0.09), P(1, 0.09), r * 1.6); for (let k = 0; k <= n; k += m.level > 2 ? 1 : 3) bar(P(k / n, k % n ? 0.09 : -0.1), P(k / n, high), k % n ? r : r * 2.4);
   }
+}
+
+const CAST_STAIR = of('concrete', 0x8b8984);
+// A straight outside flight cast in concrete between u = a and b, open below, its underside sloping with it: from its foot [o, y] up to its head (the stairs to the deck by Porthcressa, P1072). n: how many steps; thick: of the slab under them; board: what the board up each side is made of, none if left out, `deep` its height.
+export function castFlight(m, f, [a, b], [o0, y0], [o1, y1], { n = 13, thick = 0.17, look = CAST_STAIR, board = null, deep = 0.26 } = {}) {
+  const at = (k, d = 0) => [o0 + ((o1 - o0) * k) / n, y0 + ((y1 - y0) * k) / n + d], way = Math.sign(o0 - o1), rise = (y1 - y0) / n, slope = (u, v, d, e) => [[u, ...at(0, d)], [u, ...at(n, d)], [v, ...at(n, e)], [v, ...at(0, e)]];
+  m.flat(f, slope(a, b, -thick, -thick), [0, -way * 0.6, -1], look); for (const [u, s] of [[a, -1], [b, 1]]) m.flat(f, slope(u, u, -thick, 0), [s, 0, 0], look);
+  if (m.level < 2) m.flat(f, slope(a, b, 0, 0), [0, way * 0.6, 1], look);
+  else for (let k = 0; k < n; k++) { const [o, y] = at(k), [p] = at(k + 1); m.flat(f, [[a, o, y], [b, o, y], [b, o, y + rise], [a, o, y + rise]], [0, way, 0], look); m.flat(f, [[a, o, y + rise], [b, o, y + rise], [b, p, y + rise], [a, p, y + rise]], [0, 0, 1], look); for (const [u, s] of [[a, -1], [b, 1]]) m.flat(f, [[u, o, y], [u, o, y + rise], [u, p, y + rise]], [s, 0, 0], look); }
+  if (!board) return; for (const u of [a - 0.025, b + 0.025]) { for (const s of [1, -1]) m.flat(f, slope(u + s * 0.025, u + s * 0.025, rise - deep * 0.7, rise + deep * 0.3), [s, 0, 0], board); m.flat(f, slope(u - 0.025, u + 0.025, rise + deep * 0.3, rise + deep * 0.3), [0, way * 0.6, 1], board); m.flat(f, slope(u - 0.025, u + 0.025, rise - deep * 0.7, rise - deep * 0.7), [0, -way * 0.6, -1], board); }
 }

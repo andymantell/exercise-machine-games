@@ -32,7 +32,7 @@ function granite(m) {
   sills(m, A, front, PALE, 0.08);
   // the wing to the south: white boards up its gable, a long stone over its window
   const hole = two(4.58, 5.54, 32.35, 33.07);
-  gabledCross(m, A, { ...roof, way: 1, mid: 5.09, half: 1.47, from: -0.1, to: 4.96, top: 34.55, eave: [1.6, 33.12], over: 0.14, barge: { look: WHITE, high: 0.17 }, slates: slates(SLATE, 0.1, 5, 7, 0.03), seed: 25, walls: { low: { ...HOUSE, holes: [] }, high: HOUSE, end: { ...HOUSE, holes: [hole], blocks: [[4.3, 5.85, 33.085, 33.4], [4.2, 4.57, 32.4, 32.75], [5.56, 5.95, 32.72, 33.07], [5.56, 5.85, 32.35, 32.7]] } } }); if (m.level > 1) box(m, A, 4.5, 5.62, 4.94, 5.05, 32.28, 32.35, PALE);
+  gabledCross(m, A, { ...roof, way: 1, mid: 5.09, half: 1.47, from: -0.1, to: 4.96, top: 34.55, eave: [1.6, 33.12], over: 0.14, barge: { look: WHITE, high: 0.17 }, slates: slates(SLATE, 0.1, 5, 7, 0.03), seed: 25, walls: { low: { ...HOUSE, holes: [] }, high: HOUSE, end: { ...HOUSE, holes: [hole], blocks: [[-0.76, 0.79, 33.085, 33.4], [0.52, 0.89, 32.4, 32.75], [-0.86, -0.47, 32.72, 33.07], [-0.76, -0.47, 32.35, 32.7]] } } }); if (m.level > 1) box(m, A, 4.5, 5.62, 4.94, 5.05, 32.28, 32.35, PALE);
   // behind: a slated wing with a white side, and a flat roof beside it
   gabledCross(m, A, { ...roof, way: -1, mid: 5.7, half: 1.5, from: -3.4, to: -8.4, top: 36.25, eave: [1.64, 34.9], over: 0.08, barge: { look: WHITE, high: 0.14 }, slates: slates(SLATE, 0.1, 5, 9, 0.03), seed: 31, walls: { low: { look: GRANITE.look }, high: { look: LIME, holes: [one(-6.9, -6.1, 33.4, 34.3)] }, end: { look: LIME, holes: [two(5.2, 6.2, 33.2, 34.2)] } } });
   flatRoom(m, A, 0, 4.15, 5.0, 9.0, 31.2, 34.55, GRANITE.look);
