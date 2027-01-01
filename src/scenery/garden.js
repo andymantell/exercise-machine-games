@@ -337,6 +337,7 @@ const PLANTS = {
   // A feathery evergreen with fine pale leaves, its outer shoots bending over and dead twigs showing under it (P1421). `size`: how broad it is.
   // The same in the yellow-green of new growth (P702).
   limefeather(m, x, y, z, size, seed, fine) { PLANTS.featherbush(m, x, y, z, size, seed, fine, [0x8fb344, 0x7da238, 0xa2c255, 0x6d9132, 0xb0cb66], 0x45602a); },
+  olivefeather(m, x, y, z, size, seed, fine) { PLANTS.featherbush(m, x, y, z, size, seed, fine, [0x5f5626, 0x6d6430, 0x514b22, 0x77673a, 0x48451f], 0x2f2a14); }, // brown olive, a great fine-leaved bush (P171)
   featherbush(m, x, y, z, size, seed, fine, tones = [0x8a9a4a, 0x77883c, 0x9aa85a, 0x66783a, 0xa5ad62], under = 0x3f4a24) {
     if (!fine) { PLANTS.bush(m, x, y, z, size, seed, fine, [0x71803c, 0x5d6d33, 0x84904a, 0x66753a].map(flat), 0.8); return; }
     const looks = tones.map(flat), dry = flat(0x6a5440), core = { layer: LAYER.render, color: lin(under) }, S = 9, R = size * 0.2, q = (i, k) => { const a = (i / S) * 6.2832 + seed, j = 0.8 + 0.4 * rand(seed + (i % S) * 3 + k); return [x + Math.cos(a) * R * [0.5, 1, 0.75][k] * j, y + size * [0.05, 0.2, 0.36][k] * j, z + Math.sin(a) * R * [0.5, 1, 0.75][k] * j]; };
