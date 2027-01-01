@@ -290,12 +290,12 @@ const WEATHERED = 0x928b80;
 export function boardScreen(m, f, u, o0, o1, y0, y1) { for (const way of [1, -1]) { const { g, s } = side(f, u, way), a = Math.min(s * o0, s * o1), b = Math.max(s * o0, s * o1), n = Math.round((y1 - y0) / 0.16); for (let i = 0; i < n; i++) m.box(g, a, b, 0, 0.02, y0 + (i * (y1 - y0)) / n, y0 + ((i + 0.95) * (y1 - y0)) / n, timber(g, [0x77736d, 0x6b6762, 0x837e77][i % 3], 'u', i), { under: true }); } for (let o = o0, n = Math.ceil((o1 - o0) / 1.8), i = 0; i <= n; i++) post(m, f, u - 0.06, u + 0.06, o0 + ((o1 - o0) * i) / n - 0.06, o0 + ((o1 - o0) * i) / n + 0.06, y0 - 0.3, y1 + 0.05, WEATHERED); }
 
 const WHITE = gloss(0xf4f5f3);
-// Painted lattice, bars laid cornerwise in a frame, over a place of a wall's frame. Further off a paler board.
-export function lattice(m, f, u0, u1, y0, y1, o, step = 0.115) {
-  if (m.level < 3) { m.box(f, u0, u1, o - 0.02, o, y0, y1, gloss(0xd3d6d2), { under: true, back: true }); return; }
-  for (const [a, b, p, q] of [[u0, u0 + 0.03, y0, y1], [u1 - 0.03, u1, y0, y1], [u0, u1, y0, y0 + 0.03], [u0, u1, y1 - 0.03, y1]]) block(m, f, a, b, o - 0.03, o, p, q, WHITE, { c: 0.003, back: true });
+// Painted lattice, bars laid cornerwise in a frame, over a place of a wall's frame. Further off a paler board. look: its paint.
+export function lattice(m, f, u0, u1, y0, y1, o, step = 0.115, look = WHITE) {
+  if (m.level < 3) { m.box(f, u0, u1, o - 0.02, o, y0, y1, look === WHITE ? gloss(0xd3d6d2) : look, { under: true, back: true }); return; }
+  for (const [a, b, p, q] of [[u0, u0 + 0.03, y0, y1], [u1 - 0.03, u1, y0, y1], [u0, u1, y0, y0 + 0.03], [u0, u1, y1 - 0.03, y1]]) block(m, f, a, b, o - 0.03, o, p, q, look, { c: 0.003, back: true });
   const W = u1 - u0, H = y1 - y0, w = 0.013; for (const s of [1, -1]) for (let c = -H; c < W; c += step) { // u = c + t (or mirrored), y = t
-    const t0 = Math.max(0, -c), t1 = Math.min(H, W - c); if (t1 - t0 < 0.02) continue; const at = (t, e) => [s > 0 ? u0 + c + t + e : u1 - c - t + e, o - 0.012 - (s > 0 ? 0 : 0.008), y0 + t]; for (const n of [1, -1]) m.flat(f, [at(t0, -w), at(t0, w), at(t1, w), at(t1, -w)], [0, n, 0], WHITE); }
+    const t0 = Math.max(0, -c), t1 = Math.min(H, W - c); if (t1 - t0 < 0.02) continue; const at = (t, e) => [s > 0 ? u0 + c + t + e : u1 - c - t + e, o - 0.012 - (s > 0 ? 0 : 0.008), y0 + t]; for (const n of [1, -1]) m.flat(f, [at(t0, -w), at(t0, w), at(t1, w), at(t1, -w)], [0, n, 0], look); }
 }
 
 // The panels a quay's wall was cast in, standing a little proud of it, with open joints between. f: along the wall, o out to the water; top: u => y of the deck; joints: where the upright joints are;
@@ -565,6 +565,59 @@ export function wallGrowth(m, line, { thick = 130, looks = [0x66782c, 0x55702a, 
     else { const h = 0.05 + 0.035 * q(4), w = 0.02 + 0.016 * q(5), r = 0.02 + 0.05 * q(9); m.mesh.blade([at(0, r, 0), at(w, r + h * 0.25, h * 0.45), at(0, r + h * 0.35, h), at(-w, r + h * 0.25, h * 0.45)], [d * 0.3, 1, -c * 0.3], color, [g * 0.6, g * 0.95, g * 1.15, g * 0.95]); }
   } }
 }
+
+const FLAGSTONE = of('slate', 0x9aa19f), GRATE = of('render', 0x3b3a38);
+// The stone wall that holds up a terrace, along places [u, o, foot] from left to right as one stands before it, with flat slates along its top that stand out a little and meet in a mitre at each bend (Abalone, P1215).
+// worn: the stones, as `laidWall` takes them; cope: the slates; wide: how far back they reach; vents: [stretch, along, y] of small gratings low in it.
+export function terraceWall(m, f, line, top, { worn, cope = FLAGSTONE, wide = 0.34, lip = 0.05, thick = 0.05, vents = [], seed = 1 }) {
+  const S = line.slice(1).map((b, i) => stretch(f, line[i], b)), near = m.level > 2, n = S.map((_, i) => { const [a, b] = [line[i], line[i + 1]], l = S[i][1]; return [(a[1] - b[1]) / l, (b[0] - a[0]) / l]; }), off = (i, d) => { const p = n[Math.max(0, i - 1)], q = n[Math.min(n.length - 1, i)], x = p[0] + q[0], z = p[1] + q[1], k = (2 * d) / (x * x + z * z); return [line[i][0] + x * k, line[i][1] + z * k]; };
+  S.forEach(([g, L], i) => {
+    const y0 = Math.min(line[i][2], line[i + 1][2]) - 0.25, w = { u0: 0, u1: L, y0, top: [[0, top - thick], [L, top - thick]] }; laidWall(m, g, w, { worn }, 1, seed + i * 5);
+    const P = [off(i, lip), off(i + 1, lip), off(i + 1, -wide), off(i, -wide)], flat = (q, y) => q.map(([u, o]) => [u, o, y]); if (near) { const c = Math.max(1, Math.round(L / 0.9)), at = (s, t) => [0, 1].map((k) => (P[0][k] + (P[1][k] - P[0][k]) * s) * (1 - t) + (P[3][k] + (P[2][k] - P[3][k]) * s) * t), e = 0.006 / L; for (let j = 0; j < c; j++) { const v = 0.9 + 0.16 * chance(seed + j * 3.3 + i), q = [at(j / c + e, 0), at((j + 1) / c - e, 0), at((j + 1) / c - e, 1), at(j / c + e, 1)]; m.flat(f, flat(q, top), [0, 0, 1], { ...cope, color: cope.color.map((x) => x * v) }); } m.flat(f, flat(P, top - 0.01), [0, 0, 1], GRATE); } else m.flat(f, flat(P, top), [0, 0, 1], cope);
+    m.flat(f, [...flat([P[0], P[1]], top - thick), ...flat([P[1], P[0]], top)], [...n[i], 0], cope); m.flat(f, [...flat([P[3], P[2]], top - thick), ...flat([P[2], P[3]], top)], [-n[i][0], -n[i][1], 0], cope); m.flat(f, flat([off(i, 0), off(i + 1, 0), P[1], P[0]], top - thick), [0, 0, -1], cope);
+  });
+  if (near) for (const [i, u, y] of vents) { const g = S[i][0]; m.box(g, u - 0.12, u + 0.12, -0.02, 0.03, y, y + 0.2, GRATE, { under: true }); for (let k = 0; k < 6; k++) m.box(g, u - 0.1, u + 0.1, 0.03, 0.04, y + 0.012 + k * 0.031, y + 0.026 + k * 0.031, of('render', 0x6a6862), { under: true }); }
+}
+
+const SLAB_TONES = [0xb3a184, 0xa99a82, 0xb8a587, 0xa79880].map((h) => of('concrete', h)), BED_EARTH = of('concrete', 0x5d5038);
+// A thick stone wall that runs out from a house at u0 to u1 and steps down as it goes: steps, each [o, o, top], from the house outward (between Lobster and Oyster, P1271; at Nautilus's corner, P1340). slab: the first step that carries a great flat stone, none if left out; worn: its stones, as `laidWall` takes them; bed: the height of the earth in it, where it is a planter.
+export function steppedWall(m, f, { u0, u1, foot, steps, slab = Infinity, worn, bed, seed = 1 }) {
+  const a = steps[0][0], b = steps[steps.length - 1][1], lay = (g, p, q, top, s) => laidWall(m, g, { u0: p, u1: q, y0: foot, top }, { worn }, 1, s), E = f.at(0, b, 0), last = steps[steps.length - 1][2];
+  for (const [u, way] of [[u0, -1], [u1, 1]]) { const { g, s } = side(f, u, way), line = steps.flatMap(([p, q, y]) => [[s * (p + 0.001), y], [s * q, y]]).sort((p, q) => p[0] - q[0]); lay(g, Math.min(s * a, s * b), Math.max(s * a, s * b), line, seed + way); } lay(new Frame(E[0], E[2], ...f.t), u0, u1, [[u0, last], [u1, last]], seed + 7);
+  steps.forEach(([p, q, y], i) => {
+    if (bed) m.box(f, u0 + 0.14, u1 - 0.14, p, q - 0.14, bed - 0.3, bed, BED_EARTH, { back: true }); else m.box(f, u0 + 0.01, u1 - 0.01, p, q - 0.01, y - 0.6, y - 0.004, worn.far, { back: true });
+    if (bed) for (const r of [[u0, u0 + 0.16, p, q], [u1 - 0.16, u1, p, q], [u0, u1, q - 0.16, q]]) m.box(f, ...r, bed - 0.2, y - 0.002, worn.far, { back: true });
+    if (i >= slab - 1 && m.level > 1) block(m, f, u0 - 0.05, u1 + 0.06, i ? p - 0.12 : (p + 2 * q) / 3, q + 0.13, y, y + 0.14, SLAB_TONES[i % 4], { back: true, c: m.level > 2 ? 0.045 : 0.03 });
+  });
+}
+
+const ARMOUR = [0xb4aea3, 0xa39d92, 0xc2bcb1, 0x989083, 0xafa798].map((h) => of('concrete', h));
+// Pale quarried blocks tipped along a shore to keep the sea off a bank (Nautilus, P1340, P1264). places: [u, o, ground, size] of each; they lie every way, half sunk among each other.
+export function rockArmour(m, f, places, seed = 1) {
+  if (m.level < 2) return; places.forEach(([u, o, y, s], i) => { const c = (k) => chance(seed + i * 5.3 + k * 2.9), p = f.at(u, o, 0), a = c(1) * 6.2832; looseStone(m, new Frame(p[0], p[2], Math.cos(a), Math.sin(a)), y - 0.22 * s, { l: s * (1 + 0.5 * c(2)), w: s * (0.75 + 0.3 * c(3)), h: s * (0.4 + 0.25 * c(4)), lean: 0.9 * (c(5) - 0.5) }, ARMOUR[Math.floor(c(6) * 5)], seed + i); });
+}
+
+// A gatepost of one rough granite stone with an egg of granite set on end in cement upon it, as St Martin's has by a few gates (P1062). foot, top: of the post; egg: how wide and how tall; hex: the stone's colour.
+export function eggPost(m, f, u, o, { foot, top, wide = 0.5, egg: [w, h] = [0.44, 0.58], hex = 0xa79e90, seed = 1 }) {
+  const near = m.level > 2, [x, , z] = f.at(u, o, 0), g = turnedFrame(f, x, z, 0.12 * Math.sin(seed));
+  // the post, square with its corners worn off, a little narrower at the top; then the egg, blunt at both ends
+  const post = (a, q) => { const c = Math.cos(a), e = Math.sin(a), t = Math.min(1, q / 0.86), cap = q > 0.86 ? 1 - (((q - 0.86) / 0.14) ** 2.2) : 1, r = (wide / 2) * (1 - 0.1 * t) * cap * (1 + 0.05 * Math.sin(a * 2 + t * 4 + seed) + 0.035 * Math.sin(a * 3 - t * 7 + seed * 2)) / (Math.abs(c) ** 5 + Math.abs(e) ** 5) ** 0.2; return [c * r, foot + (top - foot) * t + 0.03 * (1 - cap), e * r * 0.92]; };
+  const egg = (a, q) => { const b = Math.PI * q, r = Math.sin(b) ** 0.72 * (1 + 0.12 * Math.cos(b)) * (1 + 0.03 * Math.sin(a * 2 + seed) + 0.025 * Math.sin(a * 3 + q * 5 + seed)); return [(Math.cos(a) * r * w) / 2, top - 0.02 + (h * (1 - Math.cos(b))) / 2, (Math.sin(a) * r * w * 0.94) / 2]; };
+  grainedStone(m, g, post, near ? 72 : 8, near ? 60 : 5, lin(hex), seed); grainedStone(m, g, egg, near ? 64 : 8, near ? 40 : 5, lin(hex), seed + 4);
+  if (near) grainedStone(m, g, (a, q) => [Math.cos(a) * (w * 0.46 - 0.1 * q) * (1 + 0.1 * Math.sin(a * 3 + seed)), top - 0.03 + 0.07 * q, Math.sin(a) * (w * 0.44 - 0.1 * q) * (1 + 0.1 * Math.sin(a * 2 + seed))], 20, 3, lin(0xa69884), seed + 9);
+}
+// One stone of coarse weathered granite, its crystals standing out pale and dark: a skin of `around` by `up` points, smooth to the light. shape(a, t) gives [u, y, o] in the frame at angle a and t of the way up.
+export function grainedStone(m, f, shape, around, up, tone, seed = 1, rough = 0.004) {
+  const M = m.mesh, near = m.level > 2, put = ([u, y, o]) => { const [x, , z] = f.at(u, o, 0); return [x, y, z]; }, sub = (p, q) => [0, 1, 2].map((k) => p[k] - q[k]), P = [], N = [], C = [], U = [], T = [];
+  for (let j = 0; j <= up; j++) for (let i = 0; i <= around; i++) {
+    const t = Math.min(0.995, Math.max(0.005, j / up)), a = ((i % around) / around) * 6.2832, p = put(shape(a, t)), d = sub(put(shape(a + 0.05, t)), put(shape(a - 0.05, t))), e = sub(put(shape(a, Math.min(0.999, t + 0.02))), put(shape(a, Math.max(0.001, t - 0.02))));
+    let n = [e[1] * d[2] - e[2] * d[1], e[2] * d[0] - e[0] * d[2], e[0] * d[1] - e[1] * d[0]]; const L = Math.hypot(...n) || 1; n = n.map((v) => v / L); const r = near ? Math.abs(Math.sin((i % around) * 127.1 + j * 311.7 + seed * 17.3) * 43758.5) % 1 : 0.5, v = near ? (r > 0.78 ? 1.3 : r < 0.28 ? 0.6 : 0.88 + 0.22 * r) : 1;
+    P.push(p.map((q, k) => q + n[k] * (r - 0.5) * 2 * rough)); N.push(n); C.push(tone.map((q) => Math.min(255, q * v))); U.push([p[0] + p[2] * 0.6, p[1] + p[2] * 0.4]);
+  }
+  for (let j = 0; j < up; j++) for (let i = 0; i < around; i++) { const a = j * (around + 1) + i, b = a + around + 1; T.push(a, b, a + 1, a + 1, b, b + 1); }
+  M.patch(P, N, C, U, T, LAYER.concrete);
+}
+const turnedFrame = (f, x, z, t) => { const c = Math.cos(t), s = Math.sin(t); return new Frame(x, z, f.t[0] * c - f.n[0] * s, f.t[1] * c - f.n[1] * s); };
 
 // Posts of split driftwood with a slack rope from head to head, along [u, o, foot] places (Covean Cottage, P254); high: of the posts, each a little its own.
 export function ropedPosts(m, f, line, { high = 0.95, r = 0.045, sag = 0.1, wood = 0x8a7d6b, rope = of('concrete', 0xb3a68c), seed = 1 } = {}) {

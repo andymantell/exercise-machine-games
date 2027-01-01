@@ -649,6 +649,36 @@ export function leaningGoal(m, f, { u0, u1, foot, head, out = 0.6, twin = 0.13, 
   if (m.level > 2 && strap) { const y = head - strap; for (const d of [-r * 1.3, twin + r * 1.3]) bar(P(u0 - 0.03, y, d), P(u0 + 0.03, y, d), 0.014, GOALSTRAP); for (const s of [-1, 1]) bar(P(u0 + s * 0.034, y, -r), P(u0 + s * 0.034, y, twin + r), 0.012, GOALSTRAP); }
 }
 
+const CAST_DARK = gloss(0x3d3b3a, 'black'), SLATE_TOP = gloss(0x57514d, 'grey', 120);
+// A cast garden table, dark, on four legs that bow out and curl at the foot: its top pierced in rings, round or, with `long`, oblong with rounded ends (the cafe on Porthcressa, P1151). r: half its width.
+export function scrollTable(m, f, u, o, y, { r = 0.52, long = 0, high = 0.72, turn = 0, top = SLATE_TOP, look = CAST_DARK } = {}) {
+  if (m.level < 2) return; const near = m.level > 2, N = near ? 28 : 10, c = Math.cos(turn), s = Math.sin(turn), at = (a, b, h) => f.at(u + a * c - b * s, o + a * s + b * c, y + h), edge = (k, q = r) => { const t = (k / N) * Math.PI * 2, x = Math.cos(t); return [x * q + Math.sign(Math.round(x * 1e6)) * (long / 2), Math.sin(t) * q]; }, plate = (q, h, l) => { const ring = Array.from({ length: N }, (_, k) => edge(k, q)); m.flat(f, ring.map(([a, b]) => [u + a * c - b * s, o + a * s + b * c, y + h]), [0, 0, 1], l); m.flat(f, ring.map(([a, b]) => [u + a * c - b * s, o + a * s + b * c, y + h - 0.02]), [0, 0, -1], look); };
+  plate(r, high, top); for (let k = 0; k < N; k++) m.mesh.bar(at(...edge(k), high - 0.008), at(...edge(k + 1), high - 0.008), 0.017, look, near ? 6 : 3);
+  if (near) for (const q of [0.45, 0.72]) for (let k = 0; k < N; k++) m.mesh.bar(at(...edge(k, r * q), high + 0.001), at(...edge(k + 1, r * q), high + 0.001), 0.005, look, 4);
+  for (const [i, j] of [[1, 1], [-1, 1], [-1, -1], [1, -1]]) { const leg = [[0.62, high - 0.03], [0.74, high * 0.8], [0.7, high * 0.55], [0.56, high * 0.3], [0.6, high * 0.1], [0.72, 0.015]], p = ([w, h]) => at(i * (long / 2 + r * w * 0.71), j * r * w * 0.71, h); for (let k = 1; k < leg.length; k++) m.mesh.bar(p(leg[k - 1]), p(leg[k]), 0.014, look, near ? 6 : 3); }
+  if (near) { const q = 0.55 * r * 0.71, l = long / 2; for (const [a, b] of [[[l + q, q], [-l - q, -q]], [[-l - q, q], [l + q, -q]]]) m.mesh.bar(at(...a, high * 0.3), at(...b, high * 0.3), 0.009, look, 5); }
+}
+
+// A sign for the pavement outside a shop: a picture in a rounded frame that swings on a heavy round foot, its two faces alike (P36). u, o: its middle; turn: round from the way f looks towards more u; frame: its paint;
+// bands: fields of colour across the picture from its foot up, [height at the left, in the middle, at the right, colour], shares of its height, the later over the earlier.
+export function swingSign(m, f, u, o, y, { wide = 0.58, high = 0.95, turn = 0, frame, paper = 0xd9dcd8, bands = [] }) {
+  if (m.level < 1) return; const g = turnedAt(f, u, o, turn), h = wide / 2, foot = 0.14, near = m.level > 2, [x, , z] = g.at(0, 0, 0);
+  m.mesh.lathe({ x, z, sides: near ? 24 : 8, rings: [[h * 0.86, y], [h * 0.9, y + 0.03], [h * 0.8, y + 0.07], [h * 0.3, y + 0.1], [0.04, y + foot + 0.02]], ...frame });
+  const round = (k, r) => { const a = h - k, lo = y + foot + k, hi = y + high - k, q = near ? 5 : 1; return [[a - r, lo + r, -1.5708], [a - r, hi - r, 0], [r - a, hi - r, 1.5708], [r - a, lo + r, 3.1416]].flatMap(([c, d, t]) => Array.from({ length: q + 1 }, (_, i) => { const e = t + (i / q) * 1.5708; return [c + r * Math.cos(e), d + r * Math.sin(e)]; })); };
+  const rim = round(0, 0.07), T = 0.025, w = 2 * h - 0.09, low = y + foot + 0.045, tall = high - foot - 0.09; rim.forEach(([a, b], i) => { const [c, d] = rim[(i + 1) % rim.length]; m.flat(g, [[a, -T, b], [c, -T, d], [c, T, d], [a, T, b]], [d - b, 0, a - c], frame); });
+  for (const s of [1, -1]) {
+    const e = g.back(0, 0), k = s > 0 ? g : e, put = (pts, out, look) => m.flat(k, pts.map(([a, b]) => [a, T + out, b]), [0, 1, 0], look); put(rim, 0, frame); put(round(0.045, 0.045), 0.003, gloss(paper));
+    const line = ([a, b, c], t) => a * (1 - t) * (1 - 2 * t) + b * 4 * t * (1 - t) + c * t * (2 * t - 1), n = near ? 9 : 3; bands.forEach((band, j) => { const look = gloss(band[3]); for (let i = 0; i < n; i++) { const p = 0.02 + (0.96 * i) / n, q = 0.02 + (0.96 * (i + 1)) / n, U = (t) => -w / 2 + w * t; put([[U(p), low + tall * 0.02], [U(q), low + tall * 0.02], [U(q), low + tall * line(band, q)], [U(p), low + tall * line(band, p)]], 0.005 + j * 0.0015, look); } });
+  }
+}
+
+// A litter bin outside a shop: a plastic case a little narrower at its foot, a dark mouth under its lid (P36). u, o: its middle.
+export function litterBin(m, f, u, o, y, { wide = 0.4, deep = 0.36, high = 0.9, look }) {
+  if (m.level < 1) return; const k = ([a, b, c]) => { const t = 0.84 + (0.16 * (c - y)) / high; return [u + (a - u) * t, o + (b - o) * t, c]; }, B = (p, q, r, s, v, w, l, c = 0.02) => block(m, f, p, q, r, s, v, w, l, { back: true, c, way: k }), h = wide / 2, d = deep / 2;
+  B(u - h, u + h, o - d, o + d, y, y + high * 0.72, look); if (m.level < 2) { B(u - h, u + h, o - d, o + d, y + high * 0.72, y + high, look); return; }
+  B(u - h + 0.03, u + h - 0.03, o - d + 0.03, o + d - 0.03, y + high * 0.7, y + high * 0.9, gloss(0x141517, 'black')); for (const s of [-1, 1]) B(s < 0 ? u - h : u + h - 0.05, s < 0 ? u - h + 0.05 : u + h, o - d, o + d, y + high * 0.72, y + high * 0.88, look, 0.006); B(u - h, u + h, o - d, o + d, y + high * 0.88, y + high, look, 0.03);
+}
+
 // A china teapot, h tall with its lid, its spout the way `turn` says (Covean Cottage, P254, P630: a row of them on the sill of the tea room). Close to only.
 export function teapot(m, f, u, o, y, { h = 0.17, turn = 0, look = WHITE, lid = look } = {}) {
   if (m.level < 3) return; const [x, , z] = f.at(u, o, 0), k = h / 0.17, c = Math.cos(turn) * k, s = Math.sin(turn) * k, P = (e, v) => f.at(u + c * e, o + s * e, y + v * k);
