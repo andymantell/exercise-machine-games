@@ -16,6 +16,8 @@
 // And the turf bank over the white beach before the most westerly house of Bryher, which it has for great boulders (P38, P94).
 // Last, the head of the beach by the old slip at New Grimsby, Tresco, where a bank faced with stone carries the track and the survey has boulders (P164, P91).
 // And the knoll Cromwell's Castle stands on, Tresco: slabs of bare granite and turf behind a built sea wall, which it has for great boulders (P155, P379, P900).
+// And the Customs slip at Hugh Town, whose setts and the sand below them the survey and the map of kinds have for boulders and weed (P1128, P1191, P193).
+// After it, the little beach between the two quays there: sand, with shingle and green weed along the old quay's foot (P1161).
 // And the bushes round the white house at the top of the lane under Buzza Hill, St Mary's, which it has for great boulders (P102, P1151).
 // And the quay road beyond the slip at Old Town, St Mary's: the lane and the strip of boats beside it, where it has the boats and the plants on the bank for great boulders (P1684, P1127).
 export default [{
@@ -110,6 +112,18 @@ export default [{
   "stones": [], "lines": [], "mat": [], "strewn": []
 }, {
   "clear": [[545.6, -405.5], [540.0, -397.7], [565.2, -378.8], [570.2, -385.7], [566.0, -389.3], [575.4, -402.3], [569.8, -406.4], [563.0, -399.6], [556.6, -396.8]],
+  "stones": [], "lines": [], "mat": [], "strewn": []
+}, {
+  "clear": [[-193.1, 117.0], [-219.8, 130.7], [-224.1, 127.2], [-231.9, 101.4], [-227.6, 93.9], [-209.3, 99.1], [-191.4, 105.8]],
+  "stones": [], "lines": [], "mat": [], "strewn": []
+}, {
+  "clear": [[189, -649.6], [194.3, -651], [196.2, -652], [203, -656.5], [218, -664], [232, -668], [237, -652], [226, -632], [213, -630], [211, -640], [206, -640], [199, -642], [190, -643.5]],
+  "stones": [], "lines": [[203.1, -654.4, 203.9, -650.4, 0.5], [203.6, -650.2, 205.2, -647.6, 0.7], [208.4, -649.2, 213.5, -653.3, 0.35]], "mat": [[195.9, -652.4], [202.6, -656.6], [201, -658.6], [196, -657.5]], "strewn": []
+}, {
+  "clear": [[196.5, -741.5], [196.5, -749.5], [197.5, -766], [214, -768], [228, -760], [238, -748], [242, -736], [239.5, -731], [236, -734.5], [230.5, -738.4], [221, -740.2]],
+  "stones": [], "lines": [[202, -751.5, 207, -753, 0.6], [209, -752, 214, -749.6, 0.9], [211, -745.5, 219, -745, 1.2], [203, -744, 208, -743.5, 0.8]], "mat": [[203, -745.5], [208, -744.2], [214, -745.6], [211, -749], [205, -749.5]], "strewn": [[199, -742.3], [213, -741], [229, -738.8], [235, -736], [237.5, -740], [231, -746], [219, -748], [204, -747]]
+}, {
+  "clear": [[-1002, -5071], [-985, -5083], [-950, -5088], [-925, -5060], [-925, -5035], [-945, -5036.5], [-960, -5046], [-990, -5056.5], [-1002, -5056.5]],
   "stones": [], "lines": [], "mat": [], "strewn": []
 }, {
   "clear": [[1389.5, -166], [1393, -160], [1397.5, -156], [1400.5, -152], [1402, -147], [1404, -141], [1406.5, -135], [1409, -128], [1411, -121], [1404.6, -121], [1401.2, -124.5], [1399.3, -128.5], [1396.8, -133.5], [1395, -137], [1391.8, -140.6], [1389, -144], [1386.6, -147], [1385.9, -152], [1383.3, -156], [1381, -159.5], [1379.3, -163]],

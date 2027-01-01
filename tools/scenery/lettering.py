@@ -24,6 +24,7 @@ SIGNS = {
     "boat club boat": ("Boat Club", "open-sans", 700, 1.0, 0.0, 0, 0.0),
     "customs olde": ("YE OLDE", "tinos", 700, 1.0, 0.1, 0.1, 0.0),  # white, bent round the black oval on the Old Customs House behind The Bank, Hugh Town (P1401), as is the next; the year between them can't be read
     "customs house": ("CUSTOMS HOUSE", "tinos", 700, 1.0, 0.1, 0.1, 0.0),
+    "woolpack battery": ("Woolpack Battery", "arimo", 400, 1.0, 0.03, 0, 0.0),  # white on the small green plate on the gateway of Woolpack Battery, the Garrison (P689)
     "bottle vineyard": ("VINEYARD", "arimo", 700, 1.0, 0.1, 0, 0.05),  # white on the blue board cut like a bottle, by the lane below Higher Town, St Martin's (P800), as is the next
     "bottle shop": ("SHOP", "arimo", 700, 1.0, 0.1, 0, 0.05),
     "tregarthens": ("TREGARTHENS", "tinos", 400, 1.0, 0.16, 0, 0.01),  # thin dark capitals with small feet, standing on the white front of Tregarthen's Hotel (P1606)
@@ -214,13 +215,40 @@ SIGNS = {
     "stones inn": ("STONES INN", "tinos", 400, 0.82, 0.03, 0.02, 0.012),
     "sevenstones": ("SEVENSTONES", "domine", 700, 0.8, 0.0, 0, 0.01),  # yellow on a green board on the gate (P1003)
     "the seven stones": ("The Seven Stones", "architects-daughter", 400, 1.05, 0.02, 0.1, 0),  # in chalk (P1003)
+    "boatmens association": ("ST. MARYS B   ATMENS ASSOCIATION", "arimo", 700, 0.98, 0.07, 0, 0.0),  # red on the white board of the hut on the old quay (P202); a ship's wheel stands for the O
+    "boatmens board 1": ("WHEN TICKET OFFICE", "arimo", 700, 0.95, 0.06, 0, 0.0),  # the notice in its window, as are the next six
+    "boatmens board 2": ("IS CLOSED, TICKETS", "arimo", 700, 0.95, 0.06, 0, 0.0),
+    "boatmens board 3": ("ARE AVAILABLE FROM", "arimo", 700, 0.95, 0.06, 0, 0.0),
+    "boatmens board 4": ("\"SPORTS MODE\" OR", "arimo", 700, 0.95, 0.06, 0, 0.0),
+    "boatmens board 5": ("\"CALICO JACKS\"", "arimo", 700, 0.95, 0.06, 0, 0.0),
+    "boatmens board 6": ("THERE IS NO NEED", "arimo", 700, 0.95, 0.06, 0, 0.0),
+    "boatmens board 7": ("TO BOOK IN ADVANCE", "arimo", 700, 0.95, 0.06, 0, 0.0),
+    "bacon": ("BACON", "cabin", 600, 0.95, 0.08, 0, 0.0),  # white on the old buoy on the old quay (P590)
+    "waiting room and": ("Waiting Room and", "cabin", 400, 1.0, 0.03, 0, 0),  # pale letters on the navy board under the Harbourside's deck (P717)
+    "luggage store": ("Luggage Store", "cabin", 400, 1.0, 0.03, 0, 0),
     "the harbourside": ("The Harbourside", "architects-daughter", 400, 1.05, 0.02, 0.1, 0),  # pen writing on blue (P199)
     "mermaid inn": ("MERMAID INN", "rokkitt", 800, 1.0, 0.03, 0.05, 0),  # a fat slab serif (P188)
     "mermaid bar": ("BAR & RESTAURANT", "rokkitt", 600, 1.0, 0.06, 0.05, 0),
+    "the mermaid": ("THE MERMAID", "tinos", 700, 1.0, 0.03, 0, 0),  # white on the blue boards by the Mermaid door and on its hanging sign (P108), as are the next eleven
+    "mermaid welcome to": ("Welcome to", "tinos", 700, 0.85, 0.02, 0, 0),
+    "slip inn bar": ("SLIP INN BAR", "tinos", 700, 0.72, 0.02, 0, 0),
+    "mermaid the mermaid": ("THE MERMAID", "tinos", 700, 0.72, 0.02, 0, 0),
+    "mermaid real ales": ("REAL ALES", "tinos", 700, 0.72, 0.02, 0, 0),
+    "mermaid great food": ("GREAT FOOD", "tinos", 700, 0.72, 0.02, 0, 0),
+    "mermaid families": ("FAMILIES", "tinos", 700, 0.72, 0.02, 0, 0),
+    "mermaid welcome": ("WELCOME", "tinos", 700, 0.72, 0.02, 0, 0),
+    "mermaid functions": ("FUNCTIONS", "tinos", 700, 0.72, 0.02, 0, 0),
+    "mermaid dog friendly": ("DOG FRIENDLY", "tinos", 700, 0.72, 0.02, 0, 0),
+    "mermaid disabled": ("DISABLED", "tinos", 700, 0.72, 0.02, 0, 0),
+    "mermaid access": ("ACCESS", "tinos", 700, 0.72, 0.02, 0, 0),
     "atlantic hotel": ("ATLANTIC HOTEL", "open-sans-condensed", 700, 1.0, 0.08, 0.35, 0),  # over the beach (P208)
     "atlantic": ("ATLANTIC", "cabin", 700, 1.08, 0.13, 0, 0.012),  # on the street, a broad round sans with a painted shade (P214)
     "hotel": ("HOTEL", "cabin", 700, 1.08, 0.16, 0, 0.012),
     "atlantic inn": ("ATLANTIC INN", "tinos", 400, 0.84, 0.0, 0.25, 0.014),  # a narrow roman in silver (P190)
+    "inn sign atlantic": ("ATLANTIC", "tinos", 700, 0.8, 0.06, 0, 0),  # over the ship on the Inn's hanging sign (P317, P397)
+    "inn sign inn": ("INN", "tinos", 700, 0.8, 0.06, 0, 0),
+    "hotel sign atlantic": ("Atlantic", "gelasio", 700, 1.0, 0.02, 0, 0),  # on the hotel's picture sign, a faded red (P214, P317)
+    "hotel sign hotel": ("Hotel", "gelasio", 700, 1.0, 0.02, 0, 0),
     "kavorna": ("Kavorna", "gelasio", 400, 1.0, 0.08, 0, 0),  # too small on the photograph to be sure of its typeface (P214)
     "leumeah": ("LEUMEAH", "cabin", 500, 1.0, 0.1, 0, 0),  # a small slate-grey plate by the door (P1524)
     "santamana": ("Santamana", "gelasio", 600, 1.0, 0.03, 0, 0),  # white on a dark plaque by the porch (P1486)

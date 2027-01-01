@@ -1,13 +1,18 @@
 // The Harbourside on St Mary's Quay, with what stands on the quay before it, off two photographs of 2011 lined up with the game's camera (P199 from Town
-// Beach, P221 from the water; they agree to a pixel or two) and the laser survey for its roofs. By 2018 a shallow flat-topped strip had been built along its
-// front; no close photograph shows that, so it stands here as it did in 2011. The sides to the west yard are judged. Heights are above mean sea level.
+// Beach, P221 from the water; they agree to a pixel or two) and the laser survey for its roofs. Before 2015 it stands as it did then. From 2015 it has the deck on blue
+// iron columns built along its front by June 2017 (P717 from under it, P1694 of 2018, P1137 from the water, whose cameras were solved on the windows and the little store); the year it was built isn't known.
+// Judged: how the deck ends to the south, and what stands on it. The sides to the west yard are judged. Heights are above mean sea level.
 import { LOOK, lin } from '../parts.js';
 import { LAYER } from '../textures.js';
-import { between as side, paint } from '../kit/basics.js';
+import { between as side, gloss, of, paint } from '../kit/basics.js';
 import { downpipe as drain } from '../kit/fittings.js';
+import { settPath } from '../kit/ground.js';
 import { lettering } from '../kit/lettering.js';
 import { picnicTable as picnic, quayBench as bench } from '../kit/furniture.js';
-import { quayRail as rail } from '../kit/metal.js';
+import { quayRail as rail, uprightBars } from '../kit/metal.js';
+import { smallContainer } from '../kit/quayside.js';
+import { columnVerandah, screenedRail } from '../kit/porches.js';
+import { panedDoor } from '../kit/windows.js';
 
 const CREAM = { layer: LAYER.render, color: lin(0xe8dac6) }, WHITE = paint(0xe9e6de), HUNG = { layer: LAYER.slate, color: lin(0xb0a797) }, OLD = { layer: LAYER.slate, color: lin(0x77726b) }, NEW = { layer: LAYER.slate, color: lin(0x6d7074) }, PALE = { layer: LAYER.slate, color: lin(0x84918f) };
 const NAVY = paint(0x44557f), BLUE = paint(0x42609a), DARK = paint(0x201f20), IRON = paint(0x1b1c1f), GREY = paint(0x6e7175), STONE = { layer: LAYER.squared, color: lin(0xa89880) }, FELT = { layer: LAYER.concrete, color: lin(0x8f8d86) }, BOX = { layer: LAYER.sheet, color: lin(0x3f638f) }, YELLOW = paint(0xd9b23c), RED = paint(0xc8301f), TIMBER = { layer: LAYER.boards, color: lin(0x5b5147) }, SEAT = { layer: LAYER.boards, color: lin(0x5a4540) }, TREAD = { layer: LAYER.concrete, color: lin(0x968a78) };
@@ -16,7 +21,7 @@ const SASH = { split: [], vent: [0.5], grid: [3, 4] }, SLIM = { split: [], vent:
 // The survey's own directions: s metres along the front from its north end, t in from the quay. The frame runs from the south corner, o out to the harbour.
 const at = (s, t) => [220.8 - (16.2 * s) / 50.66 - 0.947 * t, -904.8 + (48 * s) / 50.66 - 0.32 * t];
 
-function roofs(m, f) {
+function roofs(m, f, decked) {
   const e = 0.3, fall = 0.575, low = 12.05 - fall * (4 + e), T = 0.09;
   const hips = (u0, u1, o0, o1, a, b, mid, y0, y1, look) => { // four slopes from the eaves up to a ridge from a to b
     const A = [a, mid, y1], B = [b, mid, y1];
@@ -25,7 +30,7 @@ function roofs(m, f) {
     if (m.level > 1) for (const [p, q] of [[A, B], [A, [u0, o1, y0]], [A, [u0, o0, y0]], [B, [u1, o1, y0]], [B, [u1, o0, y0]]]) m.mesh.bar(f.at(p[0], p[1], p[2] + 0.02), f.at(q[0], q[1], q[2] + 0.02), 0.09, LOOK.lead, 5);
   };
   hips(-e, 46 + e, -8 - e, e, 4.2, 41.7, -4, low + T, 12.05 + T, OLD);
-  for (const [u0, u1, o0, o1] of [[-e, 46 + e, e - 0.02, e + 0.09], [-e - 0.09, -e + 0.02, -8, e + 0.09], [46 + e - 0.02, 46 + e + 0.09, -8, e + 0.09], [-e, 3.3, -8 - e - 0.09, -8 - e + 0.02], [28.1, 46 + e, -8 - e - 0.09, -8 - e + 0.02]]) m.box(f, u0, u1, o0, o1, low - 0.06, low + 0.08, LOOK.white, { under: true, back: true });
+  for (const [u0, u1, o0, o1] of [[-e, 46 + e, e - 0.02, e + 0.09], [-e - 0.09, -e + 0.02, -8, e + 0.09], [46 + e - 0.02, 46 + e + 0.09, -8, e + 0.09], [-e, 3.3, -8 - e - 0.09, -8 - e + 0.02], [28.1, 46 + e, -8 - e - 0.09, -8 - e + 0.02]]) m.box(f, u0, u1, o0, o1, low - 0.06, low + 0.08, decked ? SEA_BLUE : LOOK.white, { under: true, back: true });
   for (const [a, b, c, d] of [[-e, 46 + e, 0, e], [-e, 0, -8, 0], [46, 46 + e, -8, 0], [-e, 46 + e, -8 - e, -8]]) m.flat(f, [[a, c, low], [b, c, low], [b, d, low], [a, d, low]], [0, 0, -1], LOOK.white); // the soffit
 
   // Behind it two wings under steeper slates, joined by a third ridge along their middle.
@@ -56,11 +61,40 @@ function roofs(m, f) {
   for (const [a, b, c, d, h] of [[36.2, 46.2, -12.3, -8, 7.8], [N + half, 35.7, -12.6, -8, 10.25], [10.7, 26.7, -20.3, W, 8]]) m.box(f, a, b, c, d, 3.6, h, d === W ? CREAM : WHITE, { back: true });
 }
 
+const SEA_BLUE = gloss(0x8fb7c0), COLUMN_BLUE = gloss(0x6a88bb, 'blue'), RAIL_BLUE = gloss(0x7f9fce, 'blue'), SLATED = { layer: LAYER.slate, color: lin(0x6a686a) }, SETT = [0x95805f, 0xa08a6a, 0x89765a, 0x9c7a5c, 0xa69372, 0x857358].map((c) => of('concrete', c)), PALE_INK = gloss(0xd7dbe2), BOARD = gloss(0x25344f, 'blue');
+const DECK = 6.9, OUT = 3.25, FLOOR = (u) => 3.745 + 0.0083 * u, COLUMNS = Array.from({ length: 18 }, (_, i) => 0.89 + 2.97 * i);
+
+const upper = [[1.6, 3.2], [4.65, 6.45], [7.85, 9.6], [11.05, 12.85], [14.25, 16.0], [17.45, 19.2], [20.65, 22.45], [24.45, 25.6, SLIM], [27.7, 29.45], [31.65, 32.75, SLIM], [34.95, 36.05, SLIM], [38.15, 39.25, SLIM]].map(([u0, u1, style = SASH]) => ({ u0, u1, y0: 7.5, y1: 9.1, style, frame: 0.09 }));
+upper.push({ u0: 42.6, u1: 45, y0: 7.45, y1: 9.0, style: { split: [0.5], vent: [0.5, 0.5], grid: [3, 4] } });
+const lower = [[7.4, 8.15, 4.9, 5.85], [11.55, 12.15, 4.95, 5.85], [15.2, 15.95, 4.9, 5.85], [22.1, 22.8, 5, 5.85], [32.3, 33.1, 4.9, 5.75], [34.8, 35.8, 4.9, 5.75]].map(([u0, u1, y0, y1]) => ({ u0, u1, y0, y1, style: SMALL }));
+
+// The front since the deck was built: the slates gone from all but its north end, a terrace with a screen of glass over the south half, a rail of its own round the north end.
+function deckedFront(m, f) {
+  const split = 40.4, fine = m.level > 1, part = (a, b, look) => m.wall(f, { u0: a, u1: b, o: 0.05, y0: 6.78, top: [[a, 9.62], [b, 9.62]], look, holes: upper.filter((h) => h.u0 > a && h.u1 < b) });
+  part(0, split, CREAM); part(split, 46, SLATED);
+  const door = { u0: 17.8, u1: 19.55, y0: FLOOR(18), y1: 5.95 }; m.wall(f, { u0: 0, u1: 46, y0: 3.3, top: [[0, 6.78], [46, 6.78]], look: CREAM, holes: [...lower, { ...door, style: null }] });
+  columnVerandah(m, f, { u0: 0.1, u1: 51.6, out: OUT, line: 3.0, posts: COLUMNS, floor: (u) => FLOOR(u) - 0.05, deck: DECK, deep: 0.46, brackets: COLUMNS.filter((u) => u < 46), column: { look: COLUMN_BLUE }, seed: 3 });
+  screenedRail(m, f, OUT - 0.1, Array.from({ length: 16 }, (_, i) => 1.15 + 1.462 * i), DECK, { high: 1.62, rail: 1.0, paint: RAIL_BLUE, tall: [[5.54, 2.6], [9.92, 2.6], [14.31, 2.55], [17.23, 2.55], [20.16, 2.55]] });
+  uprightBars(m, f, [[1.15, OUT - 0.1], [1.15, 0.1]], DECK, { high: 1.0, look: RAIL_BLUE });
+  const round = [[split, 0.1], [split, OUT - 0.1], [51.5, OUT - 0.1], [51.5, 0]]; uprightBars(m, f, round, DECK, { high: 0.95, look: RAIL_BLUE }); // orange timber along its top in 2018
+  if (fine) for (const [p, q] of [[round[0], round[1]], [round[1], round[2]], [round[2], round[3]]]) m.box(f, Math.min(p[0], q[0]) - 0.04, Math.max(p[0], q[0]) + 0.04, Math.min(p[1], q[1]) - 0.04, Math.max(p[1], q[1]) + 0.04, DECK + 0.95, DECK + 0.985, of('boards', 0xa9683f), { under: true, back: true });
+  const on = (u0, u1, y0, y1, look, proud = 0.03) => m.box(f, u0, u1, 0, proud, y0, y1, look, { under: proud > 0.05 });
+  for (const [u0, u1, y1, look] of [[1.9, 2.5, 5.85, NAVY], [4.42, 5.25, 5.85, DARK], [8.85, 9.6, 5.85, DARK], [23.6, 26.1, 6.2, DARK], [27.8, 29.3, 6.12, DARK], [30.9, 31.5, 5.75, NAVY], [37.6, 40, 6.3, NAVY]]) on(u0, u1, FLOOR(u0), y1, look);
+  on(26.1, 27.8, 3.6, 6.2, STONE, 0.04); on(29.3, 29.65, 3.6, 6.12, STONE, 0.04);
+  if (!fine) return m.box(f, door.u0, door.u1, -0.1, -0.05, door.y0, door.y1, RAIL_BLUE);
+  const mid = (door.u0 + door.u1) / 2; for (const [u0, u1, lock] of [[door.u0, mid, 'right'], [mid, door.u1, 'left']]) panedDoor(m, f, -0.12, { u0, u1, y0: door.y0, y1: door.y1, panes: [2, 4], split: 0.25, look: gloss(0xa9bfdc, 'blue'), lock });
+  for (const h of lower) on(h.u0 - 0.08, h.u1 + 0.08, h.y0 - 0.07, h.y0, GREY, 0.07); // slate sills
+  const shut = [[1.9, 2.5], [4.42, 5.25], [8.85, 9.6], [17.8, 19.55], [23.6, 29.65], [30.9, 31.5], [37.6, 40]]; let from = 0; for (const [a, b] of [...shut, [46, 46]]) { if (a > from) on(from, a, 3.5, FLOOR((from + a) / 2) + 0.25, DARK, 0.02); from = b; } // a black foot to the wall
+  on(21.95, 22.95, 5.93, 6.4, BOARD, 0.07); lettering(m, f, 'waiting room and', { mid: 22.45, o: 0.078, y: 6.08, high: 0.062, wide: 0.66, look: PALE_INK }); lettering(m, f, 'luggage store', { mid: 22.45, o: 0.078, y: 5.97, high: 0.062, wide: 0.52, look: PALE_INK }); m.box(f, 22.42, 22.48, 0.07, 0.078, 6.19, 6.35, PALE_INK);
+  on(20.5, 20.95, 5.45, 6.02, BOARD, 0.07); on(20.55, 20.9, 5.5, 5.97, WHITE, 0.075); on(16.9, 17.2, 5.0, 5.5, WHITE, 0.05); // notices in cases
+  for (const u of [20.2, 16.4, 13.3, 9.9]) bench(m, f, u, 0.35, FLOOR(u)); m.box(f, 23.44, 23.56, 0.45, 0.57, FLOOR(23.5) - 0.05, FLOOR(23.5) + 1.03, of('boards', 0x5b2f22), { back: true });
+  for (let u = 2.4; u < 46; u += 5.94) { const [x, , z] = f.at(u, 1.6, 0); m.mesh.lathe({ x, z, sides: 12, rings: [[0.01, 6.43], [0.14, 6.435], [0.15, 6.48]], ...WHITE }); } // round lights in the ceiling
+  drain(m, f, 0.12, 0.05, 7, 9.4, RAIL_BLUE); drain(m, f, 46.1, 0.05, 7.05, 9.4, RAIL_BLUE);
+  settPath(m, f.across(0, 0, 1), [[-3.15, 0, 0.1, FLOOR(0.1) + 0.02], [-3.15, 0, 51.4, FLOOR(51.4) + 0.02]], { size: [0.29, 0.2], seed: 5, looks: SETT });
+}
+
 function front(m, f) {
-  const holes = [[1.6, 3.2], [4.65, 6.45], [7.85, 9.6], [11.05, 12.85], [14.25, 16.0], [17.45, 19.2], [20.65, 22.45], [24.45, 25.6, SLIM], [27.7, 29.45], [31.65, 32.75, SLIM], [34.95, 36.05, SLIM], [38.15, 39.25, SLIM]].map(([u0, u1, style = SASH]) => ({ u0, u1, y0: 7.5, y1: 9.1, style, frame: 0.09 }));
-  holes.push({ u0: 42.6, u1: 45, y0: 7.45, y1: 9.0, style: { split: [0.5], vent: [0.5, 0.5], grid: [3, 4] } });
-  m.wall(f, { u0: 0, u1: 46, o: 0.05, y0: 6.78, top: [[0, 9.62], [46, 9.62]], look: HUNG, holes });
-  const lower = [[7.4, 8.15, 4.9, 5.85], [11.55, 12.15, 4.95, 5.85], [15.2, 15.95, 4.9, 5.85], [22.1, 22.8, 5, 5.85], [32.3, 33.1, 4.9, 5.75], [34.8, 35.8, 4.9, 5.75]].map(([u0, u1, y0, y1]) => ({ u0, u1, y0, y1, style: SMALL }));
+  m.wall(f, { u0: 0, u1: 46, o: 0.05, y0: 6.78, top: [[0, 9.62], [46, 9.62]], look: HUNG, holes: upper });
   m.wall(f, { u0: 0, u1: 46, y0: 3.3, top: [[0, 6.78], [46, 6.78]], look: CREAM, holes: lower });
   m.box(f, 0, 46, 0, 0.09, 6.66, 6.78, LOOK.white, { under: true });
   const on = (u0, u1, y0, y1, look, proud = 0.03) => m.box(f, u0, u1, 0, proud, y0, y1, look, { under: proud > 0.05 });
@@ -80,7 +114,7 @@ function front(m, f) {
 }
 
 
-function ends(m, f) {
+function ends(m, f, decked) {
   const s = f.across(0, 0, -1), n = f.across(46, 0, 1); // the south end's u is this frame's o; the north end's runs in from the corner
   m.wall(s, { u0: -8, u1: 0, y0: 3.3, top: [[-8, 9.62], [0, 9.62]], look: CREAM });
   m.box(s, -1.85, -0.6, 0, 0.03, 7.58, 9.05, LOOK.white); m.box(s, -7.45, -2.9, 0, 0.08, 7.75, 8.42, BLUE, { under: true }); lettering(m, s, 'the harbourside', { mid: -5.18, o: 0.09, y: 7.91, high: 0.36, wide: 4.25 });
@@ -100,11 +134,17 @@ function ends(m, f) {
   // the flat-topped store at the north end, a terrace with a rail on it
   m.wall(f, { u0: 46, u1: 50.9, y0: 3.4, top: [[46, 7], [50.9, 7]], look: WHITE, holes: [{ u0: 47.2, u1: 48.65, y0: 5.32, y1: 6.38, style: { split: [0.5], vent: [0.5, 0.5] } }] });
   m.wall(f.across(50.9, 0, 1), { u0: 0, u1: 8, y0: 3.4, top: [[0, 7], [8, 7]], look: WHITE }); m.flat(f, [[46, 0, 7], [50.9, 0, 7], [50.9, -8, 7], [46, -8, 7]], [0, 0, 1], FELT); m.box(f, 46, 50.95, -0.02, 0.05, 6.9, 7.03, DARK, { under: true });
-  rail(m, f, [[46.1, -0.15], [50.75, -0.15], [50.75, -7.9]], 7, 0.94); picnic(m, f, 49.2, -2.5, 7);
+  rail(m, f, decked ? [[50.75, 0], [50.75, -7.9]] : [[46.1, -0.15], [50.75, -0.15], [50.75, -7.9]], 7, 0.94); picnic(m, f, 49.2, -2.5, 7);
 }
 
 
-function quay(m, f) {
+// The steel containers further out on the quay, [x, z, turn, height of its foot, paint]: from 2015 the blue ones past the store (P1137, P1694) and those at the head of the quay, some two high (P234, whose camera is only roughly known, so its places are to a few metres);
+// before that the one pale with rust that P109 shows. The open quay between them is kept clear, as P109 has it: they come and go with the ship.
+const NAVY_BOX = gloss(0x24426e, 'blue', 170), BRIGHT_BOX = gloss(0x2a6a9c, 'blue', 170), WORN_BOX = of('sheet', 0x4a6176), GREY_BOX = gloss(0xc3c8ca, 'white', 170), RUST = of('concrete', 0x6e4a36);
+const SINCE_2015 = [[226.4, -911.6, 0, 4.08, NAVY_BOX], [229.6, -912.6, -0.04, 4.08, BRIGHT_BOX], [228.4, -917.6, -0.02, 4.1, NAVY_BOX], [254, -946.4, -0.3, 4.14, WORN_BOX], [254.1, -946.3, -0.3, 6.74, WORN_BOX], [264, -957, -0.34, 4.14, NAVY_BOX], [264, -957, -0.35, 6.74, BRIGHT_BOX], [259.4, -950, -0.33, 4.14, NAVY_BOX], [259.4, -950.1, -0.33, 6.74, GREY_BOX]], BEFORE = [[229.4, -911, 0.1, 4.08, of('concrete', 0xb9a78c)]];
+function containers(m, f, decked) { for (const [x, z, turn, y, look] of decked ? SINCE_2015 : BEFORE) { const dx = x - f.x, dz = z - f.z; smallContainer(m, f, dx * f.t[0] + dz * f.t[1], dx * f.n[0] + dz * f.n[1], y, { long: 2.99, wide: 2.44, high: 2.58, turn, look, roof: RUST }); } }
+
+function quay(m, f, decked) {
   const U = (s) => 51.2 - s, O = (t) => 2 - t, edge = O(-6), fine = m.level > 1;
   // the little hipped store by the water, blue doors to the harbour
   const a = 27.2, b = 30.4, c = 5.5, d = 7.5, e = 0.3, Y = 5.75, R = 6.95, mid = (c + d) / 2;
@@ -115,8 +155,10 @@ function quay(m, f) {
   // rails along the edge, with gaps for the ladders, the store and the steps
   for (const [s0, s1] of [[58.2, 48.8], [43, 30.6], [20.4, 9.7]]) rail(m, f, [[U(s0), edge], [U(s1), edge]], 3.95);
   rail(m, f, [[U(9.4), O(-5.2)], [U(0.6), O(-5.2)], [U(0.6), O(-8.2)]], 4.0);
-  // steel containers beside the store
-  m.box(f, U(8.1), U(5.8), 0.05, 2, 4, 6.62, BOX); m.box(f, U(0.7), U(-5.35), O(0.85), O(-1.6), 4.2, 7.0, BOX, { back: true });
+  if (!decked) { // steel containers beside the store in 2011
+    m.box(f, U(8.1), U(5.8), 0.05, 2, 4, 6.62, BOX); m.box(f, U(0.7), U(-5.35), O(0.85), O(-1.6), 4.2, 7.0, BOX, { back: true });
+  }
+  containers(m, f, decked);
   if (!fine) return;
   // two flights down the wall: one at the step in the quay by the store, one further along towards the town
   const flight = (s0, y0, s1, y1, t0, t1) => { const n = Math.round((y0 - y1) / (fine ? 0.24 : 0.8)); for (let i = 0; i < n; i++) { const p = U(s0 + ((s1 - s0) * i) / n), q = U(s0 + ((s1 - s0) * (i + 1)) / n), h = y0 - ((y0 - y1) * (i + 1)) / n; m.box(f, Math.min(p, q), Math.max(p, q), O(t0), O(t1), h - 0.45, h, TREAD, { under: true }); } };
@@ -130,9 +172,9 @@ function quay(m, f) {
   for (const [s, t] of [[9.7, -6.1], [73.1, -6.6]]) { m.mesh.lathe({ x: f.at(U(s), O(t) + 0.18, 0)[0], z: f.at(U(s), O(t) + 0.18, 0)[2], sides: 12, rings: [[0.1, 4.33], [0.3, 4.4], [0.38, 4.75], [0.3, 5.1], [0.1, 5.17]], ...RED }); } // lifebuoys in round red cases
   for (const s of [60.4, 53]) m.box(f, U(s) - 0.35, U(s) + 0.35, edge - 0.22, edge - 0.04, 4.35, 4.95, GREY, { under: true, back: true });
   for (const [s, y] of [[5.4, 3.35], [65.2, 2.95]]) m.box(f, U(s) - 0.5, U(s) + 0.5, O(-6), O(-6.75), y - 0.2, y + 0.25, paint(0x4f9cc4), { under: true });
-  picnic(m, f, 24.3, 2.6, 4.2); picnic(m, f, 14.3, 2.2, 4.2);
+  if (!decked) { picnic(m, f, 24.3, 2.6, 3.9); picnic(m, f, 14.3, 2.2, 3.8); }
 }
 
 export const HARBOURSIDE = {
-  112445606: (mesh, level, b, Maker) => { const m = new Maker(mesh, level), { f } = side(at(51.2, 2), at(5.2, 2)); roofs(m, f); front(m, f); ends(m, f); quay(m, f); },
+  112445606: (mesh, level, b, Maker, year = 9999) => { const m = new Maker(mesh, level), { f } = side(at(51.2, 2), at(5.2, 2)), decked = year >= 2015; roofs(m, f, decked); (decked ? deckedFront : front)(m, f); ends(m, f, decked); quay(m, f, decked); },
 };

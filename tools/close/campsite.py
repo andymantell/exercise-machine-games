@@ -94,7 +94,7 @@ def edging():
     m = Model('edging')
     ground = lambda z, x=1919.6: float(np.interp(z, (-6180, -6178, -6176, -6174.5, -6172, -6170), (9.63, 9.29, 8.79, 8.5, 8.2, 7.98))) - (x - 1919.5) * float(np.interp(z, (-6178, -6176), (0.08, 0.2)))  # the laser survey's; it falls away from the drive
     q = random.Random(11); more = []; line = lambda z: 1919.72 + (z + 6178.4) * 0.085
-    def add(z, out, w, h, sunk, sq=None): x = line(z) + out; more.append(('', x, ground(z, x) + h * (0.5 - sunk), z, w, h, sq or q.uniform(0.15, 0.4), q.uniform(-0.3, 0.3)))
+    def add(z, out, w, h, sunk, sq=None): x = line(z) + out; stone = ('', x, ground(z, x) + h * (0.5 - sunk), z, w, h, sq or q.uniform(0.15, 0.4), q.uniform(-0.3, 0.3)); more.extend([stone] * (z > -6178.45))  # none nearer the lane: P722 shows its concrete there
     for z, out, w, h, sunk in ((-6178.75, -0.10, 0.62, 0.42, 0.35), (-6178.3, 0.14, 0.66, 0.5, 0.3), (-6178.12, -0.16, 0.5, 0.44, 0.3), (-6177.55, 0.16, 0.7, 0.55, 0.3), (-6177.3, -0.14, 0.5, 0.36, 0.3), (-6176.85, 0.12, 0.6, 0.5, 0.3), (-6179.1, 0.12, 0.36, 0.24, 0.4), (-6179.35, -0.05, 0.24, 0.16, 0.4)): add(z, out, w, h, sunk)  # what the end by the lane stands on, sunk in the turf
     z = -6176.5
     while z < -6170.6: w = q.uniform(0.3, 0.62); add(z, q.uniform(0.08, 0.3), w, w * q.uniform(0.6, 0.85), q.uniform(0.2, 0.45)); z += w * 0.62  # behind the front ones on the grass, leaning into them, a third sunk: by eye
