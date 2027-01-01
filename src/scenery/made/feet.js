@@ -2,11 +2,13 @@
 import own from './own.gen.js'; // those of places with a file in tools/scenery/own: write new ones there
 import { SEA_WALLS } from './newgrimsby.js';
 import { SILVER_FEET } from './silverstreet.js';
+import { SPRINGFIELD_FEET } from './springfield.js';
 
 // New Grimsby's sea wall stands where the survey draws a slope from the road to the sand: a strip under it, so the sand runs up to its foot.
 const under = (line) => { const edge = (s) => line.map(([x, z], i) => { const a = line[Math.max(0, i - 1)], b = line[Math.min(line.length - 1, i + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]); return [x - (s * (b[1] - a[1])) / L, z + (s * (b[0] - a[0])) / L]; }); return [...edge(-0.1), ...edge(0.5).reverse()]; };
 export const FEET = [
   ...SILVER_FEET, // Silver Street's pavement
+  ...SPRINGFIELD_FEET, // the pavement by the Methodist Church
   ...own.feet,
   ...SEA_WALLS.map((line) => ({ floor: 1.2, ring: under(line) })),
   { floor: 1.3, ring: [[165.5, -720.3], [174.5, -707.4], [169.5, -699.6], [165, -706], [160.5, -717]] }, // the Mermaid's wing and low room
