@@ -487,12 +487,18 @@ export function rollerShutter(m, f, { u0, u1, y0, y1, o = 0, look = ROLLED, slat
   m.box(f, u0, u1, b - 0.01, b + 0.03, y0, y0 + 0.09, { ...look, color: t.map((v) => v * 0.9) }, { under: true }); for (const u of [u0, u1 - 0.07]) m.box(f, u, u + 0.07, b - 0.02, b + 0.045, y0, y1, { ...look, color: t.map((v) => v * 1.08) });
 }
 
-const UPOVER = gloss(0xe6e8e6), HANDLE = gloss(0x24262a, 'black');
+const PANE = gloss(0x232c36, 'black', 30), UPOVER = gloss(0xe6e8e6), HANDLE = gloss(0x24262a, 'black');
 // A garage's up-and-over door: one sheet pressed in level ribs, its lock and handle low in the middle. u0..u1, y0..y1: the opening; o: the wall's face, `deep` in front of the door.
 export function upAndOver(m, f, { u0, u1, y0, y1, o = 0, deep = 0.1, look = UPOVER, ribs = 9 }) {
   const b = o - deep, n = m.level > 2 ? ribs : 1, h = (y1 - y0 - 0.1) / n; m.flat(f, [[u0, b, y0], [u1, b, y0], [u1, b, y1], [u0, b, y1]], [0, 1, 0], look); if (m.level < 2) return;
   if (m.level > 2) for (let i = 0; i < n; i++) block(m, f, u0 + 0.07, u1 - 0.07, b, b + 0.014, y0 + 0.05 + i * h + 0.014, y0 + 0.05 + (i + 1) * h - 0.014, look, { c: 0.012 });
   for (const u of [u0, u1 - 0.05]) m.box(f, u, u + 0.05, b, b + 0.03, y0, y1, look); m.box(f, (u0 + u1) / 2 - 0.05, (u0 + u1) / 2 + 0.05, b + 0.014, b + 0.05, y0 + (y1 - y0) * 0.38, y0 + (y1 - y0) * 0.38 + 0.035, HANDLE, { under: true });
+}
+
+// A fire station's or workshop's door of broad level panels that slides up under the roof, a row of small dark lights with round corners in one of them (P510). u0..u1, y0..y1: its leaf, which may run on behind the piers; o: the wall's face, `deep` in front of it; lights: [[u0, u1], ...] at y0 `sill` to `head`.
+export function sectionalDoor(m, f, { u0, u1, y0, y1, o = 0, deep = 0.4, look = UPOVER, panel = 0.5, lights = [], sill = 0, head = 0 }) {
+  const b = o - deep, n = m.level > 2 ? Math.round((y1 - y0) / panel) : 1, h = (y1 - y0) / n, t = look.color; for (let i = 0; i < n; i++) { const y = y0 + i * h; m.flat(f, [[u0, b, y + (n > 1 ? 0.012 : 0)], [u1, b, y + (n > 1 ? 0.012 : 0)], [u1, b, y + h], [u0, b, y + h]], [0, 1, 0], look); if (n > 1) { m.flat(f, [[u0, b - 0.01, y], [u1, b - 0.01, y], [u1, b, y + 0.012], [u0, b, y + 0.012]], [0, 1, 0], { ...look, color: t.map((v) => v * 0.55) }); for (const k of [0.33, 0.66]) m.flat(f, [[u0, b + 0.002, y + h * k], [u1, b + 0.002, y + h * k], [u1, b + 0.002, y + h * k + 0.008], [u0, b + 0.002, y + h * k + 0.008]], [0, 1, 0], { ...look, color: t.map((v) => v * 0.86) }); } }
+  if (m.level > 0.5) for (const [a, c] of lights) { const r = 0.07, s = m.level > 2 ? 4 : 1, ring = (g, d) => [[c - r, head - r, 0], [a + r, head - r, 1], [a + r, sill + r, 2], [c - r, sill + r, 3]].flatMap(([u, y, q]) => Array.from({ length: s + 1 }, (_, i) => { const w = ((q + i / s) * Math.PI) / 2; return [u + (r + g) * Math.cos(w), b + d, y + (r + g) * Math.sin(w)]; })); if (m.level > 2) m.flat(f, ring(0.025, 0.008), [0, 1, 0], HANDLE); m.flat(f, ring(0, 0.012), [0, 1, 0], PANE); }
 }
 
 // A shop's bay with a broad front and two slanting ends, white posts, panes in thin bars and a flat roof that stands out over it (P1691). u0..u1: where it meets the wall; it stands `deep` out, its ends slant over
@@ -756,4 +762,14 @@ export function framedScreen(m, f, o, { u0, u1, y0, y1, posts = [], low = 0.3, d
     if (door) { B(a, a + e, y0 + 0.05, y1 - w, 0.035); B(b - e, b, y0 + 0.05, y1 - w, 0.035); } m.window(f, o - 0.02, { u0: a + e, u1: b - e, y0: y0 + Math.max(0.05, h + 0.02), y1: y1 - w, style: 'one', make: 'casement', frame: 0.03, paint: look, ajar: false, curtains: false, seed: seed + i * 1.7 });
     if (door && m.level > 2) { const u = a + e / 2 + 0.01, S = gloss(0xb5b9bb, 'grey', 90); m.mesh.bar(f.at(u, o + 0.035, y0 + 1.02), f.at(u, o + 0.085, y0 + 1.02), 0.01, S, 6); m.mesh.bar(f.at(u, o + 0.085, y0 + 1.02), f.at(u + 0.12, o + 0.085, y0 + 1.02), 0.01, S, 6); }
   }
+}
+
+const GABLE_TIMBER = gloss(0x5f3527, 'varnish');
+// A gable glazed from a low sill up to its rafters between stained timbers (the house at Halangy Point, P1703): f looks out of it, its glass at o. mid: its middle; half: to its eaves; sill, eave, peak: heights, the eave's at half out; posts: u of the stout uprights, bars: of the thin ones; rails: heights of the cross rails; rafter: how deep the boards up its edges are; stem: [u0, u1, y0, y1] of a white pier that stands in it; door: [u0, u1, y0, y1] of a door's frame.
+export function timberGable(m, f, { mid, half, o = 0, sill, eave, peak, posts = [], bars = [], rails = [], rafter = 0.3, out = 0.12, stem, door, wood = GABLE_TIMBER, pier = of('render', 0xf0efe9), seed = 41 }) {
+  const top = (u) => peak - ((peak - eave) * Math.abs(u - mid)) / half, a = mid - half, b = mid + half, B = (u0, u1, y0, y1, d = 0.06, look = wood) => m.box(f, u0, u1, o - 0.05, o + d, y0, y1, look, { under: true });
+  glazing(m, f, o, { u0: a, u1: b, y0: sill, top: [[a, eave], [mid, peak], [b, eave]], at: bars, rails, look: wood, w: 0.1, seed });
+  for (const [u, v] of [[a, mid], [b, mid]]) { const L = [[u, top(u)], [v, top(v)]], r = rafter; m.flat(f, [[L[0][0], o + out, L[0][1] - r], [L[1][0], o + out, L[1][1] - r], [L[1][0], o + out, L[1][1]], [L[0][0], o + out, L[0][1]]], [0, 1, 0], { ...wood, whole: true }); m.flat(f, [[L[0][0], o + out, L[0][1] - r], [L[1][0], o + out, L[1][1] - r], [L[1][0], o - 0.05, L[1][1] - r], [L[0][0], o - 0.05, L[0][1] - r]], [0, 0, -1], wood); }
+  if (m.level > 0.5) for (const u of posts) B(u - 0.1, u + 0.1, sill, top(u) - rafter * 0.5, 0.08); if (stem) B(stem[0], stem[1], stem[2], stem[3], 0.1, pier);
+  if (door && m.level > 1) { const [p, q, r, s] = door; for (const [x, y] of [[p, p + 0.1], [q - 0.1, q]]) B(x, y, r, s, 0.07); B(p, q, s - 0.1, s, 0.07); B(p, q, r, r + 0.18, 0.07); }
 }
