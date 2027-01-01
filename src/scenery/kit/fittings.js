@@ -500,3 +500,18 @@ export function paintedArrow(m, f, u, o, y, long, high, { notch = 0, look = glos
 export function gasBottle(m, f, u, o, y, { r = 0.19, high = 0.62, look = gloss(0xa9b6bb) } = {}) {
   if (m.level < 1) return; const [x, , z] = f.at(u, o, 0), s = m.level > 2 ? 18 : 8; m.mesh.lathe({ x, z, sides: s, rings: [[r * 0.92, y], [r, y + 0.04], [r, y + high * 0.76], [r * 0.82, y + high * 0.9], [r * 0.4, y + high * 0.98], [0.02, y + high]], ...look }); if (m.level > 1) m.mesh.lathe({ x, z, sides: s, rings: [[r * 0.55, y + high * 0.94], [r * 0.5, y + high + 0.13], [r * 0.44, y + high + 0.13]], ...look });
 }
+
+// A hayrack basket on a wall: a long half round of iron hoops lined with coir, u0 to u1, its rim at y (P1163).
+export function hayrackBasket(m, f, u0, u1, y, { deep = 0.2, high = 0.2, iron = of('concrete', 0x2e2b29), coir = [0x6b4a35, 0x5d402e, 0x775440] } = {}) {
+  if (m.level < 2) return; const n = 5, P = (u, i, k = 1) => { const t = (i / n) * (Math.PI / 2); return [u, Math.cos(t) * deep * k, y - Math.sin(t) * high * k]; }, bays = Math.max(3, Math.round((u1 - u0) / 0.09));
+  for (let j = 0; j < bays; j++) { const a = u0 + ((u1 - u0) * j) / bays, b = u0 + ((u1 - u0) * (j + 1)) / bays, look = of('concrete', coir[j % coir.length]); for (let i = 0; i < n; i++) { const t = ((i + 0.5) / n) * (Math.PI / 2); m.flat(f, [P(a, i, 0.9), P(b, i, 0.9), P(b, i + 1, 0.9), P(a, i + 1, 0.9)], [0, Math.cos(t), -Math.sin(t)], look); } if (m.level > 2) for (let i = 0; i < n; i++) m.mesh.bar(f.at(...P(a, i)), f.at(...P(a, i + 1)), 0.005, iron, 4); }
+  for (const [u, s] of [[u0, -1], [u1, 1]]) m.flat(f, [[u, 0, y], ...[0, 1, 2, 3, 4, 5].map((i) => P(u, i, 0.9))], [s, 0, 0], of('concrete', coir[1]));
+  m.flat(f, [[u0, 0, y - 0.03], [u1, 0, y - 0.03], [u1, deep * 0.9, y - 0.03], [u0, deep * 0.9, y - 0.03]], [0, 0, 1], of('concrete', 0x3b2f27)); for (const [p, q] of [[[u0, deep, y], [u1, deep, y]], [[u0, 0, y], [u0, deep, y]], [[u1, 0, y], [u1, deep, y]]]) m.mesh.bar(f.at(...p), f.at(...q), 0.009, iron, 4);
+}
+
+// A trough for plants standing against a wall: open at its top, earth in it, its sides leaning out a little as they rise (P1163). Its back stands at o.
+export function plantTrough(m, f, { u0, u1, o = 0.02, deep = 0.26, y0, y1, look = of('concrete', 0x8c4f3a), lean = 0.03, rim = 0.02 }) {
+  if (m.level < 2) return; const p = o + deep, t = y1 - 0.035, k = lean, V = { a: [u0 + k, o, y0], b: [u1 - k, o, y0], c: [u1 - k, p - k, y0], d: [u0 + k, p - k, y0], A: [u0, o, y1], B: [u1, o, y1], C: [u1, p, y1], D: [u0, p, y1] };
+  m.flat(f, [V.d, V.c, V.C, V.D], [0, 1, -0.1], look); m.flat(f, [V.a, V.d, V.D, V.A], [-1, 0, 0], look); m.flat(f, [V.b, V.c, V.C, V.B], [1, 0, 0], look); m.flat(f, [[u0, o, t], [u1, o, t], [u1, p, t], [u0, p, t]], [0, 0, 1], of('concrete', 0x3a3029));
+  for (const [a, b, c, d] of [[u0 - rim, u1 + rim, p - 0.015, p + rim], [u0 - rim, u0 + 0.02, o, p], [u1 - 0.02, u1 + rim, o, p]]) m.box(f, a, b, c, d, y1 - 0.05, y1 + 0.008, look, { under: true, back: true });
+}

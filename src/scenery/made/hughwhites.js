@@ -1,5 +1,5 @@
 // Two white houses on the north side of Hugh Street, Hugh Town, across from the granite terrace: one with two dormers that break through its eaves and a flat-roofed back to the harbour (OpenStreetMap 992434326), and a plain one of three windows near the Parade (992434301).
-// Streets sides from P1134 and P189, where both are seen aslant, so places along them are good to about 0.3 m; the back of the first from P24, from the air over the harbour; roofs from P92 and the laser survey. Heights are above mean sea level.
+// Streets sides from P1134 and P189, where both are seen aslant, so places along them are good to about 0.3 m; the back of the first from P24, from the air over the harbour; roofs from P92 and the laser survey. The second stands in line with the corner shop (iosshop.js) and was set again from P1134 with it. Heights are above mean sea level.
 // D, E: u along each front from left to right, o out to the street. Judged: the first house's lower left window, and the back of the second.
 
 import { LAYER } from '../textures.js';
@@ -13,10 +13,10 @@ import { turnedPot } from '../kit/chimneys.js';
 import { hippedRoof } from '../kit/roofs.js';
 import { roughJambs } from '../kit/walls.js';
 
-const WHITE = of('render', 0xdcdcd8), PAINT = gloss(0xe9eae8), SLATE = paint(0x4d5155, LAYER.slate), GREY = paint(0x6b6e6e, LAYER.slate), BLACK = gloss(0x1a1b1d, 'black'), BROWN = gloss(0x2f2622, 'brown'), SILL = of('concrete', 0x77736b), MOSS = of('concrete', 0x6a6248), FELT = of('concrete', 0x6d7072), TAN = gloss(0xa99f86, 'cream'), SLAT = gloss(0x3c3936, 'black'), RUST = of('concrete', 0x5a463d), DARK = of('render', 0x15171a), STONE = paint(0x8a8172, LAYER.squared), CLAY = gloss(0x8f4a35, 'red', 200), FOOT = 2.6;
+const WHITE = of('render', 0xdcdcd8), PAINT = gloss(0xe9eae8), SLATE = paint(0x4d5155, LAYER.slate), GREY = paint(0x6b6e6e, LAYER.slate), BLACK = gloss(0x1a1b1d, 'black'), BROWN = gloss(0x2f2622, 'brown'), SILL = of('concrete', 0x77736b), MOSS = of('concrete', 0x6a6248), FELT = of('concrete', 0x6d7072), TAN = gloss(0xa99f86, 'cream'), SLAT = gloss(0x3c3936, 'black'), RUST = of('concrete', 0x5a463d), DARK = of('render', 0x15171a), STONE = paint(0x8a8172, LAYER.squared), CLAY = gloss(0x8f4a35, 'red', 200), FOOT = 2.6, NIGHT = paint(0x484a4c, LAYER.slate);
 const SLATES = [0x4d5155, 0x565a5d, 0x45494d, 0x5e6060], GROWTH = [0x6f6a50, 0x7d7a62], GROWN = lichen({ ridge: 0.3, all: 0.15 });
 const CLAYGREY = of('concrete', 0x77736a);
-const D = between([232.3, -572.3], [241.2, -565.0]), E = between([251.1, -554.7], [258.8, -547.3]);
+const D = between([232.3, -572.3], [241.2, -565.0]), E = between([252.59, -554.39], [260.25, -545.94]);
 
 // Walls of a plain block between u0 and u1, back to front o0 to o1, those asked for, and nothing on top.
 function walls(m, f, u0, u1, o0, o1, y0, y1, look, { rear = [], left = [], right = [], sides = 'blr' } = {}) {
@@ -57,18 +57,18 @@ function dormered(m) {
 }
 
 function plain(m) {
-  const { f, long: L } = E, eave = 7.72, back = -5.5, top = 9.95, mid = -2.85, fine = m.level > 1, hole = (c, w, y0, y1, more) => ({ u0: c - w / 2, u1: c + w / 2, y0, y1, style: { split: [], grid: [1, 2] }, make: 'sash', ajar: false, deep: 0.2, sill: false, paint: BROWN, ...more });
-  const holes = [hole(2.8, 0.82, 6.3, 7.58), hole(5.3, 0.82, 6.3, 7.58), hole(7.9, 0.82, 6.3, 7.58), hole(2.7, 0.82, 3.98, 5.32), hole(7.8, 0.82, 3.98, 5.32), { u0: 4.85, u1: 5.68, y0: 3.3, y1: 5.32, style: 'door', leaf: 'panel', paint: BROWN, sill: false, deep: 0.22, step: false }];
+  const { f, long: L } = E, eave = 7.85, back = -5.5, top = 10.0, mid = -2.85, fine = m.level > 1, hole = (c, w, y0, y1, more) => ({ u0: c - w / 2, u1: c + w / 2, y0, y1, style: { split: [], grid: [1, 2] }, make: 'sash', ajar: false, deep: 0.2, sill: false, paint: BROWN, ...more });
+  const holes = [hole(2.87, 0.85, 6.45, 7.72), hole(5.68, 0.85, 6.45, 7.72), hole(8.39, 0.85, 6.45, 7.72), hole(2.87, 0.9, 4.06, 5.4), hole(8.37, 0.9, 4.06, 5.4), { u0: 5.25, u1: 6.09, y0: 3.3, y1: 5.4, style: 'door', leaf: 'panel', paint: BROWN, sill: false, deep: 0.22, step: false }];
   m.wall(f, { u0: 0, u1: L, y0: FOOT, top: [[0, eave], [L, eave]], look: WHITE, holes }); m.wall(f.back(0, back), { u0: -L, u1: 0, y0: FOOT, top: [[-L, eave], [0, eave]], look: WHITE, holes: [{ u0: -3.4, u1: -2.5, y0: 6.3, y1: 7.4, style: { split: [], grid: [2, 2] }, make: 'sash', deep: 0.1 }] });
   for (const [u, w] of [[0, -1], [L, 1]]) { const g = f.across(u, 0, w), s = w < 0 ? 1 : -1, line = [[s * back, eave], [s * mid, top - 0.03], [0, eave]].sort((p, q) => p[0] - q[0]); m.wall(g, { u0: line[0][0], u1: line[2][0], y0: FOOT, top: line, look: WHITE }); }
-  m.roof(f, { u0: -0.05, u1: L + 0.05, mid, ridge: top, front: [0, eave], back: [back, eave], cover: GREY, eaves: 0.14, spout: PAINT, gutter: true, tiles: CLAYGREY });
-  if (fine) { for (const h of holes) if (h.make) m.box(f, h.u0 - 0.1, h.u1 + 0.1, -0.15, 0.09, h.y0 - 0.07, h.y0, SILL, { under: true }); m.box(f, 4.8, 5.73, -0.2, 0.1, FOOT, 3.3, SILL); m.box(f, 0, L, 0, 0.05, eave - 0.14, eave, PAINT, { under: true }); m.skylight(f, { u0: 6.2, u1: 6.9, mid, ridge: top, o: 0, y: eave, from: 0.35, to: 0.65 }); }
+  m.roof(f, { u0: -0.05, u1: L + 0.05, mid, ridge: top, front: [0, eave], back: [back, eave], cover: NIGHT, eaves: 0.14, spout: PAINT, gutter: true, tiles: CLAYGREY });
+  if (fine) { for (const h of holes) if (h.make) m.box(f, h.u0 - 0.1, h.u1 + 0.1, -0.15, 0.09, h.y0 - 0.07, h.y0, SILL, { under: true }); m.box(f, 5.2, 6.14, -0.2, 0.1, FOOT, 3.3, SILL); m.box(f, 0, L, 0, 0.05, eave - 0.14, eave, PAINT, { under: true }); m.skylight(f, { u0: 6.2, u1: 6.9, mid, ridge: top, o: 0, y: eave, from: 0.35, to: 0.65 }); }
   // the stone stack at the far end: a slab, a tall ringed pot with a cap and two short ones
   m.box(f, 0.02, 0.72, mid - 0.62, mid + 0.62, 9.0, 11.2, STONE, { back: true }); m.box(f, -0.08, 0.82, mid - 0.72, mid + 0.72, 11.2, 11.3, SILL, { back: true, under: true }); m.box(f, 0.05, 0.69, mid - 0.58, mid + 0.58, 11.3, 11.38, SILL, { back: true });
   turnedPot(m, f, 0.37, mid + 0.36, [[0.15, 11.36], [0.14, 11.42], [0.12, 11.5], [0.11, 11.86], [0.13, 11.88], [0.13, 11.92], [0.11, 11.94], [0.16, 12.0], [0.17, 12.06], [0.1, 12.14], [0.01, 12.17]], CLAY); for (const o of [-0.05, -0.4]) turnedPot(m, f, 0.37, mid + o, [[0.13, 11.36], [0.12, 11.58], [0.13, 11.6], [0.01, 11.56]], CLAY);
   // behind it: a low slated part, and a long felted one down the side, white
-  walls(m, f, 4.7, L, -8.7, back, FOOT, 7.6, WHITE, { rear: [{ u0: 5.6, u1: 6.8, y0: 5.9, y1: 6.9, style: 'pair' }] }); m.flat(f, [[4.6, -8.85, 7.58], [L + 0.05, -8.85, 7.58], [L + 0.05, back, 8.5], [4.6, back, 8.5]], [0, 0, 1], GREY); for (const [u, s] of [[4.7, -1], [L, 1]]) m.flat(f, [[u, -8.7, 7.6], [u, back, 7.6], [u, back, 8.5]], [s, 0, 0], WHITE); m.flat(f, [[4.7, back, eave - 0.2], [L, back, eave - 0.2], [L, back, 8.5], [4.7, back, 8.5]], [0, 1, 0], WHITE); m.flat(f, [[4.6, back + 0.02, 8.5], [L + 0.05, back + 0.02, 8.5], [L + 0.05, back + 0.02, 8.42], [4.6, back + 0.02, 8.42]], [0, 1, 0], GREY);
-  walls(m, f, 7.8, L, -17.3, -8.7, FOOT, 6.0, WHITE, { rear: [{ u0: 8.7, u1: 9.8, y0: 4.2, y1: 5.3, style: 'pair' }], left: [[-15.8, -14.6], [-12.4, -11.2]].map(([a, b]) => ({ u0: a, u1: b, y0: 4.2, y1: 5.3, style: 'pair' })) }); lid(m, f, 7.8, L, -17.3, -8.7, 6.05, FELT);
+  walls(m, f, 4.7, L, -8.7, back, FOOT, 7.6, WHITE, { rear: [{ u0: 5.6, u1: 6.8, y0: 5.9, y1: 6.9, style: 'pair' }] }); m.flat(f, [[4.6, -8.85, 7.58], [L + 0.05, -8.85, 7.58], [L + 0.05, back, 8.5], [4.6, back, 8.5]], [0, 0, 1], NIGHT); for (const [u, s] of [[4.7, -1], [L, 1]]) m.flat(f, [[u, -8.7, 7.6], [u, back, 7.6], [u, back, 8.5]], [s, 0, 0], WHITE); m.flat(f, [[4.7, back, eave - 0.2], [L, back, eave - 0.2], [L, back, 8.5], [4.7, back, 8.5]], [0, 1, 0], WHITE); m.flat(f, [[4.6, back + 0.02, 8.5], [L + 0.05, back + 0.02, 8.5], [L + 0.05, back + 0.02, 8.42], [4.6, back + 0.02, 8.42]], [0, 1, 0], GREY);
+  walls(m, f, 8.6, L, -17.3, -8.7, FOOT, 6.0, WHITE, { rear: [{ u0: 8.7, u1: 9.8, y0: 4.2, y1: 5.3, style: 'pair' }], left: [[-15.8, -14.6], [-12.4, -11.2]].map(([a, b]) => ({ u0: a, u1: b, y0: 4.2, y1: 5.3, style: 'pair' })) }); lid(m, f, 8.6, L, -17.3, -8.7, 6.05, of('concrete', 0x3a3f45));
 }
 
 export const HUGH_WHITES = { 992434326: built(dormered, (m) => farPavement(m, T, 5, 15)), 992434301: built(plain, (m) => farPavement(m, T, 0, 5, 0.3)) };

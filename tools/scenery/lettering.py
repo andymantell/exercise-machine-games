@@ -20,6 +20,9 @@ from shapely.ops import unary_union
 
 # name: text, package, weight, stretch across, extra space between letters, extra between words (shares of a capital), what is added to every stroke
 SIGNS = {
+    "ios i": ("I", "tinos", 700, 1.0, 0, 0, 0.0),  # thick grey letters stood on the slab over a shop's door, and painted on its board (P1134, P1124), as are the next two
+    "ios o": ("O", "tinos", 700, 1.0, 0, 0, 0.0),
+    "ios s": ("S", "tinos", 700, 1.0, 0, 0, 0.0),
     "way coastal": ("COASTAL", "barlow-condensed", 600, 1.12, 0.1, 0, 0.0),  # black, painted by hand on a white board by the boat sheds at Porthloo (P1699), as is the next
     "way path": ("PATH", "barlow-condensed", 600, 1.0, 0.1, 0, 0.0),
     "art": ("ART", "arimo", 700, 1.0, 0.04, 0, 0.0),  # black on a small white board by Porthloo Studios (P1656)

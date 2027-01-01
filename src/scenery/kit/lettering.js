@@ -11,6 +11,14 @@ export function lettering(m, f, name, { mid, o, y, high, wide, look = LOOK.white
   for (let i = 0; i < t.length; i += 6) m.flat(f, [0, 2, 4].map((k) => [u + t[i + k] * sx, o + t[i + k + 1] * sy * lean, y + t[i + k + 1] * sy]), [0, 1, -lean], look);
 }
 
+// A cut-out letter or word that stands on its own, `deep` thick (the grey I, O and S over the shop on Hugh Street, P1134): its face at o, its edges running back from it. The rest as `lettering` has it.
+export function solidLettering(m, f, name, { mid, o, y, high, wide, deep = 0.06, look = LOOK.white }) {
+  lettering(m, f, name, { mid, o, y, high, wide, look }); if (m.level < 3) return;
+  const [w, t] = LETTERS[name], sy = high / 1000, sx = wide ? wide / w : sy, u = mid - (w * sx) / 2, edges = new Map(), dim = { ...look, color: look.color.map((v) => v * 0.8) };
+  for (let i = 0; i < t.length; i += 6) { const p = [0, 2, 4].map((k) => [t[i + k], t[i + k + 1]]); if ((p[1][0] - p[0][0]) * (p[2][1] - p[0][1]) < (p[2][0] - p[0][0]) * (p[1][1] - p[0][1])) p.reverse(); for (let k = 0; k < 3; k++) { const a = p[k], b = p[(k + 1) % 3]; if (!edges.delete(`${b}|${a}`)) edges.set(`${a}|${b}`, [a, b]); } }
+  for (const [a, b] of edges.values()) { const P = ([x, z], d) => [u + x * sx, d, y + z * sy]; m.flat(f, [P(a, o), P(b, o), P(b, o - deep), P(a, o - deep)], [(b[1] - a[1]) * sy, 0, -(b[0] - a[0]) * sx], dim); }
+}
+
 const BUNTING = { white: 0xe8e5dc, navy: 0x2a2f66, red: 0xd2434a, gold: 0xc79a3c }, FLAT = { white: 0xf4f5f4, navy: 0x14265c, red: 0xd5202f, gold: 0xd5202f };
 // The flag of the lifeboats: white, a red cross edged with navy, R N L I in its quarters, a crown over an anchor at its middle (P975). P(s, t, k) says where a place of its cloth is in the world: s from the hoist, t up, k off it
 // towards the one who reads it. print: as it stands small on their signs, without the crown. Both its faces are drawn if `both`.

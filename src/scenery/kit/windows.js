@@ -470,6 +470,14 @@ export function shopGoods(m, f, o, { hang, sill, tones = BEADS, seed = 1 }) {
   if (sill) { const [a, b, y, tall] = sill; for (let u = a + 0.03, i = 0; u < b - 0.06; i++) { const w = 0.05 + 0.1 * chance(seed + i * 4.3), h = tall * (0.3 + 0.7 * chance(seed + i * 2.9)), z = Math.min(b, u + w); if (chance(seed + i * 1.7) < 0.75) block(m, f, u, z, o - 0.012, o + 0.012, y, y + h, pick(seed + i * 6.1), { c: 0.006 }); u = z + 0.02 + 0.05 * chance(seed + i); } }
 }
 
+// A T-shirt spread out in a shop's window, `wide` from sleeve to sleeve, its collar at y, before the dark glass at o (P1124); print: the colour of what is printed on its chest.
+export function shownShirt(m, f, u, o, y, hex, { wide = 0.72, print = null } = {}) {
+  if (m.level < 2) return; const k = wide / 0.72, cloth = of('render', hex), P = (list, d = 0) => list.map(([a, b]) => [u + a * k, o + d, y + b * k]);
+  m.flat(f, P([[-0.21, -0.68], [0.21, -0.68], [0.2, -0.2], [-0.2, -0.2]]), [0, 1, 0], cloth); m.flat(f, P([[-0.2, -0.2], [0.2, -0.2], [0.2, -0.02], [0.08, 0], [0, -0.05], [-0.08, 0], [-0.2, -0.02]]), [0, 1, 0], { ...cloth, whole: true });
+  for (const s of [-1, 1]) { const q = [[0.2, -0.02], [0.36, -0.2], [0.27, -0.29], [0.2, -0.2]].map(([a, b]) => [a * s, b]); m.flat(f, P(q), [0, 1, 0], { ...cloth, color: cloth.color.map((v) => v * 0.88) }); }
+  if (print !== null) m.flat(f, P([[-0.1, -0.34], [0.1, -0.34], [0.1, -0.16], [-0.1, -0.16]], 0.004), [0, 1, 0], of('render', print));
+}
+
 const ROLLED = gloss(0x7b868b, 'grey', 150);
 // A steel roller shutter, down: curved slats one over another between two guides, a heavier bar at its foot. u0..u1, y0..y1: the opening; o: the wall's face, the slats a little behind it.
 export function rollerShutter(m, f, { u0, u1, y0, y1, o = 0, look = ROLLED, slat = 0.095, deep = 0.1 }) {
