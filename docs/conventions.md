@@ -28,6 +28,7 @@ Read this before adding to the game. Each part starts as a placeholder that keep
 |---|---|---|
 | `src/scilly/` | land, seabed, tide heights, navigation marks | `createGeography(ctx)`, documented in `index.js`; the data is in `scilly-map.md` |
 | `src/scenery/` | buildings, quays, walls, plants | `createScenery(ctx, geography)`, documented in `index.js` |
+| `src/scenery/animals.js` | cows, horses, seals | `docs/animals.md`; when the rocks' shapes change, `tools/animals/surface.cjs` and `places.py` are run again, or seals hang in the air |
 | `src/sea/` | sea, sky, light, weather, what the water does to a hull | "The sea" below |
 | `src/boats/gigs/`, `ferries/`, `scillonians/` | the catalogue, one list per fleet; models in `public/models/<fleet>/` | "Boats" below |
 | `src/race/` | rowing, the cox, opponents, courses, results, the views from the gig | |

@@ -210,6 +210,14 @@ buildings. This table is written from it by `tools/photomap/report.mjs`, not by 
 | Lighthouses, daymark and the empty islands | Out of the way | 11 of 21 | 1 |  |
 <!-- /photo map -->
 
+## Cows, horses and seals
+
+What is known and judged: [animals.md](animals.md).
+
+- [ ] The cattle on any of the islands, with the field they are in: which fields, how many, and what colours. Most helpful: Tresco's herd, St Agnes' young cattle, Salakee's two house cows.
+- [ ] The horses at St Mary's Riding Centre, and the fields they use.
+- [ ] Seals on their rocks, from a boat trip: which rock, and how far up it they lie.
+
 ## Buoys and beacons
 
 | | No. | Wanted | What the game does until then |
