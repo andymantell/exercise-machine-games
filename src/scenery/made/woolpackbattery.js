@@ -65,7 +65,7 @@ function door(m) {
 
 const GREEN = [0x64803a, 0x748c3e, 0x52702e, 0x8a9a55].map((c) => of('render', c)), DRY = [0xa59a62, 0xb8ab74, 0x8d8a50].map((c) => of('render', c));
 function grown(m) {
-  if (m.level > 0.5) for (const [u, o, r, h] of [[13.3, -3.3, 0.9, 3.0], [14.2, -3.6, 0.7, 2.3], [12.5, -3.7, 0.8, 2.2]]) { const [x, , z] = S.at(u, o, 0); leafMound(m, [x, z, 9.6], r, h, { looks: GREEN, many: 500, size: 0.08, loose: 1.6, afar: [of('render', 0x5f7a38)], seed: Math.round(u * 3) }); } // the bushes outside, seen through the third opening
+  if (m.level > 0.5) for (const [u, o, r, h] of [[14.7, -3.1, 0.8, 3.05], [15.7, -3.5, 0.8, 2.6], [13.8, -3.6, 0.8, 2.3]]) { const [x, , z] = S.at(u, o, 0); leafMound(m, [x, z, 9.6], r, h, { looks: GREEN, many: 500, size: 0.08, loose: 1.6, afar: [of('render', 0x5f7a38)], seed: Math.round(u * 3) }); } // the bushes outside, seen through the third opening
   if (m.level < 2) return;
   sward(m, N, { ring: [[2.5, -0.1], [3.4, -0.1], [3.4, -0.5], [2.5, -0.5]], floor: (u) => (u < 2.83 ? 15.17 : 15.33), many: 300, high: [0.06, 0.2], wide: 0.005, fine: true, looks: [...DRY, ...GREEN], seed: 3 });
   sward(m, N, { ring: [[2.6, -0.1], [3.1, 0.9], [4.6, 1.1], [7, 0.9], [7, 0.45], [4.2, 0.06], [3.2, 0.06], [2.9, -0.3]], floor: () => 12.72, many: 520, high: [0.1, 0.34], wide: 0.008, fine: true, looks: GREEN, seed: 6 });
