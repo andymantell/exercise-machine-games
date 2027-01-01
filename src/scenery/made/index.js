@@ -135,6 +135,8 @@ import { ROCKY_HILL } from './rockyhill.js';
 import { GARDEN_HOUSE } from './gardenhouse.js';
 import { STEVAL } from './steval.js';
 import { SUNNYSIDE } from './sunnyside.js';
+import { PORTHCRESSA_GLASS } from './porthcressaglass.js';
+import { PORTHCRESSA_FLATS } from './porthcressaflats.js';
 import { NEW_INN } from './newinn.js';
 import { COBBLERS } from './cobblers.js';
 import { PORTHCRESSA_BEACH } from './porthcressabeach.js';
@@ -282,6 +284,8 @@ export const MADE = {
   ...LEUMEAH,
   ...SANTAMANA,
   ...PORTHMELLON_LANE,
+  ...PORTHCRESSA_GLASS,
+  ...PORTHCRESSA_FLATS,
   ...NEW_INN,
   ...COBBLERS,
   ...GIG_SHED,

@@ -96,6 +96,14 @@ export function herringbone(m, f, u0, u1, o0, o1, y, { unit = 0.11, tones = [0x8
   for (let i = -1; i < n; i++) for (let j = -1; j < k; j++) { const s = (((i - j) % 4) + 4) % 4; if (s !== 0 && s !== 3) continue; const a = Math.max(u0, u0 + i * unit) + g, b = Math.min(u1, u0 + (i + (s ? 1 : 2)) * unit) - g, p = Math.max(o0, o0 + j * unit) + g, q = Math.min(o1, o0 + (j + (s ? 2 : 1)) * unit) - g; if (b - a < 0.02 || q - p < 0.02 || bare((a + b) / 2, (p + q) / 2)) continue; const c = chance(i * 3.3 + j * 7.7), e = 0.006 + 0.003 * chance(i * 5.1 + j), l = K[Math.floor(c * K.length)], t = 0.9 + 0.2 * chance(i + j * 2.3); m.flat(f, [[a, p, Y(a, p) + e], [b, p, Y(b, p) + e], [b, q, Y(b, q) + e], [a, q, Y(a, q) + e]], [0, 0, 1], { ...l, color: l.color.map((v) => v * t) }); }
 }
 
+const DARKBRICK = [0x655850, 0x6f5e55, 0x5b4f49, 0x776960, 0x6a6058].map((h) => of('concrete', h));
+// A path of brick paving along places [u, o, y], `wide` across: each brick to itself close to, one ribbon from further off.
+export function brickWalk(m, f, line, wide, tones = DARKBRICK) {
+  const at = line.map((p, i) => { const a = line[Math.max(0, i - 1)], b = line[Math.min(line.length - 1, i + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [-(b[1] - a[1]) / L, (b[0] - a[0]) / L]; return (t, up = 0) => [p[0] + n[0] * t, p[1] + n[1] * t, p[2] + up]; }), bed = of('concrete', 0x4f443c), h = wide / 2;
+  for (let i = 1; i < line.length; i++) { const P = at[i - 1], Q = at[i], mix = (t, k, up) => P(t, up).map((v, j) => v + (Q(t, up)[j] - v) * k); m.flat(f, [P(-h), P(h), Q(h), Q(-h)], [0, 0, 1], m.level > 2 ? bed : tones[1]); for (const s of [-1, 1]) m.flat(f, [P(s * h), Q(s * h), Q(s * h, -0.3), P(s * h, -0.3)], [Q(s)[0] - Q(0)[0], Q(s)[1] - Q(0)[1], 0], bed); if (m.level < 3) continue;
+    const L = Math.hypot(line[i][0] - line[i - 1][0], line[i][1] - line[i - 1][1]), n = Math.max(1, Math.round(L / 0.215)), c = Math.round(wide / 0.11), W = wide / c; for (let j = 0; j < n; j++) for (let k = 0; k < c; k++) { const a = -h + W * k + 0.004, b = a + W - 0.008, off = (k % 2) * 0.5, p = Math.max(0, (j - off) / n) + 0.004 / L, q = Math.min(1, (j + 1 - off) / n) - 0.004 / L; if (q > p) m.flat(f, [mix(a, p, 0.006), mix(b, p, 0.006), mix(b, q, 0.006), mix(a, q, 0.006)], [0, 0, 1], tones[Math.floor(chance(i * 31 + j * 3.3 + k * 7.7) * tones.length)]); } }
+}
+
 const SETTS = [0x8b8b8b, 0x7f8083, 0x979693, 0x86827c, 0x9c9a98].map((c) => of('concrete', c));
 const SAND = of('concrete', 0x8f8570);
 // A path of worn grey setts laid in courses across it, their joints full of sand (P702). line: [u on the left, u on the right, o, y] at each bend, from one end to the other; size: [long, wide] of a sett.
