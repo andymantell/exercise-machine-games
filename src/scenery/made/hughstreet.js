@@ -6,10 +6,11 @@ import { plant } from '../garden.js';
 import { ashlar } from '../kit.js';
 import { LAYER } from '../textures.js';
 import gardens from './gardens.gen.js';
-import { lettering } from './lettering.js';
-import { drain, put, side } from './westfront.js';
+import { put } from './westfront.js';
+import { between as side, paint } from '../kit/basics.js';
+import { downpipe as drain } from '../kit/fittings.js';
+import { lettering } from '../kit/lettering.js';
 
-const paint = (hex, layer = LAYER.render) => ({ layer, color: lin(hex) });
 const STONE = paint(0xaa9d8b, LAYER.squared), DARKSTONE = paint(0x6f665c, LAYER.squared), STACK = paint(0x97938a), SLATES = paint(0x7d7a70, LAYER.slate), HUNG = paint(0x6d6f70, LAYER.slate), OLD = paint(0x6a655c, LAYER.slate), BROWN = paint(0x5c5148, LAYER.slate);
 const BLACK = paint(0x17181a), IRON = paint(0x25272a), SILVER = paint(0xb9bbb8), BOARD = paint(0x1b1a1c), POT = paint(0xa55a3a), LEAD = paint(0x55585a), RIDGE = paint(0x7f7768), SHADE = paint(0x9fb0bb), BLUE = paint(0x7d9db4), PANEL = paint(0x2f6fa8, LAYER.boards), WOOD = paint(0x7d705e, LAYER.boards), CARD = paint(0xb08d66);
 const HOTEL = [0xa69a87, 0x9a8c78, 0xb0a593, 0x94897a, 0xa8957c, 0x9f9486].map(lin), INNS = [0x937d6b, 0x9f8a77, 0x86796c, 0x9b8d7e, 0x8d7161, 0x958779].map(lin), MORTAR = paint(0x857b6d, LAYER.concrete), COURSE = paint(0x9c907e, LAYER.concrete);

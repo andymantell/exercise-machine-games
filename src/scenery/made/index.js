@@ -1,8 +1,12 @@
 // Buildings made by hand from photographs, by OpenStreetMap id: (mesh, level) => adds it. They stand in for what buildings.json gives by rule, except far off.
+import { AGNES_NEW_HOUSES } from './agnesnewhouses.js';
+import { AGNES_STORES } from './agnesstores.js';
 import { OLD_TOWN_STREET } from './oldtownstreet.js';
 import { BAY_VIEW } from './bayview.js';
 import { ABBEY_FARM } from './abbeyfarm.js';
 import { ABBEY_ROW } from './abbeyrow.js';
+import { CARNWETHERS } from './carnwethers.js';
+import { COUNTRY_HOUSE } from './countryhouse.js';
 import { BARNS } from './barns.js';
 import { AGNES_HIGHER_TOWN } from './agneshighertown.js';
 import { AGNES_LOWER_TOWN } from './agneslowertown.js';
@@ -53,10 +57,12 @@ import { CARRON_CHALET } from './carronchalet.js';
 import { GREEN_CHALETS } from './greenchalets.js';
 import { CHY_CARN } from './chycarn.js';
 import { CHURCH_STREET } from './churchstreet.js';
+import { BUZZA_STREET } from './buzzastreet.js';
 import { CLAREMONT } from './claremont.js';
 import { CLAREMONT_ROW } from './claremontrow.js';
 import { SAMPHIRE } from './samphire.js';
 import { MONAVEEN } from './monaveen.js';
+import { PORTHCRESSA_ROW } from './porthcressarow.js';
 import { CLARENCE } from './clarence.js';
 import { PEACEHAVEN } from './peacehaven.js';
 import { PENNLYON } from './pennlyon.js';
@@ -84,7 +90,11 @@ import { MIDDLETOWN_HOUSE } from './middletownhouse.js';
 import { MIDDLETOWN_SHEDS } from './middletownsheds.js';
 import { NEW_GRIMSBY } from './newgrimsby.js';
 import { RED_ROOFS } from './redroofs.js';
-import { SEA_GARDEN } from './seagarden.js';
+import { GARAGE, SEABREEZE } from './seabreeze.js';
+import { JUST_HOME, PORTH, TERRACE_GARDEN } from './justhome.js';
+import { OCEAN_VIEW } from './oceanview.js';
+import { THE_MOORINGS } from './themoorings.js';
+import { SEA_GARDEN, by } from './seagarden.js';
 import { SEA_GARDEN_SLATE } from './seagardenslate.js';
 import { CORAL_PEARL } from './coralpearl.js';
 import { PEBBLE_ROW } from './pebblerow.js';
@@ -131,10 +141,12 @@ export const MADE = {
   ...SOLEIL_BEACH,
   ...PAINTED_TERRACE, ...EVERGREEN,
   ...CHURCH_STREET,
+  ...BUZZA_STREET,
   ...CLAREMONT,
   ...CLAREMONT_ROW,
   ...SAMPHIRE,
   ...MONAVEEN,
+  ...PORTHCRESSA_ROW,
   ...CLARENCE,
   ...CARRON_CHALET,
   ...GREEN_CHALETS,
@@ -168,11 +180,19 @@ export const MADE = {
   ...LOWER_STRAND,
   ...TURKS_HEAD,
   ...RED_ROOFS,
+  1067847993: by(SEABREEZE), // Seabreeze, Ocean View, The Moorings, Porth and Just Home, Old Grimsby
+  1135521831: by(GARAGE),
+  232633910: by(OCEAN_VIEW),
+  493959656: by(THE_MOORINGS),
+  493959657: by(PORTH),
+  493959658: by(JUST_HOME, TERRACE_GARDEN),
   ...SEA_GARDEN,
   ...SEA_GARDEN_SLATE,
   ...CORAL_PEARL,
   ...PEBBLE_ROW,
   ...ST_AGNES_CHURCH,
+  ...AGNES_STORES,
+  ...AGNES_NEW_HOUSES,
   ...METHODIST_CHURCH,
   ...SPRINGFIELD,
   ...ALL_SAINTS,
@@ -202,6 +222,8 @@ export const MADE = {
   ...ALDERSYDE,
   ...ABBEY_FARM,
   ...ABBEY_ROW,
+  ...CARNWETHERS,
+  ...COUNTRY_HOUSE,
   ...BARNS,
   ...LOWER_GANILLY,
   ...LEUMEAH,

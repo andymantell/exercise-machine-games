@@ -4,13 +4,13 @@
 // slates stand a foot out over the stone and flare at their foot, gutters and pipes are white, and numbers 1 and 3 have a flat window where 2 and 4 have a bow.
 // Not seen, so judged: number 4's door (made as number 3's), the far part of number 1's end wall, the back walls below their upper windows, the rooms. Left out: a bicycle against number 3.
 // u runs along the front from its west end, left to right as seen from the street, o out from the stone's face; heights are above mean sea level.
-import { PAINTS, ashlar, block, chance, gutter, ridge, shiplap, slateEdge } from '../kit.js';
-import { LAYER } from '../textures.js';
+import { ashlar, block, chance, gutter, ridge, shiplap, slateEdge } from '../kit.js';
 import { Frame, lin } from '../parts.js';
-import { bow, pier, plain, slates, split } from './silverstreet.js';
+import { bow, pier } from './silverstreet.js';
+import { gloss, of } from '../kit/basics.js';
+import { hungSlates as slates, plainAfar as plain, splitStone as split } from '../kit/walls.js';
 
 const F = new Frame(260.9, -491.56, 0.8436, 0.537);
-const of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) }), gloss = (hex, as = 'white') => ({ ...PAINTS[as], color: lin(hex) });
 const WHITE = gloss(0xf0f1f1), BLACK = gloss(0x1b1c1f, 'black'), DARK = of('render', 0x1d1c1c), NAVY = gloss(0x24347c), STEEL = gloss(0x9a9da0, 'grey'), RENDER = of('render', 0xeceae4), PALE = of('render', 0xd9d5ca), BRASS = gloss(0x7d6a3c, 'black');
 const TONES = [0xa38f6e, 0x9c8667, 0xad9774, 0x948267, 0xa9916c, 0xa0907b, 0xa38660, 0x95846e, 0xb19e80, 0xa79374].map(lin), GRANITE = of('rubble', 0xa8967a), POINTING = of('concrete', 0x928670), PIERS = [0xa08b6a, 0x96805f, 0x998d79, 0xa39070, 0x938164].map((c) => of('concrete', c));
 const SLATE = of('slate', 0x4b4b50), HUNG = of('slate', 0x85858a), BACKHUNG = of('slate', 0x54555a), GAP = of('render', 0x26272b), TILE = of('concrete', 0x8a4a3a), STEP = of('concrete', 0x9a958a), FELT = of('concrete', 0x4d4e50), LEAD = of('render', 0x83888c);

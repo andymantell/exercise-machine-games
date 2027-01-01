@@ -4,13 +4,12 @@
 // Not in the photographs, so judged: the back wall's openings, the far end under the garage roof, how deep the garage is, and the drive's far edge.
 // u runs along the front from its left corner as seen from the drive, o out to the drive; heights are above mean sea level.
 import { clippedHedge, plant } from '../garden.js';
-import { PAINTS, block, chance, faced, glazing, gutter, pipe, shiplap } from '../kit.js';
-import { Frame, lin } from '../parts.js';
-import { LAYER } from '../textures.js';
-import { lettering } from './lettering.js';
+import { block, chance, faced, glazing, gutter, pipe, shiplap } from '../kit.js';
+import { Frame } from '../parts.js';
+import { gloss, of } from '../kit/basics.js';
+import { lettering } from '../kit/lettering.js';
 
 const F = new Frame(806.1, -636.3, -0.7818, 0.6235), L = 10.49, W = -0.18, B = -11.82, STEP = 3.1, BACK2 = -10.75, SOFFIT = 10.4, MID = -4.1, RIDGE = 12.16, FALL = 0.43, OUT = 0.22;
-const of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) }), gloss = (hex, as = 'white', rough) => ({ ...PAINTS[as], color: lin(hex), ...(rough && { door: rough }) });
 const WHITE = of('render', 0xf1f2f0), TILE = of('pantile', 0x51463f), RIDGES = of('concrete', 0x4b423c), GREY = gloss(0x34373b, 'grey', 110), TRIM = gloss(0xe8e6da), UPVC = gloss(0xf3f4f2), BOARD = of('render', 0x7b8286), SLATS = gloss(0x7f878b, 'grey', 150), GAP = of('render', 0x3a3e41), PLUM = gloss(0x33262b, 'black', 130), STEEL = gloss(0xb4b9bc, 'grey', 80), EDGE = gloss(0x86a79d, 'grey', 60), BLACK = gloss(0x1d1f22, 'black', 90);
 const STONES = [0x7a7168, 0x857b70, 0x6b635b, 0x91867a, 0x74675a].map((h) => of('concrete', h)), RUBBLE = of('rubble', 0x8a8076), JOINT = of('concrete', 0x57544f), SETTS = [0x6f6e6b, 0x62615f, 0x7b7975, 0x585755, 0x736f69].map((h) => of('concrete', h)), SOIL = of('render', 0x4a4232), CHAIR = gloss(0x4e4c4a, 'grey', 150), PLASTIC = gloss(0xcfc4a4, 'white', 90), STACK = of('render', 0xe9e8e2), POT = of('concrete', 0xb07a48), CEMENT = of('concrete', 0x9a9791);
 const pane = (u0, u1, y0, y1, split = [], more) => ({ u0, u1, y0, y1, style: { split: split.map((s) => (s - u0) / (u1 - u0)) }, make: 'casement', paint: GREY, frame: 0.075, deep: 0.1, ajar: false, sill: false, seed: 12, ...more });

@@ -6,30 +6,28 @@ import { PAINTS, chance, shiplap, timber } from '../kit.js';
 import { Frame, lin } from '../parts.js';
 import { plant } from '../garden.js';
 import { boulderWall } from '../drywall.js';
-import { BLACK, LOOSE, by, gloss, of, on, paving, post, rowsOf, tubChair } from './seagarden.js';
-import { WHITE, across, core, dry, flank, flowerpot, lamp, level, lounger, oak, shade, sign } from './seagardenslate.js';
+import { BLACK } from './seagarden.js';
+import { WHITE } from './seagardenslate.js';
+import { GREY_LOOSE as LOOSE, jambs, levelBoards as clad, post, sideWall as flank } from '../kit/walls.js';
+import { boulderLine as dry, wallCore as core } from '../kit/yardwalls.js';
+import { brickPaving as paving, flatRing as level } from '../kit/ground.js';
+import { built as by, flipped as across, gloss, of, placed as on } from '../kit/basics.js';
+import { caneTable as nest, flowerpot, lounger, openParasol as shade, teakChair as seat, tubChair } from '../kit/furniture.js';
+import { growTall as rowsOf } from '../kit/planting.js';
+import { lowStack as flue } from '../kit/chimneys.js';
+import { nameSlate as sign, roundLamp as lamp } from '../kit/fittings.js';
+import { oakLight as oak } from '../kit/windows.js';
+// Moved to the kit on 2027-01-01; still to be had here for work begun before that. Take them from the kit.
+export { levelBoards as clad, jambs } from '../kit/walls.js';
+export { cowl, lowStack as flue } from '../kit/chimneys.js';
+export { caneTable as nest, teakChair as seat } from '../kit/furniture.js';
 
 const PLACE = [-776.31, -5791.63, 0.1939, -0.981], front = () => new Frame(...PLACE);
 export const WEATHER = of('boards', 0x7c7369), BARE = of('render', 0xd9d4c6), DARKOAK = gloss(0x655337, 'brown'), FRAME = 0x6e5d43, TEAK = 0x9a7b55, CANE = of('boards', 0x7b6a55);
 const COVER = of('slate', 0x555c62), HIPS = of('concrete', 0x857a69), POT = of('render', 0xa4512f), S = { o: -5.74, y: 16.76 }, FALL = 0.47, REAR = -11.65, FACE = 0.1, PARTY = 14, FLOOR = 11.6, FOOT = 10.6;
 const under = (o) => S.y - FALL * Math.abs(o - S.o) - 0.04;
 
-// Boards laid level on a wall, gone silver in the weather, each a little its own shade. top: a line of [u, y], which may peak once.
-export function clad(m, g, { u0, u1, o = 0, y0, y1, top = [[u0, y1], [u1, y1]], holes = [], look = WEATHER, high = 0.15, seed = 1 }) {
-  m.wall(g, { u0, u1, o, y0, top, look, holes }); if (m.level < 3) return;
-  const span = (y) => { let a = null, b = null; for (let i = 1; i < top.length; i++) { const [p, v] = top[i - 1], [q, w] = top[i]; if (Math.max(v, w) < y) continue; const at = (v === w) ? null : p + ((q - p) * (y - v)) / (w - v), l = v >= y ? p : at, r = w >= y ? q : at; if (a === null) a = l; b = r; } return a === null ? [0, 0] : [a, b]; };
-  shiplap(m, g, { o, y0, y1: Math.max(...top.map((t) => t[1])), span, holes }, look, { high, thick: 0.018, seed, vary: 0.17 });
-}
-// Oak posts at the edges of openings, from y0 to y1.
-export const jambs = (m, g, list, o, y0, y1, w = 0.12, hex = FRAME, deep = 0.06) => { if (m.level > 1) for (const u of list) post(m, g, u - w / 2, u + w / 2, o, o + deep, y0, y1, hex); };
-// A dark cowl on a chimney's pot.
-export const cowl = (m, f, u, o, y) => { if (m.level < 2) return; const [x, , z] = f.at(u, o, 0); m.mesh.lathe({ x, z, sides: m.level > 2 ? 12 : 6, rings: [[0.05, y - 0.06], [0.06, y + 0.08], [0.15, y + 0.09], [0.15, y + 0.12], [0.07, y + 0.15], [0.14, y + 0.19], [0.13, y + 0.23], [0.01, y + 0.27]], ...BLACK }); };
 
-// A low stack on the ridge at u: rendered, a flat cap, one red pot and its cowl.
-export function flue(m, f, S, u, look, pot, high = 0.52) {
-  const top = S.y + high, [x, , z] = f.at(u, S.o, 0); m.box(f, u - 0.37, u + 0.37, S.o - 0.37, S.o + 0.37, S.y - 0.6, top, look, { back: true }); if (m.level < 0.6) return; m.box(f, u - 0.44, u + 0.44, S.o - 0.44, S.o + 0.44, top, top + 0.06, of('concrete', 0x8b8780), { back: true, under: true });
-  m.mesh.lathe({ x, z, sides: m.level > 2 ? 14 : 6, rings: [[0.13, top + 0.06], [0.13, top + 0.2], [0.15, top + 0.21], [0.15, top + 0.26], [0.1, top + 0.28], [0.01, top + 0.28]], ...pot }); cowl(m, f, u, S.o, top + 0.28);
-}
 
 // The glass to the sea, each opening from the terrace to the head: [u0, u1, splits, which light has a bar across].
 const GLASS = [[1.1, 4.2, [0.22, 0.58], []], [6.3, 9.5, [0.4, 0.77], [0, 0, 1]], [10.6, 13.85, [0.42, 0.83], [0, 0, 1]], [14.95, 18.3, [0.42, 0.84], [0, 0, 1]], [19.25, 22.8, [0.12, 0.47, 0.83], [1, 0, 0, 1]]];
@@ -83,13 +81,6 @@ function terrace(m) { // before both
   shade(m, f, -2.6, -4.2, 11.5, 1.5); // the parasol by the round seat at the south end
   nest(m, f, -1.9, -11.2, 11.5, [1.3, 3.0, 4.7]);
 }
-// A round table of woven cane with curved seats about it. turns: where each seat stands.
-export function nest(m, f, u, o, y, turns, r = 0.75) {
-  const [x, , z] = f.at(u, o, 0), n = m.level > 2 ? 22 : 9; m.mesh.lathe({ x, z, sides: n, rings: [[r * 0.45, y], [r * 0.5, y + 0.64], [r, y + 0.66], [r, y + 0.71], [0.01, y + 0.72]], ...CANE });
-  for (const t of turns) for (let i = -3; i <= 3; i++) { const a = t + i * 0.2, [X, , Z] = f.at(u + Math.sin(a) * (r + 0.75), o + Math.cos(a) * (r + 0.75), 0), c = Math.cos(a), s = Math.sin(a), g = new Frame(X, Z, f.t[0] * c - f.n[0] * s, f.t[1] * c - f.n[1] * s), w = 0.17; m.box(g, -w, w, -0.35, 0.22, y + 0.03, y + 0.42, CANE, { back: true }); m.box(g, -w, w, 0.14, 0.28, y + 0.4, y + 0.82, CANE, { back: true, under: true }); }
-}
-// A teak garden table and chairs, gone grey.
-export function seat(m, f, u, o, y, turn, hex = 0xa39a8a) { const [x, , z] = f.at(u, o, 0), c = Math.cos(turn), s = Math.sin(turn), g = new Frame(x, z, f.t[0] * c - f.n[0] * s, f.t[1] * c - f.n[1] * s), B = (...a) => m.box(g, ...a, timber(g, hex, 'y', u), { back: true, under: true }); B(-0.26, 0.26, -0.24, 0.24, y + 0.41, y + 0.45); for (const p of [-0.26, 0.21]) for (const q of [-0.24, 0.19]) B(p, p + 0.05, q, q + 0.05, y, y + (q < 0 ? 0.96 : 0.64)); for (let i = 0; i < 6; i++) B(-0.185 + i * 0.07, -0.145 + i * 0.07, -0.235, -0.21, y + 0.45, y + 0.9); B(-0.26, 0.26, -0.24, -0.195, y + 0.88, y + 0.96); for (const p of [-0.28, 0.22]) B(p, p + 0.06, -0.24, 0.27, y + 0.62, y + 0.66); }
 function behind(m) { // the two patios behind, the wall between them and the beds beyond
   const f = front(); rowsOf(m, 'pearl'); const y = 11.58, wall = [[13.55, -11.9, 13.25], [13.5, -14.2, 12.9], [13.3, -16.6, 12.3]]; core(m, f, wall, 10.8, 13); if (m.level < 2) return;
   for (const side of [1, -1]) dry(m, f, wall, 11.3, 13, { side, size: 0.36, seed: 61 + side }); paving(m, f, 5.5, 13.2, -14.3, REAR - 0.02, y); paving(m, f, 13.85, 18.1, -14.6, REAR - 0.02, y); paving(m, f, -4, 0.0, -14, -8, y - 0.04);

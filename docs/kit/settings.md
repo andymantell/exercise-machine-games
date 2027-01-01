@@ -24,7 +24,169 @@ Made by `node tools/kit/index.mjs` from the source. Do not edit. What each part 
 - `pipe(f, u, o, y0, y1, look = black)`
 - `railing(f, line, y, { high = 1.05, gap = 0.135, board = 0.085, look = tarred } = {})`
 - `chimney(f, { u, o, y0, y1, l = 0.9, w = 0.55, look, pots = 2, ...more })`
-- `skylight(f, { u0, u1, mid, ridge, o, y, from, to, bar = false })`
+- `skylight(f, { u0, u1, mid, ridge, o, y, from, to, bar = false, sash = SASH })`
+
+## The families, src/scenery/kit/: `import { boxSash } from '../kit/windows.js'`
+### kit/basics.js
+The small things every house made by hand begins with: colours, where a wall faces, and how a house is handed over.
+
+- `of(layer, hex)`: A surface and its colour: of('concrete', 0x8b867b). Names of surfaces: LAYER in textures.js.
+- `gloss(hex, as = 'white', rough)`: Gloss paint, plastic or metal of any colour; `as`: the paint of PAINTS whose sheen it has; rough: its roughness, 0 to 255, when that is not right.
+- `paint(hex, layer = LAYER.render)`: A colour on a surface given by its number, render if none is said: paint(0xcfc8b8, LAYER.concrete).
+- `hexes(list)`: Colours for `tones`: hexes([0x8a7c69, 0x7b6e5c]).
+- `mix(a, b, t)`: A colour t of the way from a to b.
+- `tint(look, n, by = 0.2)`: The same surface a little lighter or darker, by luck `n`: no two stones alike.
+- `xz(f, u, o)`: A place of a frame on the ground, [x, z].
+- `placed(f, line, y)`: A line of [u, o] places as [x, z, y], all at height y, as hedges and paths want them.
+- `outward(f, u, way)`: A wall that runs outward at u, seen from its `way` side (1 from the right, -1 from the left): its frame g, and s, by which a distance out is turned into g's own u.
+- `flipped(s, holes)`: Openings given in the front's own u or o, turned for the frame of a wall seen from behind (s -1) or from the side (`outward`'s s), left to right.
+- `mirrored(holes)`: The same for a back wall, in the order they were given.
+- `between([ax, az], [bx, bz])`: A wall between two places on the ground [x, z], the first on the left as it is seen from outside; `far` turns a distance measured from its right-hand end.
+- `lineAt(top)`: The height of a line of [u, y] at u: lineAt(line)(u).
+- `inside(ring, u, o)`: Is [u, o] inside a ring of such places?
+- `edged(c)`: A box whose edges are taken off by c close to, and a plain one from further off: const box = edged(0.008), then box(m, f, u0, u1, o0, o1, y0, y1, look).
+- `sheet(look)`: A wall of one finish, for parts that are handed a way to make their walls.
+- `built(...draw)`: A house out of the functions that draw it, for made/index.js: { 112233: built(walls, roof, garden) }.
+
+### kit/chimneys.js
+Chimneys: shafts, pots and cowls.
+
+- `chimneyPot(f, u, o, y, high, look, r = 0.12)`: A clay pot, a little wider at its foot and head, `high` tall.
+- `shaft(f, u0, u1, o0, o1, y0, y1, look, cap = look)`: A shaft of cement or stone with a course standing out near its top.
+- `plainPot(f, u, o, y, { high = 0.55, look = POT, cowl } = {})`: A pot on a stack: a plain red one, with or without a cowl on top.
+- `cowl(f, u, o, y)`: A dark cowl on a chimney's pot.
+- `lowStack(f, S, u, look, pot, high = 0.52)`: A low stack on a ridge at u, S its { o, y }: rendered, a flat cap, one pot and its cowl.
+- `octagon(f, u, o, rings, look, seed = 1)`: A shaft of eight flat sides: rings of [half its width, y].
+- `taperPot(f, u, o, y, h, r, look)`: A pot that narrows upward to a collar, h tall and r wide.
+- `cementStack(f, u0, u1, o0, o1, { foot, band, top, look, inn = 0.14, rise = 0.1 })`: A stack of bare cement from `foot`: its shaft, a thin course standing out at `band`, more shaft, and a top that slopes in to its pots.
+
+### kit/fittings.js
+What is fixed to a house: aerials, lamps, name slates, meters, pipes.
+
+- `aerial(f, u, o, y, high, way = 1)`: A television aerial on its pole, `high` over y; way: which way along u its boom points.
+- `downpipe(f, u, o, y0, y1, look = white)`: A rain pipe from y0 up to a square hopper at y1.
+- `roundLamp(f, u, y, o = 0)`: A round black lamp on a wall.
+- `nameSlate(f, name, u, o, y, long)`: A name in white capitals on a slate, on a wall's stones, looking out to the sea.
+- `nameplate(f, u0, u1, y0, y1, lines, high, o = 0)`: A slate with a cottage's name on it, each line of it in white letters: [name, foot, how wide].
+- `meterBox(f, u0, u1, y0, y1, stripe)`: A white plastic meter box on a wall; stripe: a grey band across its door in place of a lock.
+
+### kit/furniture.js
+What stands in a garden or on a terrace: chairs, tables, parasols, barbecues, pots. Most of it stands at u, o of a frame, at height y; `turn` is round from the way the frame looks.
+
+- `tiedParasol(f, u, o, y, top)`: A cream parasol, tied up.
+- `tubChair(f, u, o, y, turn, back = 0.42)`: A low tub chair of woven cane with a pale seat, its middle at u, o, looking the way `turn` says.
+- `whiteChair(f, u, o, y, turn)`: A white slatted garden chair with arms.
+- `whiteTable(f, u, o, y, w = 0.36)`: A square white garden table, w to each side of its middle.
+- `openParasol(f, u, o, y, r = 1.2)`: A cream parasol, open.
+- `lounger(f, u, o, y, turn)`: A lounger: a woven bed on four feet with a pale mattress, its back raised at the end away from `turn`.
+- `kettleGrill(f, u, o, y)`: A kettle barbecue of black enamel on three steel legs.
+- `flowerpot(f, u, o, y)`: A terracotta pot, 47 cm high, full of earth.
+- `barbecue(f, u, o, y)`: A round black kettle barbecue on three legs.
+- `sunshade(f, u, o, y, { top = 2.5, r = 1.6, turn = 0.2 } = {})`: A square parasol of pale canvas, up: eight sides, a skirt round its edge, on a wooden pole.
+- `steamer(f, u, o, y, turn = 0, bare = false)`: A steamer chair of teak gone grey with a green cushion on it: head at u, o, its feet `turn` round from +o.
+- `teakTable(f, u, o, l, w, y)`: A long table of teak gone silver, its middle at u, o: l by w.
+- `caneTable(f, u, o, y, turns, r = 0.75)`: A round table of woven cane with curved seats about it. turns: where each seat stands.
+- `teakChair(f, u, o, y, turn, hex = 0xa39a8a)`: A teak garden chair with arms, gone grey.
+
+### kit/ground.js
+What is underfoot: paving, flags, brick.
+
+- `flags(f, ring, y, seed)`: Paving inside a ring of [u, o] that turns no corner inwards along o: one bed, and close to a flag to each 0.6 by 0.45 m on it.
+- `brickPaving(f, u0, u1, o0, o1, y)`: Brick paving inside u0..u1, o0..o1: one bed, and close to each brick to itself.
+- `flatRing(f, ring, y, look)`: One level sheet inside a ring of [u, o] at height y: a lawn, a bed, a terrace.
+
+### kit/lettering.js
+The words on signs (tools/scenery/lettering.py makes their shapes from open typefaces, each picked to match its sign's photograph).
+
+- `lettering(f, name, { mid, o, y, high, wide, look = white })`: The sign called `name`, centred on `mid` along a wall's frame, standing at o, its foot at y, its capitals `high` tall and the whole `wide` across (as the typeface has it if not given). Nothing is drawn far off, where it could not be read.
+
+### kit/metal.js
+Railings and steps.
+
+- `kerbRailings(f, u0, u1, o, foot, rail, look)`: Plain iron railings on a kerb: round bars through a flat rail, each with a small pointed head (P1389). At the middle level fewer bars and two rails.
+- `thinRails(f, line, y0, y1, look, gap = 0.12)`: Thin upright bars between a top and a bottom rail along [u, o] places, from height y0 to y1.
+- `timberSteps(f, [a, b], [o0, y0], [o1, y1], { n = m.level > 1 ? 14 : 5, tread = OAK, side = GREYED, rail = OAK } = {})`: A flight of timber steps between u = a and b, from its foot at [o, y] up to its head, with a board and a handrail each side.
+
+### kit/planting.js
+Plants of a place, from its rows in tools/scenery/own/ or given in the house's own frame. The plants themselves are in garden.js.
+
+- `grow(name)`: The plants of a place by its name in tools/scenery/own/: all of them close to, and from further off only those a metre or more across.
+- `growBig(name)`: The same, where a garden is thick: from further off only its big shrubs and palms, every other one.
+- `growTall(name)`: The same, for gardens of low cushions: from further off only the tall shrubs and palms.
+- `set(f, rows)`: Plants given in a frame, on ground that is the model's own: [kind, u, o, y, size, turn].
+- `hedgeAlong(f, line, y, how)`: A clipped hedge along [u, o] places at height y; how: as `clippedHedge` in garden.js.
+- `mat(f, [u0, u1], from, to, land, { lip = () => 0, rough = 1, thick = 26, tall = 0.07, long = 0.42, leaves = LEAFY, under = BENEATH, blades = STRAW, step = m.level > 2 ? 0.5 : m.level > 1 ? 1.2 : 4, leaf = 1 } = {})`: A mat of low growth in frame f from u0 to u1, between o = from(u) and to(u): one lumpy sheet over the `land` (u, o => height), with leaves standing out of it close to: lawn, green bank or dry grass. rough: how deep its lumps are; thick: leaves a square metre; tall: how many of them are long blades, and `long` how long those are; lip: what it rises by at its far edge.
+
+### kit/roofs.js
+Roofs: slopes of slates and tiles with their undersides, edges, hips and boards.
+
+- `slateSlope(f, { top, foot, left, right, knees = [], gold, kind = ASH, seed = 1, wide = 0.27, gauge = 0.2, eave = BLACK, trough = true, lip = 0.13 })`: A slope of slates between lines `left` and `right` (u by how far down it is), with the boards under it; knees: how far down its sides bend.
+- `crest(f, a, b, look = CREST, r = 0.1)`: Tiles along a ridge or a hip, between two places.
+- `bargeLine(g, line, o, deep, look)`: A bargeboard: the line of the roof's edge on a gable, [[u, y], ...], its face o out.
+- `slatePitch(f, { u0, u1, top, foot, kind, grown = lichen({ ridge: 0.4, all: 0.07 }), seed = 1, wide = 0.27, gauge = 0.19, trough = true, fascia = SPOUT, high = 0.13, spout = SPOUT })`: A slope of slates from `top` [o, y] to `foot`, its eaves, and a gutter along it.
+- `hippedSlope(f, a, b, top, foot, { hips = {}, ...more })`: One side of a roof, slate by slate: from the ridge [o, y] to its foot [o, y]. hips: { left: [y, in], right: [y, in] }: over that height the slope draws in, by `in` metres at the ridge.
+- `halfHip(g, [p, q], mid, y, inn, ridgeY, more)`: The end of a half-hipped roof: the small slope that leans in over the end wall. g looks out of the end; its o runs out, so the ridge lies at -inn.
+- `flatSlope(f, pts, look)`: A roof slope by its corners, as photographs have them, in one piece at every distance.
+- `bargeBoard(f, [u, o, y], [v, p, z], out, look = UPVC, deep = 0.2)`: The board under a sloping or level edge of a roof, from one corner to another, looking `out`.
+- `gableCopings(g, { mid, half, eave, top, thick = 0.13, back = -0.32, front = 0.05, look = CAPSTONE })`: Coping up a gable that looks along +o or -o of `g`: stones that stand over the slates, a small block at the top, one carved foot each side.
+- `tileSlope(f, { left, right, top: [o0, y0], foot: [o1, y1], kind = 'brown', seed = 1 })`: One slope of rolled tiles. left, right: where its sides are, a share t of the way down from its top to its foot; kind: one of KINDS, or your own { far, tones, wide, gauge }.
+- `lichenSlate(hex, patch, much)`: Slates with the grey-green and orange lichen the sea wind brings, as a cover for `roof`: their colour, the lichen's, how much of it.
+
+### kit/walls.js
+Walls of a house: stone, boards, hung slates, piers, and plain ones with their openings; lower blocks and wings.
+
+- `wallFace(f, { u0, u1, o = 0, y0, top, holes = [], stone, look, seed = 1 })`: A wall in a frame, of granite or one finish; `top` is [[u, y], ...] from left to right.
+- `wallFlank(f, u, way, { o0, o1, y0, top, holes = [], ...more })`: The same for a wall that runs outward from o0 to o1 along u, seen from its `way` side; top and holes give their places in o.
+- `wallRear(f, { u0, u1, o, top, holes = [], ...more })`: The wall behind: u0, u1, o and its holes as seen from the front's own frame.
+- `paintedBoards(g, o, u0, u1, y0, y1, look, holes = [], top)`: A wall of painted boards laid level: flat, with a shadow line to each board close to. top: a line of [u, y] if it is not square.
+- `GREY_RUBBLE`: Rough grey granite for `granite(..., 'coursed', { ...GREY_RUBBLE, seed })`, its `look` for further off.
+- `GREY_LOOSE`: Loose stones of the same granite, for `boulderWall`.
+- `uprightBoards(f, { u0, u1, o = 0, y0, top, holes = [], tones = SILVER, look = BOARDS, wide = 0.11, seed = 1 })`: Upright boards on a wall from u0 to u1, cut to the line `top` ([u, y], left to right) and round `holes`, each board of its own shade; one flat wall from further off.
+- `granitePier(f, u0, u1, o0, o1, y0, y1, seed)`: A rough granite pier: its front, its two sides and loose stones on its head.
+- `post(f, u0, u1, o0, o1, y0, y1, hex = 0x8a847a, way = 'y')`: A post or beam of weathered timber whose grain runs `way` (y up, u along, o out).
+- `tonedBoards(f, { u0, u1, o = 0, y0, top, holes = [], hex, seed = 1, wide = 0.145 })`: A wall of upright boards, no two of one tone, with a dark joint between each and the next. top: u => its height there.
+- `sideWall(f, u, way, { o0, o1, y0, y1, top, look, holes = [], stone, seed = 1 })`: A wall that runs outward: along u, seen from the `way` side (1 from the right), from o0 to o1, up to `top` ([[o, y], ...]). Its holes give their places in o.
+- `levelBoards(g, { u0, u1, o = 0, y0, y1, top = [[u0, y1], [u1, y1]], holes = [], look = WEATHER, high = 0.15, seed = 1 })`: Boards laid level on a wall, gone silver in the weather, each a little its own shade. top: a line of [u, y], which may peak once.
+- `jambs(g, list, o, y0, y1, w = 0.12, hex = FRAME, deep = 0.06)`: Oak posts at the edges of openings, from y0 to y1.
+- `plainAfar(f, { holes = [], ...wall })`: From afar a wall is one piece with its windows laid on it: strips too narrow to be drawn at that distance would leave gaps beside them.
+- `hungSlates(f, { u0, u1, y0, y1, holes, round = [], seed, lip = LIP, size = [0.162, 0.114], uneven = 0.44, tones = SLATES, hung = HUNG, rounded = SCALLOP, bands = [] })`: Slates hung on a wall one by one, about 16 by 11 cm showing, none quite true, each course breaking the joints of the one below; brown and ochre ones keep company. round: windows with a course of rounded slates under them. size: [wide, high] of what shows; uneven: how far their widths differ; bands: heights to cut the wall behind at, where `f` bends it (porthcressaview.js).
+- `splitStone(f, u0, u1, o0, o1, y0, y1, look, seed, swell = 0.024)`: One dressed stone with a split face: a block, and close to the broken face laid on it.
+- `stonePier(f, u, y0, y1, seed, { w = 0.31, foot, tones = PIERS, far = GRANITE, proud = 0.09, swell })`: A pier of single granite stones standing a hand's breadth out of the wall, from the street to the soffit.
+- `backBlock(f, u0, u1, o0, o1, y0, y1, look, { holes = [], roof = FELT, ends = [true, true], foot })`: A plain block built on behind, down to `foot`, under a flat roof or a lean of slates: o0 is its far wall, o1 the wall it stands against; y0, y1 its height at each.
+- `OLD_RUBBLE`: Weathered brown and pink rubble that reads as rough stone and not as pebbles, for `granite(..., 'coursed', { ...OLD_RUBBLE, seed })`.
+- `flatBlock(plan, { y0, top, look, walls = [], sunk = 0.45, roof = OLD_FELT, cope = coping, thick = 0.3 })`: A flat-roofed block on a convex plan, its corners in order with each wall's left first. `walls[i]` = { look, holes(side) }; its roof lies `sunk` below the wall head.
+- `plainHouse(a, b, half, { y0, eave, ridge, look, cover = ROOF, front = () => [], back = () => [], ends = [], verge = 0.12 })`: A house under one ridge, from a to b, `half` as deep to each side. Its front is on the right hand of a to b turned to look back: n of the frame b to a.
+- `evenWindows(long, y0, high, floors, style = SASH, gap = 3.1)`: Openings where no photograph shows them: as many as fit, evenly, on each of `floors` (heights over y0). Say so where you use it.
+- `gabledWing(f, { a, w, R, E, d0, d1, from, walls: [gable, side], holes = [], left = [], right = [], cover = OLD, foot = 4.7, trim = 0.1, spout = GUTTER_BLACK, tiles = TERRACOTTA })`: A wing with a gable, running back from a roof it dies into: `a` its ridge along the front, half its width, [ridge, eave], from d0 (where the ridge meets the other roof) to d1.
+
+### kit/windows.js
+Windows, doors and what goes with them, more than kit.js has: what a wall leaves open (for the `holes` of a wall), sills, and windows with a shape of their own.
+
+- `oakLight(u0, u1, y0, y1, split = [], more)`: Glazed doors or a fixed window in oak, its uprights at the shares `split`.
+- `ledges(g, holes, o = 0)`: A slate sill under each opening that has `ledge` (true, or a look of its own).
+- `casement(u0, u1, y0, y1, style, more)`: A white plastic window standing 8 cm back; `style` as in `window`.
+- `sillsAt(f, o, list, look = PALE_SILL, h = 0.07)`: Sills under the openings `list` of a wall that stands at o.
+- `paintedGap(u0, u1, y0, y1, more)`: What a wall leaves open for a `paintedSash`; bars: panes across and down.
+- `paintedSash(g, h, o, paint)`: A white sash set back in painted boards as wide as the hole, over a painted ledge: h is the `paintedGap` it stands in, o the wall, paint the boards.
+- `twinDoor(u0, u1, y0, y1, paint, more)`: A door of two tall lights over two panels, set back 15 cm, in one paint with its frame.
+- `boxSash(u0, u1, y0, y1, across = 2, more = {})`: A white box sash with its frame showing, `across` panes wide, one row to each half of it or two.
+- `sills(f, holes, look = STONE_SILL, out = 0.08)`: Stone sills under the openings of a wall at o = 0.
+- `ledgesAndHeads(g, holes, o, stone)`: Slate sills under openings that have `ledge`, long stone lintels over those that have `head` when the wall is of `stone`.
+- `flushCasement(u0, u1, y0, y1, style, more)`: A white casement almost flush with its wall.
+- `bowWindow(f, { a, b, y0, y1, rise = 0.24, hood = 0, light = {}, seed = 1 })`: A shallow bow window from a to b: four lights round a curve, `rise` forward at its middle, on a white sill under a hood of slate, or, with `hood`, a flat white one that high. light: what its windows are given (paint, style and so on).
+
+### kit/yardwalls.js
+Walls, boulders and fences of gardens and yards, along a line of places.
+
+- `lineWall(f, line, { foot, top, wide = 0.45, seed = 1, how = OLD_RUBBLE, cap = CUT, sides = [1, -1] })`: A mortared wall along [u, o] points, a row of rough stones laid along its top. foot, top: [height, height] at its ends.
+- `dryWall(f, line, side, seed, size = 0.4)`: Field stones laid dry along a line of [u, o, foot, top], shown on the side `side`; behind them a low core.
+- `fieldWall(f, line, foot, top, seed, wide = 0.34)`: A low wall of field stones along a line of [u, o], both faces.
+- `boulderLine(f, line, foot, top, how)`: Boulders laid dry along places [u, o, top], from `foot` up to `top` where none is said.
+- `wallCore(f, line, foot, top)`: The core of a dry wall and the edge of the bed it holds.
+- `freeWall(a, b, y0, y1, wide, look, y2 = y1)`: A free wall with a rough coping between two places [x, z], from height y1 to y2.
+- `crag([x, , z], r, top, n, tones = SPLIT)`: A block of granite as it was split: a ball cut by some eight planes, so that it has faces and worn corners. r: half its width; it goes down into the ground below its `top`; n its luck.
+- `boulders(stones, { under = 1.4, pale = false, lowest = 99 } = {})`: Weathered granite boulders [x, z, r, top] on the ground. Each runs down `under` metres below its top, or to `lowest` if that is lower; pale ones lie clean on sand.
+- `pickets(f, line, y, high = 0.95, PALE = GREY, gap = 0.15)`: A fence of pale upright boards on two rails, posts behind.
 
 ## kit.js: `window(m, f, ...)`
 - `chance(n)`
@@ -41,7 +203,7 @@ Made by `node tools/kit/index.mjs` from the source. Do not edit. What each part 
 - `pipe(f, u, o, y0, y1, look, o1 = o)`
 - `ridge(f, u0, u1, o, y, fall, look, { long = 0.45, r = 0.13 } = {})`
 - `slateEdge(f, u0, u1, o, y, fall, look, { wide = 0.28, way = 1 } = {})`
-- `rolltiles(f, { u0, u1, mid, ridge: top, o, y, wide = 0.33, courses, rolls = 2, high = 0.032, tones, lichen, far, seed = 1, from = () => u0, to = () => u1, skip = () => false, thick = 0.02, dark = DARK })`
+- `rolltiles(f, { u0, u1, mid, ridge: top, o, y, wide = 0.33, courses, rolls = 2, high = 0.032, tones, lichen, far, seed = 1, from = () => u0, to = () => u1, skip = () => false, thick = 0.02, dark = DARK, vary = 1 })`
 - `corrugated(f, { u0, u1, o0, y0, o1, y1 }, look, { pitch = 0.076, deep = 0.018, seed = 1, vary = 0.16, under = { layer: LAYER.concrete, color: lin(0x3f3d39) } } = {})`
 - `glazing(f, o, { u0, u1, y0, top, at = [], rails = [], look = white, w = 0.075, seed = 90 })`
 - `lightWall(f, o, { u0, u1, y0, y1, at = [], rail, w = 0.075, look = white, vents = look, ajar = [], sill = 0.13, seed = 60 })`
@@ -69,7 +231,7 @@ Made by `node tools/kit/index.mjs` from the source. Do not edit. What each part 
 ## recipes.js, finishes ([recipes.md](recipes.md))
 - `lichen({ ridge = 0.8, all = 0.12, left = 0, right = 0, long = 10, seed = 1 } = {})`
 - `pantiles(f, { u0, u1, top, foot, wide = 0.3, gauge = 0.34, clay = [0x73442e, 0x6a3d2a, 0x7b4933, 0x623929], growth = [0x9b6728, 0x8f5c28, 0xa3702e, 0x7e5a33], grown = lichen(), under = 0x2b221d, thick = 0.05, seed = 1 })`
-- `slated(f, { left, right, top, foot, wide = 0.28, gauge = 0.2, slate = [0x5c5a55, 0x65625b, 0x545350, 0x6c675d], growth = [0x8a7434, 0x95803c, 0x7c6a38, 0xa08a48], grown = lichen(), thick = 0.03, seed = 1, backed = true })`
+- `slated(f, { left, right, top, foot, wide = 0.28, gauge = 0.2, slate = [0x5c5a55, 0x65625b, 0x545350, 0x6c675d], growth = [0x8a7434, 0x95803c, 0x7c6a38, 0xa08a48], grown = lichen(), thick = 0.03, vary = 0.32, seed = 1, backed = true })`
 - `granite(f, wall, kind = 'coursed', more = {})`
 - `oldBoards(f, { u0, u1, o = 0, y0, y1, way = 'y', wide = 0.15, gap = 0.007, thick = 0.022, wood = OLD_WOOD.silver, loose = 1, nails = true, seed = 1 })`
 
@@ -96,7 +258,7 @@ Made by `node tools/kit/index.mjs` from the source. Do not edit. What each part 
 - `back(u = 0, o = 0)`
 
 ## Plants and furniture for `garden` rows (garden.js)
-`flax`, `fern`, `agapanthus`, `tuft`, `bush`, `clipped`, `goldconifer`, `darkconifer`, `creeper`, `gazania`, `iceplant`, `purpleice`, `arctotis`, `mesem`, `beet`, `potato`, `marigold`, `fuchsia`, `roses`, `spindle`, `purplebush`, `russet`, `laurel`, `bankalexanders`, `valerian`, `olearia`, `heathery`, `greenechium`, `pinkdaisies`, `glossleaf`, `tussock`, `rugosa`, `darkpetunias`, `daisies`, `turfdaisies`, `euonymus`, `rosemary`, `featherbush`, `camelliatree`, `silverbush`, `sourfig`, `rustcrop`, `silvermat`, `goldmat`, `pelargonium`, `pinkpelargonium`, `daisybush`, `goldheath`, `mirrorbush`, `bluebells`, `agapleaves`, `berries`, `lavender`, `blossom`, `copperleaf`, `hebe`, `plume`, `alyssum`, `straps`, `camellia`, `gladioli`, `montbretia`, `echium`, `alexanders`, `wintertree`, `echiumclump`, `echiumleaves`, `fatsia`, `leaved`, `latehydrangea`, `pinkhydrangea`, `hydrangeaheads`, `bluntleaf`, `pridetree`, `echiumstar`, `yellowflag`, `fennel`, `goldleaf`, `aeonium`, `greenaeonium`, `hanger`, `capedaisies`, `geranium`, `rosettes`, `shoots`, `palmclump`, `oldpalm`, `treeechium`, `cordyline`
+`flax`, `fern`, `agapanthus`, `tuft`, `bush`, `clipped`, `goldconifer`, `darkconifer`, `creeper`, `gazania`, `iceplant`, `purpleice`, `arctotis`, `mesem`, `beet`, `potato`, `marigold`, `fuchsia`, `roses`, `spindle`, `purplebush`, `russet`, `laurel`, `bankalexanders`, `valerian`, `olearia`, `heathery`, `greenechium`, `pinkdaisies`, `glossleaf`, `tussock`, `rugosa`, `darkpetunias`, `daisies`, `turfdaisies`, `euonymus`, `rosemary`, `featherbush`, `camelliatree`, `bough`, `silverbush`, `sourfig`, `rustcrop`, `silvermat`, `goldmat`, `pelargonium`, `pinkpelargonium`, `daisybush`, `goldheath`, `mirrorbush`, `bluebells`, `agapleaves`, `berries`, `lavender`, `blossom`, `copperleaf`, `hebe`, `plume`, `alyssum`, `straps`, `camellia`, `gladioli`, `montbretia`, `echium`, `alexanders`, `wintertree`, `echiumclump`, `echiumleaves`, `fatsia`, `leaved`, `latehydrangea`, `pinkhydrangea`, `hydrangeaheads`, `bluntleaf`, `pridetree`, `echiumstar`, `yellowflag`, `fennel`, `goldleaf`, `aeonium`, `greenaeonium`, `hanger`, `capedaisies`, `geranium`, `rosettes`, `aloe`, `shoots`, `palmclump`, `oldpalm`, `treeechium`, `cordyline`
 
 - `greenflax`: the plain green kind, old leaves going straw (P1210)
 - `whiteagapanthus`: the white kind (P1494)
@@ -139,4 +301,4 @@ Made by `node tools/kit/index.mjs` from the source. Do not edit. What each part 
 - `magentadaisies`: the same in full flower (P1302)
 - `bronzeflax`: P1309
 - `blueflax`: blue-green swords (P1309)
-- `freshaeonium`: the same with no yellow in it, rosettes lying on rosettes (P1524)
+- `freshaeonium`: a hill of full green rosettes, each of many broad leaves cupped one inside another, lying edge to edge (P1524)

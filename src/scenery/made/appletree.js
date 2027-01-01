@@ -5,13 +5,13 @@
 // u runs along the front from its left corner as seen from the lawn, o out to the lawn; heights are above mean sea level.
 import { cannon } from '../cannon.js';
 import { plant } from '../garden.js';
-import { PAINTS, ashlar, block, chance, cobble, glazing, gutter, ridge } from '../kit.js';
+import { ashlar, block, chance, cobble, glazing, gutter, ridge } from '../kit.js';
 import { Frame, lin } from '../parts.js';
 import { LAYER } from '../textures.js';
-import { lettering } from './lettering.js';
+import { gloss, of } from '../kit/basics.js';
+import { lettering } from '../kit/lettering.js';
 
 const F = new Frame(786.6, -471.3, -0.4, 9.7), A = -0.08, B = 9.65, FOOT = 21.4, BAND = 21.9, HEAD = 24.12, MID = -3.95, TOP = 28.85, EDGE = 0.25, EAVE = 24.33, VA = -0.27, VB = 9.85, REAR = -10.6;
-const of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) }), gloss = (hex, as = 'white', rough) => ({ ...PAINTS[as], color: lin(hex), ...(rough && { door: rough }) });
 const WALL = of('render', 0xf6f6f4), BLACK = gloss(0x1f2022, 'black', 200), UPVC = gloss(0xf6f7f8), SLATES = of('slate', 0x2c2d2f), RIDGE = of('slate', 0x37383a), LID = of('concrete', 0x57585a), CAP = of('concrete', 0xc3bcae), DARK = gloss(0x202225, 'black', 170), BLIND = gloss(0x7f868d, 'grey', 170);
 const RATTAN = gloss(0x33353a, 'black', 200), LEGS = gloss(0x8f998c, 'grey', 150), CUSHION = of('render', 0xb9b7ae), SLAB = of('concrete', 0xaaa294), PALE = of('concrete', 0xc9c3b5), STONES = [0x8f8472, 0x7b7264, 0xa1957f, 0x6c6458, 0x94805f, 0x857b6c].map((c) => lin(c)), GREYS = [0xa9a497, 0x949086, 0xbdb7a8, 0x86847c].map((c) => of('concrete', c));
 const fall = (TOP - EAVE) / (EDGE - MID), roofAt = (o) => EAVE + (EDGE - o) * fall, backAt = (o) => TOP - (MID - o) * fall;

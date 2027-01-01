@@ -3,8 +3,12 @@
 // about 0.2 m up and 0.3 m along); plans come from the laser survey. Backs, and walls that face away from the sea, are judged. Heights are above mean sea level.
 import { Frame, LOOK, WALLS, lin } from '../parts.js';
 import { LAYER } from '../textures.js';
-import { lettering } from './lettering.js';
-import { WET, block, drain, guess, house, put, side, wallTop } from './westfront.js';
+import { WET, put } from './westfront.js';
+import { between as side } from '../kit/basics.js';
+import { downpipe as drain } from '../kit/fittings.js';
+import { evenWindows as guess, flatBlock as block, plainHouse as house } from '../kit/walls.js';
+import { freeWall as wallTop } from '../kit/yardwalls.js';
+import { lettering } from '../kit/lettering.js';
 
 const PINK = { layer: LAYER.render, color: lin(0xe6d3c3) }, STONE = { layer: LAYER.squared, color: lin(0xb8a992) }, MIXED = { layer: LAYER.squared, color: lin(0xac9f8b) }, DUN = { layer: LAYER.render, color: lin(0xa89c8f) }, BAND = { layer: LAYER.squared, color: lin(0xb8ab9b) };
 const MOSSY = { layer: LAYER.slate, color: lin(0x6c6351) }, GREYSLATE = { layer: LAYER.slate, color: lin(0x696763) }, WEATHERED = { layer: LAYER.slate, color: lin(0x6d6a60) }, FELT = { layer: LAYER.concrete, color: lin(0x7d8181) }, SHADE = { layer: LAYER.render, color: lin(0x4a3f36) };

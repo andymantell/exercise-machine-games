@@ -20,6 +20,8 @@ from shapely.ops import unary_union
 
 # name: text, package, weight, stretch across, extra space between letters, extra between words (shares of a capital), what is added to every stroke
 SIGNS = {
+    "carnwethers": ("Carnwethers", "gelasio", 400, 1.0, 0.05, 0, 0.01),  # a slate by the front door, two lines (P1509)
+    "carnwethers house": ("House", "gelasio", 400, 1.0, 0.05, 0, 0.01),
     "the harbourside": ("The Harbourside", "architects-daughter", 400, 1.05, 0.02, 0.1, 0),  # pen writing on blue (P199)
     "mermaid inn": ("MERMAID INN", "rokkitt", 800, 1.0, 0.03, 0.05, 0),  # a fat slab serif (P188)
     "mermaid bar": ("BAR & RESTAURANT", "rokkitt", 600, 1.0, 0.06, 0.05, 0),
@@ -56,6 +58,8 @@ SIGNS = {
     "claremont": ("CLAREMONT", "cabin", 400, 1.1, 0.42, 0, 0),  # thin, widely spaced capitals on a steel plate by the door (P1496)
     "samphire house": ("Samphire", "tinos", 700, 1.05, 0.05, 0, 0),  # white on a small black plate (P1404)
     "harbour lights": ("Harbour Lights", "tinos", 400, 0.98, 0.03, 0.03, 0.006),  # white on slate over the door (P1378)
+    "ocean view": ("OCEAN VIEW", "tinos", 400, 0.98, 0.05, 0.1, 0.006),  # white on slate by the door (P1268)
+    "seabreeze": ("SEABREEZE", "tinos", 400, 0.98, 0.05, 0, 0.006),  # the same (P1298); too small on it to be sure of the typeface
     "belmont": ("BELMONT", "tinos", 700, 0.92, 0.05, 0, 0.012),  # gold leaf on the board over the door (P1478)
     "2024": ("2024", "libre-baskerville", 400, 0.95, 0.03, 0, 0.012),  # cut in the date stone on Dolphin House's new end (P1202)
     "avoca": ("AVOCA", "tinos", 700, 0.95, 0.06, 0, 0.012),  # small raised letters by the door, too small on the photograph to be sure of them or their typeface (P1413)
@@ -126,6 +130,12 @@ SIGNS = {
     "guest house": ("GUEST HOUSE", "bangers", 400, 1.0, 0.06, 0.1, 0),
     "pelistry": ("Pelistry", "im-fell-english-sc", 400, 0.82, 0.02, 0, 0),  # small capitals of an old roman on a glazed tile (P1374), as is the next
     "pelistry cottage": ("Cottage", "im-fell-english-sc", 400, 0.82, 0.02, 0, 0),
+    "post office stores": ("PoSt office StoreS", "cinzel-decorative", 400, 1.0, 0.1, 0.3, 0.008),  # cut in grey oak over the shop, in the lettering of 1900; its S curls under (P715), as are the next three
+    "stores s": ("S", "cinzel-decorative", 400, 1.0, 0, 0, 0.008),
+    "stores t": ("t", "cinzel-decorative", 400, 1.0, 0, 0, 0.012),
+    "stores agnes": ("agneS", "cinzel-decorative", 400, 1.0, 0.1, 0, 0.008),
+    "post office": ("POST OFFICE", "open-sans-condensed", 700, 1.1, 0.06, 0.1, 0),  # on the hood of a small wall box for letters (P715)
+    "eiir": ("EIIR", "tinos", 700, 1.0, 0.1, 0, 0),
 }
 FINE = 0.012  # how far a curve may stray from its chords, in capitals
 
@@ -141,6 +151,10 @@ def outline(font, glyph):
         elif op == "lineTo":
             rings[-1].append(pts[0])
         elif op == "qCurveTo":  # quadratics with the points between them left out
+            if pts[-1] is None:  # a ring with no point of its own on the curve: it begins half way between its last and first
+                start = ((pts[0][0] + pts[-2][0]) / 2, (pts[0][1] + pts[-2][1]) / 2)
+                rings.append([start])
+                pts = (*pts[:-1], start)
             for i, c in enumerate(pts[:-1]):
                 a, b = rings[-1][-1], pts[-1] if i == len(pts) - 2 else ((c[0] + pts[i + 1][0]) / 2, (c[1] + pts[i + 1][1]) / 2)
                 rings[-1] += [tuple((1 - t) ** 2 * a[k] + 2 * t * (1 - t) * c[k] + t * t * b[k] for k in (0, 1)) for t in (j / 8 for j in range(1, 9))]

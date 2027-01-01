@@ -4,10 +4,11 @@
 import { block, chance, cobble, tub, timber } from '../kit.js';
 import { Frame } from '../parts.js';
 import { plant } from '../garden.js';
-import { drystone, plants, steamer, sunshade } from './abbeyfarmgarden.js';
-import { lineWall } from './garrisongate.js';
-import { gloss, hexes, of, paving } from './seagarden.js';
-import { board, flags, hedge } from './redroofs.js';
+import { brickPaving as paving, flags } from '../kit/ground.js';
+import { dryWall as drystone, lineWall } from '../kit/yardwalls.js';
+import { gloss, hexes, of } from '../kit/basics.js';
+import { growBig as plants, hedgeAlong as hedge } from '../kit/planting.js';
+import { steamer, sunshade, teakTable as board } from '../kit/furniture.js';
 
 const R = new Frame(-838.85, -5386.02, 0.2353, -0.9719), D = new Frame(-823.12, -5385.18, -0.3499, 0.9368);
 const KERB = [0x6b5f54, 0x5c5249, 0x786c60, 0x4f4841, 0x80766c].map((h) => of('concrete', h)), PEBBLES = of('concrete', 0x9c978f), GRIT = [0x7f7c78, 0xb9b5ad, 0x8f8a84, 0xc9c5bc, 0x6d6b69].map((h) => of('concrete', h)), STONES = [0x9c9184, 0x8b8074, 0xaaa093, 0x80766b].map((h) => of('concrete', h)), POT = of('render', 0x9d6b4e), IRON = of('concrete', 0x55524e), RED = [0x45292a, 0x4e2f2e, 0x3b2424], GREY = of('boards', 0x8a7f6f), POLE = of('boards', 0x877a68), WIRE = gloss(0x25272a, 'black');

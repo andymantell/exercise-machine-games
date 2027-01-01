@@ -6,7 +6,10 @@ import { block, chance, gutter, pipe, ridge } from '../kit.js';
 import { hewn, blunt, oldwall, stump } from '../hewn.js';
 import { Frame, lin } from '../parts.js';
 import { lichen, slated } from '../recipes.js';
-import { behind, gloss, of, pot, sash, WHITE } from './parade.js';
+import { behind, WHITE } from './parade.js';
+import { boxSash as sash } from '../kit/windows.js';
+import { chimneyPot as pot } from '../kit/chimneys.js';
+import { gloss, of } from '../kit/basics.js';
 
 export const F = new Frame(539.12, -612.66, -0.859, 0.512);
 const FOOT = 3.6, MID = -2.75, EDGE = 0.14, GROUND = 4.85;

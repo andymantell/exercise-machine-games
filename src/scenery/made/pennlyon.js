@@ -4,12 +4,12 @@
 // Not seen, so judged: both backs (the survey's shape, openings made up), Pennlyon's right end, and everything of the house next door left of the photograph.
 // u runs along the front from left to right as seen from the lawn, o out from it to the lawn; heights are above mean sea level.
 import { clippedHedge, plant } from '../garden.js';
-import { PAINTS, block, chance, cobble } from '../kit.js';
+import { block, chance, cobble } from '../kit.js';
 import { LAYER } from '../textures.js';
 import { Frame, lin } from '../parts.js';
+import { built as by, gloss, mix, of } from '../kit/basics.js';
 
 const F = new Frame(237.17, -454.86, 0.98826, -0.15277), OUT = -0.1534; // OUT: the way +u points, for things that turn
-const of = (layer, hex) => ({ layer: LAYER[layer], color: lin(hex) }), gloss = (hex) => ({ ...PAINTS.white, color: lin(hex) }), mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
 const WHITE = of('render', 0xf6f6f4), UPVC = gloss(0xf4f4f2), BOARD = gloss(0xe6e7e4), BROWN = gloss(0x3b211b), DARK = gloss(0x1d1a1b), GREY = of('boards', 0x9a9184), WORN = of('boards', 0x7d7264), CEMENT = of('concrete', 0x8d8478), FELT = of('concrete', 0x6f6d69), CLAY = of('concrete', 0xb0602f), BARK = of('boards', 0x6d5f4c), IRON = gloss(0x4a4a4a), SLATES = of('slate', 0x776c60), TILES = of('concrete', 0x827a6e), LEAD = of('render', 0x8c8d8c);
 const FOOT = 4.2, W = -1.82, L = -0.81, R = 8.15, MID = -4.5, TOP = 10.27, FALL = 0.837, HEAD = TOP + FALL * (MID - W), BACK = -8.7, LOW = 7.62, FLOOR = 5.25;
 const slope = (o) => TOP + 0.05 - FALL * (o - MID); // the top of the slates in front
@@ -117,5 +117,4 @@ function nextDoor(m) {
   for (const [p, q, d, h] of [[-7.6, -5.46, -11.62, 6.6], [-5.46, -1.82, -11.65, 7.6]]) { m.wall(rear, { u0: -q, u1: -p, o: -d, y0: FOOT, top: [[-q, h], [-p, h]], look: WHITE, holes: [pane(-q + 0.5, -q + 1.5, 5.6, 6.4)] }); for (const [u, s] of [[p, -1], [q, 1]]) m.flat(f, [[u, BACK, FOOT], [u, d, FOOT], [u, d, h], [u, BACK, h]], [s, 0, 0], WHITE); m.flat(f, [[p - 0.06, BACK + 0.1, h + 0.05], [q + 0.06, BACK + 0.1, h + 0.05], [q + 0.06, d - 0.08, h + 0.02], [p - 0.06, d - 0.08, h + 0.02]], [0, 0, 1], FELT); }
 }
 
-const by = (build) => (mesh, level, b, Maker) => build(new Maker(mesh, level));
 export const PENNLYON = { 992434018: by(pennlyon), 233003466: by(nextDoor) };
