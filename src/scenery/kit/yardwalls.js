@@ -670,3 +670,27 @@ export function roughcastPier(m, f, u, o, w, { foot, band, top, cap: [edge, tip]
   m.box(f, u - h - 0.006, u + h + 0.006, o - h - 0.006, o + h + 0.006, foot - 0.4, band, paint, { back: true }); m.box(f, u - k, u + k, o - k, o + k, top, edge, stone, { under: true, back: true }); const C = [[-k, -k], [k, -k], [k, k], [-k, k]];
   C.forEach(([a, p], i) => { const [b, q] = C[(i + 1) % 4], n = [(a + b) * 0.5 * (tip - edge), (p + q) * 0.5 * (tip - edge), k * k]; m.flat(f, [[u + a, o + p, edge], [u + b, o + q, edge], [u, o, tip]], n, stone); if (m.level > 1) { const t = 0.62, e = (v, c) => c + v * t; m.flat(f, [[e(a, u), e(p, o), edge + (tip - edge) * (1 - t) + 0.004], [e(b, u), e(q, o), edge + (tip - edge) * (1 - t) + 0.004], [u, o, tip + 0.004]], n, growth); } });
 }
+
+const SEA_STONE = { tones: [0xa4967e, 0x988b76, 0xb0a28a, 0x91836d, 0xad9870, 0xb3a894].map(lin), look: of('squared', 0xa4977f), mortar: of('concrete', 0xaca391), high: [0.27, 0.33], long: [0.5, 1.15], joint: 0.014, rag: 0.014, vary: 0.2, swell: 0.014 }, SEA_TOP = of('concrete', 0xa69d8c);
+// A sea wall behind a beach (Porthcressa's west end, P453, P1431): long squared blocks in even courses, a broad smooth bed of cement along its top and a ledge of ground behind. line: [u, o, top, foot] from left to right as seen from the beach, its outer edge; wide: across its top;
+// behind: how far the ground laid against its back reaches, and how far that lies under the top (0 for none); ground: its look; how: settings of `granite` that differ; band: a pale bed of mortar right along, at this height.
+export function beachWall(m, f, line, { wide = 0.5, behind = [1.6, 0.12], ground = of('concrete', 0x6f6a55), how = {}, band = null, seed = 1 } = {}) {
+  for (let i = 1; i < line.length; i++) {
+    const [a, p, t0, y0] = line[i - 1], [b, q, t1, y1] = line[i], A = f.at(a, p, 0), B = f.at(b, q, 0), L = Math.hypot(b - a, q - p), g = new Frame(A[0], A[2], B[0] - A[0], B[2] - A[2]), foot = Math.min(y0, y1) - 0.9, T = (u, o, h) => [u, o, t0 + ((t1 - t0) * u) / L + h], far = m.level < 1 ? 0 : 0.03, deep = behind[0] ? behind[1] + 0.3 : 2.2;
+    granite(m, g, { u0: 0, u1: L, y0: foot, top: [[0, t0 - 0.1], [L, t1 - 0.1]] }, 'squared', { ...SEA_STONE, ...how, seed: seed + i }); const e = m.level > 1 ? far : 0;
+    m.flat(g, [T(0, far, 0), T(L, far, 0), T(L, -wide, 0), T(0, -wide, 0)], [0, 0, 1], { ...SEA_TOP, whole: true }); m.flat(g, [T(0, far, -0.13), T(L, far, -0.13), T(L, far, 0), T(0, far, 0)], [0, 1, 0], SEA_TOP); if (e) m.flat(g, [T(0, 0, -0.13), T(L, 0, -0.13), T(L, far, -0.13), T(0, far, -0.13)], [0, 0, -1], SEA_TOP);
+    m.flat(g, [T(0, -wide, -deep), T(L, -wide, -deep), T(L, -wide, 0), T(0, -wide, 0)], [0, -1, 0], SEA_TOP); if (band && m.level > 1) m.box(g, 0, L, 0, 0.034, band, band + 0.045, of('render', 0xb9b2a2), { under: true });
+    if (behind[0]) m.flat(g, [T(0, -wide, -behind[1]), T(L, -wide, -behind[1]), T(L, -wide - behind[0], -behind[1] - 0.05), T(0, -wide - behind[0], -behind[1] - 0.05)], [0, 0, 1], { ...ground, whole: true }), m.flat(g, [T(0, -wide - behind[0], -behind[1] - 0.05), T(L, -wide - behind[0], -behind[1] - 0.05), T(L, -wide - behind[0] - 0.5, -behind[1] - 0.9), T(0, -wide - behind[0] - 0.5, -behind[1] - 0.9)], [0, -1, 1], ground);
+    for (const [u, s, on] of [[0, -1, i === 1], [L, 1, i === line.length - 1]]) if (on) m.flat(g, [[u, 0, foot], [u, -wide, foot], T(u, -wide, 0), T(u, 0, 0)], [s, 0, 0], SEA_TOP);
+  }
+}
+
+const SLATTED_GREEN = [0x2f4a36, 0x35523c, 0x2a4331, 0x3b5740];
+// A garden fence of level boards with a gap between each and the next, on square posts, in one paint gone uneven (behind Porthcressa, P453); it goes down a slope in steps, each stretch of it level. line: [u, o, foot, head] of each post: a stretch has the foot and head of the post it starts from. wide: a board's height; both faces are the same.
+export function slattedFence(m, f, line, { wide = 0.14, gap = 0.035, tones = SLATTED_GREEN, post = tones[2], seed = 1 } = {}) {
+  for (let i = 0; i < line.length; i++) {
+    const [u, o, y, z] = line[i], top = Math.max(z, line[i - 1]?.[3] ?? -99); if (m.level > 1) m.box(f, u - 0.045, u + 0.045, o - 0.045, o + 0.045, y - 0.4, top + 0.06, of('boards', post), { back: true }); if (i === line.length - 1) return;
+    const [v, p] = line[i + 1], A = f.at(u, o, 0), B = f.at(v, p, 0), L = Math.hypot(v - u, p - o), g = new Frame(A[0], A[2], B[0] - A[0], B[2] - A[2]); if (m.level < 2) { m.box(g, 0, L, -0.03, 0.03, y - 0.3, z, of('boards', tones[0]), { back: true }); continue; }
+    const n = Math.max(1, Math.round((z - y) / (wide + gap))), h = (z - y) / n; for (let k = 0; k < n; k++) m.box(g, 0, L, 0.02, 0.042, y + k * h + gap / 2, y + (k + 1) * h - gap / 2, timber(g, tones[Math.floor(chance(seed + i * 3.1 + k * 7.7) * tones.length)], 'u', k + i * 9 + seed), { back: true, under: true });
+  }
+}
