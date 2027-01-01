@@ -92,6 +92,8 @@ SIGNS = {
     "sorry": ("Sorry", "architects-daughter", 400, 1.0, 0.0, 0, 0.05),
     "closed": ("CLOSED", "cabin", 700, 1.0, 0.02, 0, 0.03),
     "chalk gallery": ("Gallery", "architects-daughter", 400, 1.05, 0.02, 0.1, 0),
+    "chalk vine": ("Vine", "architects-daughter", 400, 0.8, 0.02, 0.1, 0),  # the Vine Café's board by the lane (P354)
+    "chalk cafe": ("Café", "architects-daughter", 400, 0.8, 0.02, 0.1, 0),
     "chalk open": ("OPEN", "architects-daughter", 400, 1.05, 0.08, 0.1, 0),
     "school house": ("SCHOOL HOUSE", "tinos", 700, 0.95, 0.06, 0.05, 0),  # white on a slate over the gate (P1296)
     "greenside": ("GREENSIDE", "tinos", 700, 0.95, 0.06, 0, 0),  # by the door (P1294)

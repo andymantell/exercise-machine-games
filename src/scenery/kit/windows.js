@@ -515,3 +515,10 @@ export function lunetteVent(m, f, { u0, u1, y0, y1 }, { o = 0, wall, look, sill,
   if (m.level > 1) { for (let i = 0; i < n; i++) { const a = y0 + (h * (i + 0.15)) / n, b = a + h / n, w = r * Math.sqrt(Math.max(0, 1 - ((a - y0) / h) ** 2)) - 0.005; m.flat(f, [[c - w, o - deep + 0.07, a], [c + w, o - deep + 0.07, a], [c + w, o - deep + 0.01, b], [c - w, o - deep + 0.01, b]], [0, 1, 0.6], look); } }
   if (sill) m.box(f, u0 - 0.07, u1 + 0.14, o - 0.05, o + 0.09, y0 - 0.1, y0, sill, { under: true });
 }
+
+// A doorway standing open, for a hole made with `style: null` and the same h: its frame, the dark room behind, and, with `half`, the lower leaf of a stable door shut across it up to that height (P354).
+export function openDoorway(m, f, o, { u0, u1, y0, y1 }, { frame, leaf = frame, half = null, wide = 0.1, room = of('render', 0x17181a) }) {
+  m.flat(f, [[u0, o - 0.1, y0], [u1, o - 0.1, y0], [u1, o - 0.1, y1], [u0, o - 0.1, y1]], [0, 1, 0], room); if (m.level < 1) return; const B = (a, b, p, q, c, d, l) => m.box(f, a, b, o + p, o + q, c, d, l, { under: true, back: true });
+  B(u0, u0 + wide, -0.1, 0.04, y0, y1, frame); B(u1 - wide, u1, -0.1, 0.04, y0, y1, frame); B(u0 + wide, u1 - wide, -0.1, 0.04, y1 - wide, y1, frame);
+  if (half) { const n = m.level > 2 ? 7 : 1, a = u0 + wide, w = (u1 - u0 - 2 * wide) / n; for (let i = 0; i < n; i++) B(a + w * i + 0.002, a + w * (i + 1) - 0.002, -0.07, -0.035, y0 + 0.03, half, leaf); B(a, u1 - wide, -0.075, -0.02, half - 0.05, half, leaf); }
+}

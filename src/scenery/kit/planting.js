@@ -329,3 +329,8 @@ export function echiumRosette(m, f, u, o, y, size, { high = 0.25, leaves = 34, s
   for (let i = 0, n = near ? leaves : Math.round(leaves / 2); i < n; i++) { const k = i / n, a = i * 2.39996 + seed, c = Math.cos(a), s = Math.sin(a), L = size * (0.35 + 0.65 * Math.sqrt(k)) * (0.85 + 0.3 * chance(seed + i * 3.3)), rise = 1.35 - 1.25 * k, w = L * 0.13, at = (t, v) => { const d = L * t * Math.cos(rise - t * 0.9 * k) + 0.02, up = L * (t * Math.sin(rise) - 0.5 * k * t * t) + 0.05 * (1 - k); return [x + c * d - s * v, h + up + Math.abs(v) * 0.35, z + s * d + c * v]; }, wide = (t) => w * Math.sin(Math.PI * Math.min(1, 0.12 + 0.88 * t ** 0.8)) * (near ? 1 : 1.2), look = ECHIUM_LEAF[Math.floor(chance(seed + i * 5.1) * 4)];
     for (let b = 0; b < bits; b++) for (const q of [1, -1]) { const t0 = b / bits, t1 = (b + 1) / bits, p = [at(t0, 0), at(t0, q * wide(t0)), at(t1, q * wide(t1)), at(t1, 0)]; m.mesh.blade(p, [-c * 0.5 - q * s * 0.3, 1, -s * 0.5 + q * c * 0.3], look, [0.95 - 0.25 * (1 - t0), 1, 1.05, 1].map((v) => v * (0.75 + 0.3 * k))); } }
 }
+
+// A rounded heap under plants that grow close and high, such as an old clump of agapanthus, so that no light comes through between them (P354). us, os: where its corners stand; land(u, o) and high(u, o): the ground there and how far the heap stands over it.
+export function heap(m, f, us, os, land, high, look = of('render', 0x26351a)) {
+  if (m.level < 1) return; const P = (u, o) => f.at(u, o, land(u, o) + high(u, o)); for (let i = 1; i < us.length; i++) for (let j = 1; j < os.length; j++) { const q = [P(us[i - 1], os[j]), P(us[i], os[j]), P(us[i], os[j - 1]), P(us[i - 1], os[j - 1])]; m.mesh.poly([q[0], q[1], q[2]], look); m.mesh.poly([q[0], q[2], q[3]], look); }
+}

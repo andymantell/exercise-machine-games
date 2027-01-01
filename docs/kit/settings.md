@@ -47,6 +47,7 @@ The small things every house made by hand begins with: colours, where a wall fac
 - `stretch(f, [a, p], [b, q])`: A stretch of wall or fence between two places [u, o] of a frame: [its own frame, u from the first place, looking as f does where it runs towards more u; its length].
 - `lineAt(top)`: The height of a line of [u, y] at u: lineAt(line)(u).
 - `inside(ring, u, o)`: Is [u, o] inside a ring of such places?
+- `landTable(us, os, rows)`: The height of the land from a table of it: us and os are its columns and rows, both rising, rows[j][i] the height at us[i], os[j]; in between it slopes evenly: landTable(us, os, rows)(u, o).
 - `edged(c)`: A box whose edges are taken off by c close to, and a plain one from further off: const box = edged(0.008), then box(m, f, u0, u1, o0, o1, y0, y1, look).
 - `sheet(look)`: A wall of one finish, for parts that are handed a way to make their walls.
 - `built(...draw)`: A house out of the functions that draw it, for made/index.js: { 112233: built(walls, roof, garden) }.
@@ -112,6 +113,7 @@ What is fixed to a house: aerials, lamps, name slates, meters, pipes.
 - `bentPipe(f, places, look = white, r = 0.034)`: A thin round pipe through places [u, o, y], for a rain pipe that turns aside or runs out over a roof.
 - `telegraphPole([x, z], y0, y1, { turn = 0.2, look = TARRED, r = 0.13 } = {})`: A telegraph pole at [x, z], from y0 to y1, with two short irons at its head; turn: which way those point.
 - `flagstaff(f, u, o, y0, y1, { guys = [], hold = y1 - 2.2, flag = [1.3, 0.72], turn = 0, r = 0.07 } = {})`: A tall white flagstaff from y0 to y1 with the union flag at its head and wire guys: guys are where they are made fast, [u, o, y], from `hold` up the staff; flag: [long, high]; turn: which way it blows.
+- `scillonianFlag(f, u, o, y0, y1, { flag: [L, H] = [1, 0.55], turn = 0, drop = 0.3, r = 0.022, pole = of('boards', 0x4a4038) } = {})`: The Scillonian Cross, blowing from a pole at u, o that stands from y0 to y1: orange over blue, a white cross between, five small white stars in the orange away from the pole (P354). flag: [long, high]; turn: which way it blows, in radians from more u towards more o; drop: how far it hangs for each metre out.
 - `basketBracket(f, u, o, y, look = ENAMEL)`: A bracket on a wall with a hanging basket on it, the basket's earth at y; its plants are the house's own.
 - `hoseCoil(f, u, y, look = HOSE)`: A garden hose hung in a coil on a wall, its middle at u, y.
 - `wire(f, points, look = WHITE, r = 0.007)`: A wire or thin pipe through points [u, o, y].
@@ -344,6 +346,7 @@ Plants of a place, from its rows in tools/scenery/own/ or given in the house's o
 - `stem(pts, look, { sides = 8, rough = 0, seed = 1 } = {})`: A round, tapering stem through [[x, y, z, r], ...], its skin knobbly by `rough` of its thickness: one smooth sheet, so that it is lit as something round.
 - `oldTree(f, { stems, twigs = 3, reach = 1.2, up = 0.25, from = 0.4, every = 0.5, leaves = 12, leaf = 0.1, bare = 0, looks = TREE_LEAF, bark = 0x6d6052, twig = bark, rough = 0.12, stumps = [], ivy = [], ivies = IVY_GREEN, seed = 1 })`: An old tree as a photograph has it, seen right through: a trunk and limbs put where they stand, each [[u, o, y, r], ...] from its foot, and twigs that part again and again from the limbs (P1088, P1670). twigs: how often they part; reach: the first ones' length; up: how much they turn upward (below 0 they hang); from: how far along a limb they begin, 0 to 1; leaves: to a twig's end, `leaf` long, of `looks`; stumps: numbers of limbs that are cut off short, with no twigs; bare: how many of the ends carry none, 0 to 1. ivy: [{ on: the limb's number (0 the trunk), from, to: how far along it, thick, many: leaves to a square metre of it }].
 - `echiumRosette(f, u, o, y, size, { high = 0.25, leaves = 34, seed = 1 } = {})`: A tree echium in its first years, no spire yet: one big rosette of long pointed leaves, each creased along its rib, the young ones upright in the middle (P1088). y: the ground; high: its bare stem; size: a leaf's length.
+- `heap(f, us, os, land, high, look = of('render', 0x26351a))`: A rounded heap under plants that grow close and high, such as an old clump of agapanthus, so that no light comes through between them (P354). us, os: where its corners stand; land(u, o) and high(u, o): the ground there and how far the heap stands over it.
 
 ### kit/porches.js
 What is built on to a house: porches, hoods, balconies, garden rooms, flat-roofed rooms, and sheds.
@@ -558,6 +561,7 @@ Windows, doors and what goes with them, more than kit.js has: what a wall leaves
 - `upAndOver(f, { u0, u1, y0, y1, o = 0, deep = 0.1, look = UPOVER, ribs = 9 })`: A garage's up-and-over door: one sheet pressed in level ribs, its lock and handle low in the middle. u0..u1, y0..y1: the opening; o: the wall's face, `deep` in front of the door.
 - `splayedShopBay(f, { u0, u1, splay = 0.7, deep = 0.9, foot, sill, head, top, look = WHITE, lead = of('concrete', 0x8c8f90), front = 2, panes = [2, 3], side = panes, blind = 0, over = 0.12, seed = 90 })`: A shop's bay with a broad front and two slanting ends, white posts, panes in thin bars and a flat roof that stands out over it (P1691). u0..u1: where it meets the wall; it stands `deep` out, its ends slant over `splay`. foot: where the boards under it end; sill, head: the glass; top: of the flat roof; front: how many windows side by side; panes, side: [across, up] in each of those and in the ends; blind: how far a woven blind hangs.
 - `lunetteVent(f, { u0, u1, y0, y1 }, { o = 0, wall, look, sill, deep = 0.14, n = 5 } = {})`: A half-round hole for air in a thick wall, louvres across it, a sill under it (the Watch House, Tresco, P1316). Give the wall a hole of the same u0, u1, y0, y1 (no `style`); wall: the look of the wall round its head; deep: how far back the louvres stand.
+- `openDoorway(f, o, { u0, u1, y0, y1 }, { frame, leaf = frame, half = null, wide = 0.1, room = of('render', 0x17181a) })`: A doorway standing open, for a hole made with `style: null` and the same h: its frame, the dark room behind, and, with `half`, the lower leaf of a stable door shut across it up to that height (P354).
 
 ### kit/yardwalls.js
 Walls, boulders and fences of gardens and yards, along a line of places.
@@ -626,7 +630,7 @@ Walls, boulders and fences of gardens and yards, along a line of places.
 - `ridge(f, u0, u1, o, y, fall, look, { long = 0.45, r = 0.13 } = {})`
 - `slateEdge(f, u0, u1, o, y, fall, look, { wide = 0.28, way = 1 } = {})`
 - `rolltiles(f, { u0, u1, mid, ridge: top, o, y, wide = 0.33, courses, rolls = 2, high = 0.032, tones, lichen, far, seed = 1, from = () => u0, to = () => u1, skip = () => false, thick = 0.02, dark = DARK, vary = 1 })`
-- `corrugated(f, { u0, u1, o0, y0, o1, y1 }, look, { pitch = 0.076, deep = 0.018, seed = 1, vary = 0.16, under = { layer: LAYER.concrete, color: lin(0x3f3d39) } } = {})`
+- `corrugated(f, { u0, u1, o0, y0, o1, y1 }, look, { pitch = 0.076, deep = 0.018, seed = 1, vary = 0.16, grown = null, under = { layer: LAYER.concrete, color: lin(0x3f3d39) } } = {})`
 - `glazing(f, o, { u0, u1, y0, top, at = [], rails = [], look = white, w = 0.075, seed = 90, bare = false })`
 - `lightWall(f, o, { u0, u1, y0, y1, at = [], rail, w = 0.075, look = white, vents = look, ajar = [], sill = 0.13, seed = 60 })`
 - `coping(f, o, { mid = 0, top, ends, up = 0.13, wide = 0.3, thick = 0.12, over = 0.04, long = 0.85, kneel = 0, look = STONE })`

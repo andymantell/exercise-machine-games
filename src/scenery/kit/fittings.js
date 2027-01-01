@@ -95,6 +95,14 @@ export function flagstaff(m, f, u, o, y0, y1, { guys = [], hold = y1 - 2.2, flag
   const [x, , z] = P(0); unionFlag(m.mesh, [x, y1 - flag[1] - 0.25, z], { long: flag[0], high: flag[1], turn, level: m.level });
 }
 
+const ORANGE = of('render', 0xd98a2b), SEA = of('render', 0x2b4a9c), CROSS = of('render', 0xf0f0ec);
+// The Scillonian Cross, blowing from a pole at u, o that stands from y0 to y1: orange over blue, a white cross between, five small white stars in the orange away from the pole (P354). flag: [long, high]; turn: which way it blows, in radians from more u towards more o; drop: how far it hangs for each metre out.
+export function scillonianFlag(m, f, u, o, y0, y1, { flag: [L, H] = [1, 0.55], turn = 0, drop = 0.3, r = 0.022, pole = of('boards', 0x4a4038) } = {}) {
+  m.mesh.bar(f.at(u, o, y0), f.at(u, o, y1), m.level > 1 ? r : r * 2, pole, m.level > 2 ? 8 : 4); if (m.level < 0.5) return; const near = m.level > 2, c = Math.cos(turn), s = Math.sin(turn), at = (a, b, out = 0) => { const w = Math.sin(a * 7.5) * 0.07 * L * (a + 0.25) + out; return f.at(u + a * L * c - w * s, o + a * L * s + w * c, y1 - 0.04 - H + b * H - a * L * drop * (1 - 0.2 * a)); };
+  const X = [0, 0.43, 0.57, 1], Y = [0, 0.4, 0.6, 1], n = near ? 6 : 1; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) for (let k = 0; k < n; k++) { const a = X[i] + ((X[i + 1] - X[i]) * k) / n, b = X[i] + ((X[i + 1] - X[i]) * (k + 1)) / n; m.mesh.blade([at(a, Y[j]), at(b, Y[j]), at(b, Y[j + 1]), at(a, Y[j + 1])], [0, 1, 0], i === 1 || j === 1 ? CROSS : j === 2 ? ORANGE : SEA); }
+  if (near) for (const [a, b] of [[0.66, 0.72], [0.74, 0.85], [0.8, 0.7], [0.86, 0.88], [0.92, 0.76]]) for (const z of [0.004, -0.004]) m.mesh.blade([at(a - 0.017, b, z), at(a, b - 0.035, z), at(a + 0.017, b, z), at(a, b + 0.035, z)], [0, 1, 0], CROSS);
+}
+
 // A bracket on a wall with a hanging basket on it, the basket's earth at y; its plants are the house's own.
 export function basketBracket(m, f, u, o, y, look = ENAMEL) {
   if (m.level < 2) return; m.mesh.bar(f.at(u, o + 0.02, y + 0.35), f.at(u, o + 0.02, y), 0.014, look, 5); m.mesh.bar(f.at(u, o + 0.02, y + 0.06), f.at(u, o + 0.28, y + 0.12), 0.01, look, 5);
