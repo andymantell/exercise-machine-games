@@ -68,6 +68,8 @@ const PORTHMELLON = [
 ];
 // Small boats laid up on the green above the slip at Old Town, St Mary's (P1115, 2024): each one's stern, as in LAID. Their places are crossed with the older P240 and P536, which have others in the same row.
 const OLD_TOWN_GREEN = [['upturned', 1379.6, -177.9, -0.75, 3.6, 0x8d8672], ['upturned', 1379.9, -175.8, -0.7, 3.4, 0xe4e6e4], ['upturned', 1380.3, -173.6, -0.72, 3.7, 0xf0f1ef], ['cloaked', 1383.0, -172.2, -0.8, 4.3, 0x1c2a56], ['cloaked', 1382.2, -168.6, -0.85, 4.4, 0xa8262c], ['upturned', 1382.0, -165.2, -0.9, 3.4, 0xd9d5c6], ['drawnpunt', 1384.2, -163.9, -0.9, 3.3, 0xe6e2d4]];
+// Further along the same strip, by the lane: kayaks side by side with their noses to it, an inflatable and small boats among them (P1684, 2018), three of them upside down. The stern of each.
+const OLD_TOWN_QUAY = [{ name: 'kayak', x: 1387.36, z: -145.81, turn: -0.6, long: 3.3, tint: 0x1b9be0, pale: 0.35, over: 0.43 }, { name: 'kayak', x: 1387.31, z: -146.86, turn: -0.6, long: 3.3, tint: 0xee6a22, pale: 0.35, over: 0.43 }, { name: 'kayak', x: 1387.13, z: -147.89, turn: -0.51, long: 3.4, tint: 0xd02f3a, pale: 0.35, over: 0.43 }, { name: 'kayak', x: 1386.44, z: -149.34, turn: -0.8, long: 3.3, tint: 0xf08a24, pale: 0.35 }, { name: 'inflatable', x: 1388.0, z: -151.7, turn: 2.55, long: 2.6, drab: 0x6b7380 }, { name: 'drawnpunt', x: 1387.3, z: -153.2, turn: 2.55, long: 2.9, dye: 0xe9e7df, pale: 0.35, size: 0.68 }];
 const BLUE = 0x2272b4, ORANGE = 0xee7a3c, RED = 0xd4574e, PALE = 0xf2ece0, RUSTY = 0xa07a62;
 const GEAR = [ // fishing gear behind the boats, solved from the same photograph: name, x, z, which way it points, how far off the ground, its size, its colour
   ['block', 2996.3, -5248.95, 0.12], ['block', 2996.25, -5248.28, 0.16, -0.08], ['block', 2996.05, -5247.58, 0.14, -0.05], ['block', 2997.35, -5247.75, 0.95, -0.12, 1, RUSTY], ['block', 2997.98, -5246.87, 0.95, -0.12, 1, RUSTY],
@@ -179,7 +181,7 @@ export const PLACES = [
   ...PORTHMELLON.map(([name, x, z, turn, long, dye, up = 0]) => ({ name, x, z, turn, long, up, dye, tint: name === 'kayak' ? dye : undefined, pale: 0.35, ...(name === 'drawnpunt' ? { size: long / 4.25 } : name === 'rowdinghy' ? { size: long / 3.2 } : {}) })),
   CUSTOMS_KAYAK,
   ...[...FLYING_BOATS, ...SLIP_BANK].map(([name, x, z, turn, long, tint]) => ({ name, x, z, turn, long, ...(name === 'inflatable' ? { drab: tint ?? 0xc4c6c4 } : { tint, dye: tint, pale: 0.35 }) })),
-  ...CLIFF,
+  ...CLIFF, ...OLD_TOWN_QUAY,
   { name: 'lumber', x: 1951.0, z: -6026.4, turn: 1.2 }, { name: 'groundsheet', x: 1954.6, z: -6034.1, turn: 0.5, size: 1.35 }, { name: 'kayak', tint: 0x4f8fd8, x: 1966.0, z: -6030.2, turn: 0.4, long: 3.4 },
   { name: 'trough', x: 1947.4, z: -6035.3, turn: 1.9, size: 0.55, tint: 0x2f9a74, pale: 0.9 }, { name: 'buoy', x: 1946.7, z: -6037.1, turn: 0.4, size: 0.5, tint: 0xff5a1e, pale: 1 }, { name: 'can', x: 1945.5, z: -6036.2, turn: 0.9, size: 0.6, tint: 0xd8342a, pale: 0.9 }, { name: 'can', x: 1946.5, z: -6035.6, turn: 2.1, size: 0.6, tint: 0x2f9a4a, pale: 0.9 }, { name: 'coil', x: 1946.8, z: -6034.4, turn: 0.2, size: 1.1 },
   { name: 'kayak', tint: 0x35b4e0, x: 1467.0, z: -6155.6, turn: 1.925, long: 3.4, over: 0.43, pale: 0.35 }, { name: 'kayak', tint: 0x1c5fc6, x: 1468.0, z: -6155.0, turn: 2.05, long: 3.4, over: 0.43, pale: 0.35 }, // laid upside down on the turf above Lower Town Quay (P297)
