@@ -1,9 +1,9 @@
 // Roofs: slopes of slates and tiles with their undersides, edges, hips and boards.
-import { block, chance, gutter, rolltiles, ridge, shiplap, PAINTS, corrugated } from '../kit.js';
+import { block, chance, gutter, rolltiles, ridge, PAINTS, shiplap, corrugated } from '../kit.js';
 import { lin, Frame } from '../parts.js';
 import { lichen, slated } from '../recipes.js';
 import { LAYER } from '../textures.js';
-import { between, edged, gloss, of, paint, xz, outward, mix, tint } from './basics.js';
+import { gloss, of, edged, paint, xz, between, outward, mix, tint } from './basics.js';
 
 const BLACK = gloss(0x24262a, 'black');
 const GLAZED = { ...gloss(0x9fb0b4, 'varnish') };
@@ -467,4 +467,10 @@ export function seamedPyramid(m, f, { u0, u1, o0, o1, eave, head: H, pitch = 0.5
       for (const r of [-1, 1]) m.flat(f, [P([q[0] + w[0] * r * 0.012, q[1] + w[1] * r * 0.012], eave), P([e[0] + w[0] * r * 0.012, e[1] + w[1] * r * 0.012], y), P([e[0], e[1]], y + h), P(q, eave + h)], [w[0] * r, w[1] * r, 0.3], tint(look, seed + k * 2.3 + i, 0.14)); }
     m.mesh.bar(f.at(...P(a, eave + 0.02)), f.at(...P(d, H.y + 0.02)), 0.035, look, m.level > 2 ? 6 : 4);
   });
+}
+
+// New clay hip or ridge tiles, each butted to the next with a line of mortar between (Island Fish): from a to b, [u, o, y]; long: a tile; r: half its width.
+export function hipTiles(m, f, a, b, { look = of('concrete', 0xc4714c), r = 0.125, long = 0.42, joint = of('concrete', 0x8a5a42), seed = 1 } = {}) {
+  if (m.level < 2) { crest(m, f, a, b, look, r); return; } const L = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), n = Math.max(1, Math.round(L / long)), at = (t) => f.at(...a.map((v, i) => v + (b[i] - v) * t)), near = m.level > 2, gap = 0.014 / L;
+  for (let i = 0; i < n; i++) { m.mesh.bar(at(i / n + (near ? gap / 2 : 0)), at((i + 1) / n - (near ? gap / 2 : 0)), r, tint(look, seed + i * 3.3, 0.16), near ? 12 : 5); } if (near) m.mesh.bar(at(0), at(1), r - 0.007, joint, 10);
 }
