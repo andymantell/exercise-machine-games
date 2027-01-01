@@ -7,6 +7,7 @@ import { ashlar } from '../kit.js';
 import { Frame } from '../parts.js';
 import { built, gloss, of, hexes } from '../kit/basics.js';
 import { letterColumn, wallDish } from '../kit/fittings.js';
+import { kerbedPavement } from '../kit/ground.js';
 import { hopperPipe } from '../kit/metal.js';
 import { slabBalcony } from '../kit/porches.js';
 import { edgedFelt } from '../kit/roofs.js';
@@ -42,7 +43,7 @@ function bay(m, i) {
   if (some) m.box(M, a, b, -0.3, 0.02, 9.02, 9.32, i === 4 ? FIN : BEAM, { under: true }); // the edge of the floor
   // the museum: a strip of glass, a plain wall and low windows near the pavement, a little behind the stone piers
   const c = a + 0.19, d = b - 0.19, o = -0.13; if (!i) return entrance(m, c, d);
-  m.wall(M, { u0: a, u1: b, o, y0: FOOT, top: [[a, 9.06], [b, 9.06]], look: YELLOW, holes: [white(c + 0.02, c + 0.92, 8.2, 8.97, { split: [] }, { frame: 0.09, deep: 0.03, curtains: false }), white(c + 0.95, d - 0.02, 8.2, 8.97, { split: [0.34, 0.67] }, { paint: ALLOY, frame: 0.045, deep: 0.05, curtains: false }), white(c + 0.02, d - 0.02, 5.32, 5.95, { split: [0.27, 0.52, 0.76] }, { deep: 0.06, curtains: false })] });
+  m.wall(M, { u0: a, u1: b, o, y0: FOOT, top: [[a, 9.06], [b, 9.06]], look: YELLOW, holes: [...(some ? [white(c + 0.02, c + 0.92, 8.2, 8.97, { split: [] }, { frame: 0.09, deep: 0.03, curtains: false }), white(c + 0.95, d - 0.02, 8.2, 8.97, { split: [0.34, 0.67] }, { paint: ALLOY, frame: 0.045, deep: 0.05, curtains: false })] : [white(c + 0.02, d - 0.02, 8.2, 8.97, { split: [0.25, 0.5, 0.75] }, { deep: 0.05 })]), white(c + 0.02, d - 0.02, 5.32, 5.95, { split: [0.27, 0.52, 0.76] }, { deep: 0.06, curtains: false })] });
   if (fine) { m.box(M, c, d, o, o + 0.05, 8.1, 8.17, DRIP, { under: true }); m.flat(M, [[c, o, 9.03], [d, o, 9.03], [d, 0, 9.03], [c, 0, 9.03]], [0, 0, -1], SOFFIT); } if (near) m.box(M, c, d, o, o + 0.04, 5.25, 5.31, DRIP, { under: true });
 }
 
@@ -71,7 +72,7 @@ function ends(m) {
   const at = (o) => s * o, span = (p, q) => [Math.min(at(p), at(q)), Math.max(at(p), at(q))]; const [b0, b1] = span(-0.56, -0.08), [c0, c1] = span(-0.5, -0.2);
   letterColumn(m, g, { u0: b0, u1: b1, y0: 6.98, y1: 8.98, o: 0.02, strip: [c0, c1, 7.05, 8.92], names: ['m', 'u', 's', 'e', 'u', 'm'].map((c) => `museum ${c}`), high: 0.2 });
   if (some) hopperPipe(m, g, { u: at(-0.7), y0: FOOT, y1: 14.5, look: gloss(0xc2c0b8), wide: 0.16 }); if (fine) { const [p, q] = span(-7.38, -7.33); m.box(g, p, q, 0, 0.012, 5, TOP - 0.1, DARKEND); }
-  wallDish(m, g, at(-0.72), 0.03, 9.75, gloss(0x8a4438), 0.36, at(0.5));
+  wallDish(m, g, at(-0.72), 0.03, 9.75, { ...gloss(0x8a4438), whole: true }, 0.36, at(0.5));
   // the west end, much the same and as plain
   rough(m, 0, -1, D, -0.75, FOOT, TOP, WESTEND); rough(m, 0.05, -1, -0.75, 0, 9.06, TOP, WESTEND); if (some) hopperPipe(m, M.across(0, 0, -1), { u: -0.85, y0: FOOT, y1: 14.5, look: gloss(0xd8d6cd), wide: 0.16 }); wallFlank(m, M, 0.05, -1, { o0: -0.75, o1: 0, y0: FOOT, top: 9.06, look: STONE.look, stone: some ? STONE : undefined });
 }
@@ -98,6 +99,9 @@ function glassroom(m) {
   m.box(M, a, b, e, D + 0.1, 9.3, m.level > 0.5 ? 9.9 : 11.3, PALEREAR, { back: true }); m.box(M, a - 0.05, b + 0.05, e - 0.06, D + 0.1, 11.3, 11.42, { ...WHITE, whole: true }, { back: true, under: true });
 }
 
+// The pavement before it, rising with the street to the one before Lemon Hall's garden, dropped at the drive to the big doors.
+const pavement = (m) => { const at = [[-1.5, 4.76], [4, 4.84], [12, 4.96], [20, 5.03], [26.4, 5.09], [27.2, 5.07], [29.8, 5.1], [30.55, 5.34]], out = (u) => (u > 30 ? 2.34 : 1.6), walk = at.filter((_, i) => m.level > 1 || i % 2 || i > 4); kerbedPavement(m, M, walk.map(([u, y]) => [u, -0.14, y + 0.03]), walk.map(([u, y]) => [u, out(u), y]), { look: of('concrete', 0x736d64), stone: of('concrete', 0x8c7f6c), wide: 0.15, drop: 0.09 }); };
+
 const roof = (m) => { edgedFelt(m, M, { u0: 0, u1: L, o0: D, o1: 0, y: 14.66, look: FELT, edge: { ...RIM, whole: true }, high: 0.16, over: 0.07 }); if (m.level <= 0.5) m.box(M, 0, L, D, 0, 14.4, 14.64, RIM, { back: true }); };
 
-export const MUSEUM = { 72499117: built(front, ends, rear, glassroom, roof) };
+export const MUSEUM = { 72499117: built(front, ends, rear, glassroom, roof, pavement) };

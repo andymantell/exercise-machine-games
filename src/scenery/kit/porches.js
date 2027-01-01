@@ -587,7 +587,8 @@ export function slabBalcony(m, f, { u0, u1, o = 0, out = 0.5, y, high = 0.95, de
   const r = fine ? 0.02 : 0.035, B = (a, b, p, q, c, d, look) => m.box(f, a, b, p, q, c, d, look, { under: true, back: true }), bar = infill === 'bars' ? 0.115 : 0.9;
   for (const [a, b, p, q] of [[u0, u1, e - 2 * r, e], [u0, u0 + 2 * r, o, e], [u1 - 2 * r, u1, o, e]]) { B(a, b, p, q, top - 0.03, top, steel); if (fine) B(a, b, p + 0.012, q - 0.012, y + 0.07, y + 0.1, steel); }
   if (solid) { B(u0 + 0.01, u1 - 0.01, e - 0.05, e - 0.012, g0, top - 0.07, sheet); for (const [a, b] of [[u0 + 0.008, u0 + 0.03], [u1 - 0.03, u1 - 0.008]]) B(a, b, o, e - 0.05, g0, top - 0.07, side); }
-  const along = (L) => { const n = Math.max(1, Math.round(L / (fine ? bar : Math.max(bar, 0.3)))); return Array.from({ length: n + 1 }, (_, i) => i / n); }, t = fine ? 0.008 : 0.014, up = (u, p, k) => B(u - t * k, u + t * k, p - t * k, p + t * k, y, top - 0.03, steel);
+  const along = (L) => { const n = Math.max(1, Math.round(L / (m.level > 2 ? bar : Math.max(bar, fine ? 0.2 : 0.3)))); return Array.from({ length: n + 1 }, (_, i) => i / n); }, t = fine ? 0.008 : 0.014, up = (u, p, k) => B(u - t * k, u + t * k, p - t * k, p + t * k, y, top - 0.03, steel);
+  if (!fine && !solid) for (const k of [1, -1]) m.flat(f, [[u0, e - r, g0], [u1, e - r, g0], [u1, e - r, top], [u0, e - r, top]], [0, k, 0], { ...steel, whole: true, color: steel.color.map((v) => v * 0.45 + 0.17) }); // from some way off one pale sheet
   const W = u1 - u0 - 2 * r; if (infill !== 'boards') for (const k of along(W)) up(u0 + r + W * k, e - r, solid || k === 0 || k === 1 ? 2 : 1); if (!solid) for (const k of along(out).slice(0, -1)) for (const u of [u0 + r, u1 - r]) up(u, o + 0.02 + (out - r - 0.02) * k, 1);
   if (infill === 'sheets' && m.level > 2) for (let i = 1, n = Math.round(W / 0.09); i < n; i++) { const u = u0 + r + (W * i) / n; m.box(f, u - 0.012, u + 0.012, e - 0.014, e - 0.004, g0, top - 0.07, sheet); }
 }
