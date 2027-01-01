@@ -16,6 +16,7 @@
 // And the turf bank over the white beach before the most westerly house of Bryher, which it has for great boulders (P38, P94).
 // Last, the head of the beach by the old slip at New Grimsby, Tresco, where a bank faced with stone carries the track and the survey has boulders (P164, P91).
 // And the knoll Cromwell's Castle stands on, Tresco: slabs of bare granite and turf behind a built sea wall, which it has for great boulders (P155, P379, P900).
+// And the bushes round the white house at the top of the lane under Buzza Hill, St Mary's, which it has for great boulders (P102, P1151).
 export default [{
   "clear": [[1397, -6209], [1397, -6212], [1402, -6214], [1408, -6210], [1412, -6208.3], [1416, -6206.3], [1421, -6204], [1428, -6201], [1435, -6198], [1441, -6196], [1446, -6193.5], [1450, -6193], [1454, -6195], [1457, -6200], [1457.5, -6203], [1461, -6202], [1461, -6185], [1456.5, -6183.3], [1442.6, -6189.4], [1428.3, -6195.5], [1415.3, -6201]],
   "stones": [[1448.4, -6190.3, 1.45, 0.85, 0.5, 0.2]],
@@ -105,5 +106,8 @@ export default [{
   "stones": [], "lines": [], "mat": [], "strewn": []
 }, {
   "clear": [[-835, -4028], [-800, -4028], [-772, -4029], [-764, -4040], [-756.5, -4046.5], [-740, -4063], [-728, -4064], [-700, -4062], [-700, -4086], [-728, -4092], [-760, -4090], [-800, -4082], [-835, -4070]],
+  "stones": [], "lines": [], "mat": [], "strewn": []
+}, {
+  "clear": [[545.6, -405.5], [540.0, -397.7], [565.2, -378.8], [570.2, -385.7], [566.0, -389.3], [575.4, -402.3], [569.8, -406.4], [563.0, -399.6], [556.6, -396.8]],
   "stones": [], "lines": [], "mat": [], "strewn": []
 }];
