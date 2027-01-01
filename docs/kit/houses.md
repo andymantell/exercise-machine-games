@@ -75,6 +75,8 @@ Look here for the nearest thing to what your photograph shows, and open only tha
 - `bryher.js`
 - `soleildor.js` (Soleil d'Or) is a long bungalow under broad flat concrete tiles laid course by course, gold with lichen on the ridge and one edge (`grown`), dark boards up its gables, a door set back in the front, a rail of pales; its cabbage palms are lists of heads and flower heads read off the photograph (`PALMS`)
 - `soleilbeach.js` is the land below it: boulders each blown up from its outline in one photograph (`stone`), a bank of long grass, fig and shrubs on the survey's own ground, a flowering hedge, and a low boarded shed under grey sheets
+- `allsaints.js` (All Saints church) has pointed windows and a pointed door cut in steps and ringed with cut stones (`pointed`, `dress`), leaded glass lattice (`leaded`), slates hung flat under a gable's verge (`vergeSlates`), a pyramid roof gold with lichen on its sunny sides, sloping boards in the belfry slits, spots of lichen over whole walls (`freckles`)
+- `allsaintsyard.js` is its churchyard: 52 gravestones from a row of numbers each (`GRAVES`), eleven shapes of head (`HEADS`) with raised edges and unreadable lines of writing, a grassed bank of boulders, an iron gate
 - `theforge.js`: old rough granite stone by stone, by outlines traced from photographs or boxes with their corners knocked off (`hewn.js`), S-shaped pantiles whose lichen runs on from tile to tile, mortared gable tops, two worn stacks, a five-barred gate with its posts, and a bank of bracken, brambles, long grass and an open shrub along the lane (`thicket.js`).
 
 ## St Agnes
