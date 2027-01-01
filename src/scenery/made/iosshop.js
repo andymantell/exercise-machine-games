@@ -1,9 +1,10 @@
 // The white corner shop on Hugh Street, Hugh Town (OpenStreetMap 342191894), with "IOS" and two crossed oars over its door: P1124, P1134 and P309 from the street, P1403 and P24 from the air, and the laser survey.
 // S: along its front on Hugh Street, left to right, o out to the street; it meets the white house 992434301 at u = JOIN. R: along its side to the Parade from the corner, where it runs to the granite flank of Blues at DEEP. Heights are metres over mean sea.
-// Left out as of the day: the bunting, and people; and the small yellow plate of P309, gone in P1124. Judged: the door within its dark entry, the shirts in the window. Its back is in P1403 only, as roofs.
+// Left out as of the day: people; and the small yellow plate of P309, gone in P1124. Judged: the door within its dark entry, the shirts in the window. Its back is in P1403 only, as roofs.
 import { lichen, slated } from '../recipes.js';
 import { Frame } from '../parts.js';
 import { built, edged, gloss, of } from '../kit/basics.js';
+import { streetBunting } from '../kit/fittings.js';
 import { lettering, solidLettering } from '../kit/lettering.js';
 import { shownShirt, sillsAt } from '../kit/windows.js';
 
@@ -65,4 +66,10 @@ function roof(m) {
 // Behind it, a strip under dark felt down to the yard (P1403)
 const strip = (m) => { m.wall(S.back(0, -12.5), { u0: -2.3, u1: -JOIN, y0: FOOT, top: [[-2.3, 6.0], [-JOIN, 6.0]], look: WHITE }); m.wall(S.across(2.3, 0, 1), { u0: DEEP, u1: 12.5, y0: FOOT, top: [[DEEP, 6.0], [12.5, 6.0]], look: WHITE }); m.flat(S, [[JOIN, -12.6, 6.03], [2.4, -12.6, 6.03], [2.4, -DEEP, 6.03], [JOIN, -DEEP, 6.03]], [0, 0, 1], FELT); };
 
-export const IOS_SHOP = { 342191894: built(walls, parade, roof, strip) };
+// The flags strung over Hugh Street to Mumford's corner window (P1134, to 2 px), and those along its two fronts (P1124, where they are too small to make out on the Hugh Street side: their kinds are judged). The two pictures are of different days.
+const strings = (m) => {
+  const over = [254.19, 7.9, -540.05]; streetBunting(m, S.at(-0.45, 0.1, 7.67), over, { flags: ['piran'], dip: 0.27, gap: 0.27, wide: 0.19, long: 0.2 }); streetBunting(m, S.at(-0.55, 0.1, 7.62), [over[0], 7.82, over[2]], { dip: 0.5, gap: 0.33, wide: 0.17, long: 0.19, seed: 5 });
+  streetBunting(m, S.at(2.3, 0.05, 5.95), S.at(L - 0.03, 0.05, 6.0), { flags: ['gala', 'signal'], dip: 0.32, gap: 0.24, wall: S.n, seed: 8 }); streetBunting(m, R.at(0.05, 0.05, 6.0), R.at(3.7, 0.05, 6.1), { flags: ['piran'], dip: 0.06, gap: 0.21, wide: 0.17, long: 0.19, wall: R.n });
+};
+
+export const IOS_SHOP = { 342191894: built(walls, parade, roof, strip, strings) };

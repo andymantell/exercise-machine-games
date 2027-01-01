@@ -6,7 +6,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 
 const root = resolve(import.meta.dirname, '..');
-const SHARED = ['app', 'boats', 'debug', 'photo', 'scenery', 'scilly', 'sea'], MACHINES = ['trainers', 'workout'], ROWING = ['race', 'game'], EXPLORING = ['explore'], HISTORY = ['history'];
+const SHARED = ['app', 'boats', 'debug', 'photo', 'scenery', 'scilly', 'sea', 'sound'], MACHINES = ['trainers', 'workout'], ROWING = ['race', 'game'], EXPLORING = ['explore'], HISTORY = ['history'];
 // What each folder of src may use, besides itself. A folder that is not here fails the test: say which part it belongs to.
 const MAY = Object.fromEntries([
   ...SHARED.map((f) => [f, SHARED]), ...MACHINES.map((f) => [f, MACHINES]), ...HISTORY.map((f) => [f, []]),

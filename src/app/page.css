@@ -7,6 +7,10 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--deep);
 button { font: 600 16px Barlow, sans-serif; color: var(--foam); background: rgba(12, 28, 42, 0.62); border: 2px solid rgba(244, 247, 246, 0.35); border-radius: 14px; min-width: 56px; min-height: 56px; padding: 0 14px; cursor: pointer; backdrop-filter: blur(6px); }
 #btn-photo { position: fixed; right: 14px; top: 50%; transform: translateY(-50%); display: flex; align-items: center; gap: 9px; } /* on its own, so that it stays when flying puts the rowing buttons away */
 #btn-photo[hidden], body:has(#intro:not([hidden])) #btn-photo, body:has(#loading:not([hidden])) #btn-photo, body:has(#finish:not([hidden])) #btn-photo { display: none; }
+/* The sound's button (../sound): at the right edge, above the photo button where there is one; on a menu, in the corner of its card. */
+#btn-sound { position: fixed; right: max(14px, env(safe-area-inset-right)); top: 50%; transform: translateY(-50%); z-index: 30; width: 56px; padding: 0; display: grid; place-items: center; } #btn-sound[aria-pressed="true"] .no, #btn-sound[aria-pressed="false"] .yes { display: none; }
+body:has(#btn-photo:not([hidden])) #btn-sound { transform: translateY(calc(-150% + -10px)); } body:has(#loading:not([hidden])) #btn-sound { display: none; }
+body:has(:is(#intro, #finish):not([hidden])) #btn-sound { top: 32px; right: calc(max(20px, 50vw - var(--card, 300px)) + 12px); transform: none; width: 44px; min-width: 44px; min-height: 44px; color: var(--ink); background: #fff; border-color: #cfd0c8; backdrop-filter: none; } body:has(#finish:not([hidden])) { --card: 220px; }
 button:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
 button.on { border-color: var(--orange); background: rgba(232, 80, 31, 0.3); }
 .small { min-height: 44px; font-size: 14px; white-space: nowrap; padding: 0 11px; }

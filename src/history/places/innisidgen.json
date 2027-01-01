@@ -1,0 +1,150 @@
+{
+  "id": "innisidgen",
+  "name": "Innisidgen tombs",
+  "island": "St Mary's",
+  "about": "Two Bronze Age graves above the sea",
+  "at": [2180, -2648],
+  "up": 4,
+  "view": [2148, 49, -2603, -0.611, -0.499],
+  "sections": [
+    {
+      "title": "The two graves",
+      "parts": [
+        {
+          "says": "These are entrance graves from the Bronze Age. Each is a round mound edged with stones, with a stone room inside.",
+          "from": [
+            {
+              "source": "eh-innisidgen"
+            },
+            {
+              "source": "framework-2019",
+              "where": "page 33"
+            }
+          ]
+        },
+        {
+          "says": "The upper one is one of the best kept in Scilly. Its mound is nine metres by eight, and five great slabs roof the entrance and the room.",
+          "from": [
+            {
+              "source": "eh-innisidgen"
+            }
+          ]
+        },
+        {
+          "says": "The lower one is 90 metres away, and more damaged. Only two of its roof slabs are left.",
+          "from": [
+            {
+              "source": "eh-innisidgen"
+            }
+          ]
+        },
+        {
+          "says": "Both were empty when people first looked inside in modern times.",
+          "from": [
+            {
+              "source": "eh-innisidgen"
+            }
+          ]
+        },
+        {
+          "says": "The upper grave was restored in the 1970s.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 33"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Before the sea came",
+      "parts": [
+        {
+          "says": "When the graves were built the land below was probably a wide valley, not yet all sea.",
+          "from": [
+            {
+              "source": "eh-innisidgen"
+            }
+          ]
+        },
+        {
+          "says": "Pollen in the old soil here was the first direct proof that woods once grew on St Mary's.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 46, citing Dimbleby and others 1981"
+            }
+          ]
+        },
+        {
+          "says": "The upper grave seems to stand on a field bank that is older still.",
+          "from": [
+            {
+              "source": "framework-2019",
+              "where": "page 75"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Kelp",
+      "parts": [
+        {
+          "says": "On the shore below, paths were cleared between the boulders so that kelp could be landed and carried up.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 70"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "to": "bants-carn",
+      "says": "Another entrance grave.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 143"
+        }
+      ]
+    },
+    {
+      "to": "porth-hellick",
+      "says": "And another.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 143"
+        }
+      ]
+    },
+    {
+      "to": "story-first-islanders",
+      "says": "The people who built them.",
+      "from": [
+        {
+          "source": "framework-2019",
+          "where": "page 33"
+        }
+      ]
+    },
+    {
+      "to": "story-drowned-land",
+      "says": "The valley that became the sea.",
+      "from": [
+        {
+          "source": "eh-innisidgen"
+        }
+      ]
+    }
+  ],
+  "missing": [
+    "who emptied the graves, and when"
+  ]
+}

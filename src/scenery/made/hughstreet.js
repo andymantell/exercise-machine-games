@@ -1,6 +1,8 @@
-// The corner of Hugh Street and The Bank in Hugh Town, 2011: the street end of the Atlantic Hotel with its glazed bar, the Atlantic Inn beside it, the Kavorna
+// The corner of Hugh Street and The Bank in Hugh Town: the street end of the Atlantic Hotel with its glazed bar, the Atlantic Inn beside it, the Kavorna
 // cafe and the post office across the road, and the pavements, kerbs between them. Read off two photographs, one from each end of the street,
-// flattened to elevations in metres (good to about 0.3 m); plans and roofs come from the laser survey. The backs are judged. Heights are metres above mean sea level.
+// flattened to elevations in metres (good to about 0.3 m); plans and roofs come from the laser survey. The backs are judged.
+// The Atlantic's street side is as in June 2026, in sage green (P230; Andy chose the newer look, 2026-12-31), the blooms in its baskets as full as in P720 (2017). Judged: that the bar and the gable by the quay have the same green,
+// and that the hotel's name still stands on that gable as it did in 2011. Left out: bunting, the coffee boards and the hanging board of 2017, which had gone by 2026. Heights are metres above mean sea level.
 import { WALLS, Frame, LOOK, lin } from '../parts.js';
 import { plant } from '../garden.js';
 import { ashlar } from '../kit.js';
@@ -8,8 +10,8 @@ import { LAYER } from '../textures.js';
 import gardens from './gardens.gen.js';
 import { lastHouse } from './mumfords.js';
 import { put } from './westfront.js';
-import { between as side, gloss, of, paint, raised } from '../kit/basics.js';
-import { basket, chainBasket, chalkedBoard, downpipe as drain, hangingSign as hung, hungBoard, noticeCase, picturePanel, windowTrough as trough } from '../kit/fittings.js';
+import { between as side, gloss, of, paint, raised, turnedAt } from '../kit/basics.js';
+import { basket, chalkedBoard, downpipe as drain, hangingSign as hung, hungBoard, noticeCase, signBarrel } from '../kit/fittings.js';
 import { columnPorch, consoledDoorway } from '../kit/porches.js';
 import { panedShopWindow, scroll } from '../kit/shopfronts.js';
 import { kerbedPavement } from '../kit/ground.js';
@@ -19,15 +21,16 @@ import { blackBand as banded } from '../kit/windows.js';
 import { pitchedRoof as pitched } from '../kit/roofs.js';
 
 const STONE = paint(0xaa9d8b, LAYER.squared), DARKSTONE = paint(0x6f665c, LAYER.squared), STACK = paint(0x97938a), SLATES = paint(0x7d7a70, LAYER.slate), HUNG = paint(0x6d6f70, LAYER.slate), OLD = paint(0x6a655c, LAYER.slate), BROWN = paint(0x66615a, LAYER.slate);
-const BLACK = paint(0x17181a), IRON = paint(0x25272a), SILVER = paint(0xb9bbb8), BOARD = paint(0x1b1a1c), LEAD = paint(0x55585a), SHADE = paint(0x9fb0bb), BLUE = paint(0x7d9db4), PANEL = paint(0x2f6fa8, LAYER.boards), WOOD = paint(0x7d705e, LAYER.boards), CARD = paint(0xb08d66);
+const SAGE = gloss(0x7f9079, 'green'), DARKSAGE = gloss(0x71826c, 'green'), PIPE = gloss(0xa3aa9d), GREYGREEN = gloss(0x66716c, 'grey'), PALESTAR = gloss(0xaab4ae), CREAM = paint(0xb7b2a6), NEWSLATES = paint(0x5f6872, LAYER.slate), NEWHUNG = paint(0x59636e, LAYER.slate), NEWSLATE = [[0x5b6570, 0.45], [0x66707a, 0.3], [0x515a65, 0.25]].map(([c, n]) => [lin(c), n]);
+const BLACK = paint(0x17181a), IRON = paint(0x25272a), SILVER = paint(0xb9bbb8), BOARD = paint(0x1b1a1c), LEAD = paint(0x55585a), SHADE = paint(0x9fb0bb), PANEL = paint(0x2f6fa8, LAYER.boards), WOOD = paint(0x7d705e, LAYER.boards);
 const HOTEL = [0xb0a18d, 0xa59681, 0xb8ab98, 0xa09282, 0xb39c84, 0xab9d8c].map(lin), INNS = [0xb39a84, 0xbca68f, 0xa6937f, 0xb5a38a, 0xb0907a, 0xab987f, 0xc0ae96].map(lin), MORTAR = paint(0x857b6d, LAYER.concrete), COURSE = paint(0x9c907e, LAYER.concrete);
-const POINTING = paint(0x968d80, LAYER.concrete), GILT = gloss(0xc9b070), ROUGHCAST = { look: paint(0x8d857a, LAYER.concrete), stain: {} };
+const POINTING = paint(0x968d80, LAYER.concrete), ROUGHCAST = { look: paint(0x8d857a, LAYER.concrete), stain: {} };
 const INNWALL = { layer: LAYER.squared, color: lin(0x958b7d) };
-const SLATED = [[0x6d6a60, 0.4], [0x7a766a, 0.35], [0x625f57, 0.25]].map(([c, n]) => [lin(c), n]);
 const KERB = [0xa79c8c, 0xb1a696, 0x9b9183, 0xaca08c].map((c) => paint(c, LAYER.concrete)), PAVING = paint(0xa79b8b, LAYER.concrete), TAR = paint(0x77746f, LAYER.concrete), YELLOW = paint(0xd9a93a);
 const SASH = { split: [], grid: [2, 2] }, THREE = { split: [1 / 3, 2 / 3], vent: [0.7, 0.7, 0.7] };
-const win = (u0, u1, y0, y1, style = SASH) => ({ u0, u1, y0, y1, style, make: style === THREE ? 'casement' : 'sash', frame: 0.075, ajar: false, sill: false, deep: 0.16 });
+const win = (u0, u1, y0, y1, style = SASH) => ({ u0, u1, y0, y1, style, make: style === THREE ? 'casement' : 'sash', frame: 0.075, ajar: false, sill: false, deep: 0.16, paint: SAGE });
 
+const open = (list) => list.map((h) => ({ ...h, u0: h.u0 - 0.07, u1: h.u1 + 0.07, y0: h.y0 - 0.05, y1: h.y1 + 0.08 })); // as far as the outside of their wooden frames (P230)
 
 const granite = (m, f, wall, more) => ashlar(m, f, wall, { tones: HOTEL, look: STONE, mortar: MORTAR, high: [0.27, 0.42], long: [0.4, 1.05], rag: 0.014, ...more });
 
@@ -40,38 +43,37 @@ const CORNER = [188.35, -635.96], GABLE = [192.24, -639.65]; // the wing before 
 const BAR = [[188.4, -636.31], [184.65, -633.77], [184.1, -632.05], NORTH]; // the bar between the two, its windows in three flat faces
 const BOW = [[188.4, -636.31], [186.35, -634.95], [185.35, -634.3], [184.62, -633.74], [184.29, -632.98], [184.06, -632.05], [184.28, -631.2], [184.7, -630.3]]; // and the wall under them, which goes round in a curve
 
-// The Atlantic's sign is a picture of a ship at sea; the Inn's has its name over a ship with two compasses, on sea green.
-const ship = (g, u, y, s, hull, sail, z = 0.002) => {
-  const at = (pts, look, d = 0) => look.m.flat(g, pts.map(([a, h]) => [u + a * s, z + d, y + h * s]), [0, 1, 0], look.look);
-  at([[-0.5, 0.1], [-0.36, -0.12], [0.34, -0.12], [0.48, 0.16], [0.3, 0.06], [-0.3, 0.02]], hull);
-  for (const [a, tall, wide] of [[-0.26, 0.86, 0.11], [0.02, 1.06, 0.13], [0.27, 0.8, 0.1]]) for (let i = 0; i < 4; i++) { const p = 0.14 + ((tall - 0.14) * i) / 4, q = p + (tall - 0.14) / 4 - 0.03, w = wide * (1 - i * 0.17); at([[a - w, p], [a + w, p + 0.02], [a + w * 0.85, q + 0.02], [a - w * 0.85, q]], sail, 0.001); }
-};
-const disc = (m, g, u, y, r, look, z) => m.flat(g, Array.from({ length: m.level > 2 ? 18 : 8 }, (_, i, n = m.level > 2 ? 18 : 8) => [u + r * Math.cos((i / n) * 6.2832), z, y + r * Math.sin((i / n) * 6.2832)]), [0, 1, 0], look);
-function innSign(m, g, mid, y0) {
-  const k = (hex) => ({ m, look: gloss(hex) }), GOLD = gloss(0xe7b64c), DARK = gloss(0x1d2a24, 'black');
-  disc(m, g, mid - 0.02, y0 + 0.4, 0.1, gloss(0xd9742a), 0.001); ship(g, mid + 0.1, y0 + 0.22, 0.34, k(0x2a2622), k(0xd8d2a0)); disc(m, g, mid - 0.14, y0 + 0.27, 0.1, gloss(0xe58f38), 0.003); disc(m, g, mid - 0.14, y0 + 0.27, 0.078, gloss(0xf0b45c), 0.004);
-  if (m.level > 2) for (let i = 0; i < 4; i++) { const a = i * 0.7854, c = Math.cos(a), s = Math.sin(a); m.flat(g, [[-0.07, -0.006], [0.07, -0.006], [0.07, 0.006], [-0.07, 0.006]].map(([p, q]) => [mid - 0.14 + p * c - q * s, 0.005, y0 + 0.27 + p * s + q * c]), [0, 1, 0], DARK); }
-  lettering(m, g, 'inn sign atlantic', { mid: mid + 0.005, o: 0.005, y: y0 + 0.625, high: 0.075, wide: 0.42, look: GOLD }); if (m.level > 2) lettering(m, g, 'inn sign inn', { mid: mid - 0.13, o: 0.005, y: y0 + 0.53, high: 0.07, look: GOLD });
+// The Atlantic's own sign boards: white words over a pale star drawn wide, four thin rays standing through its middle (P230).
+function starred(m, g, { u0, u1, y0, y1, thick = 0.06, star: [mid, wide, high], words }) {
+  m.box(g, u0, u1, -0.16, thick, y0, y1, SAGE, { under: true, back: true }); m.box(g, u0 + 0.03, u1 - 0.03, thick, thick + 0.004, y0 + 0.03, y1 - 0.03, GREYGREEN); if (m.level < 2) return;
+  const y = (y0 + y1) / 2, h = (y1 - y0) / 2 - 0.035, o = thick + 0.007, tip = (x, v, w) => m.flat(g, [[mid - w, o, y], [mid + x, o, y + v], [mid + w, o, y]].sort((a, b) => a[0] - b[0]), [0, 1, 0], PALESTAR);
+  m.flat(g, [[mid - wide, o, y], [mid, o, y - high], [mid + wide, o, y], [mid, o, y + high]], [0, 1, 0], PALESTAR); for (const sx of [-1, 1]) for (const sy of [-1, 1]) tip(sx * h * 0.62, sy * h, 0.05);
+  for (const [name, foot, tall, w, off = 0] of words) lettering(m, g, name, { mid: mid + off, o: o + 0.004, y: y0 + foot, high: tall, wide: w, look: LOOK.white });
 }
-function hotelSign(m, g, mid, y0) { const k = (hex) => ({ m, look: gloss(hex) }); picturePanel(m, g, { u0: mid - 0.31, u1: mid + 0.31, y0: y0 + 0.06, y1: y0 + 0.87, o: -0.02, layers: [[0x8aa0b8, 1, 1, 1], [0xb9b6b0, 0.62, 0.7, 0.6], [0x6f8aa6, 0.34, 0.33, 0.36], [0x3f5c7c, 0.16, 0.2, 0.15]] }); ship(g, mid, y0 + 0.3, 0.42, k(0x3a2c26), k(0xcfc4b0), 0.006);
-  for (const [word, y, wide] of [['hotel sign atlantic', 0.72, 0.42], ['hotel sign hotel', 0.6, 0.26]]) lettering(m, g, word, { mid, o: 0.006, y: y0 + y, high: 0.09, wide, look: gloss(0x9a4a48) }); }
+// Small beds of summer flowers in wire baskets on brackets, their places worked out from P230 and P720 together.
+const BLOOMS = [[0xf3f2f4, 0xe9e7ee, 0xf3f2f4, 0x6a3a9c], [0x6a3a9c, 0x7d4fae, 0xf1eff4, 0xc9346a], [0xf3f2f4, 0xe08a3a, 0xd24a5c, 0x6a3a9c]], LEAVES = [0x4d6c2b, 0x5f7f34, 0x3f5a28, 0x6c8a40];
+const hangings = (m, f, list) => list.forEach(([u, y, kind = 0, r = 0.36, out = 0.42], i) => basket(m, f, u, 0, y, { r, out, leaf: LEAVES, bloom: BLOOMS[kind], full: 0.45, hang: 0.46, seed: i * 13 + 5 + kind }));
+const sillBox = (m, f, u0, u1, y, kind) => { m.box(f, u0, u1, 0.05, 0.25, y - 0.02, y + 0.17, IRON, { under: true }); if (m.level > 1) for (let u = u0 + 0.12, i = 0; u < u1; u += 0.22, i++) flowers(m, f, u, 0.17, y + 0.1, 0.34, (i + kind) % 3 === 1 ? 'purplepetunias' : 'whitepetunias'); };
 
-// A wall of the hotel, its openings in black bands.
-const faced = (m, f, wall, more, o = 0.016) => { granite(m, f, wall, more); banded(m, f, wall.holes ?? [], o); };
+// A wall of the hotel, its openings in painted bands.
+const faced = (m, f, wall, more, o = 0.016, w = 0.055) => { granite(m, f, wall, more); banded(m, f, wall.holes ?? [], o, w, SAGE); };
 
 function hotel(m) {
   const fine = m.level > 1;
   // along the street
-  const s = side(NORTH, SOUTH), eave = 9.05, top = 12.05, up = [win(2.52, 3.31, 6.71, 7.81), win(5.08, 5.9, 6.71, 7.81), win(7.57, 8.46, 6.74, 7.83)], low = [win(2.51, 3.34, 4.46, 5.54), win(7.61, 8.47, 4.45, 5.44)];
+  const s = side(NORTH, SOUTH), eave = 9.05, top = 12.05, up = open([win(2.52, 3.31, 6.71, 7.81), win(5.08, 5.9, 6.71, 7.81), win(7.57, 8.46, 6.74, 7.83)]), low = open([win(2.51, 3.34, 4.46, 5.54), win(7.61, 8.47, 4.45, 5.44)]);
   faced(m, s.f, { u0: 0, u1: s.long, y0: 3, top: [[0, eave], [s.long, eave]], holes: [...up, ...low] }, { seed: 2, low: 3.85 });
-  consoledDoorway(m, s.f, { u0: 4.58, u1: 6.48, y0: 3.3, hood: 5.68, deep: 0.38, post: 0.32, out: 0.2 }); // the door in its black porch
-  if (fine) { for (let u = 4.6; u < 6.5; u += 0.26) flowers(m, s.f, u, 0.2, 5.96, 0.36, u % 0.52 < 0.26 ? 'petunias' : 'purplepetunias'); noticeCase(m, s.f, { u0: 3.86, u1: 4.34, y0: 4.55, y1: 5.2 }); noticeCase(m, s.f, { u0: 6.56, u1: 7.04, y0: 4.55, y1: 5.2 }); }
-  hungBoard(m, s.f, 4.2, { o0: 0.12, o1: 0.87, y0: 6.19, y1: 7.12, thick: 0.05, face: BLACK, edge: BLACK, draw: (g, mid) => hotelSign(m, g, mid, 6.19), arm: 7.2, iron: IRON });
-  gutter(m, s.f, 0, s.long, 0, eave); drain(m, s.f, s.long - 0.14, 0, 3.4, eave - 0.2, BLACK);
+  consoledDoorway(m, s.f, { u0: 4.58, u1: 6.48, y0: 3.3, hood: 5.68, deep: 0.38, post: 0.32, out: 0.2, look: SAGE, leaf: SAGE }); // the door in its green porch
+  if (fine) { for (let u = 4.45, i = 0; u < 6.65; u += 0.24, i++) flowers(m, s.f, u, 0.2, 5.96, 0.36, i % 4 === 1 ? 'purplepetunias' : 'whitepetunias'); for (const u of [3.86, 6.52]) noticeCase(m, s.f, { u0: u, u1: u + 0.48, y0: 4.55, y1: 5.25, look: GREYGREEN, back: 0x66716c, papers: [0.8, 0.66, 0.5, 0.36, 0.2].map((y, i) => [0.14 + 0.05 * (i % 2), 0.86 - 0.06 * (i % 3), 0xdfe3df, y, y + 0.05]) }); }
+  hangings(m, s.f, [[1.56, 6.95, 0], [4.2, 6.9, 1], [6.34, 7.0, 2], [9.06, 6.9, 0], [1.85, 6.1, 0, 0.28, 0.28], [3.5, 4.5, 1, 0.3, 0.3], [8.45, 4.45, 2, 0.3, 0.3]]);
+  // the iron bracket near the join, a small barrel standing on it where the board used to hang (P720 still has the board), a flood light, a lamp, and the cable and pipe along the wall
+  if (fine) { const U = 10.35, bar = (a, b, t, look = IRON) => m.mesh.bar(s.f.at(...a), s.f.at(...b), t, look, 5); bar([U, 0.03, 7.75], [U, 0.03, 8.85], 0.02); bar([U, 0.03, 8.36], [U, 0.95, 8.4], 0.018); bar([U, 0.03, 8.75], [U, 0.36, 8.4], 0.012); bar([U, 0.95, 8.4], [U, 0.98, 8.62], 0.012); const g = s.f.across(U, 0, -1); for (const [o, y, r] of [[0.8, 8.49, 0.06], [0.12, 8.28, 0.05], [0.1, 8.86, 0.05]]) scroll(m, g, 0, [o, y], r, 1, IRON, { both: true }); signBarrel(m, s.f, U, 0.52, 8.41);
+    m.box(s.f, 10.9, 11.2, 0.1, 0.28, 7.62, 7.88, BLACK, { under: true, back: true }); m.box(s.f, 11.02, 11.08, 0, 0.1, 7.7, 7.8, IRON, { under: true }); m.box(s.f, 9.18, 9.5, 0.04, 0.2, 7.64, 7.86, LOOK.white, { under: true }); bar([0.3, 0.02, 6.56], [s.long - 0.3, 0.02, 6.56], 0.012, BLACK); bar([8.62, 0.04, 6.55], [8.62, 0.04, 3.75], 0.025, BLACK); bar([8.62, 0.04, 3.75], [8.62, 0.06, 3.5], 0.04, LOOK.white); }
+  gutter(m, s.f, 0, s.long, 0, eave, CREAM); if (fine) { m.mesh.bar(s.f.at(s.long - 0.3, 0.14, eave - 0.1), s.f.at(s.long - 0.12, 0.1, eave - 0.35), 0.045, CREAM, 6); m.mesh.bar(s.f.at(s.long - 0.12, 0.1, eave - 0.35), s.f.at(s.long - 0.1, 0.1, 8.15), 0.045, CREAM, 6); }
   // the end above the bar: its head cut off level under a half hip, the stack standing on it, and the hotel's name
   const e = side(EAST, NORTH), n = e.long, clip = [10.25, 10.3], cut = ((clip[0] - eave) / (top - eave)) * (n / 2), sashes = [win(0.67, 1.35, 6.87, 7.7), win(4.74, 5.52, 6.81, 7.76)], attic = win(1.18, 1.98, 8.83, 9.65);
-  granite(m, e.f, { u0: 0, u1: n, y0: 5.6, top: [[0, eave + 0.08], [cut, clip[0] + 0.08], [n - cut, clip[0] + 0.08], [n, eave + 0.08]], holes: [...sashes, attic] }, { seed: 3 }); banded(m, e.f, sashes, 0.016);
-  for (const h of [attic]) for (const [a, b, c, d] of [[h.u0 - 0.06, h.u0, h.y0, h.y1], [h.u1, h.u1 + 0.06, h.y0, h.y1], [h.u0 - 0.06, h.u1 + 0.06, h.y1, h.y1 + 0.06], [h.u0 - 0.08, h.u1 + 0.08, h.y0 - 0.06, h.y0]]) m.box(e.f, a, b, 0, 0.03, c, d, LOOK.white, { under: true });
+  granite(m, e.f, { u0: 0, u1: n, y0: 5.6, top: [[0, eave + 0.08], [cut, clip[0] + 0.08], [n - cut, clip[0] + 0.08], [n, eave + 0.08]], holes: [...sashes, attic] }, { seed: 3 }); banded(m, e.f, sashes, 0.016, 0.11, SAGE);
+  for (const h of [attic]) for (const [a, b, c, d] of [[h.u0 - 0.06, h.u0, h.y0, h.y1], [h.u1, h.u1 + 0.06, h.y0, h.y1], [h.u0 - 0.06, h.u1 + 0.06, h.y1, h.y1 + 0.06], [h.u0 - 0.08, h.u1 + 0.08, h.y0 - 0.06, h.y0]]) m.box(e.f, a, b, 0, 0.03, c, d, SAGE, { under: true });
   m.box(e.f, cut - 0.1, n - cut + 0.1, 0, 0.12, clip[0] - 0.03, clip[0] + 0.09, LOOK.white, { under: true }); // the white gutter at the foot of the hip, and its pipe down to the wing before it
   if (fine) { m.mesh.bar(e.f.at(cut, 0.07, clip[0]), e.f.at(0.75, 0.07, 9.95), 0.045, LOOK.white, 6); m.mesh.bar(e.f.at(0.75, 0.07, 9.95), e.f.at(0.5, 0.07, 9.45), 0.045, LOOK.white, 6); }
   m.box(e.f, 2.85, 4.0, -0.75, 0.02, clip[0], 12.15, STACK, { back: true }); m.box(e.f, 2.78, 4.07, -0.82, 0.08, 12.15, 12.4, STACK, { back: true, under: true });
@@ -87,13 +89,14 @@ function hotel(m) {
   m.box(b.f, 2.15, 3.1, -0.9, 0.05, 9.4, 11.3, DARKSTONE, { back: true }); m.box(b.f, 2.07, 3.18, -0.98, 0.13, 11.3, 11.4, DARKSTONE, { back: true, under: true }); m.box(b.f, 2.24, 3.01, -0.8, -0.05, 11.4, 11.7, DARKSTONE, { back: true });
   if (fine) { m.mesh.bar(b.f.at(2.62, -0.42, 11.65), b.f.at(2.62, -0.42, 12.0), 0.12, paint(0x9a5b45), 10); m.mesh.bar(b.f.at(2.62, -0.42, 12.0), b.f.at(2.62, -0.42, 12.16), 0.1, IRON, 8); }
   closed(m, [BACK, EAST], [[[0, eave], [side(BACK, EAST).long, eave]]]);
-  pitched(m, [NORTH, SOUTH, BACK, EAST], { eave, ridge: top, clip, cover: SLATES });
-  const slope = (top - eave) / (n / 2); for (const [u0, u1, o, seed] of [[2.37, 3.55, -0.17, 3], [7.42, 8.66, -0.12, 9]]) slateFacedDormer(m, s.f, { u0, u1, o, y0: 9.12, y1: 10.56, slope, rise: 0.42, holes: [win(u0 + 0.16, u1 - 0.16, 9.42, 10.42)], slates: { slate: [0x7d7a70, 0x868275, 0x74726a, 0x8c8674] }, tones: SLATED, hung: HUNG, board: BLACK, seed });
+  pitched(m, [NORTH, SOUTH, BACK, EAST], { eave, ridge: top, clip, cover: NEWSLATES });
+  const slope = (top - eave) / (n / 2); for (const [u0, u1, o, seed] of [[2.37, 3.55, -0.17, 3], [7.42, 8.66, -0.12, 9]]) slateFacedDormer(m, s.f, { u0, u1, o, y0: 9.12, y1: 10.56, slope, rise: 0.42, holes: [win(u0 + 0.16, u1 - 0.16, 9.42, 10.42)], slates: { slate: [0x67737c, 0x707c85, 0x5e6972, 0x79848b] }, tones: NEWSLATE, hung: NEWHUNG, board: paint(0x4b525a), seed });
+  for (const [u0, u1, o] of [[2.37, 3.55, -0.17], [7.42, 8.66, -0.12]]) if (fine) for (const [a, b, c, d] of [[u0, u0 + 0.17, 9.12, 10.5], [u1 - 0.17, u1, 9.12, 10.5], [u0, u1, 9.2, 9.42]]) m.box(s.f, a, b, o, o + 0.03, c, d, SAGE, { under: true });
 
   // the wing before it: a gable with black barge boards, white gutters, small-paned windows in black
   const g = side(GABLE, CORNER), w = side(CORNER, [190.19, -632.83]), low2 = 9.2, peak = 11.2, G = g.long, pane = { split: [], grid: [4, 4] }, gw = [win(3.93, 4.58, 7.44, 8.48, pane), win(1.05, 1.7, 7.44, 8.48, pane)], ww = [win(1.25, 1.94, 7.36, 8.42, pane), win(2.76, 3.39, 7.42, 8.48, pane)];
   faced(m, g.f, { u0: 0, u1: G, y0: 2.6, top: [[0, low2], [G / 2, peak], [G, low2]], holes: gw }, { seed: 4, high: [0.2, 0.34] });
-  granite(m, w.f, { u0: 0, u1: w.long, y0: 5.6, top: [[0, low2], [w.long, low2]], holes: ww }, { seed: 5, high: [0.2, 0.34] }); banded(m, w.f, ww, 0.016, 0.07);
+  granite(m, w.f, { u0: 0, u1: w.long, y0: 5.6, top: [[0, low2], [w.long, low2]], holes: ww }, { seed: 5, high: [0.2, 0.34] }); banded(m, w.f, ww, 0.016, 0.07, SAGE);
   for (const [p, q] of [[0, 1], [G, -1]]) m.flat(g.f, [[p - q * 0.2, 0.2, low2 - 0.14], [p - q * 0.2, 0.2, low2 + 0.12], [G / 2, 0.2, peak + 0.14], [G / 2, 0.2, peak - 0.16]], [0, 1, 0], BLACK);
   if (fine) m.box(g.f, G - 0.43, G + 0.12, 0, 0.12, low2 - 0.3, low2 - 0.02, LOOK.coping, { under: true });
   const along = (p, t) => [p[0] + 0.403 * t, p[1] + 0.915 * t]; pitched(m, [CORNER, [CORNER[0] + 0.507 * 6.6, CORNER[1] + 0.862 * 6.6], along(GABLE, 9.6), GABLE], { eave: low2, ridge: peak, cover: OLD });
@@ -110,7 +113,7 @@ function hotel(m) {
   const roof = 6.47, light = (u0, u1, n3 = THREE) => win(u0, u1, 5.05, 5.98, n3), faces = BAR.slice(1).map((q, i) => side(BAR[i], q)), panes = [[light(0.77, 2.18), light(2.73, 4.16)], [light(0.13, 1.62)], [light(0.24, 1.1, SASH)]], cap = (v) => Math.min(...BAR.map((p) => p[v]));
   const ret = side([188.62, -636.1], BAR[0]); granite(m, ret.f, { u0: 0, u1: ret.long, y0: 2.9, top: [[0, 6.2], [ret.long, 6.2]] }, { seed: 60 }); m.box(ret.f, 0, ret.long + 0.1, -0.1, 0.1, 6.08, roof, BLACK, { under: true });
   faces.forEach((v, i) => {
-    granite(m, v.f, { u0: 0, u1: v.long, y0: 4.85, top: [[0, 6.15], [v.long, 6.15]], holes: panes[i] }, { seed: 6 + i, high: [0.28, 0.36] }); banded(m, v.f, panes[i], 0.016, 0.09);
+    granite(m, v.f, { u0: 0, u1: v.long, y0: 4.85, top: [[0, 6.15], [v.long, 6.15]], holes: panes[i] }, { seed: 6 + i, high: [0.28, 0.36] }); banded(m, v.f, panes[i], 0.016, 0.09, SAGE);
     m.box(v.f, -0.08, v.long + 0.03, -0.2, 0.1, 6.08, roof - 0.1, BLACK, { under: true }); m.box(v.f, -0.12, v.long + 0.06, -0.2, 0.18, roof - 0.1, roof + 0.03, LEAD, { under: true });
   });
   BOW.slice(1).forEach((q, i) => { const v = side(BOW[i], q), L = v.long; granite(m, v.f, { u0: 0, u1: L, o: 0.02, y0: 2.9, top: [[0, 4.72], [L, 4.72]] }, { seed: 20 + i * 3, high: [0.27, 0.33], long: [0.55, 1.05], low: 3.75 }); m.box(v.f, -0.02, L + 0.02, -0.2, 0.09, 4.72, 4.89, COURSE, { under: true }); });
@@ -128,24 +131,23 @@ function hotel(m) {
 const closed = (m, line, tops) => tops.forEach((top, i) => m.wall(side(line[i], line[i + 1]).f, { u0: 0, u1: top[top.length - 1][0], y0: 3, top, look: INNWALL }));
 
 function inn(m) {
-  const fine = m.level > 1, { f, long } = side([189.05, -619.48], [194.33, -610.28]), eave = 8.05, ridge = 10.2, up = [win(2.33, 3.13, 6.49, 7.47), win(5.21, 6.05, 6.49, 7.47), win(8.17, 9.03, 6.51, 7.47)], low = [win(2.39, 3.18, 4.29, 5.14), win(8.23, 9.07, 4.28, 5.09)], door = { u0: 5.27, u1: 6.1, y0: 3.42, y1: 5.33, style: null, deep: 0.3 };
-  granite(m, f, { u0: 0, u1: long, y0: 3, top: [[0, eave], [long, eave]], holes: [...up, ...low, door] }, { tones: INNS, mortar: POINTING, seed: 8, high: [0.24, 0.38], long: [0.28, 0.75], low: 3.85, rag: 0.028, split: 0.2 }); banded(m, f, [...up, ...low], 0.016, 0.1);
-  m.roof(f, { u0: 0, u1: long, mid: -2.65, ridge, front: [0, eave], back: [-4.2, 8.95], cover: BROWN, tiles: null });
+  const fine = m.level > 1, { f, long } = side([189.05, -619.48], [194.33, -610.28]), eave = 8.05, ridge = 10.2, up = open([win(2.33, 3.13, 6.49, 7.47), win(5.21, 6.05, 6.49, 7.47), win(8.17, 9.03, 6.51, 7.47)]), low = open([win(2.39, 3.18, 4.29, 5.14), win(8.23, 9.07, 4.28, 5.09)]), door = { u0: 5.27, u1: 6.1, y0: 3.42, y1: 5.33, style: null, deep: 0.3 };
+  granite(m, f, { u0: 0, u1: long, y0: 3, top: [[0, eave], [long, eave]], holes: [...up, ...low, door] }, { tones: INNS, mortar: POINTING, seed: 8, high: [0.24, 0.38], long: [0.28, 0.75], low: 3.85, rag: 0.028, split: 0.2 }); banded(m, f, [...up, ...low], 0.016, 0.055, SAGE); if (!fine) gutter(m, f, 0, long, 0.06, eave - 0.07, CREAM);
+  m.roof(f, { u0: 0, u1: long, mid: -2.65, ridge, front: [0, eave], back: [-4.2, 8.95], cover: BROWN, tiles: null, spout: CREAM }); if (fine) m.box(f, 0, long, 0.2, 0.212, eave - 0.18, eave - 0.1, CREAM, { under: true });
   closed(m, [f.at(long, 0, 0), f.at(long, -4.2, 0), f.at(0, -4.2, 0)].map(([x, , z]) => [x, z]), [[[0, eave], [2.65, ridge], [4.2, 8.95]], [[0, 8.95], [long, 8.95]]]); // its end and its back, which no photo shows, hidden by the houses there
-  for (const u of [0.16, long - 0.12]) drain(m, f, u, 0, 3.3, eave - 0.25, BLACK);
-  m.box(f, door.u0, door.u1, -0.3, -0.24, 3.3, door.y1, BLACK, { back: true }); for (const s of [-1, 1]) { const a = s < 0 ? door.u0 : door.u1; m.box(f, Math.min(a, a + s * 0.11), Math.max(a, a + s * 0.11), -0.05, 0.03, 3.3, door.y1 + 0.08, BLACK, { under: true }); m.box(f, Math.min(a, a + s * 0.12), Math.max(a, a + s * 0.12), 0, 0.06, 3.3, 4.05, BLACK, { under: true }); }
-  if (fine) for (const [a, b, c, d] of [[5.35, 5.64, 3.6, 4.2], [5.73, 6.02, 3.6, 4.2], [5.35, 5.64, 4.35, 5.2], [5.73, 6.02, 4.35, 5.2]]) m.box(f, a, b, -0.24, -0.225, c, d, IRON, { under: true }); // its panels
+  drain(m, f, long - 0.18, 0, 3.3, eave - 0.2, PIPE);
+  // the door stands open: its leaf folded back against the left side of a dark passage, posts on foot blocks either side
+  { const { u0: a, u1: b, y1: t } = door, D = -1.1, DARK = paint(0x1d1a18); m.flat(f, [[a - 0.3, D, 3.3], [b, D, 3.3], [b, D, t], [a - 0.3, D, t]], [0, 1, 0], DARK); for (const [u, s] of [[a - 0.3, 1], [b, -1]]) m.flat(f, [[u, D, 3.3], [u, -0.28, 3.3], [u, -0.28, t], [u, D, t]], [s, 0, 0], DARK); m.flat(f, [[a - 0.3, D, t], [b, D, t], [b, 0, t], [a - 0.3, 0, t]], [0, 0, -1], DARK); m.flat(f, [[a - 0.3, D, 3.43], [b, D, 3.43], [b, 0, 3.43], [a - 0.3, 0, 3.43]], [0, 0, 1], COURSE); m.box(f, a - 0.02, b + 0.02, D - 0.02, 0.0, t, t + 0.1, SAGE, { under: true });
+    const g = turnedAt(f, a + 0.03, -0.16, 1.7), leaf = 0.8; m.box(g, 0, leaf, -0.045, 0, 3.45, t - 0.02, SAGE, { back: true }); if (fine) for (const [p, q, y, z] of [[0.08, 0.37, 3.6, 4.15], [0.43, 0.72, 3.6, 4.15], [0.08, 0.37, 4.3, 5.2], [0.43, 0.72, 4.3, 5.2]]) m.box(g, p, q, 0, 0.012, y, z, DARKSAGE, { under: true }); }
+  for (const s of [-1, 1]) { const a = s < 0 ? door.u0 : door.u1, b = a + s * 0.12; m.box(f, Math.min(a, b), Math.max(a, b), -0.28, 0.03, 3.3, door.y1 + 0.1, SAGE, { under: true }); m.box(f, Math.min(a, b) - 0.01, Math.max(a, b) + 0.01, 0, 0.06, 3.3, 4.02, SAGE, { under: true }); }
+  m.box(f, door.u0 - 0.12, door.u1 + 0.12, 0, 0.03, door.y1, door.y1 + 0.1, SAGE, { under: true });
   m.box(f, 5.2, 6.17, -0.28, 0.06, 3.2, 3.44, COURSE, { under: true });
-  // the long board, a thin gold line round it, and the sign over it
-  m.box(f, 3.35, 8.02, 0, 0.1, 5.5, 6.25, BOARD, { under: true }); lettering(m, f, 'atlantic inn', { mid: 5.62, o: 0.108, y: 5.69, high: 0.41, wide: 4.0, look: GILT });
-  if (fine) for (const [a, b, c, d] of [[3.43, 7.94, 5.57, 5.582], [3.43, 7.94, 6.168, 6.18], [3.43, 3.442, 5.57, 6.18], [7.928, 7.94, 5.57, 6.18]]) m.box(f, a, b, 0.1, 0.104, c, d, GILT, { under: true });
-  hungBoard(m, f, 4.19, { o0: 0.11, o1: 0.7, y0: 6.58, y1: 7.38, thick: 0.06, face: gloss(0x2f8f86), edge: BLACK, draw: (g, mid) => innSign(m, g, mid, 6.58), arm: 7.42, iron: IRON });
-  if (fine) { m.mesh.bar(f.at(4.19, 0.03, 6.3), f.at(4.19, 0.03, 7.75), 0.02, IRON, 5); const g = f.across(4.19, 0, -1); for (const [o, y, r] of [[0.11, 7.55, 0.07], [0.1, 7.68, 0.05], [0.6, 7.49, 0.05], [0.1, 6.5, 0.05]]) scroll(m, g, 0, [o, y], r, 1, IRON, { both: true }); }
-  trough(m, f, 2.2, 3.3, 6.2, 'petunias'); trough(m, f, 8.05, 9.15, 6.2, 'purplepetunias');
-  for (const u of [0.96, 10.0]) if (fine) { m.mesh.bar(f.at(u, 0.02, 5.85), f.at(u, 0.02, 6.48), 0.018, IRON, 4); m.mesh.bar(f.at(u, 0.02, 6.46), f.at(u, 0.56, 6.46), 0.018, IRON, 4); m.mesh.bar(f.at(u, 0.02, 5.95), f.at(u, 0.42, 6.45), 0.016, IRON, 4); chainBasket(m, f, u, 0.52, 5.72, 6.45, { kind: 'petunias', look: paint(0x4a4034) }); flowers(m, f, u, 0.52, 5.6, 0.42, 'purplepetunias'); }
+  // the small board over the door, and the long one across the join of the two houses, where the front bends
+  starred(m, f, { u0: 5.07, u1: 6.24, y0: 5.52, y1: 5.96, star: [5.655, 0.53, 0.12], words: [['atlantic pub', 0.3, 0.075, 0.26], ['atlantic restaurant', 0.19, 0.075, 0.84], ['atlantic terrace', 0.07, 0.075, 0.7]] });
+  { const h = side(NORTH, SOUTH).f.at(9.45, 0.17, 0), k = f.at(1.22, 0.17, 0), b = side([h[0], h[2]], [k[0], k[2]]), L = b.long; starred(m, b.f, { u0: 0, u1: L, y0: 5.79, y1: 6.5, star: [L * 0.42, L * 0.33, 0.21], words: [['atlantic the', 0.52, 0.12, 0.42], ['atlantic board', 0.13, 0.31, L * 0.79, L * 0.02]] }); }
+  sillBox(m, f, 2.2, 3.3, 6.32, 1); sillBox(m, f, 8.05, 9.2, 6.32, 0);
+  hangings(m, f, [[0.05, 6.85, 2], [1.42, 6.85, 0], [4.45, 6.2, 2, 0.32, 0.32], [7.02, 6.95, 1]]);
   if (fine) {
-    noticeCase(m, f, { u0: 6.3, u1: 6.95, y0: 4.45, y1: 5.28, papers: [[0.04, 0.96, 0x34363a]] }); m.box(f, 3.58, 4.1, 0, 0.04, 4.7, 5.1, LOOK.white, { under: true });
-    chalkedBoard(m, f, 4.27, 4.91, 4.13, 5.12, [[0.3, 0x1d1f21, 0xe9e4d2, 0.13], [0.7, 0x1d1f21, 0xd9d6cc, 0.085]], { edge: gloss(0xa8571f), seed: 4 });
     m.box(f, long - 0.34, long + 0.0, 0.1, 0.12, 6.0, 6.2, paint(0xe0a51e), { under: true, back: true });
   }
 }

@@ -1,0 +1,150 @@
+{
+  "id": "holy-vale",
+  "name": "Holy Vale",
+  "island": "St Mary's",
+  "about": "A green hollow with a legend of a convent",
+  "at": [1985, -1533],
+  "up": 10,
+  "view": [2025, 47, -1464, 0.524, -0.37],
+  "sections": [
+    {
+      "title": "An old place",
+      "parts": [
+        {
+          "says": "This is probably the place called La Val in records of the 1300s. Half a dozen old roads meet here.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 37, citing Henderson 1960"
+            }
+          ]
+        },
+        {
+          "says": "A coroner who had complained about the lord of St Mary's was locked up at “Le Val”, which is thought to be here.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "page 28"
+            }
+          ]
+        },
+        {
+          "says": "In 1792 there were five houses here. Only Old Town and Hugh Town had more on St Mary's.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 37"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The convent",
+      "parts": [
+        {
+          "says": "People say that there was a convent here. Nothing of it is left, and only the tradition says that it ever existed.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "page 131"
+            }
+          ]
+        },
+        {
+          "says": "The legend tells of a girl sent here because she loved a page at Ennor Castle. She vanished on the night before she was to become a nun. Years later she was found dead in the chapel, still young, with roses at her breast.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "pages 130 and 131"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The farm",
+      "parts": [
+        {
+          "says": "The Crudges, who had married into the Godolphin family, had a fine farmhouse here. It burned down in the 1700s and was built again.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 61"
+            },
+            {
+              "source": "framework-2019",
+              "where": "page 228"
+            }
+          ]
+        },
+        {
+          "says": "In 1910 the chair that Prince Charles sat in at Star Castle was kept here.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "page 34"
+            }
+          ]
+        },
+        {
+          "says": "One of the first two men to send flowers from Scilly to London was Mr Mumford of Holy Vale.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "page 52"
+            },
+            {
+              "source": "mothersole-1910",
+              "where": "page 131"
+            }
+          ]
+        },
+        {
+          "says": "In 1910 it was one of only two places on St Mary's with really large trees.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "page 66"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "to": "ennor-castle",
+      "says": "The castle in the legend, and the coroner's story.",
+      "from": [
+        {
+          "source": "mothersole-1910",
+          "where": "page 130"
+        }
+      ]
+    },
+    {
+      "to": "star-castle",
+      "says": "Where the prince stayed.",
+      "from": [
+        {
+          "source": "mothersole-1910",
+          "where": "page 34"
+        }
+      ]
+    },
+    {
+      "to": "story-ships-and-flowers",
+      "says": "How the flowers began.",
+      "from": [
+        {
+          "source": "mothersole-1910",
+          "where": "page 52"
+        }
+      ]
+    }
+  ],
+  "missing": [
+    "any record of a convent here"
+  ]
+}

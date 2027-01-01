@@ -3,8 +3,11 @@
 // There are two of it. sceneryMaterial(env, textures) is light, for phones. Given scans as well (scans.js) it is physically based, for machines with
 // power to spare: scanned colour, relief and roughness under the same looks, joints that sink in and shade each other, and the sky mirrored in glass.
 import * as THREE from 'three';
+import { CLOTH, PLANT, WIND, windUniforms } from '../app/wind.js';
 import { mirror } from './close.js';
+import { MOVES } from './cloth.js';
 import { SIDE } from './scans.js';
+import { LEAF_OPEN, SWAYS } from './sway.js';
 import { LAYER } from './textures.js';
 
 const VARY = `
@@ -195,10 +198,11 @@ export function sceneryMaterial(env, textures, scans = null, tiles = null) {
   const known = scans ? levels(textures) : null;
   m.onBeforeCompile = (s) => {
     sky?.(s);
-    Object.assign(s.uniforms, { uStone: { value: textures }, uTile: { value: tiles ?? Array.from({ length: textures.image.depth }, () => new THREE.Vector2(4, 4)) }, uSkyHorizon: env.uniforms.uSkyHorizon, uSkyTop: env.uniforms.uSkyTop, uLit: env.uniforms.uLit, ...(scans ? { ...scans, uLevel: { value: known }, uSunDir: env.uniforms.uSunDir } : {}) });
+    Object.assign(s.uniforms, { uStone: { value: textures }, uTile: { value: tiles ?? Array.from({ length: textures.image.depth }, () => new THREE.Vector2(4, 4)) }, uSkyHorizon: env.uniforms.uSkyHorizon, uSkyTop: env.uniforms.uSkyTop, uLit: env.uniforms.uLit, ...windUniforms(env), ...(scans ? { ...scans, uLevel: { value: known }, uSunDir: env.uniforms.uSunDir } : {}) });
     s.vertexShader = s.vertexShader
-      .replace('#include <common>', `#include <common>\nattribute vec2 face; attribute vec4 kind;${VARY}`)
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWall = uv; vFace = face; vKind = kind;');
+      .replace('#include <common>', `#include <common>\nattribute vec2 face; attribute vec4 kind;${VARY}\n${WIND}\n${CLOTH}\n${MOVES}\n${PLANT}\n${SWAYS}`)
+      .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>\nvec3 blown = vec3(0.0); bool leaf = kind.y > ${LEAF_OPEN - 1}.5; if (leaf) { blown = swayed(); objectNormal = normalize(objectNormal + blown * 0.8); } else if (kind.y > 8.5) { blown = moved(); objectNormal = clothLit; }`)
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed += blown; vWall = uv; vFace = leaf ? vec2(0.0) : face; vKind = leaf ? vec4(kind.x, 0.0, 0.0, 0.0) : kind;');
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', `#include <common>${VARY}${FRAG.replace('TILES', textures.image.depth)}${scans ? ROOM : 'vec3 room_(vec3 lamp, float seed) { return lamp * 0.6; }'}${scans ? SCAN.replaceAll('LAYERS', known.length) : ''}`)
       .replace('#include <color_fragment>', `
@@ -237,6 +241,7 @@ ${scans ? PANE : ''}        }
 ${scans ? '          rough = clamp(vKind.w / 255.0 + (g.g - 0.5) * 0.12, 0.05, 1.0); open = 1.0; lit = 1.0;' : ''}
         }
         diffuseColor.rgb = stone;`)
+      .replace('#include <lights_fragment_begin>', THREE.ShaderChunk.lights_fragment_begin.replaceAll('receiveShadow', '( receiveShadow && vKind.y < 8.5 )')) // the shadow maps have cloth where it was made, and it would be striped by its own shadow
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = rough;')
       .replace('#include <normal_fragment_maps>', scans ? `#include <normal_fragment_maps>
         if (laid) { vec2 lean = tex.ba * 2.0 - 1.0; normal = normalize(normal * sqrt(max(0.05, 1.0 - dot(lean, lean))) + T * lean.x + B * lean.y); }` : `#include <normal_fragment_maps>

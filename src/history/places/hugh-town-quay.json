@@ -1,0 +1,146 @@
+{
+  "id": "hugh-town-quay",
+  "name": "St Mary's Quay",
+  "island": "St Mary's",
+  "about": "A harbour built in two goes, 1601 and the 1830s",
+  "at": [195, -790],
+  "up": 6,
+  "view": [325, 49, -865, 2.094, -0.285],
+  "sections": [
+    {
+      "title": "The old pier",
+      "parts": [
+        {
+          "says": "The short pier nearest the town was first built about 1601, to serve Star Castle.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 54"
+            },
+            {
+              "source": "woodley-1822",
+              "where": "page 166"
+            }
+          ]
+        },
+        {
+          "differ": "When was it rebuilt?",
+          "versions": [
+            {
+              "says": "Between 1749 and 1751, by the Earl of Godolphin. It cost £1,100.",
+              "from": [
+                {
+                  "source": "woodley-1822",
+                  "where": "page 166"
+                }
+              ]
+            },
+            {
+              "says": "About 1740.",
+              "from": [
+                {
+                  "source": "conservation-2024",
+                  "where": "page 54"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The new pier",
+      "parts": [
+        {
+          "says": "Augustus Smith had to build the long pier under the terms of his lease. The work was done between 1835 and 1838.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 94"
+            },
+            {
+              "source": "conservation-2024",
+              "where": "page 114"
+            }
+          ]
+        },
+        {
+          "says": "Old cannons stand on it, upside down, for ships to tie up to. They are said to be from HMS Colossus, wrecked off Samson in 1798.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 94, citing Kirkham 2003"
+            }
+          ]
+        },
+        {
+          "says": "The building that is now the Mermaid inn was a warehouse of the 1860s.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 54, citing Berry 2011"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Customs",
+      "parts": [
+        {
+          "says": "The house of the customs collector was built about 1696, close to the pier.",
+          "from": [
+            {
+              "source": "woodley-1822",
+              "where": "page 167"
+            }
+          ]
+        },
+        {
+          "says": "In one month of 1756 the officers sent away £3,000 worth of goods they had seized, mostly tea and brandy.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 70"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "to": "star-castle",
+      "says": "The castle that the old pier served.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 54"
+        }
+      ]
+    },
+    {
+      "to": "story-augustus-smith",
+      "says": "His lease.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 109"
+        }
+      ]
+    },
+    {
+      "to": "story-living-by-the-sea",
+      "says": "Smuggling.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 70"
+        }
+      ]
+    }
+  ],
+  "missing": [
+    "who the builders were"
+  ]
+}

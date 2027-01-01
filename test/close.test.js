@@ -4,18 +4,19 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import * as THREE from 'three';
 import { air, fit, glow } from '../src/app/air.js';
-import { bend, lay, pitched, PLACES } from '../src/scenery/close.js';
-import { FILE, rests, text } from '../tools/close/rest.mjs';
+import { bend, lay, PLACES, spotOn } from '../src/scenery/close.js';
+import { KINDS } from '../src/scenery/camping.js';
+import { CAMPS, FILE, campText, camps, rests, text } from '../tools/close/rest.mjs';
 
 const json = (f) => { const b = readFileSync(new URL(`../public/models/close/${f}.glb`, import.meta.url)); return JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString()); };
 const triangles = (g) => g.meshes.flatMap((m) => m.primitives).reduce((n, p) => n + g.accessors[p.indices].count / 3, 0);
 
-test('everything lies on the 1 m ground: after a change to PLACES, run node tools/close/rest.mjs', async () => {
-  assert.equal(readFileSync(FILE, 'utf8'), text(await rests()));
+test('everything lies on the 1 m ground: after a change to PLACES or to the pitches, run node tools/close/rest.mjs', async () => {
+  assert.equal(readFileSync(FILE, 'utf8'), text(await rests())); assert.equal(readFileSync(CAMPS, 'utf8'), campText(await camps()));
 });
 
 test('every modelled thing has its full version, and a light one a phone can carry', () => {
-  for (const { name } of PLACES) {
+  for (const name of new Set([...PLACES.map((p) => p.name), ...KINDS])) {
     const full = json(name), lite = json(`${name}-lite`);
     assert.ok(triangles(lite) <= (/mule|zetor|ford|fergie|tealcart|redcart|bag|dexta|windtree|packshed|barn|toilets|glasshouse|slatehouse|lanestore|longbarn|oldstable|shelter|shed/.test(name) ? 16000 : 6000), `${name}: ${triangles(lite)} triangles`); assert.ok(triangles(full) > triangles(lite) * 1.5, name);
     const mid = json(`${name}-mid`); assert.ok(triangles(mid) <= triangles(full) && triangles(mid) <= 60000, `${name}: ${triangles(mid)} triangles in the middle one`); assert.equal(mid.images.length, 3, `${name}: run node tools/close/mid.mjs ${name}`);
@@ -50,7 +51,9 @@ test('a length of cliff bent along a line stands on it, its face to the sea, fro
   assert.ok(bend(one, { x: 110, y: 3, z: 200, bend: { line, from: 10, high: 3.9 } }).children[0].geometry.boundingBox.min.z > 2);
 });
 
-test('tents are pitched from April to September and at no other time', () => {
-  for (const d of ['04-01', '07-10', '09-30']) assert.ok(pitched(`2026-${d}`), d);
-  for (const d of ['03-31', '10-01', '12-29', '01-10']) assert.ok(!pitched(`2026-${d}`), d);
+test('a trailer or the Super Dexta may have moved since last time, and is in one place only', () => {
+  const moving = PLACES.filter((p) => p.spot), days = Array.from({ length: 60 }, (_, i) => new Date(Date.UTC(2027, 3, 1 + i)).toISOString().slice(0, 10)); assert.ok(moving.length >= 15);
+  for (const name of new Set(moving.map((p) => p.spot[0]))) { const n = moving.find((p) => p.spot[0] === name).spot[1]; assert.equal(new Set(days.map((d) => spotOn(name, n, d))).size, n, name); assert.equal(spotOn(name, n, undefined), 0); }
+  for (const name of ['zetor', 'ford', 'bagtrailer', 'fergie', 'tealcart', 'redcart']) assert.ok(PLACES.filter((p) => p.name === name).length === 1 && !PLACES.find((p) => p.name === name).spot, `${name} stays where it is`);
+  const d = moving.filter((p) => p.name === 'dexta'), c = moving.filter((p) => p.name === 'dextacart'); d.forEach((p, i) => assert.ok(Math.abs(Math.hypot(p.x - c[i].x, p.z - c[i].z) - 3.42) < 0.02, 'her trailer is hitched to her'));
 });

@@ -151,7 +151,7 @@ too small, too oblique or hidden, and stay as guessed. By place: Porthcressa 56,
 
 Also from these: roof coverings were all far too pale and are darker; the Tourist Information Centre at Porthcressa has a glass front and a turf roof;
 a house 3 m across on Tean (OpenStreetMap 257609793) is left out, as neither the laser survey nor two photographs of 2018 show it.
-Bracken is russet in the September photographs. The game keeps to June and July, so it stays green.
+Bracken is russet in the September photographs. The islands are modelled as in June and July; the plants then follow the date, see [seasons.md](seasons.md).
 
 **The tops of beaches** were wrong in two ways that photographs of Par Beach, Lower Town and Old Grimsby show plainly. Marram mixed with bare sand has the colour of
 heather from space, so it was drawn as squares of heather: it is dune now wherever it touches a beach (`cover.py`). And hummocks of marram and bushes stood up in the
@@ -302,7 +302,7 @@ cordylines along the green at Porthcressa and in gardens. Dark pine and scrub on
 
 **From the air** (24 drone photographs of 2018 and 2019, each lined up and set beside the game from the same spot, 2026-12-28). Granite is grey from the spray up and dark with
 black lichen in patches on the lower cliffs, golden only near the tide. Field walls are overgrown and darker than the fields. Hedges, pines and bushes are a deep, dull green.
-Low fields behind the dunes on Bryher and Tresco are pasture: only ground the sea can reach is drawn as shore. These colours are by eye. In late September the bracken is russet: the game stays in June and July.
+Low fields behind the dunes on Bryher and Tresco are pasture: only ground the sea can reach is drawn as shore. These colours are by eye. In late September the bracken is russet: see [seasons.md](seasons.md).
 
 **Shore.** From the top: a band of pale grey-white boulders or cobbles (Old Town, Green Bay, Periglis), golden-tan ones below it, black-brown weed on the lowest,
 then orange-brown weed breaking the surface for 30 to 100 m out. Sand is white when dry and honey when wet, with two dark lines of wrack along most beaches. Offshore, dark
@@ -401,7 +401,7 @@ the committed `cover.png` and `ground.webp`, or the colour goes on twice.
 The **barn and shed** by the road (`barn.py`) were solved from P729 with the laser survey; their front and the barn's south end are read from it, their backs and the shed's far end are judged. New kit parts: `Wall.blocks` (roughly squared stone with small stones packed between and dressed corners), `Wall.boards`
 with every other board on top, `slanted` boards for doors, `light` (a sash that can hang open), `strap` hinges and `pantiles`. The trees behind them are younger than the laser survey: `trees_traced.json` lists trees placed by eye, and `plants.py` adds them last.
 The **stone shelter, red hut, bench and wall end** (`shelter.py`) stand where P726, P727 and the laser survey agree, within about 20 cm; the inside of the shelter and its south and east sides are judged. The hut was made again from P1044 and P1045 (about 2015), which show its door, steps, rail, letter box and window; its north and east walls are judged. The **low walls** (`WALLS` in `close.js`) follow older photographs on the west side of the camping field, good to a few metres, and P726 and P727 up to the road. The camping field is one open field, as in the older photographs: today's hedge across it is left out (`GONE` in `tools/scenery/plants.py`). The **long barn** (`packshed.py`) has its size from the laser survey and its north side, sliding doors and roof from P736 and P737, both from some way off; the small door at its east end and the concrete yard before it are Andy's word, their look and edges judged until a photograph turns up; its gables, south side, inside and everything along its wall are judged. `drywall` and `fieldwall` in `shelter.py` lay each stone on those beneath it.
-The **tents** (`TENTS`) stand on the camping field from 1 April to 30 September by the game's date (`pitched`) and are gone the rest of the year. The season's dates are a **guess**. Kinds, sizes and the row along the hedge follow photographs of the field; which tent stands exactly where, and its colours, are judged, and none is a maker's model.
+The **tents** come and go through the season: see [Campsites](#campsites-srcscenerycampingjs-tentsjs). Kinds, sizes and the rows at St Martin's follow photographs of the field; which tent stands exactly where, and its colours, are judged, and none is a maker's model.
 
 The **boats laid up beside the toilet block** (`store.py`, `LAID` in `close.js`) were solved from P777, the near ones within about half a metre, the far ones within a metre or two. A model with a part painted pure green (0, 0.7, 0) has that part given another colour where it is placed (`dye`).
 The **beach below the campsite** follows photographs of about 2004 to 2015 (P778, P953, P954). The boats lie across the sand as in P778 (`BEACHED`, `BESIDE`); that photograph's camera is judged from
@@ -440,6 +440,18 @@ Runs laid by hand from photographs are in `HAND` there: the hedge up to the Old 
 **Concrete.** Lanes and drives of concrete meet as one surface, ribbed across; kind 10 in `paths_traced.json` is a yard with square ends, floated smooth. The grass within a stride of a made lane is short (`grass.js`).
 
 Whatever stands in `PLACES` keeps the bracken 0.5 m off, and no grass grows under it: it is worn short for 1.6 m round (`stands`, painted into the grass's picture of heights).
+
+## Campsites (`src/scenery/camping.js`, `tents.js`)
+Five sites: St Martin's, Troytown, Bryher, the Garrison and Pelistry. Each year is lived through day by day from the day a site opens: parties come for 3 nights to 3 weeks, go home, and others take the free pitches, as many as that time of year has. So the tents build up from Easter to the middle of August and thin out through September, and a pitch has other tents on it a fortnight later. The same date always shows the same tents. The long stay row at St Martin's is the one along the hedge, all the way up to the road (Andy, 2027-01-01): those arrive over the first weeks and stay until September.
+- **Found** (looked up 2027-01-01): days open and pitches, [St Martin's](https://ukcampsite.co.uk/sites/details.asp?revid=3911) 50, [Troytown](https://www.ukcampsite.co.uk/sites/details.asp?revid=3916) 40, [Bryher](https://www.ukcampsite.co.uk/sites/details.asp?revid=3917) 80, [the Garrison](https://ukcampsite.co.uk/sites/location.asp?revid=5804) 129. [Pelistry](https://pelistryfarm.co.uk/camping.html) takes schools in term time and groups: it has tents all alike, a group at a time.
+- **Judged**: how full each is through the year (`BUSY`), how long people stay (`STAYS`), colours and kinds, the full Garrison over the gig championships, St Martin's opening on 1 April (sources differ between late March and 9 April), and the pitches on Bryher, the Garrison and Pelistry, which no photograph shows in full. Bryher has 54 pitches here and the Garrison 60, fewer than they really have.
+- After moving a pitch: `node tools/close/rest.mjs`. Far tents have about 400 triangles each (`node tools/close/camp.mjs`); each kind is one draw call.
+
+## Smoke, washing and things that have moved
+**Smoke** (`smoke.js`): a ribbon from a chimney pot, blown by the one wind. `tools/scenery/flues.mjs` finds the pots by building every house (about 970 on 600 houses) and `merge.mjs` runs it. How many smoke is **judged** (`LIT`, `HOURS`): about half on a January evening, one in thirty in July. No house is known to have a fire.
+**Washing** (`washing.js`, `clothes.js`): on lines and airers that photographs show (`washingLine` and `openAirer` of the kit, found by the same tool), and on 28 lines in gardens that are **made up** (`GARDENS`), on level ground behind houses. Out between 9 and early evening when it is dry and the wind is under 11 m/s. How often is judged.
+**Moved** (`MOVES` in `close.js`): three boat trailers on St Martin's and the Super Dexta with her cart stand in one of two or three places, by the day. The first is the photographed one; the others are judged. The Zetor, the Ford and the Ferguson never move.
+None of these show where there is no date, as on the photo map: there only what photographs show is drawn.
 
 ## Rebuilding the data
 

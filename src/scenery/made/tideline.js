@@ -1,7 +1,7 @@
 // The corner at the west end of the Parade, Hugh Town, as it was in 2014: the shop Tideline (342191893), the restaurant Blues beside it (992434298; another business by P1124, which is later), and the tall white
 // house across the alley (992434306). Fronts from P308 and P398, with P309 and P1124 for the whole corner and P45 for the white house's other end; backs from the air in P24 and P1403, their heights from the
 // laser survey. Eight cameras and the houses were solved together, on average within 1.4 pixels.
-// Judged: how the back wings' walls are divided, the rooms, all writing on the boards but the names. Left out: the towels drying on the railings, the bunting, a bin, people.
+// Judged: how the back wings' walls are divided, the rooms, all writing on the boards but the names. Left out: the towels drying on the railings, a bin, people. The strings of coloured flags are P309's (2018).
 // Each house has its own frame: u along its front, left to right from the street, o out from the wall; heights are above mean sea level.
 import OWN from './own.gen.js';
 import { block, boulder, carriageLamp, hippedDormer, tub } from '../kit.js';
@@ -9,7 +9,7 @@ import { Frame, lin } from '../parts.js';
 import { lichen } from '../recipes.js';
 import { built, gloss, hexes, of } from '../kit/basics.js';
 import { plainPot } from '../kit/chimneys.js';
-import { bentPipe, chalkedBoard, leafedNoticeCase, wallDish } from '../kit/fittings.js';
+import { bentPipe, chalkedBoard, leafedNoticeCase, streetBunting, wallDish } from '../kit/fittings.js';
 import { flowerpot, steelTrolley } from '../kit/furniture.js';
 import { graniteKerb, pavement, roadStrip } from '../kit/ground.js';
 import { lettering } from '../kit/lettering.js';
@@ -123,4 +123,8 @@ function street(m) {
   graniteKerb(m, line('kerb'), { up: 0.06 }); roadStrip(m, line('yellow'), 0.07, of('concrete', 0xb39a3c)); for (const n of [1, 2]) roadStrip(m, line(`band ${n}`), 0.42, [0x9a9281, 0x8f8776, 0xa59c8b].map((c) => of('concrete', c)), 0.065); for (const k of Object.values(lines)) roadStrip(m, k, 0.1, PAINT);
 }
 
-export const TIDELINE = { 342191893: built(tideline, street), 992434298: built(blues), 992434306: built(whiteHouse) };
+// Coloured flags over the corner (P309, to 4 px): from the edge of Blues to the front of the Bishop and Wolf, whose end is past the picture's edge, from the white house to the curved shop, and further up from the granite house to the restaurant across the way.
+const GAY = { flags: [0xd8475f, 0x35a08a, 0xd8cf4a, 0x3f74b8, 0x4fb3a0], gap: 0.52, wide: 0.24, long: 0.27 };
+const strings = (m) => { streetBunting(m, R.at(-0.05, 0.05, 8.16), [267.02, 8.94, -526.93], { ...GAY, dip: 0.23 }); streetBunting(m, W.at(0.15, 0.06, 8.05), [287.96, 8.64, -531.5], { ...GAY, dip: 0.35, seed: 2 }); streetBunting(m, [304.8, 8.5, -534.6], [304.4, 8.3, -528.9], { ...GAY, dip: 0.07, gap: 0.4, seed: 3 }); };
+
+export const TIDELINE = { 342191893: built(tideline, street, strings), 992434298: built(blues), 992434306: built(whiteHouse) };

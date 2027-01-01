@@ -15,7 +15,7 @@ const AT_ONCE = 2; // squares asked of the worker at a time, so that a nearer on
 // Where one job is done: ask({ keys } | { windows } | { job }) resolves to the answer.
 function maker(files) {
   let here = null; const waiting = new Map(); let next = 0;
-  const self = ({ keys, windows, job }) => { here ??= new Squares(files, tell); return windows !== undefined ? here.windows(windows) : keys !== undefined ? here.keys(keys) : here.build(job); };
+  const self = ({ keys, season, windows, job }) => { here ??= new Squares(files, tell); return windows !== undefined ? here.windows(windows) : keys !== undefined ? here.keys(keys, season) : here.build(job); };
   let w = null;
   const fail = (e) => {
     if (!w) return;
@@ -60,13 +60,13 @@ export class BuiltStream {
     this.ask = maker(files); this.busy = 0; this.now = null; this.next = null;
   }
 
-  // All of a year's squares at the far level, then in place of the last year's together.
-  begin(year) {
-    if (this.next?.year === year || (!this.next && this.now?.year === year)) return this.ready;
-    const set = { year, wide: [], fields: [] };
+  // All of a year's squares at the far level, then in place of the last year's together. season: what the gardens have in flower (season.js, gardenState).
+  begin(year, season = '') {
+    const same = (s) => s?.year === year && s.season === season; if (same(this.next) || (!this.next && same(this.now))) return this.ready;
+    const set = { year, season, wide: [], fields: [] };
     this.next = set;
     this.ready = (async () => {
-      const { built, field } = await this.ask({ keys: year });
+      const { built, field } = await this.ask({ keys: year, season });
       const square = (kind, side, level) => (key) => { const [i, j] = key.split(',').map(Number); return { kind, key, side, level, made: -1, year, x: i * side, z: j * side, mesh: null, asked: false, on: false }; };
       set.wide = built[WIDE].map(square('built', WIDE, FAR)); set.fields = field.map(square('field', WIDE, FAR));
       const near = built[NEAR].map(square('built', NEAR, LIGHT));
@@ -84,7 +84,7 @@ export class BuiltStream {
   async fetch(s, set) {
     const { kind, key, side, level, year } = s;
     s.asked = true;
-    const a = await this.ask({ job: { kind, key, side, level, year } });
+    const a = await this.ask({ job: { kind, key, side, level, year, season: set.season } });
     s.asked = false;
     if (set.gone) return;
     const shown = s.mesh?.visible;

@@ -40,16 +40,9 @@ SIGNS = {
     "museum u": ("U", "arimo", 700, 1.0, 0, 0, 0.0),
     "museum s": ("S", "arimo", 700, 1.0, 0, 0, 0.0),
     "museum e": ("E", "arimo", 700, 1.0, 0, 0, 0.0),
-    "bishop wolf bishop": ("BISHOP", "cabin", 500, 1.0, 0.42, 0, 0.0),  # pale letters stood off the granite of the Bishop & Wolf, far apart (P114, P113), as are the next five; of an older word only T U T S is left
-    "bishop wolf and": ("AND", "cabin", 500, 1.0, 0.42, 0, 0.0),
-    "bishop wolf wolf": ("WOLF", "cabin", 500, 1.0, 0.42, 0, 0.0),
-    "bishop wolf t": ("T", "cabin", 500, 1.0, 0, 0, 0.0),
-    "bishop wolf u": ("U", "cabin", 500, 1.0, 0, 0, 0.0),
-    "bishop wolf s": ("S", "cabin", 500, 1.0, 0, 0, 0.0),
-    "bishop wolf sign the": ("The", "marcellus", 400, 1.0, 0.05, 0, 0.02),  # on the scroll of the same pub's painted board (P114), as are the next two
-    "bishop wolf sign bishop": ("BISHOP &", "marcellus", 400, 0.95, 0.03, -0.15, 0.03),
-    "bishop wolf sign wolf": ("WOLF", "marcellus", 400, 0.95, 0.03, 0, 0.03),
-    "woodcock mumford": ("WOODCOCK & MUMFORD", "cabin", 600, 1.0, 0.13, 0.2, 0.012),  # red letters stood off the pebbledash next door (P114)
+    "bishop wolf bishop": ("BISHOP", "cinzel", 900, 0.92, 0.04, 0, 0.05),  # pale gold on the black board at the left end of the Bishop & Wolf (P1602), as are the next two; on the board by its door too
+    "bishop wolf and": ("AND", "cinzel", 700, 0.92, 0.04, 0, 0.02),
+    "bishop wolf wolf": ("WOLF", "cinzel", 900, 0.92, 0.04, 0, 0.05),
     "t shirts t": ("t'", "kaushan-script", 400, 1.0, 0, 0, 0.01),  # brushed in white on the curved shop's board (P45), as is the next
     "t shirts shirts": ("shirts", "kaushan-script", 400, 1.0, 0, 0, 0.01),
     "tamarisk tamarisk": ("Tamarisk", "architects-daughter", 400, 1.0, 0.0, 0, 0.03),  # the gallery's wooden board on the same house (P45), as is the next
@@ -247,10 +240,11 @@ SIGNS = {
     "atlantic": ("ATLANTIC", "cabin", 700, 1.08, 0.13, 0, 0.012),  # on the street, a broad round sans with a painted shade (P214)
     "hotel": ("HOTEL", "cabin", 700, 1.08, 0.16, 0, 0.012),
     "atlantic inn": ("ATLANTIC INN", "tinos", 400, 0.84, 0.0, 0.25, 0.014),  # a narrow roman in silver (P190)
-    "inn sign atlantic": ("ATLANTIC", "tinos", 700, 0.8, 0.06, 0, 0),  # over the ship on the Inn's hanging sign (P317, P397)
-    "inn sign inn": ("INN", "tinos", 700, 0.8, 0.06, 0, 0),
-    "hotel sign atlantic": ("Atlantic", "gelasio", 700, 1.0, 0.02, 0, 0),  # on the hotel's picture sign, a faded red (P214, P317)
-    "hotel sign hotel": ("Hotel", "gelasio", 700, 1.0, 0.02, 0, 0),
+    "atlantic board": ("ATLANTIC", "montserrat", 700, 0.95, 0.1, 0, 0.0),  # white over a pale star on the long grey-green board where hotel and pub meet, Hugh Street (P230, P720), as are the next four
+    "atlantic the": ("THE", "montserrat", 600, 1.0, 0.16, 0, 0.0),
+    "atlantic pub": ("PUB", "montserrat", 700, 1.0, 0.08, 0, 0.0),
+    "atlantic restaurant": ("RESTAURANT", "montserrat", 700, 1.0, 0.1, 0, 0.0),
+    "atlantic terrace": ("& TERRACE", "montserrat", 700, 1.0, 0.1, 0.1, 0.0),
     "kavorna": ("Kavorna", "architects-daughter", 400, 1.0, 0.1, 0, -0.018),  # thin black letters drawn by hand on white boards (P117)
     "kavorna bistro": ("Cafe ~ Bistro", "architects-daughter", 400, 1.0, 0.1, 0.1, -0.018),
     "kavorna takeaway": ("Takeaway", "architects-daughter", 400, 1.0, 0.1, 0, -0.018),

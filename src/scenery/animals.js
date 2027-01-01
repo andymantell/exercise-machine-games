@@ -1,6 +1,6 @@
 // Cows and a few horses in the fields, and grey seals on the outer rocks. What is known and what is judged: docs/animals.md. How they look and bend: animal-body.js; what they do: herds.js and seals.js; where: made/herds.gen.js.
 //
-// createAnimals(ctx, heightAt) gives { group, stands, update(camera, dt, sea, time), settle(camera), shade(camera, otherwise), all() }. group goes in the scene by itself, as what is in it moves; stands, unseen shapes
+// createAnimals(ctx, heightAt) gives { group, stands, update(camera, dt, sea, time, day), settle(camera), shade(camera, otherwise), all() }. group goes in the scene by itself, as what is in it moves; stands, unseen shapes
 // for the land's shadow maps, goes with what stands still. ?animals=0 leaves them out. Nothing is fetched, and nobody thinks, until the eye comes within SEEN.
 import * as THREE from 'three';
 import { createKind } from './animal-body.js';
@@ -43,9 +43,9 @@ export function createAnimals(ctx, heightAt) {
     s.group.all.forEach((a, k) => { a.row = s.first + k; a.owed = 0; a.fresh = true; kind.rows[a.row] = a; kind.colour(a.row, a.paint, a.pattern, a.other, coats(), a.own); });
   };
   const here = [];
-  const update = (camera, dt, sea, time) => {
+  const update = (camera, dt, sea, time, day) => { // day: the date the islands are shown on
     if (!group.parent) return; // the photo map does without them
-    const finer = ctx.detail?.finer ?? 1, level = sea?.conditions?.tide?.level ?? env.uniforms.uTide?.value ?? 0, date = sea?.conditions?.date, now = date ? +String(date).slice(5, 7) || new Date(date).getMonth() + 1 : 6, night = env.uniforms.uNight?.value ?? 0; eye.copy(camera.position); frame++;
+    const finer = ctx.detail?.finer ?? 1, level = sea?.conditions?.tide?.level ?? env.uniforms.uTide?.value ?? 0, date = day ?? sea?.conditions?.date, now = date ? +String(date).slice(5, 7) || new Date(date).getMonth() + 1 : 6, night = env.uniforms.uNight?.value ?? 0; eye.copy(camera.position); frame++;
     if (now !== month) { month = now; for (const s of sites) if (s.kind !== 'seal') s.away = !out(s.h, month); }
     sight.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); view.setFromProjectionMatrix(sight);
     for (const k of Object.values(kinds)) { lists[k.name] ??= [[], [], [], [], []]; for (const l of lists[k.name]) l.length = 0; }

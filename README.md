@@ -4,7 +4,7 @@
 (PM5) and other Bluetooth machines, on an Android phone in Chrome.
 Play it at <https://andymantell.github.io/exercise-machine-games/>.
 
-**Explore Scilly**, in the same islands with no rowing: fly round, change the weather, the tide and the time of day, and read the histories of places.
+**Explore Scilly**, in the same islands with no rowing: fly round, change the weather, the tide, the time of day and the time of year, and read the histories of places.
 It is at <https://andymantell.github.io/exercise-machine-games/explore.html>.
 
 The game before this one, White Water (rafting down a simulated river), is on the branch

@@ -4,22 +4,30 @@
 // createScenery(ctx, geography) resolves to:
 //   group                 what is drawn
 //   groundMaterial        what the land's mesh is drawn with (ground.js), already handed to the geography
+//   birds                 the birds (birds.js): likewise; birds.near(x, z, reach) says which are where
 //   kayakers              off the campsite beach (kayakers.js): its group is for the caller to add to the scene
 //   animals               cows, horses and seals (animals.js): the same
 //   buildings             the rows of buildings.json, for asking which one is where (src/debug/pick.js)
 //   update(camera, dt, sea, time)    once a frame: floats the moored boats (harbour.js) and the lifeboat (lifeboat.js); also what brings in the built things near the camera (stream.js), and a new ctx.year
 //   plainer(camera)       for the photo button: fewer triangles in the rocks until the next update
 //   settle(camera)        for stills: resolves when all the built things that camera wants are there; the next frame draws their shadows afresh
+// ctx.season: 'drawn' for the islands as modelled, in June and July, or a date (season.js); without it the plants go by the sea's own day.
 // ctx.year is the year the islands are shown as, today's in the game: what was not built yet, or has gone, is left out. ctx.raceYear, where there is one, is the race menu's, for the launches at their moorings.
 import * as THREE from 'three';
 import { Lamps } from '../app/lamps.js';
 import { createAnimals } from './animals.js';
 import { createBracken } from './bracken.js';
 import { createClose } from './close.js';
+import { createFlowers } from './flowers.js';
+import { setSeason } from './flowerland.js';
+import { createSmoke } from './smoke.js';
+import { createTents } from './tents.js';
+import { createWashing } from './washing.js';
 import { createGrass } from './grass.js';
 import { GROUND_SCANS, groundMaterial } from './ground.js';
 import { createHarbour } from './harbour.js';
 import { createKayakers } from './kayakers.js';
+import { createBirds } from './birds.js';
 import { sceneryMaterial } from './material.js';
 import { createLifeboat } from './lifeboat.js';
 import { Mesh } from './mesh.js';
@@ -30,6 +38,7 @@ import { carver } from '../scilly/carve.js';
 import { FEET } from './made/feet.js';
 import { createRocks } from './rocks.js';
 import { lighten, loadScans } from './scans.js';
+import { dateFor, gardenState } from './season.js';
 import { createSlabs } from './slabs.js';
 import { createStones } from './stones.js';
 import { BuiltStream } from './stream.js';
@@ -51,7 +60,8 @@ export async function createScenery(ctx, geography) {
   const stuff = sceneryMaterial(ctx.env, marks, null, await lighten(marks, LAYER).catch((e) => { console.warn('scenery: walls and roofs stay as drawn', e); return null; }));
   const canvas = ctx.renderer?.domElement;
   const built = new BuiltStream({ files: { buildings, quays: quayFile, walls }, material: stuff, group, tall: () => (ctx.still?.height ?? (canvas?.height || 1080)) * (ctx.detail?.finer ?? 1) });
-  await built.begin(ctx.year);
+  let today = dateFor(ctx, ctx.query && { conditions: { date: ctx.query.get('date') ?? new Date().toISOString().slice(0, 10) } }), now = setSeason(today), gardens = gardenState(today), turned = 0; // the date the plants go by, and what it makes of them. The sea is not there yet, and will most likely have today's: what is built for another day is built again
+  await built.begin(ctx.year, gardens);
   const ahead = ctx.still?.at && { position: new THREE.Vector3(...ctx.still.at), fov: ctx.still.fov }; if (ahead) built.settle(ahead); // a tool's picture: what stands there is made while the rest loads
   const lamps = new Lamps({ env: ctx.env, ask: (year) => built.ask({ windows: year }), phone: globalThis.matchMedia?.('(pointer: coarse)').matches });
   plants.group.name = 'plants'; rocks.group.name = 'rocks';
@@ -71,16 +81,20 @@ export async function createScenery(ctx, geography) {
   geography.setCarve?.(carver([...quayFile.quays, ...FEET], geography.heightAt));
   if (ahead) geography.settle?.(ahead.position, ahead.fov);
   const close = await createClose(ctx, geography.heightAt); group.add(close.group); lamps.more = close.lights;
+  const tents = createTents(ctx, close); group.add(tents.group);
+  const smoke = createSmoke(ctx), washing = createWashing(ctx, geometry, () => built.material); group.add(washing.group);
   // Fields behind the dunes that lie lower than a spring tide, where no sea gets in: a sheet just over the water there, which the sea is not drawn under (sea/index.js finds
   // it by its name). x and z from, x and z to: round the hollows, on ground above any tide, none of the sea in it.
   const dry = [[1790, -6130, 2046, -6008]].map(([x0, z0, x1, z1]) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0).rotateX(-Math.PI / 2)); m.name = 'water_mask fields'; m.position.set((x0 + x1) / 2, 0, (z0 + z1) / 2); m.layers.set(7); group.add(m); return m; }); // St Martin's campsite
   const grass = geography.land && ctx.renderer ? await createGrass(ctx, geography, close.stands.filter((s) => !s.grown)) : null; if (grass) group.add(grass.group);
-  const bracken = grass && await createBracken(ctx, geography.heightAt, close.stands, stones, quayFile.quays); if (bracken) group.add(bracken.group);
+  const bracken = grass && await createBracken(ctx, geography.heightAt, [...close.stands, ...tents.stands], stones, quayFile.quays); if (bracken) group.add(bracken.group);
+  const flowers = grass && await createFlowers(ctx, geography.heightAt, [...close.stands, ...tents.stands], stones); if (flowers) group.add(flowers.group);
   const moored = await createHarbour(ctx, geography.heightAt); group.add(moored.group);
   const lifeboat = await createLifeboat(ctx, geography.heightAt); group.add(lifeboat.group);
   group.add(lamps.group);
   const kayakers = await createKayakers(ctx, geography.heightAt); // not in the group, as that is what the shadow maps of still things hold
   const animals = createAnimals(ctx, geography.heightAt); group.add(animals.stands);
+  const birds = await createBirds(ctx, geography.heightAt); // likewise
   // The scanned surfaces come once this machine has shown it has power to spare, and go again if it turns out not to.
   let rich = null, richGround = null, asked = null; const hand = !ctx.query?.get('detail') && globalThis.matchMedia?.('(pointer: coarse)').matches; // phones keep the light one: these are 11 MB to fetch and 140 MB on the graphics card
   let land = ground;
@@ -98,15 +112,17 @@ export async function createScenery(ctx, geography) {
     const earth = richGround && now === rich ? richGround : ground; if (land !== earth) { land = earth; geography.setMaterial?.(earth); }
     return want ? asked : null;
   };
-  for (const g of [plants.group, rocks.group, stones?.group, bracken?.group]) if (g) g.updateMatrixWorld = () => {}; // thousands of blocks that never move and stand where they are made
-  return { group, kayakers, animals, lamps, moored, plainer: (camera) => stones?.update(camera, 0.7), groundMaterial: ground, buildings: buildings.buildings, settle: (camera) => Promise.all([dress()?.then(dress), built.settle(camera), close.settle(camera), lifeboat.settle(camera), kayakers.settle(camera), animals.settle(camera), moored.settle(camera), bracken?.settle(camera), stones?.settle()]).then(() => { ctx.env.shade?.again(); }), update: (camera, dt, sea, time) => {
+  for (const g of [plants.group, rocks.group, stones?.group, bracken?.group, flowers?.group]) if (g) g.updateMatrixWorld = () => {}; // thousands of blocks that never move and stand where they are made
+  return { group, kayakers, birds, animals, lamps, moored, plainer: (camera) => stones?.update(camera, 0.7), groundMaterial: ground, buildings: buildings.buildings, settle: (camera) => Promise.all([dress()?.then(dress), built.settle(camera), close.settle(camera), tents.settle(camera), lifeboat.settle(camera), kayakers.settle(camera), animals.settle(camera), moored.settle(camera), bracken?.settle(camera), flowers?.settle(camera, now), stones?.settle()]).then(() => { ctx.env.shade?.again(); }), update: (camera, dt, sea, time) => {
+    const day = dateFor(ctx, sea); if (day !== today) { today = day; now = setSeason(day); turned = performance.now(); }
     dress(); lamps.update(ctx.renderer, camera, ctx.year, sea?.conditions?.time);
     moored.update(camera, sea, time, ctx.year, ctx.raceYear);
-    lifeboat.update(camera, sea, time, ctx.year); kayakers.update(camera, dt, sea, time); animals.update(camera, dt, sea, time);
+    lifeboat.update(camera, sea, time, ctx.year); kayakers.update(camera, dt, sea, time); birds.update(camera, dt, sea, time); animals.update(camera, dt, sea, time, today);
     for (const m of dry) m.position.y = (ctx.env.uniforms.uTide?.value ?? 0) + 0.45;
     plants.update(camera); rocks.update(camera, stones); stones?.update(camera);
-    built.begin(ctx.year); built.update(camera); shown(); // the photo map changes the year
-    grass?.update(camera); bracken?.update(camera); close.update(camera, sea?.conditions?.date);
+    if (gardens !== gardenState(today) && (ctx.query.has('shot') || performance.now() - turned > 600)) gardens = gardenState(today); // once the day has rested, as the slider runs through a year
+    built.begin(ctx.year, gardens); built.update(camera); shown(); // the photo map changes the year, and the date what flowers in the gardens
+    grass?.update(camera); bracken?.update(camera); flowers?.update(camera, now); close.update(camera, today ?? sea?.conditions?.date); tents.update(camera, today ?? sea?.conditions?.date); smoke.update(camera, dt, sea); washing.update(camera, sea);
     ctx.env.shade.update(ctx.renderer, camera, [group, geography.group], ctx.query.has('shot'));
   } };
 }

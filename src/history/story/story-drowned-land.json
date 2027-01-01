@@ -1,0 +1,176 @@
+{
+  "id": "story-drowned-land",
+  "name": "1. The drowned land",
+  "about": "How one island became many",
+  "sections": [
+    {
+      "title": "One island, then many",
+      "parts": [
+        {
+          "says": "Scilly was cut off from Cornwall after the last ice age, about 13,000 years ago. The sea then crept over the low middle of one large oval island.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 15"
+            }
+          ]
+        },
+        {
+          "differ": "How much of Scilly was still one island in the Bronze Age?",
+          "versions": [
+            {
+              "says": "There was probably one main island, from St Mary's north to the hills of Bryher, Tresco and St Martin's. St Agnes and the Western Rocks were already separate, and much larger than now.",
+              "from": [
+                {
+                  "source": "eh-scilly"
+                }
+              ]
+            },
+            {
+              "says": "The five main islands had already parted from each other, in a fast rise of the sea between about 2500 and 2000 BC.",
+              "from": [
+                {
+                  "source": "conservation-2024",
+                  "where": "page 15, citing Charman and others 2016"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "differ": "When did the islands take the shape we know?",
+          "versions": [
+            {
+              "says": "Saltmarsh, flooded by the tide, lay between some of them until about AD 600, above all in the north.",
+              "from": [
+                {
+                  "source": "conservation-2024",
+                  "where": "page 15, citing Charman and others 2016"
+                }
+              ]
+            },
+            {
+              "says": "Probably not until the early medieval period.",
+              "from": [
+                {
+                  "source": "eh-bants-carn"
+                }
+              ]
+            },
+            {
+              "says": "Between about AD 900 and 1500, with the sea rising faster in Norman times. This was the view in the later 20th century.",
+              "from": [
+                {
+                  "source": "conservation-2024",
+                  "where": "page 15, citing Thomas 1985"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Walls under the sea",
+      "parts": [
+        {
+          "says": "William Borlase saw field walls in 1752 that ran down the hill on Samson and on under the sea towards Tresco. He wrote that ruins showed whenever the sand shifted, with ten or twelve feet of water over them at high tide.",
+          "from": [
+            {
+              "source": "borlase-1756",
+              "where": "page 63",
+              "quote": "one continued tract of Land, divided into Fields"
+            },
+            {
+              "source": "framework-2019",
+              "where": "page 24"
+            }
+          ]
+        },
+        {
+          "says": "George Woodley wrote of the same hedges in 1822, and of ruined houses still to be seen in the sand on Samson's shore.",
+          "from": [
+            {
+              "source": "woodley-1822",
+              "where": "page 310"
+            }
+          ]
+        },
+        {
+          "says": "Lines of stones still show on the flats at low tide. The latest study thinks these old boundaries are probably Bronze Age.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 15, citing Barnett and others 2020"
+            }
+          ]
+        },
+        {
+          "says": "In 1910 it was still possible, at the lowest tides, to walk from Samson to Bryher, on to Tresco and across to St Martin's, for anyone who didn't mind getting wet.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "pages 61 and 62"
+            }
+          ]
+        },
+        {
+          "says": "When the terraces of Tresco's Abbey Garden were cut, the workers found the stumps of oaks and elms under the ground, some of them about two and a half metres across.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 22, citing Thomas 1985"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Lyonesse",
+      "parts": [
+        {
+          "says": "A tradition says the islands are all that is left of a land called Lyonesse, which reached to Cornwall and had 140 churches.",
+          "from": [
+            {
+              "source": "mothersole-1910",
+              "where": "page 62"
+            }
+          ]
+        },
+        {
+          "says": "Some researchers have asked whether such tales remember real floods. One great flood is recorded on 3 November 1099.",
+          "from": [
+            {
+              "source": "conservation-2024",
+              "where": "page 15",
+              "quote": "It would seem possible that some traditions may stem from events such as this."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "to": "samson",
+      "says": "Borlase saw the walls under the sea beside Samson.",
+      "from": [
+        {
+          "source": "borlase-1756",
+          "where": "page 63"
+        }
+      ]
+    },
+    {
+      "to": "story-first-islanders",
+      "says": "The next chapter: who lived here while the sea was rising.",
+      "from": [
+        {
+          "source": "conservation-2024",
+          "where": "page 22"
+        }
+      ]
+    }
+  ],
+  "missing": []
+}
