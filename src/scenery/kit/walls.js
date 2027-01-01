@@ -1,5 +1,5 @@
 // Walls of a house: stone, boards, hung slates, piers, and plain ones with their openings; lower blocks and wings.
-import { blunt, hewn } from '../hewn.js';
+import { blunt, hewn, fitted, oldwall } from '../hewn.js';
 import { ashlar, block, boulder, chance, corrugated, ridge, shiplap, timber } from '../kit.js';
 import { Frame, lin, LOOK } from '../parts.js';
 import { granite, POINTING, slated } from '../recipes.js';
@@ -45,9 +45,9 @@ export function uprightBoards(m, f, { u0, u1, o = 0, y0, top, holes = [], tones 
 }
 
 // A rough granite pier: its front, its two sides and loose stones on its head.
-export function granitePier(m, f, u0, u1, o0, o1, y0, y1, seed) {
-  if (m.level < 2) { m.box(f, u0, u1, o0, o1, y0, y1, GREY_RUBBLE.look); return; }
-  const lay = (g, a, b, o, k) => granite(m, g, { u0: a, u1: b, o, y0, top: [[a, y1], [b, y1]] }, 'coursed', { ...GREY_RUBBLE, seed: seed + k }); lay(f, u0, u1, o1, 0);
+export function granitePier(m, f, u0, u1, o0, o1, y0, y1, seed, how = GREY_RUBBLE) {
+  if (m.level < 2) { m.box(f, u0, u1, o0, o1, y0, y1, how.look); return; }
+  const lay = (g, a, b, o, k) => granite(m, g, { u0: a, u1: b, o, y0, top: [[a, y1], [b, y1]] }, 'coursed', { ...how, seed: seed + k }); lay(f, u0, u1, o1, 0);
   for (const [u, way] of [[u0, -1], [u1, 1]]) { const { g, s } = outward(f, u, way); lay(g, Math.min(s * o0, s * o1), Math.max(s * o0, s * o1), 0, way + 3); }
   m.box(f, u0 + 0.03, u1 - 0.03, o0, o1 - 0.03, y1 - 0.12, y1, GREY_LOOSE[1]); if (m.level > 2) for (let i = 0, n = Math.round((o1 - o0) / 0.24); i < n; i++) for (const u of [u0 + 0.1, u1 - 0.1]) { const [x, , z] = f.at(u, o0 + 0.12 + i * 0.24, 0), r = 0.1 + 0.05 * chance(seed + i + u); m.mesh.lathe({ x, z, sides: 7, rings: [[r * 0.8, y1 - 0.03], [r, y1 + r * 0.5], [r * 0.7, y1 + r * 1.05], [0.01, y1 + r * 1.2]], ...GREY_LOOSE[Math.floor(chance(i + u) * 5)] }); }
 }
@@ -371,10 +371,10 @@ function mottled(m, g, { u0, u1, o, y0, top }, { look, growth }, seed) {
   const at = (i, j) => [u0 + ((u1 - u0) * i) / n, o, y0 + ((y1 - y0) * j) / k], paint = (i, j) => { const t = Math.max(0, Math.min(1, (soft(i * 0.38, j * 0.38, seed) * 0.7 + soft(i * 0.9, j * 0.9, seed + 3) * 0.45 - 0.5) * 3)), q = G[Math.floor(r(i, j, seed + 5) * G.length)], d = 0.9 + 0.2 * r(i, j, seed + 9); return look.color.map((v, c) => (v + (q[c] - v) * t) * d); };
   for (let i = 0; i < n; i++) for (let j = 0; j < k; j++) { const P = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]], key = new Map(P.map(([a, b]) => [g.at(...at(a, b)).join(), paint(a, b)])); m.flat(g, P.map(([a, b]) => at(a, b)), [0, 1, 0], { ...look, color: (w) => key.get(w.join()) }); }
 }
-// One wall and what is on it. w: { look } for render or boards, or { stone } for granite; holes; blocks: long stones [u0, u1, y0, y1]; lines: level lines in render; drip: a dark line over each opening.
-export function laidWall(m, g, { u0, u1, o = 0, y0, top }, w, s, seed) {
+// One wall and what is on it. w: { look } for render or boards, { stone } for granite, or { boards: { tones, look, wide } } for upright boards laid one by one; holes; blocks: long stones [u0, u1, y0, y1]; lines: level lines in render; drip: a dark line over each opening.
+export function laidWall(m, g, { u0, u1, o = 0, y0, top }, w, s = 1, seed = 1) {
   const fine = m.level > 1, holes = flipped(s, w.holes ?? []), blocks = flipped(s, (w.blocks ?? []).map(([a, b, p, q]) => ({ u0: a, u1: b, y0: p, y1: q }))), wall = { u0, u1, o, y0, top, holes };
-  if (w.growth && m.level > 2) mottled(m, g, wall, w, seed); else if (w.stone && fine) granite(m, g, wall, 'coursed', { ...w.stone, seed, skip: blocks }); else m.wall(g, { ...wall, look: w.stone ? w.stone.look : w.look });
+  if (w.boards) uprightBoards(m, g, { ...wall, ...w.boards, seed }); else if (w.growth && m.level > 2) mottled(m, g, wall, w, seed); else if (w.stone && fine) granite(m, g, wall, 'coursed', { ...w.stone, seed, skip: blocks }); else m.wall(g, { ...wall, look: w.stone ? w.stone.look : w.look });
   if (!fine) return;
   for (const b of blocks) block(m, g, b.u0, b.u1, o - 0.1, o + 0.02, b.y0, b.y1, w.block, { c: 0.02 });
   for (const h of holes) { if (h.ledge) m.box(g, h.u0 - 0.06, h.u1 + 0.06, o - 0.1, o + 0.06, h.y0 - 0.055, h.y0, h.ledge, { under: true }); if (w.drip) m.box(g, h.u0 - 0.12, h.u1 + 0.12, o, o + 0.014, h.y1 + 0.05, h.y1 + 0.075, w.drip, { under: true }); }
@@ -452,6 +452,30 @@ export function battenBoards(m, f, { top, foot, o = 0, look, wide = 0.16, vary =
     for (let j = 1; j < p.length; j++) for (const s of [1, -1]) { const [c, d] = [p[j - 1], p[j]], q = o + (s < 0 ? -0.02 : 0); m.flat(f, [[c, q, lo(c)], [d, q, lo(d)], [d, q, hi(d)], [c, q, hi(c)]], [0, s, 0], skin); }
     if (!i || hi(a) - lo(a) < 0.05) continue; const e = 0.021, t = o + 0.02, y = Math.min(hi(a - e), hi(a + e)), v = { ...look, color: look.color.map((c) => Math.min(255, c * (k + 0.1))) };
     m.flat(f, [[a - e, t, lo(a)], [a + e, t, lo(a)], [a + e, t, y], [a - e, t, y]], [0, 1, 0], v); for (const s of [1, -1]) m.flat(f, [[a + s * e, o, lo(a)], [a + s * e, t, lo(a)], [a + s * e, t, y], [a + s * e, o, y]], [s, 0, 0], v);
+  }
+}
+
+// Rough granite under many coats of white, for `wallFace` and its like: every stone still stands out, the joints filled with the same paint (P1254, P1226).
+export const PAINTED_RUBBLE = { tones: hexes([0xecedea, 0xe5e7e4, 0xf1f2ef, 0xe8eae6]), look: of('coursed', 0xe4e5e2), mortar: of('render', 0xe1e3e0), skin: LAYER.render, high: [0.15, 0.36], long: [0.24, 0.85], split: 0.45, joint: 0.004, rag: 0.05, vary: 0.05, swell: 0.026, rough: 0.012 };
+
+// Old rubble with no courses (`oldwall` with `lay: fitted`, or whatever else `how` says) on a wall that may stand at o; how.far: the one look it has from further off than the stones can be told apart.
+export function rubbleFace(m, f, { o = 0, ...wall }, { far, ...how }, seed = 1) {
+  const c = f.at(0, o, 0), g = new Frame(c[0], c[2], ...f.t); if (m.level > 2) oldwall(m, g, wall, { ...how, seed }); else m.wall(g, { ...wall, look: far });
+}
+
+// A very old wall whose big stones are where the photograph has them: stones [u0, u1, y0, y1, colour], each worn and flat faced; between and round them smaller ones, each fitted to the next. more: as for `oldwall` (hewn.js).
+export function tracedWall(m, f, wall, stones, { seed = 1, cell = 0.06, pale = 0.2, ...more } = {}) {
+  oldwall(m, f, wall, { seed, cell, pale, lay: fitted, size: [0.24, 0.15], joint: 0.03, ...more, skip: stones.map(([u0, u1, y0, y1]) => ({ u0: u0 - 0.02, u1: u1 + 0.02, y0: y0 - 0.015, y1: y1 + 0.015 })) }); if (m.level < 2) return;
+  stones.forEach(([u0, u1, y0, y1, hex], i) => hewn(m, f, blunt(u0, u1, y0, y1, seed + i * 3.1), { color: lin(hex) }, { seed: seed + i * 1.7, pale: pale * (0.6 + chance(i * 2.3)), cell, grow: 0.008 }));
+}
+
+// Boards set upright edge to edge with a batten nailed over each joint (P456, P331), cut to the line `top` and round `holes`. wide: from joint to joint; tones: the boards' colours, pale: how much lighter the battens are.
+export function boardAndBatten(m, f, { u0, u1, o = 0, y0, top, holes = [], tones = SILVER, look = BOARDS, wide = 0.25, batten = 0.055, thick = 0.028, pale = 1.06, seed = 1 }) {
+  uprightBoards(m, f, { u0, u1, o, y0, top, holes, tones, look, wide, seed }); if (m.level < 2) return;
+  const n = Math.max(1, Math.round((u1 - u0) / wide)), w = (u1 - u0) / n, roof = lineAt(top), h = batten / 2, P = o + thick + 0.018; // the boards behind are in the battens' shade
+  for (let i = 0; i <= n; i++) {
+    const c = Math.min(u1 - h, Math.max(u0 + h, u0 + i * w)), t = timber(f, tones[Math.floor(chance(seed + i * 2.9) * tones.length)], 'y', i * 0.37 + seed), skin = { ...t, color: t.color.map((v) => Math.min(255, v * pale * (0.92 + 0.16 * chance(seed + i * 7.3)))) }; let from = y0;
+    for (const g of [...holes.filter((q) => q.u0 < c && q.u1 > c).sort((p, q) => p.y0 - q.y0), null]) { const a = g ? g.y0 : roof(c - h), b = g ? g.y0 : roof(c + h); if (Math.min(a, b) > from + 0.03) { m.flat(f, [[c - h, P, from], [c + h, P, from], [c + h, P, b], [c - h, P, a]], [0, 1, 0], skin); for (const [u, s, y] of [[c - h, -1, a], [c + h, 1, b]]) m.flat(f, [[u, o, from], [u, P, from], [u, P, y], [u, o, y]], [s, 0, 0], { ...skin, color: skin.color.map((v) => v * 0.8) }); } from = g ? g.y1 : 0; }
   }
 }
 

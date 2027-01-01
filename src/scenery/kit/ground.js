@@ -1,16 +1,16 @@
 // What is underfoot: paving, flags, brick.
-import { chance, block } from '../kit.js';
+import { chance, block, timber } from '../kit.js';
 import { Frame, lin } from '../parts.js';
 import { LAYER } from '../textures.js';
-import { edged, gloss, inside, of } from './basics.js';
+import { edged, gloss, inside, of, tint } from './basics.js';
 import { granite } from '../recipes.js';
 
 const FLAGS = [0x8d8172, 0x978b7a, 0x82776a, 0x9f9382].map((h) => of('concrete', h));
 const BED = of('concrete', 0x6d6356);
-// Paving inside a ring of [u, o] that turns no corner inwards along o: one bed, and close to a flag to each 0.6 by 0.45 m on it.
-export function flags(m, f, ring, y, seed) {
+// Paving inside a ring of [u, o] that turns no corner inwards along o: one bed, and close to a flag to each 0.6 by 0.45 m on it. tones: four looks for the flags.
+export function flags(m, f, ring, y, seed, tones = FLAGS) {
   const us = ring.map((p) => p[0]), os = ring.map((p) => p[1]), O0 = Math.min(...os), O1 = Math.max(...os), near = m.level > 2, step = near ? 0.45 : 0.9, span = (o) => { const x = []; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const [a, p] = ring[i], [b, q] = ring[j]; if (p > o !== q > o) x.push(a + ((b - a) * (o - p)) / (q - p)); } return x.sort((a, b) => a - b); };
-  for (let o = O0, j = 0; o < O1 - 0.02; o += step, j++) { const e = Math.min(O1, o + step), x = span((o + e) / 2); for (let k = 1; k < x.length; k += 2) { m.flat(f, [[x[k - 1], o, y], [x[k], o, y], [x[k], e, y], [x[k - 1], e, y]], [0, 0, 1], near ? BED : FLAGS[1]); if (near) for (let u = x[k - 1] - 0.3 * (j % 2), i = 0; u < x[k]; i++) { const w = 0.45 + 0.3 * chance(seed + i * 3.1 + j * 7.7), a = Math.max(u, x[k - 1]) + 0.008, b = Math.min(u + w, x[k]) - 0.008; if (b - a > 0.05) m.flat(f, [[a, o + 0.008, y + 0.012], [b, o + 0.008, y + 0.012], [b, e - 0.008, y + 0.012 + 0.004 * chance(i + j)], [a, e - 0.008, y + 0.012]], [0, 0, 1], FLAGS[Math.floor(chance(seed + i * 5.3 + j * 2.9) * 4)]); u += w; } } }
+  for (let o = O0, j = 0; o < O1 - 0.02; o += step, j++) { const e = Math.min(O1, o + step), x = span((o + e) / 2); for (let k = 1; k < x.length; k += 2) { m.flat(f, [[x[k - 1], o, y], [x[k], o, y], [x[k], e, y], [x[k - 1], e, y]], [0, 0, 1], near ? BED : tones[1]); if (near) for (let u = x[k - 1] - 0.3 * (j % 2), i = 0; u < x[k]; i++) { const w = 0.45 + 0.3 * chance(seed + i * 3.1 + j * 7.7), a = Math.max(u, x[k - 1]) + 0.008, b = Math.min(u + w, x[k]) - 0.008; if (b - a > 0.05) m.flat(f, [[a, o + 0.008, y + 0.012], [b, o + 0.008, y + 0.012], [b, e - 0.008, y + 0.012 + 0.004 * chance(i + j)], [a, e - 0.008, y + 0.012]], [0, 0, 1], tones[Math.floor(chance(seed + i * 5.3 + j * 2.9) * 4)]); u += w; } } }
   for (let i = 0; i < ring.length; i++) { const [a, p] = ring[i], [b, q] = ring[(i + 1) % ring.length]; m.flat(f, [[a, p, y - 0.45], [b, q, y - 0.45], [b, q, y], [a, p, y]], [q - p, a - b, 0], BED); m.flat(f, [[a, p, y - 0.45], [b, q, y - 0.45], [b, q, y], [a, p, y]], [p - q, b - a, 0], BED); }
 }
 
@@ -23,6 +23,23 @@ export function brickPaving(m, f, u0, u1, o0, o1, y) {
 
 // One level sheet inside a ring of [u, o] at height y: a lawn, a bed, a terrace.
 export const flatRing = (m, f, ring, y, look) => { const p = ring.map(([u, o]) => { const [x, , z] = f.at(u, o, 0); return [x, y, z]; }); let a = 0; for (let i = 0; i < p.length; i++) { const q = p[(i + 1) % p.length]; a += p[i][0] * q[2] - q[0] * p[i][2]; } m.mesh.poly(a < 0 ? p : p.reverse(), look); };
+
+const BUFF_BRICKS = [0xb9a684, 0xae9a78, 0xc4b28f, 0xa6906f, 0xb7a07c].map((h) => of('concrete', h));
+// Brick paving laid in a herringbone inside a ring of [u, o] that turns no corner inwards: one bed with each brick by itself close to. size: [long, wide] of a brick; turn: which way the pattern runs.
+export function herringboneRing(m, f, ring, y, { size: [L, W] = [0.21, 0.105], turn = Math.PI / 4, tones = BUFF_BRICKS, bed = of('concrete', 0x7f725c), seed = 1 } = {}) {
+  m.flat(f, ring.map(([u, o]) => [u, o, y - (m.level > 2 ? 0.012 : 0)]), [0, 0, 1], m.level > 2 ? bed : tones[0]); if (m.level < 3) return;
+  const area = ring.reduce((t, [a, b], i) => { const [c, d] = ring[(i + 1) % ring.length]; return t + a * d - b * c; }, 0), R = area > 0 ? ring : [...ring].reverse(), clip = (p) => { for (let i = 0; i < R.length && p.length; i++) { const [a, b] = R[i], [c, d] = R[(i + 1) % R.length], side = ([u, o]) => (c - a) * (o - b) - (d - b) * (u - a), q = []; for (let j = 0; j < p.length; j++) { const A = p[j], B = p[(j + 1) % p.length], s = side(A), t = side(B); if (s >= 0) q.push(A); if (s * t < 0) q.push([A[0] + ((B[0] - A[0]) * s) / (s - t), A[1] + ((B[1] - A[1]) * s) / (s - t)]); } p = q; } return p; };
+  const c = Math.cos(turn), s = Math.sin(turn), us = ring.map((p) => p[0]), os = ring.map((p) => p[1]), mid = [(Math.min(...us) + Math.max(...us)) / 2, (Math.min(...os) + Math.max(...os)) / 2], far = Math.hypot(Math.max(...us) - mid[0], Math.max(...os) - mid[1]) + L, N = Math.ceil(far / W), e = 0.004;
+  // each step of the stair is one brick lying and one standing, and a stair every two bricks' length
+  for (let i = -N; i <= N; i++) for (let j = -N; j <= N; j++) { const k = (((i - j) % 4) + 4) % 4; if (k !== 0 && k !== 3) continue; const a = i * W, b = j * W, [w, h] = k === 0 ? [L, W] : [W, L]; const P = clip([[a + e, b + e], [a + w - e, b + e], [a + w - e, b + h - e], [a + e, b + h - e]].map(([p, q]) => [mid[0] + p * c - q * s, mid[1] + p * s + q * c])); if (P.length > 2) m.flat(f, P.map(([u, o]) => [u, o, y]), [0, 0, 1], tint(tones[Math.floor(chance(seed + i * 3.1 + j * 7.7) * tones.length)], i * 1.3 + j * 5.9 + seed, 0.16)); }
+}
+
+const IRON = of('render', 0x5d5a55);
+// An iron cover over a drain in a lane, its plate cast in small squares. l by w, its middle at u, o.
+export function drainCover(m, f, u, o, y, l = 0.62, w = 0.46) {
+  if (m.level < 2) return; m.flat(f, [[u - l / 2 - 0.03, o - w / 2 - 0.03, y], [u + l / 2 + 0.03, o - w / 2 - 0.03, y], [u + l / 2 + 0.03, o + w / 2 + 0.03, y], [u - l / 2 - 0.03, o + w / 2 + 0.03, y]], [0, 0, 1], of('concrete', 0x8f8b82)); m.flat(f, [[u - l / 2, o - w / 2, y + 0.003], [u + l / 2, o - w / 2, y + 0.003], [u + l / 2, o + w / 2, y + 0.003], [u - l / 2, o + w / 2, y + 0.003]], [0, 0, 1], of('render', 0x3a3835)); if (m.level < 3) return;
+  const n = Math.round(l / 0.065), k = Math.round(w / 0.065); for (let i = 0; i < n; i++) for (let j = 0; j < k; j++) { const a = u - l / 2 + ((i + 0.16) * l) / n, b = o - w / 2 + ((j + 0.16) * w) / k, p = (0.68 * l) / n, q = (0.68 * w) / k; m.flat(f, [[a, b, y + 0.009], [a + p, b, y + 0.009], [a + p, b + q, y + 0.009], [a, b + q, y + 0.009]], [0, 0, 1], IRON); }
+}
 
 // Gravel of a drive between two lines of [u, o] places, `near` and `far`, as many in each, over the `land` (u, o => height); close to, loose stones on it.
 export function gravel(m, f, near, far, land, { look = of('concrete', 0x7d746b), stones = [0x9a9186, 0x6a625a, 0xb0a79b, 0x857a6e, 0x58524c], many = 130, seed = 1 } = {}) {
@@ -115,6 +132,15 @@ export function settPath(m, f, line, { size = [0.21, 0.125], seed = 1, looks = S
     for (let j = 0; j < n; j++) { const t = (j + 0.5) / n, l = mid(a0, a1, t), r = mid(b0, b1, t), o = mid(o0, o1, t), y = mid(y0, y1, t), h = size[1] / 2 - 0.007; for (let u = l - size[0] * (j % 2 ? 0.5 : 0) - 0.05 * chance(seed + j), k = 0; u < r; k++) { const w = size[0] * (0.75 + 0.5 * chance(seed + j * 7.3 + k * 2.9)), p = Math.max(l, u) + 0.007, q = Math.min(r, u + w) - 0.007, v = 0.85 + 0.3 * chance(seed + j * 3.1 + k * 5.7), c = looks[Math.floor(chance(seed + j * 5.9 + k * 3.7) * looks.length)], up = 0.006 * chance(j + k * 9), e = 0.012, look = { ...c, color: c.color.map((x) => x * v) }; u += w; if (q - p < 0.03) continue;
       const T = [[p + e, o - h + e], [q - e, o - h + e], [q - e, o + h - e], [p + e, o + h - e]], B = [[p, o - h], [q, o - h], [q, o + h], [p, o + h]]; m.flat(f, T.map(([x, z]) => [x, z, y + up]), [0, 0, 1], look); for (let s = 0; s < 4; s++) { const z = (s + 1) % 4; m.flat(f, [[...B[s], y - 0.012], [...B[z], y - 0.012], [...T[z], y + up], [...T[s], y + up]], [[0, -1], [1, 0], [0, 1], [-1, 0]][s].concat(0.7), { ...look, color: look.color.map((x) => x * 0.8) }); } } }
   }
+}
+
+const DECKING = [0x8f857a, 0x847a70, 0x999085, 0x7b7268], UNDERDECK = of('boards', 0x3a3530);
+// Decking inside a ring of [u, o] that turns no corner inwards along o: boards gone grey laid along u, a dark gap between each and the next, its edge `deep` high (P1327).
+export function deck(m, f, ring, y, { wide = 0.14, deep = 0.22, tones = DECKING, seed = 1 } = {}) {
+  const os = ring.map((p) => p[1]), O0 = Math.min(...os), O1 = Math.max(...os), n = Math.round((O1 - O0) / wide), d = (O1 - O0) / n, near = m.level > 2, B = of('boards', tones[0]); flatRing(m, f, ring, near ? y - 0.02 : y, near ? UNDERDECK : B);
+  const span = (o) => { const x = []; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const [a, p] = ring[i], [b, q] = ring[j]; if (p > o !== q > o) x.push(a + ((b - a) * (o - p)) / (q - p)); } return x.sort((a, b) => a - b); };
+  if (near) for (let i = 0; i < n; i++) { const a = O0 + i * d + 0.004, b = a + d - 0.008, p = span(a + 1e-4), q = span(b - 1e-4); if (p.length > 1 && q.length > 1) m.flat(f, [[p[0], a, y], [p[1], a, y], [q[1], b, y], [q[0], b, y]], [0, 0, 1], timber(f, tones[Math.floor(chance(seed + i * 3.1) * tones.length)], 'u', i * 0.37)); }
+  for (let i = 0; i < ring.length; i++) { const [a, p] = ring[i], [b, q] = ring[(i + 1) % ring.length], r = [[a, p, y - deep], [b, q, y - deep], [b, q, y], [a, p, y]]; m.flat(f, r, [q - p, a - b, 0], B); m.flat(f, r, [p - q, b - a, 0], B); }
 }
 
 const SANDY = [0xc9b28d, 0xbfa882, 0xd2bd9a, 0xc4ad88].map((h) => of('concrete', h)), POOL_RIM = of('concrete', 0xdedbd0), POOL_TILE = of('concrete', 0x8fc4d8);

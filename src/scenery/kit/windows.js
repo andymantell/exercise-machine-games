@@ -1,8 +1,10 @@
 // Windows, doors and what goes with them, more than kit.js has: what a wall leaves open (for the `holes` of a wall), sills, and windows with a shape of their own.
-import { ashlar, block, chance, glazing, PAINTS, timber } from '../kit.js';
+import { ashlar, block, chance, glazing, HALL, PAINTS, timber } from '../kit.js';
 import { Frame, lin } from '../parts.js';
 import { LAYER } from '../textures.js';
 import { edged, gloss, of, paint, hexes as shades } from './basics.js';
+import { slated } from '../recipes.js';
+import { uprightBoards } from './walls.js';
 
 const UPVC_WHITE = gloss(0xf2f3f1);
 const OAK = gloss(0x866748, 'brown');
@@ -72,6 +74,28 @@ export function bowWindow(m, f, { a, b, y0, y1, rise = 0.24, hood = 0, light = {
   if (hood) { band(0.05, y1 + 0.03, 0.1, y1 + 0.1, paint); band(0.1, y1 + 0.1, 0.1, y1 + hood, paint); band(0.1, y1 + hood, 0.02, y1 + hood + 0.03, paint); m.flat(f, ring(0.02, y1 + hood + 0.03), [0, 0, 1], paint); return; }
   const p = ring(0.07, y1 + 0.03), top = y1 + 0.2; for (let i = 0; i < N; i++) { const [u] = p[i], [v] = p[i + 1], look = { ...HUNG, color: HUNG.color.map((k) => k * (0.85 + 0.3 * chance(seed + i))) }; m.flat(f, [p[i], p[i + 1], [v, LIP + 0.014, top], [u, LIP + 0.014, top]], [0, 1, 0.8], look); }
   m.flat(f, ring(0.07, y1 + 0.03), [0, 0, -1], paint);
+}
+
+const HUNG_SILL = of('slate', 0x50555b);
+// A sash of two lights over two, set back 15 cm, over a slate ledge.
+export const hungSash = (u0, u1, y0, y1, paint = PAINTS.white, more) => ({ u0, u1, y0, y1, style: { split: [], grid: [2, 2] }, make: 'sash', paint, frame: 0.075, deep: 0.15, sill: false, ledge: HUNG_SILL, ajar: false, ...more });
+// A plain light in a frame, set back 10 cm.
+export const lightPane = (u0, u1, y0, y1, paint = PAINTS.white, more) => ({ u0, u1, y0, y1, style: { split: [] }, make: 'casement', paint, frame: 0.08, deep: 0.1, sill: false, ajar: false, ...more });
+// A pair of glazed doors, three panes to each.
+export const pairDoors = (u0, u1, y0, y1, paint = PAINTS.white, more) => ({ u0, u1, y0, y1, style: { split: [0.5], grid: [1, 3] }, make: 'casement', paint, frame: 0.1, deep: 0.13, sill: false, ajar: false, ...more });
+// A door glazed in its upper half, its frame in the same paint.
+export const halfDoor = (u0, u1, y0, y1, paint = PAINTS.white, more) => ({ u0, u1, y0, y1, style: 'door', leaf: 'half', paint, frame: paint, sill: false, deep: 0.13, ...more });
+
+// A bay of glass between posts under a slope of slates with hipped ends, on a low wall. u0, u1: along its face; splay: how much wider it is where it meets the wall; lights: how many its face has; roof: [height at the wall, how far its ends draw in there, overhang];
+// shut: [left, right], an end that is wall and not glass. slates: settings of `slated`; hips: what its two hips are covered with.
+export function hoodedBay(m, f, { u0, u1, deep = 0.7, splay = 0.3, foot, y0, y1, lights = 3, roof: [top, inn = 0.5, lip = 0.14], paint, wall, slates, cover, hips, shut = [false, false], split, seed = 1 }) {
+  const plan = [[u0 - splay, 0], [u0, deep], [u1, deep], [u1 + splay, 0]];
+  for (let i = 0; i < 3; i++) { const A = f.at(...plan[i], 0), B = f.at(...plan[i + 1], 0), g = new Frame(A[0], A[2], B[0] - A[0], B[2] - A[2]), L = Math.hypot(B[0] - A[0], B[2] - A[2]), blind = (i === 0 && shut[0]) || (i === 2 && shut[1]); m.wall(g, { u0: 0, u1: L, y0: foot, top: [[0, y1 + 0.1], [L, y1 + 0.1]], look: wall, holes: blind ? [] : [{ u0: 0.03, u1: L - 0.03, y0, y1, style: { split: i === 1 ? split ?? Array.from({ length: lights - 1 }, (_, k) => (k + 1) / lights) : [] }, make: 'casement', paint, frame: 0.1, deep: 0.05, sill: false, ajar: false }] }); if (m.level > 1 && !blind) m.box(g, -0.02, L + 0.02, 0, 0.035, y1 - 0.01, y1 + 0.1, paint, { under: true }); }
+  const e = y1 + 0.12, E = [[u0 - splay - lip, 0, e], [u0 - lip * 0.6, deep + lip, e], [u1 + lip * 0.6, deep + lip, e], [u1 + splay + lip, 0, e]], T = [[u0 - splay + inn, 0, top], [u1 + splay - inn, 0, top]], run = Math.hypot(deep + lip, top - e);
+  const l = (v) => T[0][0] + ((E[1][0] - T[0][0]) * v) / run, r = (v) => T[1][0] + ((E[2][0] - T[1][0]) * v) / run; if (m.level > 1) slated(m, f, { left: l, right: r, top: [0, top], foot: [deep + lip, e], ...slates, seed }); else m.flat(f, [T[0], T[1], E[2], E[1]], [0, 1, 1], cover);
+  m.flat(f, [E[0], E[1], T[0]], [-1, 0.3, 1], cover); m.flat(f, [E[3], E[2], T[1]], [1, 0.3, 1], cover); m.flat(f, [E[0], E[1], E[2], E[3]].map(([a, b, c]) => [a, b, c - 0.02]), [0, 0, -1], paint); if (m.level < 1) return;
+  for (let i = 0; i < 3; i++) m.flat(f, [[E[i][0], E[i][1], e - 0.09], [E[i + 1][0], E[i + 1][1], e - 0.09], [E[i + 1][0], E[i + 1][1], e + 0.02], [E[i][0], E[i][1], e + 0.02]], [[-1, 1, 0], [0, 1, 0], [1, 1, 0]][i], paint);
+  if (hips && m.level > 1) for (const [a, b] of [[T[0], E[1]], [T[1], E[2]]]) m.mesh.bar(f.at(a[0], a[1], a[2] + 0.02), f.at(b[0], b[1], b[2] + 0.04), 0.055, hips, 6);
 }
 
 // A long strip of glass under an eave, as on old workshops: panes [u0, u1] of any width between broad painted posts, standing at o, with a thin slab under it.
@@ -299,3 +323,90 @@ export function portholeDoor(m, f, u0, u1, y0, y1, { o = 0, look, port = 1.5, r 
 export const panelLight = (u0, u1, y0, y1, sill, more) => ({ u0, u1, y0: sill, y1, foot: y0, style: { split: [] }, make: 'casement', paint: UPVC_WHITE, frame: 0.07, deep: 0.07, ajar: false, sill: false, ...more });
 // The panels under the `panelLight`s of a wall at o.
 export const panelled = (m, f, holes, o = 0) => { for (const h of holes) if (h.foot) { m.box(f, h.u0, h.u1, o, o + 0.02, h.foot, h.y0, UPVC_WHITE, { under: true }); if (m.level > 2) m.box(f, h.u0 + 0.1, h.u1 - 0.1, o + 0.02, o + 0.032, h.foot + 0.12, h.y0 - 0.08, UPVC_WHITE, { under: true }); } };
+
+// A wide sash window between two narrow ones in one white frame, one pane to each half (P1070); side: what share of its width each narrow one has.
+export const threeSash = (u0, u1, y0, y1, { side = 0.22, ...more } = {}) => boxSash(u0, u1, y0, y1, 1, { frame: 0.075, ...more, style: { split: [side, 1 - side], grid: [1, 2], ...more.style } });
+
+const LEAF_WOOD = [0x8d8377, 0x81776b, 0x998f82, 0x776d62], STRAPS = of('concrete', 0x2b2927);
+// A big door leaf of upright boards, as sheds and boat stores have: hinged at u, o, `w` wide, lying along +u (dir 1) or -u (-1) when shut and swung `t` radians out from there. Ledges and a brace on its inner face,
+// strap hinges on its outer one. hatch: [from the hinge, to, y0, y1] of a dark square in it. Gives back the frames of its two faces, { out, inn }, each with u from 0 to w, to hang things on.
+export function strapLeaf(m, f, u, o, w, y0, y1, { t = 0, dir = 1, tones = LEAF_WOOD, wide = 0.14, straps = [0.16, 0.84], strap = 0.62, hatch = null, seed = 1 } = {}) {
+  const P = f.at(u, o, 0), Q = f.at(u + dir * Math.cos(t) * w, o + Math.sin(t) * w, 0), g = dir > 0 ? new Frame(P[0], P[2], Q[0] - P[0], Q[2] - P[2]) : new Frame(Q[0], Q[2], P[0] - Q[0], P[2] - Q[2]), N = g.at(0, -0.045, 0), E = g.at(w, -0.045, 0), b = new Frame(E[0], E[2], N[0] - E[0], N[2] - E[2]);
+  const look = timber(g, tones[0], 'y', seed), H = y1 - y0, top = [[0, y1], [w, y1]], shut = Math.abs(t) < 0.02; uprightBoards(m, g, { u0: 0, u1: w, y0, top, tones, look, wide, seed });
+  const from = (d) => (dir > 0 ? d : w - d); // a distance from the hinge as u on the outer face
+  if (!shut) { uprightBoards(m, b, { u0: 0, u1: w, y0, top, tones, look: timber(b, tones[0], 'y', seed), wide, seed: seed + 3 }); for (const u of [0, w]) m.flat(g, [[u, 0.014, y0], [u, -0.06, y0], [u, -0.06, y1], [u, 0.014, y1]], [u ? 1 : -1, 0, 0], look); m.flat(g, [[0, 0.014, y1], [w, 0.014, y1], [w, -0.06, y1], [0, -0.06, y1]], [0, 0, 1], look); }
+  if (m.level > 1 && !shut) { const wood = (k) => timber(b, tones[k % tones.length], 'u', seed + k); for (const [i, a] of [0.1, 0.5, 0.86].entries()) m.box(b, 0.03, w - 0.03, 0.014, 0.045, y0 + H * a, y0 + H * a + 0.13, wood(i), { under: true }); }
+  if (m.level > 1) for (const a of straps) { const [p, q] = [from(0.01), from(strap)].sort((x, y) => x - y), y = y0 + H * a; m.box(g, p, q, 0.015, 0.027, y - 0.024, y + 0.024, STRAPS, { under: true }); if (m.level > 2) for (let i = 0; i < 4; i++) { const c = from(0.06 + (i * (strap - 0.12)) / 3); m.box(g, c - 0.011, c + 0.011, 0.027, 0.034, y - 0.011, y + 0.011, STRAPS, { under: true }); } }
+  if (hatch && m.level > 0) { const [p, q] = [from(hatch[0]), from(hatch[1])].sort((x, y) => x - y); m.flat(g, [[p, 0.024, hatch[2]], [q, 0.024, hatch[2]], [q, 0.024, hatch[3]], [p, 0.024, hatch[3]]], [0, 1, 0], of('render', 0x191715)); }
+  return { out: g, inn: b };
+}
+
+const LEADEN = of('concrete', 0x8b8d8e);
+// A bow window in one piece, curved from end to end (Quarter Deck, P1499): thin bars, `n` panes by `rows`, a flat post at each end, an apron down to `foot`, and over it a deep moulded band under a lid of lead.
+// a, b: its glass; y0, y1: foot and head of it; rise: how far its middle stands out; post: how wide its ends are; band: how high what is over the glass is; lid: how far that stands out.
+export function bowSash(m, f, { a, b, y0, y1, rise = 0.36, n = 7, rows = 4, post = 0.1, band = 0.34, foot = y0 - 0.5, lid = 0.13, side = 0.07, look = gloss(0xeeeeea), lead = LEADEN, seed = 1 }) {
+  const c = (a + b) / 2, W = b - a + 2 * post, R = (W * W) / 8 / rise + rise / 2, half = Math.asin(W / 2 / R), near = m.level > 2, N = near ? 14 : m.level > 1 ? 7 : 3;
+  const at = (t, g = 0) => [c + (R + g) * Math.sin(t), (R + g) * Math.cos(t) - R + rise + side], ring = (g, y, k = N) => Array.from({ length: k + 1 }, (_, i) => [...at(-half + (2 * half * i) / k, g), y]);
+  const skin = (g, y, h, z, l = look, slope = 0) => { const p = ring(g, y), q = ring(h, z); for (let i = 0; i < N; i++) { const t = -half + (2 * half * (i + 0.5)) / N; m.flat(f, [p[i], p[i + 1], q[i + 1], q[i]], [Math.sin(t), Math.cos(t), slope], l); } for (const [k, s] of [[0, -1], [N, 1]]) m.flat(f, [[p[k][0], 0, y], p[k], q[k], [q[k][0], 0, z]], [s, 0, slope * 0.1], l); };
+  skin(0, foot, 0, y0 - 0.05); skin(0, y1, 0, y1 + band);
+  // the glass, a strip to each row of panes across, set back behind its bars
+  const e = half * (1 - (2 * post) / W), strips = Array.from({ length: n + 1 }, (_, i) => -e + (2 * e * i) / n), d = -0.035;
+  for (let i = 0; i < n; i++) { const [u, o] = at(strips[i], d), [v, p] = at(strips[i + 1], d), P = f.at(u, o, 0), Q = f.at(v, p, 0), g = new Frame(P[0], P[2], Q[0] - P[0], Q[2] - P[2]), L = Math.hypot(v - u, p - o); if (m.level > 1) m.flat(g, [[0, 0, y0], [L, 0, y0], [L, 0, y1], [0, 0, y1]], [0, 1, 0], { layer: LAYER.render, color: lin(0xffffff), open: 7, seed, face: [W, y1 - y0], uv: (k) => [(k[0] - P[0]) * g.t[0] + (k[2] - P[2]) * g.t[1] + L * i, k[1] - y0] }); else m.window(g, 0, { u0: 0, u1: L, y0, y1, style: 'one', paint: look }); }
+  for (const s of [-1, 1]) { const t0 = s < 0 ? -half : e, t1 = s < 0 ? -e : half, [u, o] = at(t0), [v, p] = at(t1); m.flat(f, [[u, o, y0 - 0.05], [v, p, y0 - 0.05], [v, p, y1], [u, o, y1]], [s * 0.3, 1, 0], look); const k = s < 0 ? [u, o] : [v, p]; m.flat(f, [[k[0], 0, y0 - 0.05], [...k, y0 - 0.05], [...k, y1], [k[0], 0, y1]], [s, 0, 0], look); }
+  if (m.level > 1) {
+    const bar = (t, y, z, w = 0.014) => { const [u, o] = at(t, d + 0.006), x = Math.cos(t), q = Math.sin(t); block(m, new Frame(...[f.at(u, o, 0)].flatMap(([X, , Z]) => [X, Z]), f.t[0] * x - f.n[0] * q, f.t[1] * x - f.n[1] * q), -w, w, 0, 0.03, y, z, look, { c: 0.004 }); };
+    for (const t of strips.slice(1, -1)) bar(t, y0, y1); for (const [y, h] of [[y0 - 0.03, 0.05], [y1 - 0.02, 0.04], ...Array.from({ length: rows - 1 }, (_, i) => [y0 + ((y1 - y0) * (i + 1)) / rows - 0.011, 0.022])]) { const p = strips.map((t) => at(t, d + 0.03)); for (let i = 0; i < n; i++) { m.flat(f, [[...p[i], y], [...p[i + 1], y], [...p[i + 1], y + h], [...p[i], y + h]], [0, 1, 0], look); const q = [at(strips[i], d), at(strips[i + 1], d)]; m.flat(f, [[...p[i], y + h], [...p[i + 1], y + h], [...q[1], y + h], [...q[0], y + h]], [0, 0, 1], look); } }
+    // its sill, and the mouldings that step out to the lid
+    skin(0.045, y0 - 0.1, 0.045, y0 - 0.05); skin(0.045, y0 - 0.05, -0.02, y0 - 0.03, look, 3); skin(0, y0 - 0.16, 0.045, y0 - 0.1, look, -1); for (const [g, y, h, z] of [[0.02, y1 + 0.05, 0.02, y1 + 0.09], [0.0, y1 + band * 0.62, 0.04, y1 + band * 0.74], [0.04, y1 + band * 0.74, 0.05, y1 + band * 0.82], [0.05, y1 + band * 0.82, lid - 0.02, y1 + band]]) skin(g, y, h, z, look, g < h ? -0.5 : 0);
+  }
+  // the lid: lead dressed over a board, a little wider than the window
+  const y = y1 + band, lip = ring(lid, y), tip = ring(lid, y + 0.05), back = (p) => [[p[0][0] - 0.07, 0, p[0][2]], [p[0][0] - 0.07, p[0][1], p[0][2]], ...p.slice(1, -1), [p.at(-1)[0] + 0.07, p.at(-1)[1], p[0][2]], [p.at(-1)[0] + 0.07, 0, p[0][2]]], A = back(lip), B = back(tip);
+  for (let i = 1; i < A.length; i++) m.flat(f, [A[i - 1], A[i], B[i], B[i - 1]], [A[i][1] - A[i - 1][1], -(A[i - 1][0] - A[i][0]) || 0.01, 0], lead); m.flat(f, [...A].reverse(), [0, 0, -1], look); m.flat(f, B.map(([u, o, z]) => [u, o, z + (o < 0.01 ? 0.05 : 0)]), [0, 0.2, 1], lead);
+}
+
+// A street door in a round-headed opening (Albany House, P1399; Quarter Deck, P1499): a leaf of raised panels in two columns, a white or painted frame, and over it a half-round light with bars like a fan. u0, u1: the opening; y0: the
+// step; spring: where its arch begins; deep: how far back it all stands; rows: [height, height, ...] of the panels from the foot up, as shares of the leaf; fan: [bars, radius of the hub, 0 for none, share of the way out of a second ring, 0 for none, how far out the bars run]; frame, leaf: their paints;
+// reveal: what the sides of the opening are; fill: what closes the square corners the wall leaves round the arch; glass: how many of the rows, from the top, are glass; top: the leaf's head, if it ends lower than the arch begins. `archHoles` cuts the wall. Gives back the leaf's own { l, r, o, top } for its knocker and plates.
+export function fanDoor(m, f, { u0, u1, y0, spring, deep = 0.18, rows = [[0.09, 0.32], [0.45, 0.55], [0.6, 0.83], [0.87, 0.96]], fan = [5, 0.2], leaf, frame = gloss(0xeeeeea), reveal, fill = reveal, glass = false, bar = 0.011, w = 0.05, top = spring - 0.025, seed = HALL }) {
+  const c = (u0 + u1) / 2, r = (u1 - u0) / 2, near = m.level > 2, n = near ? 24 : m.level > 1 ? 12 : 6, at = (i, R) => { const t = Math.PI * (1 - i / n); return [c + R * Math.cos(t), spring + R * Math.sin(t)]; }, b = -deep, R = r - w, l = u0 + w, q = u1 - w, head = top + 0.055;
+  for (const [u, s] of [[u0, 1], [u1, -1]]) m.flat(f, [[u, b, y0], [u, 0, y0], [u, 0, spring], [u, b, spring]], [s, 0, 0], reveal); for (let i = 0; i < n; i++) { const [p, h] = at(i, r), [v, t] = at(i + 1, r); m.flat(f, [[p, b, h], [v, b, t], [v, 0, t], [p, 0, h]], [c - (p + v) / 2, 0, spring - (h + t) / 2], reveal); }
+  for (let i = 0; i < n; i++) { const [p, h] = at(i, r), [v, t] = at(i + 1, r), [p2, h2] = at(i, r * 1.26), [v2, t2] = at(i + 1, r * 1.26); m.flat(f, [[p, 0.003, h], [v, 0.003, t], [v2, 0.003, t2], [p2, 0.003, h2]], [0, 1, 0], fill); }
+  const arc = Array.from({ length: n + 1 }, (_, i) => at(i, R)).filter(([, h]) => h > head), G = arc.map(([u, h]) => [u, b + 0.012, h]); m.flat(f, [[c - R, b + 0.012, head], ...G, [c + R, b + 0.012, head]], [0, 1, 0], { layer: LAYER.render, color: lin(0xffffff), open: 7, seed, face: [2 * R, R], uv: () => [0.4, 0.3] });
+  for (let i = 0; i < n; i++) { const [p, h] = at(i, r), [v, t] = at(i + 1, r), [p2, h2] = at(i, R), [v2, t2] = at(i + 1, R); m.flat(f, [[p2, b + 0.045, h2], [v2, b + 0.045, t2], [v, b + 0.045, t], [p, b + 0.045, h]], [0, 1, 0], frame); if (near) m.flat(f, [[p2, b, h2], [v2, b, t2], [v2, b + 0.045, t2], [p2, b + 0.045, h2]], [c - p2, 0, spring - h2], frame); }
+  if (m.level < 2) { m.flat(f, [[u0, b - 0.01, spring - 0.05], ...Array.from({ length: n + 1 }, (_, i) => { const [u, h] = at(i, r * 1.02); return [u, b - 0.01, h]; }), [u1, b - 0.01, spring - 0.05]], [0, 1, 0], frame); m.flat(f, [[u0, b + 0.04, y0], [u1, b + 0.04, y0], [u1, b + 0.04, head], [u0, b + 0.04, head]], [0, 1, 0], leaf); return { l, r: q, o: b + 0.04, top }; }
+  for (const [p, v] of [[u0, l], [q, u1]]) m.box(f, p, v, b - 0.02, b + 0.045, y0, spring, frame); m.box(f, u0, u1, b - 0.02, b + 0.05, top, head, frame, { under: true });
+  const [bars, hub, ring = 0, far = 1] = fan, face = b + 0.045, e = bar / 2 + 0.002, rim = (t) => { const d = head - spring, s = Math.sin(t); return -d * s + Math.sqrt(Math.max(0, d * d * s * s - d * d + R * R)); }, on = (t, k, y = 0.008) => [c + Math.cos(t) * k, face - y, head + Math.sin(t) * k]; // rim: how far it is from the foot of the fan to the arch
+  for (let i = 1; i <= bars; i++) { const t = (Math.PI * i) / (bars + 1), K = rim(t) * far, d = [-Math.sin(t) * e, 0, Math.cos(t) * e], P = (k, s) => on(t, k).map((v, j) => v + s * d[j]); m.flat(f, [P(hub, -1), P(K, -1), P(K, 1), P(hub, 1)], [0, 1, 0], frame); }
+  for (const [k, w2] of [[() => hub, hub ? bar * 1.3 : 0], [(t) => rim(t) * ring, ring ? bar / 2 + 0.003 : 0]]) if (w2) for (let i = 0, N = near ? 18 : 8; i < N; i++) { const t = (Math.PI * i) / N, v = (Math.PI * (i + 1)) / N; m.flat(f, [on(t, k(t) - w2, 0.006), on(v, k(v) - w2, 0.006), on(v, k(v) + w2, 0.006), on(t, k(t) + w2, 0.006)], [0, 1, 0], frame); }
+  // the leaf: a sheet, a bead down its middle, and the panels
+  const o = b + 0.02, H = top - y0, W = q - l, mid = (l + q) / 2; block(m, f, l + 0.003, q - 0.003, b - 0.03, o, y0 + 0.012, top - 0.003, leaf, { c: 0.003 });
+  for (const s of [0, 1]) for (const [i, [p, v]] of rows.entries()) { const a = s ? mid + W * 0.05 : l + W * 0.1, z = s ? q - W * 0.1 : mid - W * 0.05, y = y0 + H * p, t = y0 + H * v; if (glass && i >= rows.length - glass) { m.window(f, o - 0.005, { u0: a, u1: z, y0: y, y1: t, style: 'one', make: 'casement', frame: 0.022, paint: leaf, ajar: false, curtains: false, seed }); continue; }
+    if (!near) { m.flat(f, [[a, o + 0.006, y], [z, o + 0.006, y], [z, o + 0.006, t], [a, o + 0.006, t]], [0, 1, 0], { ...leaf, color: leaf.color.map((k) => k * 0.92) }); continue; }
+    const g = 0.016; for (const [a0, a1, y2, y3] of [[a, a + g, y, t], [z - g, z, y, t], [a + g, z - g, y, y + g], [a + g, z - g, t - g, t]]) block(m, f, a0, a1, o - 0.01, o + 0.013, y2, y3, leaf, { c: 0.005 }); const k = Math.min(0.045, (z - a) * 0.16, (t - y) * 0.2); block(m, f, a + g + 0.012, z - g - 0.012, o - 0.01, o + 0.014, y + g + 0.012, t - g - 0.012, leaf, { c: k * 0.35 }); }
+  if (near) m.box(f, mid - 0.0045, mid + 0.0045, o - 0.005, o + 0.004, y0 + 0.02, top - 0.01, { ...leaf, color: leaf.color.map((v) => v * 0.7) });
+  return { l, r: q, o, top };
+}
+
+// A light hung at its head that stands open: its frame pushed out at the foot by `out` (P1549).
+export function hungVent(m, f, o, { u0, u1, y0, y1, out = 0.3, w = 0.045, paint: look = CASEMENT_WHITE }) {
+  const way = ([u, p, y]) => { const t = (y1 - y) / (y1 - y0), s = Math.asin(Math.min(0.95, out / (y1 - y0))); return [u, p + (y1 - y) * Math.sin(s), y1 - (y1 - y) * Math.cos(s) + 0 * t]; }, b = (a, c, y, z) => block(m, f, a, c, o, o + 0.045, y, z, look, { c: 0.004, back: true, way });
+  b(u0, u1, y0, y0 + w); b(u0, u1, y1 - w, y1); b(u0, u0 + w, y0 + w, y1 - w); b(u1 - w, u1, y0 + w, y1 - w); for (const [p, d] of [[o + 0.02, 1], [o + 0.018, -1]]) m.flat(f, [[u0 + w, p, y0 + w], [u1 - w, p, y0 + w], [u1 - w, p, y1 - w], [u0 + w, p, y1 - w]].map(way), [0, d, 0.3 * d], { layer: LAYER.render, color: lin(0xffffff), open: 7, seed: HALL, face: [u1 - u0, y1 - y0], uv: () => [0.4, 0.5] });
+}
+
+const PANELLED = gloss(0xe6e8e8, 'white', 90);
+// The glazed front of a flat or a small terrace house in white plastic (Great Ganilly, P1549): a glass door with a light over it, and beside it tall lights over flat panels, with hinged vents along the top. u0, u1, y0, y1: the opening it
+// fills; door: [from, to]; lights: where the others stand, [from, to] each; rail: the height of their sill; over: that of the bar under the vents; kick: of the plinth; open: how far each vent is pushed out, in turn; leaf: false where the door stands open.
+export function panelFront(m, f, o, { u0, u1, y0, y1, door: d, lights, rail = y0 + 1.0, over = y1 - 0.36, kick = y0 + 0.16, open = [], leaf = true, look = CASEMENT_WHITE, panel = PANELLED, seed = 1 }) {
+  const near = m.level > 2, w = 0.06, glass = (a, b, y, z, k, more) => m.window(f, o - 0.02, { u0: a, u1: b, y0: y, y1: z, style: 'one', make: 'casement', frame: 0.045, paint: look, ajar: false, curtains: false, seed: seed + k, ...more });
+  if (m.level < 1) { m.window(f, o, { u0, u1, y0: rail, y1, style: lights.length + 1, paint: look }); m.flat(f, [[u0, o, y0], [u1, o, y0], [u1, o, rail], [u0, o, rail]], [0, 1, 0], panel); return; }
+  const post = (a, b, y, z, t = 0.03) => m.box(f, a, b, o - 0.05, o + t, y, z, look, { under: true }); post(u0, u1, y1 - w, y1); post(u0, u1, y0, kick, 0.09); const parts = [d, ...lights].sort((a, b) => a[0] - b[0]); for (const [i, [a]] of parts.entries()) post(a - (i ? w / 2 : 0), a + (i ? w / 2 : w), kick, y1 - w); post(u1 - w, u1, kick, y1 - w);
+  for (const [i, [a, b]] of lights.entries()) { m.flat(f, [[a, o - 0.01, kick], [b, o - 0.01, kick], [b, o - 0.01, rail], [a, o - 0.01, rail]], [0, 1, 0], panel); post(a, b, rail - 0.035, rail + 0.035); glass(a + 0.02, b - 0.02, rail + 0.03, over - 0.02, i); post(a, b, over - 0.03, over + 0.03); if (open[i] && near) { m.flat(f, [[a, o - 0.045, over], [b, o - 0.045, over], [b, o - 0.045, y1], [a, o - 0.045, y1]], [0, 1, 0], of('render', 0x2c2c2c)); hungVent(m, f, o, { u0: a + 0.04, u1: b - 0.04, y0: over + 0.03, y1: y1 - w, out: open[i], paint: look }); } else glass(a + 0.02, b - 0.02, over + 0.02, y1 - 0.03, i + 7); }
+  const [a, b] = d; glass(a + 0.02, b - 0.02, over + 0.02, y1 - 0.03, 20); post(a, b, over - 0.03, over + 0.03); if (!leaf) { m.flat(f, [[a, o - 0.6, kick], [b, o - 0.6, kick], [b, o - 0.6, over], [a, o - 0.6, over]], [0, 1, 0], of('render', 0x55524d)); m.flat(f, [[a, o - 0.6, kick], [b, o - 0.6, kick], [b, o, kick], [a, o, kick]], [0, 0, 1], of('concrete', 0x6d675e)); return; }
+  glassLeaf(m, f, o + 0.005, [a + w / 2, b - w / 2], kick, over - 0.03, { look, seed: seed + 21 });
+}
+// The leaf of a plastic door: glass over glass, a broad rail between them at the height of its handle. low: glass or a flat panel below; way: which side its handle is on, -1 the left.
+export function glassLeaf(m, f, o, [a, b], y0, y1, { look = CASEMENT_WHITE, low = 'glass', seed = 1, way = -1 } = {}) {
+  const w = 0.085, r = y0 + (y1 - y0) * 0.42, g = (p, q, k) => m.window(f, o - 0.02, { u0: a + w - 0.01, u1: b - w + 0.01, y0: p, y1: q, style: 'one', make: 'casement', frame: 0.015, paint: look, ajar: false, curtains: false, seed: seed + k }), B = (p, q, y, z) => m.box(f, p, q, o - 0.03, o + 0.03, y, z, look, { under: true, back: true });
+  B(a, a + w, y0, y1); B(b - w, b, y0, y1); B(a + w, b - w, y0, y0 + w); B(a + w, b - w, y1 - w, y1); B(a + w, b - w, r - 0.05, r + 0.05); g(r + 0.05, y1 - w, 0); if (low === 'glass') g(y0 + w, r - 0.05, 1); else m.box(f, a + w, b - w, o - 0.015, o + 0.012, y0 + w, r - 0.05, PANELLED, { back: true });
+  if (m.level > 2) { const u = way < 0 ? a + 0.045 : b - 0.045, S = gloss(0xa9adb0, 'grey', 90); m.box(f, u - 0.018, u + 0.018, o + 0.03, o + 0.042, r - 0.1, r + 0.13, S); m.mesh.bar(f.at(u, o + 0.04, r + 0.03), f.at(u, o + 0.085, r + 0.03), 0.01, S, 6); m.mesh.bar(f.at(u, o + 0.085, r + 0.03), f.at(u - way * 0.12, o + 0.085, r + 0.03), 0.01, S, 6); }
+}

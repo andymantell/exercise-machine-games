@@ -131,8 +131,8 @@ export function fitted({ u0, u1, y0, top, holes = [] }, { size = [0.3, 0.2], big
     out.push(c.flatMap((v, i) => { const a = c[(i + c.length - 1) % c.length], b = c[(i + 1) % c.length], g = (z) => Math.min(0.3, 0.024 / Math.max(0.02, Math.hypot(z[0] - v[0], z[1] - v[1]))) * (0.6 + 0.8 * chance(n + i * 3.1 + x)), s = g(a), t = g(b); return [[v[0] + (a[0] - v[0]) * s, v[1] + (a[1] - v[1]) * s], [v[0] + (b[0] - v[0]) * t, v[1] + (b[1] - v[1]) * t]]; })); }
   return out;
 }
-export function oldwall(m, f, wall, { tones, mortar, pale = 0.25, moss = 0, seed = 1, tint = null, cell, skip = [], lay = laid, ...how }) { // lay: laid, in rough courses, or fitted
+export function oldwall(m, f, wall, { tones, mortar, pale = 0.25, moss = 0, seed = 1, tint = null, cell, skip = [], lay = laid, out, grow = 0.01, rough, ...how }) { // lay: laid, in rough courses, or fitted; out, grow, rough: as for `hewn`
   const { u0, u1, y0, holes = [] } = wall, line = wall.top, top = typeof line === 'function' ? line : (u) => { for (let i = 1; i < line.length; i++) if (u <= line[i][0] + 1e-6) { const [a, p] = line[i - 1], [b, q] = line[i]; return p + ((q - p) * (u - a)) / (b - a || 1); } return line.at(-1)[1]; };
   m.wall(f, { ...wall, look: m.level > 1 ? mortar : { layer: LAYER.rubble, color: tones[0] } }); if (m.level < 2) return;
-  lay({ u0, u1, y0, top, holes: [...holes, ...skip] }, { seed, ...how }).forEach((p, i) => hewn(m, f, p, { color: tones[Math.floor(chance(seed + i * 2.7) * tones.length)] }, { seed: seed + i * 1.13, pale: pale * 2 * chance(i * 4.3 + seed), moss, tint, cell, grow: 0.01, cap: (u) => top(u) - 0.02 }));
+  lay({ u0, u1, y0, top, holes: [...holes, ...skip] }, { seed, ...how }).forEach((p, i) => hewn(m, f, p, { color: tones[Math.floor(chance(seed + i * 2.7) * tones.length)] }, { seed: seed + i * 1.13, pale: pale * 2 * chance(i * 4.3 + seed), moss, tint, cell, grow, ...(out && { out }), ...(rough && { rough }), cap: (u) => top(u) - 0.02 }));
 }

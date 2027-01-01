@@ -46,8 +46,8 @@ export function barbecue(m, f, u, o, y) { const [x, , z] = f.at(u, o, 0), K = of
 
 const PALE_CANVAS = of('render', 0xeeebe2);
 // A square parasol of pale canvas, up: eight sides, a skirt round its edge, on a wooden pole.
-export function sunshade(m, f, u, o, y, { top = 2.5, r = 1.6, turn = 0.2 } = {}) {
-  const n = 8, rim = (i, k, h) => [u + r * k * Math.cos(turn + (i * 2 * Math.PI) / n), o + r * k * Math.sin(turn + (i * 2 * Math.PI) / n), y + h], tone = (v) => ({ ...PALE_CANVAS, color: PALE_CANVAS.color.map((c) => c * v) });
+export function sunshade(m, f, u, o, y, { top = 2.5, r = 1.6, turn = 0.2, canvas = PALE_CANVAS } = {}) { // canvas: its cloth, if not pale
+  const n = 8, rim = (i, k, h) => [u + r * k * Math.cos(turn + (i * 2 * Math.PI) / n), o + r * k * Math.sin(turn + (i * 2 * Math.PI) / n), y + h], tone = (v) => ({ ...canvas, color: canvas.color.map((c) => c * v) });
   for (let i = 0; i < n; i++) { const c = Math.cos(turn + ((i + 0.5) * 2 * Math.PI) / n), s = Math.sin(turn + ((i + 0.5) * 2 * Math.PI) / n); m.flat(f, [rim(i, 1, top - 0.52), rim(i + 1, 1, top - 0.52), [u, o, y + top]], [c, s, 2], tone(1)); m.flat(f, [rim(i, 0.99, top - 0.53), rim(i + 1, 0.99, top - 0.53), [u, o, y + top - 0.03]], [0, 0, -1], tone(0.8)); if (m.level < 2) continue; m.flat(f, [rim(i, 1, top - 0.52), rim(i + 1, 1, top - 0.52), rim(i + 1, 1.01, top - 0.68), rim(i, 1.01, top - 0.68)], [c, s, 0], tone(0.94)); }
   if (m.level > 1) { m.mesh.bar(f.at(u, o, y), f.at(u, o, y + top + 0.06), 0.025, timber(f, 0x8a6a48, 'y'), 6); m.mesh.lathe({ x: f.at(u, o, 0)[0], z: f.at(u, o, 0)[2], sides: 10, rings: [[0.24, y], [0.24, y + 0.07], [0.05, y + 0.1]], ...of('concrete', 0x6d6963) }); }
 }
@@ -210,7 +210,7 @@ export function leaningParasol(m, f, p, q, look = gloss(0x1d1e20, 'black')) {
 }
 
 // A clothes airer that turns on its post, open.
-export function openAirer(m, f, u, o, y, top) { const near = m.level > 2, T = of('render', 0x8f9598), A = f.at(u, o, y); m.mesh.bar(A, [A[0], top, A[2]], 0.025, T, 6); for (let i = 0; i < 4; i++) { const a = 0.4 + (i * Math.PI) / 2, e = [A[0] + 1.25 * Math.cos(a), top + 0.35, A[2] + 1.25 * Math.sin(a)], a2 = a + Math.PI / 2; m.mesh.bar([A[0], top - 0.35, A[2]], e, 0.013, T, 4); for (const k of near ? [0.55, 0.75, 0.98] : [0.98]) m.mesh.bar([A[0] + (e[0] - A[0]) * k, top - 0.35 + 0.7 * k, A[2] + (e[2] - A[2]) * k], [A[0] + 1.25 * k * Math.cos(a2), top - 0.35 + 0.7 * k, A[2] + 1.25 * k * Math.sin(a2)], 0.004, T, 3); } }
+export function openAirer(m, f, u, o, y, top, r = 1.25) { const near = m.level > 2, T = of('render', 0x8f9598), A = f.at(u, o, y); m.mesh.bar(A, [A[0], top, A[2]], 0.025, T, 6); for (let i = 0; i < 4; i++) { const a = 0.4 + (i * Math.PI) / 2, e = [A[0] + r * Math.cos(a), top + 0.35, A[2] + r * Math.sin(a)], a2 = a + Math.PI / 2; m.mesh.bar([A[0], top - 0.35, A[2]], e, 0.013, T, 4); for (const k of near ? [0.55, 0.75, 0.98] : [0.98]) m.mesh.bar([A[0] + (e[0] - A[0]) * k, top - 0.35 + 0.7 * k, A[2] + (e[2] - A[2]) * k], [A[0] + 1.25 * k * Math.cos(a2), top - 0.35 + 0.7 * k, A[2] + 1.25 * k * Math.sin(a2)], 0.004, T, 3); } }
 
 const TEAL_LOWEREDAIRER = of('render', 0x2f9c88);
 const POLE = gloss(0x9aa3a0, 'grey');
@@ -464,6 +464,52 @@ export function ovalTrestle(m, f, u, o, y, { long = 0.68, wide = 0.48, high = 0.
   for (let i = 0; i < k; i++) { const p = -wide + (2 * wide * (i + 0.06)) / k, q = -wide + (2 * wide * (i + 0.94)) / k, half = long * Math.sqrt(Math.max(0.06, 1 - ((p + q) / 2 / wide) ** 2)); m.box(f, u - half, u + half, o + p, o + q, h - 0.028, h, wood(i), { back: true, under: true }); }
   const n = near ? 28 : 12, on = (i, r, t) => { const a = (i * 6.2832) / n; return [u + r * long * Math.cos(a), o + r * wide * Math.sin(a), t]; }; for (let i = 0; i < n; i++) { const a = ((i + 0.5) * 6.2832) / n; m.flat(f, [on(i, 1.02, h - 0.055), on(i + 1, 1.02, h - 0.055), on(i + 1, 1.02, h + 0.004), on(i, 1.02, h + 0.004)], [Math.cos(a), Math.sin(a), 0], wood(1)); m.flat(f, [on(i, 1.02, h + 0.004), on(i + 1, 1.02, h + 0.004), on(i + 1, 0.9, h + 0.004), on(i, 0.9, h + 0.004)], [0, 0, 1], wood(0)); }
   for (const s of [-1, 1]) { for (const t of [-1, 1]) for (const g of [-0.035, 0.035]) bar([u + s * long * 0.35 + g, o + t * 0.12, h - 0.04], [u + s * long * 0.62 + g, o + t * 0.34, y - 0.05], 0.032, wood(2)); bar([u + s * long * 0.5, o - 0.24, y + 0.3], [u + s * long * 0.5, o + 0.24, y + 0.3], 0.025, wood(1)); } bar([u - long * 0.5, o, y + 0.3], [u + long * 0.5, o, y + 0.3], 0.025, wood(0));
+}
+
+const SUNWORN = [0xa98f78, 0x9c826b, 0xb59c86, 0x8f7661];
+// An Adirondack chair of sun-worn boards: a fan of slats for its back, broad flat arms, a seat that falls to the rear (P1327). turn: round from the way the frame looks; hexes: its boards.
+export function adirondack(m, f, u, o, y, turn = 0, tones = SUNWORN) {
+  if (m.level < 2) return; const [x, , z] = f.at(u, o, 0), c = Math.cos(turn), s = Math.sin(turn), g = new Frame(x, z, f.t[0] * c - f.n[0] * s, f.t[1] * c - f.n[1] * s), W = (i, way = 'y') => timber(g, tones[i % tones.length], way, u + i * 0.3);
+  const slab = (a, b, w, t, look) => { const [p, q, h] = a, [v, r, k] = b, l = Math.hypot(r - q, k - h), n = [0, -(k - h) / l, (r - q) / l], P = (e, j, d) => [(j ? v : p) + e, (j ? r : q) + n[1] * d, (j ? k : h) + n[2] * d]; for (const d of [0, -t]) m.flat(g, [P(-w, 0, d), P(w, 0, d), P(w, 1, d), P(-w, 1, d)], d ? n.map((e) => -e) : n, look); for (const e of [-w, w]) m.flat(g, [P(e, 0, 0), P(e, 1, 0), P(e, 1, -t), P(e, 0, -t)], [Math.sign(e), 0, 0], look); };
+  for (let i = 0; i < 6; i++) { const t = i / 6; m.box(g, -0.27, 0.27, 0.38 - t * 0.62, 0.38 - t * 0.62 + 0.088, y + 0.345 - t * 0.12, y + 0.367 - t * 0.12, W(i, 'u'), { under: true, back: true }); } // the seat, its front board the highest
+  for (let i = 0; i < 7; i++) { const e = i - 3; slab([e * 0.07, -0.16, y + 0.24], [e * 0.088, -0.5, y + 1.0 - e * e * 0.014], 0.034, 0.02, W(i + 1)); } // the back's fan, its top round
+  for (const k of [-1, 1]) { m.box(g, k * 0.37 - 0.07, k * 0.37 + 0.07, -0.42, 0.42, y + 0.53, y + 0.553, W(k + 2, 'o'), { under: true, back: true }); m.box(g, k * 0.33 - 0.013, k * 0.33 + 0.013, 0.3, 0.4, y, y + 0.53, W(k + 3), { back: true }); slab([k * 0.3, 0.38, y + 0.34], [k * 0.3, -0.52, y + 0.03], 0.013, 0.12, W(k + 4, 'o')); m.box(g, k * 0.33 - 0.013, k * 0.33 + 0.013, -0.4, -0.3, y + 0.1, y + 0.53, W(k + 5), { back: true }); }
+  m.box(g, -0.4, 0.4, -0.42, -0.38, y + 0.49, y + 0.53, W(3, 'u'), { under: true, back: true });
+}
+
+// An old oak table on two carved slabs for legs, a bar between them (P831): its middle at u, o, its top `long` along u and `wide` across, `high` over y.
+export function pedestalTable(m, f, u, o, y, { long = 1.5, wide = 0.75, high = 0.72, look = of('boards', 0x7a4520) } = {}) {
+  const box = (...q) => block(m, f, ...q, look, { c: 0.008, back: true }), h = y + high; box(u - long / 2, u + long / 2, o - wide / 2, o + wide / 2, h - 0.035, h); if (m.level < 2) return;
+  const half = [[0, 0.3], [0.05, 0.3], [0.09, 0.15], [0.2, 0.11], [0.32, 0.2], [0.42, 0.22], [0.52, 0.12], [0.6, 0.14], [0.685, 0.26]], scale = high / 0.72;
+  for (const s of [-1, 1]) { const U = u + s * long * 0.36; for (let i = 1; i < half.length; i++) { const [a, p] = half[i - 1], [b, q] = half[i], A = y + a * scale, B = y + b * scale; for (const w of [-1, 1]) m.flat(f, [[U + w * 0.025, o - p, A], [U + w * 0.025, o + p, A], [U + w * 0.025, o + q, B], [U + w * 0.025, o - q, B]], [w, 0, 0], look); for (const w of [-1, 1]) m.flat(f, [[U - 0.025, o + w * p, A], [U + 0.025, o + w * p, A], [U + 0.025, o + w * q, B], [U - 0.025, o + w * q, B]], [0, w, 0], look); } box(U - 0.04, U + 0.04, o - 0.34, o + 0.34, y, y + 0.05); }
+  box(u - long * 0.36, u + long * 0.36, o - 0.02, o + 0.02, y + 0.22 * scale, y + 0.3 * scale);
+}
+
+// An oval table of teak gone grey on crossed legs, its middle at u, o: l long along u turned by `turn`, w wide.
+export function ovalTable(m, f, u, o, l, w, y, turn = 0) {
+  const [x, , z] = f.at(u, o, 0), c = Math.cos(turn), s = Math.sin(turn), g = new Frame(x, z, f.t[0] * c - f.n[0] * s, f.t[1] * c - f.n[1] * s), near = m.level > 2, n = near ? 24 : 10, rim = (h) => Array.from({ length: n }, (_, i) => [(l / 2) * Math.cos((i / n) * 6.2832), (w / 2) * Math.sin((i / n) * 6.2832), h]);
+  const A = rim(y + 0.735), B = rim(y + 0.7), W = timber(g, 0xa89c8b, 'u', u); m.flat(g, A, [0, 0, 1], W); m.flat(g, B, [0, 0, -1], W); for (let i = 0; i < n; i++) { const j = (i + 1) % n; m.flat(g, [B[i], B[j], A[j], A[i]], [Math.cos(((i + 0.5) / n) * 6.2832), Math.sin(((i + 0.5) / n) * 6.2832), 0], W); }
+  if (near) { const GAP = of('boards', 0x6c6254), k = Math.round(w / 0.09); for (let i = 1; i < k; i++) { const p = -w / 2 + (w * i) / k, e = (l / 2) * Math.sqrt(Math.max(0, 1 - (2 * p / w) ** 2)) - 0.07; if (e > 0.1) m.flat(g, [[-e, p - 0.004, y + 0.7365], [e, p - 0.004, y + 0.7365], [e, p + 0.004, y + 0.7365], [-e, p + 0.004, y + 0.7365]], [0, 0, 1], GAP); } }
+  for (const a of [-1, 1]) for (const b of [-1, 1]) m.mesh.bar(g.at(a * l * 0.3, b * w * 0.3, y), g.at(a * l * 0.24, -b * w * 0.3, y + 0.7), 0.03, W, 4); m.box(g, -l * 0.27, l * 0.27, -0.035, 0.035, y + 0.32, y + 0.38, W, { back: true, under: true });
+}
+
+
+const SHROUD = of('render', 0x2b2b36);
+// A barbecue under its fitted cover of dark cloth, wider at its head than at its foot, its corners hanging. Its middle at u, o; w, d: how wide and deep it is.
+export function coveredGrill(m, f, u, o, y, { w = 1.1, d = 0.6, high = 0.98, look = SHROUD } = {}) {
+  const ring = (k, h) => [[-k * w, -k * d], [0, -k * d * 1.1], [k * w, -k * d], [k * w * 1.06, 0], [k * w, k * d], [0, k * d * 1.12], [-k * w, k * d], [-k * w * 1.06, 0]].map(([a, b]) => [u + a, o + b, y + h]), R = [ring(0.36, 0.03), ring(0.4, 0.45), ring(0.5, high * 0.82), ring(0.44, high)];
+  for (let j = 1; j < R.length; j++) for (let i = 0; i < 8; i++) { const q = (i + 1) % 8, a = R[j - 1][i], b = R[j - 1][q], out = [(a[0] + b[0]) / 2 - u, (a[1] + b[1]) / 2 - o, j > 2 ? 0.5 : -0.1]; m.flat(f, [a, b, R[j][q], R[j][i]], out, { ...look, color: look.color.map((v) => v * (0.85 + 0.3 * ((i * 5 + j * 3) % 7) / 7)) }); } m.flat(f, R[3], [0, 0, 1], look);
+}
+
+// A low chest of grey boards with a slatted lid that falls a little to the front.
+export function slattedChest(m, f, u0, u1, o0, o1, y, high = 0.5) {
+  const W = (way, s) => timber(f, 0x9d968b, way, s); m.box(f, u0 + 0.03, u1 - 0.03, o0 + 0.03, o1 - 0.03, y - 0.1, y + high - 0.04, W('u', 1), { back: true }); const n = m.level > 2 ? Math.round((o1 - o0) / 0.13) : 1, d = (o1 - o0) / n; for (let i = 0; i < n; i++) m.box(f, u0, u1, o0 + i * d + 0.008, o0 + (i + 1) * d - 0.008, y + high - 0.04, y + high, W('u', i * 2.7), { back: true, under: true });
+}
+
+const ORANGE = [0xb9772f, 0xc28338, 0xab6c2a];
+// An armchair of oiled hardwood slats, still orange: deep seat, upright slats in its back and under its arms.
+export function slatArmchair(m, f, u, o, y, turn, tones = ORANGE) {
+  const [x, , z] = f.at(u, o, 0), c = Math.cos(turn), s = Math.sin(turn), g = new Frame(x, z, f.t[0] * c - f.n[0] * s, f.t[1] * c - f.n[1] * s), B = (i, ...a) => m.box(g, ...a, timber(g, tones[i % 3], 'y', i), { back: true, under: true }); B(0, -0.3, 0.3, -0.28, 0.3, y + 0.36, y + 0.42); for (const p of [-0.36, 0.3]) { B(1, p, p + 0.06, -0.3, 0.34, y + 0.6, y + 0.64); for (let i = 0; i < 5; i++) B(i, p + 0.01, p + 0.05, -0.27 + i * 0.13, -0.18 + i * 0.13, y, y + 0.6); } for (let i = 0; i < 6; i++) B(i + 2, -0.29 + i * 0.1, -0.21 + i * 0.1, -0.34, -0.3, y + 0.3, y + 0.92); B(2, -0.3, 0.3, -0.35, -0.29, y + 0.88, y + 0.94);
 }
 
 const TUB_CANE = [0xa8734f, 0xb37e5a, 0x996846].map((h) => of('concrete', h)), TUB_GLASS = gloss(0x8fb0c4, 'grey', 30);
