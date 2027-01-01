@@ -1,0 +1,25 @@
+<!doctype html><meta charset="utf-8"><title>Animals, close to</title><style>body{margin:0}</style>
+<!-- For looking at the animals without the islands: with `npx vite` running, tools/animals/view.html?kind=cow&coat=ruby&does=graze&view=side. tools/animals/view.cjs takes the pictures. -->
+<script type="module">
+import * as THREE from 'three';
+import { makeEnv } from '../../src/app/env.js';
+import { createKind } from '../../src/scenery/animal-body.js';
+import { Herd } from '../../src/scenery/herds.js';
+import { Colony } from '../../src/scenery/seals.js';
+import { COATS } from '../../src/scenery/animals.js';
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); renderer.shadowMap.enabled = true; renderer.toneMapping = THREE.ACESFilmicToneMapping; document.body.append(renderer.domElement); renderer.setSize(innerWidth, innerHeight);
+const scene = new THREE.Scene(), env = makeEnv(scene), camera = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, 0.05, 500), kinds = {}; scene.background = new THREE.Color(0.5, 0.65, 0.8);
+env.uniforms.uSunDir.value.set(0.35, 0.62, 0.7).normalize();
+const sea = new THREE.Mesh(new THREE.PlaneGeometry(200, 200).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x24505c, roughness: 0.2, transparent: true, opacity: 0.75 })), floor = new THREE.Mesh(new THREE.PlaneGeometry(200, 200).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x5f6f3a, roughness: 1 })); floor.receiveShadow = true; scene.add(floor, sea);
+let n = 3; const luck = () => { n = (n * 16807) % 2147483647; return n / 2147483647; };
+// what: { kind, coat, does, set (facts to lay over the animal), steps (s to run first), level, eye: [round, up, far, height looked at], i }
+window.shoot = async (what) => {
+  const { kind: name, does, set = {}, steps = 6, level = 0, eye = [90, 8, 6, 0.8], i = 0 } = what, kind = (kinds[name] ??= await createKind(name, 40, env)); scene.add(kind.group); for (const k of Object.values(kinds)) k.group.visible = k === kind; n = 3 + i * 977;
+  const coat = COATS[name === 'seal' ? 'seal' : what.coat ?? 'ruby'], w = 40, ground = btoa(String.fromCharCode(...new Uint8Array(200).fill(255))), group = name === 'seal' ? new Colony({ spots: [[0, 0, 0, 0, 0, 0]], swim: [] }, kind, () => (what.deep ? -9 : 0), luck, () => coat(i, luck), what.deep ? 0 : -1) : new Herd({ x: -40, z: -40, w, h: w, ground, n: 1 }, kind, () => 0, luck, () => coat(i, luck)), a = group.all[0];
+  sea.visible = !!what.deep; floor.visible = !what.deep; a.hide = false; Object.assign(a, { x: 0, z: 0, heading: 0 }); if (does) { if (name === 'seal') a.does = does; else a.begin(does, true); } Object.assign(a, set); if (a.feel) a.fromY = null, a.feel();
+  for (let t = 0; t < steps; t += 1 / 30) { a.left = 50; Object.assign(a, set); if (name === 'seal') a.step(1 / 30, { eye: null, boat: null, level: what.deep ? 0 : -1, top: () => 0 }); else a.step(1 / 30, null, 0); }
+  kind.colour(0, a.paint, a.pattern, a.other, what.seed ?? luck(), a.own); kind.wet(0, what.wet ?? a.wet ?? 0); kind.place(0, a.bones()); kind.levels.forEach((m, l) => kind.list(m, l === level ? [0] : []));
+  const [round, up, far, high] = eye, r = (round * Math.PI) / 180, u = (up * Math.PI) / 180; camera.position.set(a.x + Math.cos(r) * Math.cos(u) * far, a.y + high + Math.sin(u) * far, a.z + Math.sin(r) * Math.cos(u) * far); camera.lookAt(a.x + (what.along ?? 0), a.y + high, a.z); camera.updateMatrixWorld(); env.follow(new THREE.Vector3(a.x, a.y, a.z)); scene.updateMatrixWorld(true); renderer.render(scene, camera); renderer.render(scene, camera); return { name, y: a.y, speed: a.speed, tris: renderer.info.render.triangles };
+};
+window.ready = true;
+</script>

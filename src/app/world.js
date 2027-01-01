@@ -77,7 +77,7 @@ export async function createWorld(q, { status, say = callout, conditions }) {
   scene.add(geography.group);
   status('Building the quays…');
   const scenery = await createScenery(ctx, geography);
-  scene.add(scenery.group, scenery.kayakers.group, scenery.birds.group);
+  scene.add(scenery.group, scenery.kayakers.group, scenery.birds.group, scenery.animals.group);
   const first = await conditions({ live });
   status('Waiting on the tide…');
   const sea = await createSea({ ...ctx, bathymetry: geography.heightAt, depth: geography.depthTexture, conditions: first });
@@ -126,7 +126,7 @@ export async function createWorld(q, { status, say = callout, conditions }) {
     review.update();
     const { race, launches } = page.afloat(), hulls = [...race.boats.map((b) => b.hull), ...launches], underWay = scillonian.ship.speed > 0.3 ? [scillonian.ship] : [];
     aircraft.update(dt, time);
-    const plane = page.hull ? null : aircraft.shade(camera.position), shaded = scenery.kayakers.shade(camera, page.hull?.position ?? camera.position); if (plane) env.follow(plane.at, plane.half); else env.follow(shaded);
+    const plane = page.hull ? null : aircraft.shade(camera.position), shaded = scenery.animals.shade(camera, scenery.kayakers.shade(camera, page.hull?.position ?? camera.position)); if (plane) env.follow(plane.at, plane.half); else env.follow(shaded);
     geography.update(camera, dt, sea, time);
     scenery.update(camera, dt, sea, time); meter.mark('islands');
     scillonian.update(dt, time, page.hull ?? null);
