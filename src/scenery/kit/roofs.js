@@ -120,12 +120,12 @@ export function crossSlope(m, f, u, w, top, foot, o0, o1, more) {
   const { g, s } = outward(f, u, w), run = Math.hypot(foot[0] - top[0], foot[1] - top[1]), at = (e) => (v) => s * (typeof e === 'number' ? e : e(v / run)), [left, right] = s > 0 ? [at(o0), at(o1)] : [at(o1), at(o0)]; slateSlope(m, g, { top, foot, left, right, ...more }); return { g, s };
 }
 
-// A slope of flat concrete tiles, each course lying on the one below and showing its dark edge, lichen along the top (Santamana, P1486). P(u, k, h): the place at u, a share k down the slope, h over it; out, down: which way the slope and its edges face. crown, side: how far down from the top, and in from its left end, lichen grows; grow: on how many of the tiles there.
-export function lappedTiles(m, f, P, { out, down, u0: a, u1: b, courses: n, hex = 0xa39d95, edge = 0x45403c, side = 0.8, crown = 0.12, grow = 0.55 }) {
+// A slope of flat concrete tiles, each course lying on the one below and showing its dark edge, lichen along the top (Santamana, P1486). P(u, k, h): the place at u, a share k down the slope, h over it; out, down: which way the slope and its edges face. crown, side: how far down from the top, and in from its left end, lichen grows; grow: on how many of the tiles there, in the colours `gold`.
+export function lappedTiles(m, f, P, { out, down, u0: a, u1: b, courses: n, hex = 0xa39d95, edge = 0x45403c, side = 0.8, crown = 0.12, grow = 0.55, gold = [0xa88a4c, 0xb0803c, 0x94855e] }) {
   const TILE = { ...of('concrete', hex), whole: true }, GAP = of('concrete', edge);
   if (m.level < 2) { m.flat(f, [P(a, 0, 0), P(b, 0, 0), P(b, 1, 0), P(a, 1, 0)], out, TILE); return; }
   m.flat(f, [P(a, 0, -0.012), P(b, 0, -0.012), P(b, 1, -0.012), P(a, 1, -0.012)], out, { ...GAP, whole: true }); // a dark bed, or the light inside shows between the tiles
-  for (let i = 0; i < n; i++) { const k0 = i / n, k1 = (i + 1) / n, near = m.level > 2, N = near ? Math.round((b - a) / 0.33) : 1, t = 0.03, h0 = 0.008, h1 = 0.038; for (let j = 0; j < N; j++) { const l = a + ((b - a) * j) / N, r = a + ((b - a) * (j + 1)) / N, s = near ? 0.93 + 0.13 * chance(i * 7.7 + j * 3.1 + a) : 1, old = near && (k0 < crown || l < a + side) && chance(i * 3.3 + j * 9.7) < grow, look = old ? of('concrete', [0xa88a4c, 0xb0803c, 0x94855e][(i + j) % 3]) : { ...TILE, color: TILE.color.map((v) => v * s) }, d = near ? 0.006 * (chance(i * 5.1 + j * 1.9) - 0.5) : 0; m.flat(f, [P(l + 0.002, k0, h0), P(r - 0.002, k0, h0), P(r - 0.002, k1, h1 + d), P(l + 0.002, k1, h1 + d)], out, { ...look, whole: true }); } m.flat(f, [P(a, k1, h1 - 0.004), P(b, k1, h1 - 0.004), P(b, k1, h1 - t - 0.012), P(a, k1, h1 - t - 0.012)], down, GAP); }
+  for (let i = 0; i < n; i++) { const k0 = i / n, k1 = (i + 1) / n, near = m.level > 2, N = near ? Math.round((b - a) / 0.33) : 1, t = 0.03, h0 = 0.008, h1 = 0.038; for (let j = 0; j < N; j++) { const l = a + ((b - a) * j) / N, r = a + ((b - a) * (j + 1)) / N, s = near ? 0.93 + 0.13 * chance(i * 7.7 + j * 3.1 + a) : 1, old = near && (k0 < crown || l < a + side) && chance(i * 3.3 + j * 9.7) < grow, look = old ? of('concrete', gold[(i + j) % gold.length]) : { ...TILE, color: TILE.color.map((v) => v * s) }, d = near ? 0.006 * (chance(i * 5.1 + j * 1.9) - 0.5) : 0; m.flat(f, [P(l + 0.002, k0, h0), P(r - 0.002, k0, h0), P(r - 0.002, k1, h1 + d), P(l + 0.002, k1, h1 + d)], out, { ...look, whole: true }); } m.flat(f, [P(a, k1, h1 - 0.004), P(b, k1, h1 - 0.004), P(b, k1, h1 - t - 0.012), P(a, k1, h1 - t - 0.012)], down, GAP); }
 }
 
 // A hipped roof that runs up to one point over any ring of corners: each side a slope of slates, a cement or tiled line down every hip. corners: [x, z], each side's left end first as seen from outside (so the ring runs against the clock on the map); tip: [x, z, y]; over: how far its eaves stand out. The rest as `slateSlope`.
@@ -145,14 +145,14 @@ export function leadDormer(m, f, o, { u0, u1, y0, y1, into = 1.6, rise = 0.14, s
 }
 
 const ZINC = of('render', 0xb4b6b3), RUST = of('render', 0xb07a2c);
-// A slope of zinc sheets with standing seams up it, `pitch` apart, grey going orange where lichen has hold. top, foot: [o, y]; stain: how much of it is orange.
-export function seamedZinc(m, f, { u0, u1, top: [o0, y0], foot: [o1, y1], pitch = 0.98, look = ZINC, growth = RUST, stain = 0.6, thick = 0.2, seed = 1 }) {
+// A slope of zinc sheets with standing seams up it, `pitch` apart, grey going orange where lichen has hold. top, foot: [o, y]; stain: how much of it is orange; under: the look of its underside, where one can walk beneath it.
+export function seamedZinc(m, f, { u0, u1, top: [o0, y0], foot: [o1, y1], pitch = 0.98, look = ZINC, growth = RUST, stain = 0.6, thick = 0.2, under = UPVC, seed = 1 }) {
   const L = Math.hypot(o1 - o0, y1 - y0), out = [0, ((y0 - y1) / L) * Math.sign(o1 - o0), Math.abs(o1 - o0) / L], n = Math.max(1, Math.round((u1 - u0) / pitch)), W = (u1 - u0) / n, at = (t, h = 0) => [o0 + (o1 - o0) * t + out[1] * h, y0 + (y1 - y0) * t + out[2] * h];
   if (m.level < 2) m.flat(f, [[u0, ...at(0)], [u1, ...at(0)], [u1, ...at(1)], [u0, ...at(1)]], out, { ...look, color: mix(look.color, growth.color, stain * 0.12), whole: true });
   else { const R = m.level > 2 ? 7 : 3, shade = (i, t) => mix(look.color, growth.color, Math.max(0, Math.min(1, (chance(seed + i * 5.3) * 1.2 - 0.45 + 0.7 * (chance(seed + i * 3.1 + Math.round(t * R) * 7.7) - 0.4)) * stain * 1.6)));
     for (let i = 0; i < n; i++) for (let j = 0; j < R; j++) { const a = u0 + W * i, b = a + W, p = j / R, q = (j + 1) / R, mean = mix(shade(i, p), shade(i, q), 0.5); m.flat(f, [[a, ...at(p)], [b, ...at(p)], [b, ...at(q)], [a, ...at(q)]], out, { ...look, color: mean, whole: true }); } }
   if (m.level > 1) for (let i = 0; i <= n; i++) { const u = Math.min(u1 - 0.02, Math.max(u0 + 0.02, u0 + W * i)), h = 0.045, p = [at(0), at(1), at(1, h), at(0, h)]; for (const s of [-1, 1]) m.flat(f, p.map((q) => [u + s * 0.014, ...q]), [s, 0, 0], look); m.flat(f, [[u - 0.014, ...at(0, h)], [u + 0.014, ...at(0, h)], [u + 0.014, ...at(1, h)], [u - 0.014, ...at(1, h)]], out, look); }
-  m.flat(f, [[u0, ...at(0, -thick)], [u1, ...at(0, -thick)], [u1, ...at(1, -thick)], [u0, ...at(1, -thick)]], out.map((v) => -v), UPVC);
+  m.flat(f, [[u0, ...at(0, -thick)], [u1, ...at(0, -thick)], [u1, ...at(1, -thick)], [u0, ...at(1, -thick)]], out.map((v) => -v), under);
 }
 
 // A roof of ribbed metal whose long edges rise and dip: back and front are its two edges, each { o, line: [[u, y], ...] } from left to right, the sheets straight from one to the other, a rib every `pitch`, a deep fascia hung from the front edge and round both ends, a soffit behind it (St Mary's Airport, P449).

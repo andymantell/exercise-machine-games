@@ -16,6 +16,7 @@ import { OLD_LANE } from './oldlane.js';
 import { LOWER_TOWN_FARM } from './lowertownfarm.js';
 import { GARABEARA } from './garabeara.js';
 import { PERIGLIS_COTTAGE } from './perigliscottage.js';
+import { BUZZA_LANE_HOUSE } from './buzzalanehouse.js';
 import { BULBSHOP } from './bulbshop.js';
 import { NETTED_BARN } from './nettedbarn.js';
 import { BEHINDRUINBEACH } from './behindruinbeach.js';
@@ -161,6 +162,8 @@ import { CARRON_CHALET } from './carronchalet.js';
 import { GREEN_CHALETS } from './greenchalets.js';
 import { CONNEMARA_CHALETS } from './connemarachalets.js';
 import { CAMPSITE_WHITE_SHED } from './campsitewhiteshed.js';
+import { AGNES_ISLAND_HALL } from './agnesislandhall.js';
+import { AGNES_SMALLEST_HOUSE } from './agnessmallesthouse.js';
 import { ISLAND_HALL } from './islandhall.js';
 import { MARTINS_STORES } from './martinsstores.js';
 import { CHY_CARN } from './chycarn.js';
@@ -388,6 +391,7 @@ export const MADE = {
   ...CLAREMONT_ROW,
   ...SAMPHIRE,
   ...MONAVEEN,
+  ...BUZZA_LANE_HOUSE,
   ...MERRICKTOWN,
   ...ROSEVEAN,
   ...GODOLPHIN,
@@ -658,4 +662,6 @@ export const MADE = {
   ...SEASPRAY_TRESCO,
   ...WHITE_TERRACE_NEW_GRIMSBY, ...STONE_HOUSE_NEW_GRIMSBY, ...NEW_GRIMSBY_SHEDS,
   ...GLEN_HOUSE, ...COMMUNITY_CENTRE,
+  ...AGNES_ISLAND_HALL,
+  ...AGNES_SMALLEST_HOUSE,
 };
