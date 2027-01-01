@@ -74,6 +74,7 @@ Chimneys: shafts, pots and cowls.
 - `coursedStack(f, u0, u1, o0, o1, y0, y1, pots, { how = ANCIENT, band = y1 - 0.45, seed = 1, high = 0.45, cowl = false } = {})`: A stack of the house's own stone: coursed on its four sides, a band standing out, a head of cement drawn in, and its pots.
 - `ridgeStack(f, S, u0, u1, look, pot = CLAY_RIDGESTACK)`: A stack on a ridge from u0 to u1, S its { o, y }: a slate cap and one ringed pot.
 - `pipeStem(f, u, o, y0, y1, r, look, cap)`: A round upright pipe from y0 to y1, r its radius, with a small hood if `cap`.
+- `drumCowl(f, u, o, y, pot, { look = STEEL, wide = 0.5 } = {})`: A short clay pot with a steel cowl on it: a pipe across, an upright open drum at each end, in the shape of an H (P1190). y: the top of the stack; the drums stand `wide` apart along u.
 
 ### kit/fittings.js
 What is fixed to a house: aerials, lamps, name slates, meters, pipes.
@@ -114,6 +115,7 @@ What is fixed to a house: aerials, lamps, name slates, meters, pipes.
 - `discLamp(f, u, y, o = 0)`: A flat round lamp on a wall, pale.
 - `bollardLight(f, u, o, y)`: A bollard light: a squat post with a hooded lamp in its face.
 - `stoneCross(g, u, o, y, { foot, neck, arms, top, wide, thick = 0.13 }, look)`: A stone cross, its arms flaring: on a foot, its face in g, at u.
+- `streetLamp(f, u, o, y, { high = 6.15, band, ring = gloss(0xc9b640), post = LAMPPOST, head = LAMPHEAD } = {})`: A modern street lamp at u, o on ground at y: a grey steel post, thick for its first metre and a half, and a flat dark head tipped up over the road (P1190, P1606). high: to its head; band: a painted ring at this height, in `ring`.
 
 ### kit/furniture.js
 What stands in a garden or on a terrace: chairs, tables, parasols, barbecues, pots. Most of it stands at u, o of a frame, at height y; `turn` is round from the way the frame looks.
@@ -174,6 +176,8 @@ What stands in a garden or on a terrace: chairs, tables, parasols, barbecues, po
 - `rustyWheel(g, u, o, y, r, w, near)`: A tyre on a rusty hub, standing on its tread, its axle across g.
 - `eggLump(f, [u, o, y], [a, b, c], look, { lean = 0, n = 10 } = {})`: An egg-shaped lump, for an ornament or a pebble: its middle, its half sizes along the wall, out and up, `lean` how far it tips up towards +u.
 - `ovalBody(f, u, rings, look, n = m.level > 2 ? 22 : 8)`: Rings of an ellipse, [half its width, half its depth, height, out from the wall], joined into a body.
+- `bowBench(f, a, b, o, y, woods = TEAKS)`: A teak garden bench from u = a to b, its back at o and its front half a metre out, with a bowed top rail over upright slats (P1535). Close to only.
+- `ovalTrestle(f, u, o, y, { long = 0.68, wide = 0.48, high = 0.72, woods = OILED } = {})`: An oval table of teak slats in a rim, on two pairs of splayed legs (P1535): half its length and width, its height. Close to only.
 
 ### kit/ground.js
 What is underfoot: paving, flags, brick.
@@ -282,6 +286,7 @@ Roofs: slopes of slates and tiles with their undersides, edges, hips and boards.
 - `vergeSlates(g, [a, ya], [b, yb], seed)`: Slates hung flat on a gable under the verge, one here and there longer (P1081, P143): from (a, ya) up or down to (b, yb).
 - `leanRoof(f, s0, s1, [d0, y0], [d1, y1], cover, board = BLUE)`: A roof of one slope between s0 and s1 falling from [d0, y0] to [d1, y1] as one goes back, with its boards under and round it.
 - `roofVents(f, list, { mid, R, k })`: Square black vents [s, d] on a roof whose ridge stands at `mid`, R high, and falls k a metre.
+- `glassHips(f, { u0, u1, o0, o1, y, top, ridge: [r0, r1], bars = [], glass = TINTED, look = UPVC, vent = true, crested = true })`: The glass roof of a garden room, hipped all round up to a short ridge (P1535): dark tinted glass between white bars, an opening light in the slope toward +o, finials and a little cresting along the ridge. u0..u1, o0..o1: its eaves, at y; top: the ridge's height; ridge: [from, to] along u; bars: more bars, at these u, in the two long slopes; vent, crested: false for none.
 
 ### kit/walls.js
 Walls of a house: stone, boards, hung slates, piers, and plain ones with their openings; lower blocks and wings.

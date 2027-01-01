@@ -4,6 +4,8 @@ Look here for the nearest thing to what your photograph shows, and open only tha
 
 ## St Mary's
 
+- `pierhouse.js` (Pier House annex, the quay road): two old rubble walls in `oldwall`, one squarish and coursed, one of small flat stones with great blocks set by hand up its corner; a hipped wing that dies into a gabled house in a valley, gold with lichen there and blue at its hip; a cement stack with a steel `drumCowl`, a `streetLamp`
+- `escallonia.js` (Escallonia, on the Garrison): a white bungalow under slates hipped up to a wide flat-lidded dormer, a garden room under `glassHips`, a `bowBench` and an `ovalTrestle` table on a daisied lawn
 - `stmarys.js`
 - `pentland.js`
 - `paintedterrace.js` (three under one roof)

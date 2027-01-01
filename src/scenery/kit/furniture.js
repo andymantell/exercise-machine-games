@@ -1,8 +1,8 @@
 // What stands in a garden or on a terrace: chairs, tables, parasols, barbecues, pots. Most of it stands at u, o of a frame, at height y; `turn` is round from the way the frame looks.
-import { block, chance, timber, tub } from '../kit.js';
+import { timber, block, chance, tub } from '../kit.js';
 import { Frame, lin } from '../parts.js';
+import { edged, gloss, of, facing, paint, turnedAt, xz } from './basics.js';
 import { LAYER } from '../textures.js';
-import { facing, gloss, of, paint, turnedAt, xz, edged } from './basics.js';
 import { set } from './planting.js';
 
 const CANVAS = of('render', 0xd9cfb6);
@@ -358,4 +358,22 @@ export function ovalBody(m, f, u, rings, look, n = m.level > 2 ? 22 : 8) {
   const at = ([a, b, y, o, du = 0], i) => { const t = (i / n) * Math.PI * 2; return [u + du + a * Math.cos(t), o + b * Math.sin(t), y]; };
   for (let r = 1; r < rings.length; r++) for (let i = 0; i < n; i++) { const t = ((i + 0.5) / n) * Math.PI * 2, [p, q] = [rings[r - 1], rings[r]], k = look.length ? look[r - 1] : look; m.flat(f, [at(p, i), at(p, i + 1), at(q, i + 1), at(q, i)], [Math.cos(t), Math.sin(t), (p[0] - q[0]) / (Math.abs(q[2] - p[2]) + 0.01)], k); }
   for (const [r, s] of [[rings[0], -1], [rings.at(-1), 1]]) if (r[0] > 0.01) m.flat(f, Array.from({ length: n }, (_, i) => at(r, i)), [0, 0, s], look.length ? look.at(s > 0 ? -1 : 0) : look);
+}
+
+const TEAKS = [0x56392c, 0x604334, 0x4d3327].map((h) => of('boards', h));
+// A teak garden bench from u = a to b, its back at o and its front half a metre out, with a bowed top rail over upright slats (P1535). Close to only.
+export function bowBench(m, f, a, b, o, y, woods = TEAKS) {
+  if (m.level < 2) return; const near = m.level > 2, wood = (i) => woods[i % woods.length], e = o + 0.5, bow = (u) => 0.1 * (1 - ((2 * (u - a)) / (b - a) - 1) ** 2), put = (u0, u1, p, q, c, d, l) => m.box(f, u0, u1, p, q, c, d, l, { back: true, under: true });
+  for (const u of [a, b - 0.06]) { put(u, u + 0.06, o, o + 0.06, y - 0.1, y + 0.88, wood(0)); put(u, u + 0.06, e - 0.06, e, y - 0.1, y + 0.62, wood(1)); put(u - 0.01, u + 0.07, o, e + 0.03, y + 0.6, y + 0.64, wood(2)); put(u, u + 0.06, o, e, y + 0.34, y + 0.4, wood(0)); }
+  for (let i = 0; i < 5; i++) put(a, b, o + 0.07 + i * 0.088, o + 0.145 + i * 0.088, y + 0.4, y + 0.425, wood(i)); put(a + 0.06, b - 0.06, o, o + 0.035, y + 0.46, y + 0.51, wood(1));
+  for (let i = 0, n = near ? 14 : 5; i < n; i++) { const u = a + 0.05 + ((b - a - 0.1) * i) / n, v = a + 0.05 + ((b - a - 0.1) * (i + 1)) / n, [p, q] = [y + 0.8 + bow(u), y + 0.8 + bow(v)]; for (const [d, s] of [[o + 0.045, 1], [o, -1]]) m.flat(f, [[u, d, p], [v, d, q], [v, d, q + 0.085], [u, d, p + 0.085]], [0, s, 0], wood(0)); m.flat(f, [[u, o, p + 0.085], [v, o, q + 0.085], [v, o + 0.045, q + 0.085], [u, o + 0.045, p + 0.085]], [0, 0, 1], wood(1)); if (near && i) put(u - 0.022, u + 0.022, o + 0.008, o + 0.026, y + 0.5, p + 0.01, wood(i)); }
+}
+
+const OILED = [0x77594a, 0x836553, 0x6c5042].map((h) => of('boards', h));
+// An oval table of teak slats in a rim, on two pairs of splayed legs (P1535): half its length and width, its height. Close to only.
+export function ovalTrestle(m, f, u, o, y, { long = 0.68, wide = 0.48, high = 0.72, woods = OILED } = {}) {
+  if (m.level < 2) return; const near = m.level > 2, h = y + high, k = near ? 11 : 4, wood = (i) => woods[i % woods.length], bar = (p, q, r, l) => m.mesh.bar(f.at(...p), f.at(...q), r, l, near ? 6 : 4);
+  for (let i = 0; i < k; i++) { const p = -wide + (2 * wide * (i + 0.06)) / k, q = -wide + (2 * wide * (i + 0.94)) / k, half = long * Math.sqrt(Math.max(0.06, 1 - ((p + q) / 2 / wide) ** 2)); m.box(f, u - half, u + half, o + p, o + q, h - 0.028, h, wood(i), { back: true, under: true }); }
+  const n = near ? 28 : 12, on = (i, r, t) => { const a = (i * 6.2832) / n; return [u + r * long * Math.cos(a), o + r * wide * Math.sin(a), t]; }; for (let i = 0; i < n; i++) { const a = ((i + 0.5) * 6.2832) / n; m.flat(f, [on(i, 1.02, h - 0.055), on(i + 1, 1.02, h - 0.055), on(i + 1, 1.02, h + 0.004), on(i, 1.02, h + 0.004)], [Math.cos(a), Math.sin(a), 0], wood(1)); m.flat(f, [on(i, 1.02, h + 0.004), on(i + 1, 1.02, h + 0.004), on(i + 1, 0.9, h + 0.004), on(i, 0.9, h + 0.004)], [0, 0, 1], wood(0)); }
+  for (const s of [-1, 1]) { for (const t of [-1, 1]) for (const g of [-0.035, 0.035]) bar([u + s * long * 0.35 + g, o + t * 0.12, h - 0.04], [u + s * long * 0.62 + g, o + t * 0.34, y - 0.05], 0.032, wood(2)); bar([u + s * long * 0.5, o - 0.24, y + 0.3], [u + s * long * 0.5, o + 0.24, y + 0.3], 0.025, wood(1)); } bar([u - long * 0.5, o, y + 0.3], [u + long * 0.5, o, y + 0.3], 0.025, wood(0));
 }
