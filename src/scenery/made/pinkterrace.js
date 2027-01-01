@@ -22,13 +22,15 @@ const DOORS = { 1: [[6.7, 9.25], [WHITE, YELLOW]], 3: [[14.65, 17.2], [WHITE, WH
 
 const house = (k) => (m) => {
   const a = k * W, b = a + W, some = m.level > 0.5, fine = m.level > 1, near = m.level > 2, back = P.back(0, 0), style = k === 5 ? two : three, [u, v] = UP[k], first = !k, last = k === N - 1, top = ROOF - 0.16;
-  const holes = [casement(u, v, 10.24, 11.27, style), casement(u, v, 7.57, 8.77, style)]; m.wall(P, { u0: a, u1: b, y0: FOOT, top: [[a, top], [b, top]], look: PINK, holes }); sillsAt(m, P, 0, holes, SILL);
+  // from afar each front laps 2 cm past its party walls, which stop 25 cm short of it (the depth is that coarse 400 m off), or a pale thread shows at every join
+  const lap = m.level <= 1 ? 0.02 : 0, f0 = first ? a : a - lap, f1 = last ? b : b + lap;
+  const holes = [casement(u, v, 10.24, 11.27, style), casement(u, v, 7.57, 8.77, style)]; m.wall(P, { u0: f0, u1: f1, y0: FOOT, top: [[f0, top], [f1, top]], look: PINK, holes }); sillsAt(m, P, 0, holes, SILL);
   const mid = a + W / 2, rear = [casement(mid - 1.5, mid - 0.1, 9.9, 11, { split: [0.5] }), casement(mid + 0.5, mid + 1.3, 10.1, 11, { split: [] }), casement(mid - 1.5, mid, 7.5, 8.6, { split: [0.5] }), { u0: mid + 0.5, u1: mid + 1.35, y0: FLOOR + 0.1, y1: 8.6, style: 'door', leaf: 'half', paint: WHITE, sill: false, deep: 0.08, step: false }], behind = mirrored(rear);
   m.wall(back, { u0: -b, u1: -a, o: -BACK[0], y0: FOOT, top: [[-b, BACK[1] - 0.1], [-a, BACK[1] - 0.1]], look: PINK, holes: behind }); sillsAt(m, back, -BACK[0], behind.slice(0, 3), SILL);
   const [s0, s1] = STRIP[k]; steppedRoof(m, P, { u0: a, u1: b, front: [0, ROOF], step: STEP, back: BACK, holes: [casement(s0, s1, 12.03, 12.8, { split: [0.335, 0.67] }, { deep: 0.06, frame: 0.07 })], ends: [first ? of('concrete', 0x6a6560) : null, last ? WHITE : null] });
   // its ends; from afar its party walls too, for each house is drawn by itself
   for (const [at, s, on] of [[a, -1, first], [b, 1, last]]) if (on || m.level <= 1) {
-    const g = P.across(at, 0, s), line = [[0, top], [-STEP[0], top], [-STEP[0], STEP[1] - 0.1], [-BACK[0], BACK[1] - 0.1]], order = s > 0 ? line : line.map(([o, y]) => [-o, y]).reverse(), door = { y0: FLOOR + 0.1, y1: 8.65, style: 'door', leaf: 'half', paint: WHITE, sill: false, deep: 0.08, step: false };
+    const g = P.across(at, 0, s), short = on ? 0 : 0.25, line = [[short, top], [-STEP[0], top], [-STEP[0], STEP[1] - 0.1], [-BACK[0] - short, BACK[1] - 0.1]], order = s > 0 ? line : line.map(([o, y]) => [-o, y]).reverse(), door = { y0: FLOOR + 0.1, y1: 8.65, style: 'door', leaf: 'half', paint: WHITE, sill: false, deep: 0.08, step: false };
     m.wall(g, { u0: order[0][0], u1: order.at(-1)[0], y0: FOOT, top: order, look: PINK, holes: on ? [s > 0 ? { ...door, u0: 4.4, u1: 5.3 } : { ...door, u0: -5.3, u1: -4.4 }] : [] });
   }
   if (STACKS[k]) { const c = STACKS[k]; cappedStack(m, P, { u: c, o: -2.3, l: 0.56, w: 0.76, y0: ROOF - 0.1, y1: 14.25, look: STACK, cap: STACK }); if (some) chimneyPot(m, P, c, -2.3, 14.25, 0.22, BROWN, 0.11); }
